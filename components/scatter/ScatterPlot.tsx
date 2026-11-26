@@ -37,7 +37,7 @@ type Props = {
   variant?: "screen" | "print";
 };
 
-const PAD = { top: 30, right: 24, bottom: 60, left: 88 };
+const PAD = { top: 24, right: 24, bottom: 60, left: 88 };
 
 const TONE_FILL = {
   a: "var(--side-a)",
@@ -219,6 +219,7 @@ export function ScatterPlot({
   const quietPool = toneById.size > 0;
   const xShort = shortLabel(xLabel);
   const yShort = shortLabel(yLabel);
+  const maxPointMinutes = Math.max(90, ...points.map((point) => point.minutes ?? 0));
 
   const showTip = (event: MouseEvent, point: ScatterPoint) => {
     const boundsRect = wrapRef.current?.getBoundingClientRect();
@@ -285,7 +286,10 @@ export function ScatterPlot({
     const out = point.x > xb.max || point.y > yb.max;
     const cx = scaleX(point.x);
     const cy = scaleY(point.y);
-    const size = highlighted ? 8 : 4.5;
+    // Tamanho do ponto ~ minutos: titulares pesam mais visualmente que amostras
+    // pequenas (escala sqrt para não esmagar quem tem poucos minutos).
+    const minutesShare = Math.sqrt(Math.max(0, point.minutes ?? 0) / maxPointMinutes);
+    const size = highlighted ? 8 : 3 + minutesShare * 4.5;
     const fill = tone
       ? toneFill(tone, light)
       : light
@@ -369,7 +373,21 @@ export function ScatterPlot({
       >
         <circle cx={cx} cy={cy} r={14} fill="transparent" />
         {highlighted && <circle cx={cx} cy={cy} r={size + 7} fill={fill} opacity={0.16} />}
-        <Marker tone={tone} cx={cx} cy={cy} size={size} fill={fill} muted={!highlighted} />
+        {out && !highlighted ? (
+          // Fora da escala p98: anel vazado na borda — não confundir com valor real.
+          <circle
+            cx={cx}
+            cy={cy}
+            r={Math.max(3.5, size * 0.8)}
+            fill="none"
+            stroke={fill}
+            strokeWidth={1.4}
+            strokeDasharray="2.5 2.2"
+            opacity={0.8}
+          />
+        ) : (
+          <Marker tone={tone} cx={cx} cy={cy} size={size} fill={fill} muted={!highlighted} />
+        )}
         {label}
       </g>
     );
@@ -378,12 +396,12 @@ export function ScatterPlot({
   const pool = points.filter((point) => !toneById.has(point.player_id));
   const marked = points.filter((point) => toneById.has(point.player_id));
 
-  // Rótulos nos cantos do gráfico, em duas linhas (X em cima, Y embaixo), com o nome completo.
+  // Rótulos curtos nos cantos: o que o quadrante significa, não os eixos de novo.
   const quadrants = [
-    { x: plotRight - 12, y: plotTop + 20, anchor: "end" as const, lines: [`↑ ${xShort}`, `↑ ${yShort}`] },
-    { x: plotLeft + 12, y: plotTop + 20, anchor: "start" as const, lines: [`↓ ${xShort}`, `↑ ${yShort}`] },
-    { x: plotRight - 12, y: plotBottom - 26, anchor: "end" as const, lines: [`↑ ${xShort}`, `↓ ${yShort}`] },
-    { x: plotLeft + 12, y: plotBottom - 26, anchor: "start" as const, lines: [`↓ ${xShort}`, `↓ ${yShort}`] },
+    { x: plotRight - 12, y: plotTop + 20, anchor: "end" as const, lines: ["Forte nos dois"] },
+    { x: plotLeft + 12, y: plotTop + 20, anchor: "start" as const, lines: [`Só ${yShort}`] },
+    { x: plotRight - 12, y: plotBottom - 26, anchor: "end" as const, lines: [`Só ${xShort}`] },
+    { x: plotLeft + 12, y: plotBottom - 26, anchor: "start" as const, lines: ["Baixo nos dois"] },
   ];
 
   return (
@@ -483,7 +501,7 @@ export function ScatterPlot({
 
       {interactive && !fixedSize ? (
         <div className="scatter-plot-legend" aria-hidden>
-          <span className="lg-dot" /> pool · <span className="lg-line" /> média
+          <span className="lg-dot" /> tamanho = minutos · <span className="lg-line" /> média
         </div>
       ) : null}
 

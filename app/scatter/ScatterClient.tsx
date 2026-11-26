@@ -172,12 +172,16 @@ function ScatterSlotCard({ tone, ordinal, player, dossierHref, xShort, yShort, x
             <span className="sc-card-value">
               <b>{xVal != null ? formatMetric(xVal) : "—"}</b>
               <small>{xShort}</small>
-              <em>{xVal != null ? deltaText(xVal, avgX) : ""}</em>
+              <em className={xVal != null ? (xVal >= avgX ? "is-up" : "is-down") : undefined} title="vs média do pool">
+                {xVal != null ? deltaText(xVal, avgX) : ""}
+              </em>
             </span>
             <span className="sc-card-value">
               <b>{yVal != null ? formatMetric(yVal) : "—"}</b>
               <small>{yShort}</small>
-              <em>{yVal != null ? deltaText(yVal, avgY) : ""}</em>
+              <em className={yVal != null ? (yVal >= avgY ? "is-up" : "is-down") : undefined} title="vs média do pool">
+                {yVal != null ? deltaText(yVal, avgY) : ""}
+              </em>
             </span>
           </span>
         )}
@@ -486,6 +490,7 @@ export function ScatterClient({
   );
   const [savedCharts, setSavedCharts] = useState<SavedScatterChart[]>([]);
   const [minMinutes, setMinMinutes] = useState(0); // minutos absolutos (ex.: 450 min)
+  const [minMinutesTouched, setMinMinutesTouched] = useState(false);
   const [useProjection, setUseProjection] = useState(false);
 
   useEffect(() => {
@@ -511,6 +516,13 @@ export function ScatterClient({
     () => Math.max(90, ...poolPlayers.map((player) => player.minutes)),
     [poolPlayers],
   );
+
+  // Padrão = 25% da maior minutagem: amostras pequenas distorcem a nuvem e a
+  // média. O usuário continua podendo zerar; muda de pool/temporada → reseta.
+  useEffect(() => {
+    if (minMinutesTouched) return;
+    setMinMinutes(Math.min(maxMinutes, Math.round((maxMinutes * 0.25) / 90) * 90));
+  }, [maxMinutes, minMinutesTouched]);
 
   const visiblePlayers = useMemo(
     () => poolPlayers.filter((player) => player.minutes >= minMinutes),
@@ -635,11 +647,13 @@ export function ScatterClient({
     const root = rootRef.current;
     if (!root) return;
     const fit = () => {
-      const topbar = root.querySelector(".scout-topbar-wrap");
-      const canvas = root.querySelector(".scatter-canvas");
-      const top = topbar?.getBoundingClientRect().height ?? 0;
-      const pad = canvas ? parseFloat(getComputedStyle(canvas).paddingTop) || 0 : 0;
-      root.style.setProperty("--scatter-chrome", `${Math.ceil(top + pad + 6)}px`);
+      // Altura real até o topo do workspace (topbar + contexto + barra de
+      // salvos): o gráfico termina exatamente na base da viewport.
+      const workspace = root.querySelector(".scatter-workspace");
+      const top = workspace
+        ? workspace.getBoundingClientRect().top + window.scrollY
+        : (root.querySelector(".scout-topbar-wrap")?.getBoundingClientRect().height ?? 0);
+      root.style.setProperty("--scatter-chrome", `${Math.ceil(top)}px`);
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -704,13 +718,7 @@ export function ScatterClient({
             {familyMeta.label} <i aria-hidden>|</i> {leagueName} {season}
           </h1>
           <div className="scatter-context-chips">
-            {multiSeason ? (
-              <span className="sc-chip">Temporadas {pickedSeasonsLabel}</span>
-            ) : (
-              <span className="sc-chip">Temporada {season}</span>
-            )}
-            <span className="sc-chip">{leagueName}</span>
-            <span className="sc-chip">{familyMeta.label}</span>
+            {multiSeason ? <span className="sc-chip">Temporadas {pickedSeasonsLabel}</span> : null}
             <span className="sc-chip is-count">
               {visiblePlayers.length} de {poolPlayers.length} atletas
             </span>
@@ -732,16 +740,74 @@ export function ScatterClient({
 
         <div className="scatter-workspace">
           <aside className="scatter-rail" aria-label="Atletas em destaque">
-            <section className="sc-panel scatter-panel scatter-axis-panel">
+            <section className="sc-panel scatter-panel scatter-athletes-panel">
               <header className="sc-panel-head">
+                <div>
+                  <p className="sc-eyebrow">Atletas</p>
+                  <h2>{selected.length} de 3 em destaque</h2>
+                </div>
+              </header>
+              <div className="sc-card-list">
+                {([idA, idB, idC] as const).map((id, index) => {
+                  const tone = TONES[index]!;
+                  const player = poolPlayers.find((item) => item.player_id === id) ?? null;
+                  const point = id ? points.find((item) => item.player_id === id) : undefined;
+                  const setId = index === 0 ? setIdA : index === 1 ? setIdB : setIdC;
+                  return (
+                    <ScatterSlotCard
+                      key={tone}
+                      tone={tone}
+                      ordinal={`${index + 1}º`}
+                      player={player}
+                      dossierHref={player ? dossierHrefFor(player) : undefined}
+                      xShort={shortLabel(xLabel)}
+                      yShort={shortLabel(yLabel)}
+                      xVal={point?.x}
+                      yVal={point?.y}
+                      outOfFilter={Boolean(player && !point)}
+                      avgX={avgX}
+                      avgY={avgY}
+                      options={optionsFor(id)}
+                      onPick={setId}
+                      onClear={() => setId("")}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+
+            {quickRead ? (
+              <section className="sc-panel scatter-panel scatter-read">
+                <header className="sc-panel-head">
+                  <div>
+                    <p className="sc-eyebrow">Leitura rápida</p>
+                  </div>
+                </header>
+                <p>
+                  <b>{quickRead.topX.slot.player.name}</b> lidera {shortLabel(xLabel)} (
+                  {formatMetric(quickRead.topX.point.x)}) e <b>{quickRead.topY.slot.player.name}</b>{" "}
+                  lidera {shortLabel(yLabel)} ({formatMetric(quickRead.topY.point.y)}) entre os
+                  selecionados.
+                </p>
+                <p>
+                  {quickRead.aboveBoth.length
+                    ? `${quickRead.aboveBoth.map((row) => row.slot.player.name).join(" e ")} acima da média nos dois eixos.`
+                    : "Nenhum selecionado acima da média nos dois eixos."}
+                </p>
+              </section>
+            ) : null}
+
+            <details className="sc-panel scatter-panel scatter-axis-panel" open>
+              <summary className="sc-panel-head">
                 <div>
                   <p className="sc-eyebrow">Filtros</p>
                   <h2>Pool do gráfico</h2>
                 </div>
-                <p className="sc-note">
+                <span className="sc-note">
                   {visiblePlayers.length} de {poolPlayers.length}
-                </p>
-              </header>
+                  <i className="fa-solid fa-chevron-down sc-summary-caret" aria-hidden />
+                </span>
+              </summary>
 
               <div className="scatter-controls scatter-controls-top">
                 <label className="scatter-minutes">
@@ -754,7 +820,10 @@ export function ScatterClient({
                     max={maxMinutes}
                     step={90}
                     value={minMinutes}
-                    onChange={(event) => setMinMinutes(Number(event.target.value))}
+                    onChange={(event) => {
+                      setMinMinutesTouched(true);
+                      setMinMinutes(Number(event.target.value));
+                    }}
                     aria-label="Filtro de minutos mínimos"
                   />
                 </label>
@@ -817,64 +886,7 @@ export function ScatterClient({
                   </>
                 ) : null}
               </div>
-            </section>
-
-            <section className="sc-panel scatter-panel scatter-athletes-panel">
-              <header className="sc-panel-head">
-                <div>
-                  <p className="sc-eyebrow">Atletas</p>
-                  <h2>{selected.length} de 3 em destaque</h2>
-                </div>
-              </header>
-              <div className="sc-card-list">
-                {([idA, idB, idC] as const).map((id, index) => {
-                  const tone = TONES[index]!;
-                  const player = poolPlayers.find((item) => item.player_id === id) ?? null;
-                  const point = id ? points.find((item) => item.player_id === id) : undefined;
-                  const setId = index === 0 ? setIdA : index === 1 ? setIdB : setIdC;
-                  return (
-                    <ScatterSlotCard
-                      key={tone}
-                      tone={tone}
-                      ordinal={`${index + 1}º`}
-                      player={player}
-                      dossierHref={player ? dossierHrefFor(player) : undefined}
-                      xShort={shortLabel(xLabel)}
-                      yShort={shortLabel(yLabel)}
-                      xVal={point?.x}
-                      yVal={point?.y}
-                      outOfFilter={Boolean(player && !point)}
-                      avgX={avgX}
-                      avgY={avgY}
-                      options={optionsFor(id)}
-                      onPick={setId}
-                      onClear={() => setId("")}
-                    />
-                  );
-                })}
-              </div>
-            </section>
-
-            {quickRead ? (
-              <section className="sc-panel scatter-panel scatter-read">
-                <header className="sc-panel-head">
-                  <div>
-                    <p className="sc-eyebrow">Leitura rápida</p>
-                  </div>
-                </header>
-                <p>
-                  <b>{quickRead.topX.slot.player.name}</b> lidera {shortLabel(xLabel)} (
-                  {formatMetric(quickRead.topX.point.x)}) e <b>{quickRead.topY.slot.player.name}</b>{" "}
-                  lidera {shortLabel(yLabel)} ({formatMetric(quickRead.topY.point.y)}) entre os
-                  selecionados.
-                </p>
-                <p>
-                  {quickRead.aboveBoth.length
-                    ? `${quickRead.aboveBoth.map((row) => row.slot.player.name).join(" e ")} acima da média nos dois eixos.`
-                    : "Nenhum selecionado acima da média nos dois eixos."}
-                </p>
-              </section>
-            ) : null}
+            </details>
           </aside>
 
           <section className="scatter-map" aria-label="Mapa de dispersão">

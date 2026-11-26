@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ScatterExportButton } from "@/components/scatter/ScatterExportButton";
 import { buildScatterChartView } from "@/lib/scatterChartBuild";
 import { useLeague } from "@/components/LeagueProvider";
@@ -49,18 +49,49 @@ export function ScatterSavedChartsBar({
   const isDuplicate = isDuplicateScatterSave(savedCharts, xKey, yKey, athleteIds);
   const canSave = !atLimit && !isDuplicate;
 
-  const slots = useMemo(() => {
-    const rows: ({ chart: SavedScatterChart; title: string; meta: string } | null)[] = savedCharts.map((chart) => ({
-      chart,
-      ...slotSummary(chart, players, family, href),
-    }));
-    while (rows.length < limit) rows.push(null);
-    return rows;
-  }, [savedCharts, players, family, href, limit]);
+  const [expanded, setExpanded] = useState(false);
+  const slots = useMemo(
+    () => savedCharts.map((chart) => ({ chart, ...slotSummary(chart, players, family, href) })),
+    [savedCharts, players, family, href],
+  );
 
   let saveHint = "Salva eixos e atletas em destaque (até 3).";
   if (atLimit) saveHint = "Remova um gráfico salvo para liberar um slot.";
   else if (isDuplicate) saveHint = "Este gráfico já está salvo.";
+
+  const actions = (
+    <>
+      <button type="button" className="btn btn-ghost btn-sm" disabled={!canSave} onClick={onSave} title={saveHint}>
+        <i className="fa-solid fa-bookmark" aria-hidden="true" /> Salvar gráfico
+      </button>
+      <ScatterExportButton
+        family={family}
+        players={players}
+        savedCharts={savedCharts}
+        pickedSeasons={pickedSeasons}
+      />
+    </>
+  );
+
+  // Modo compacto: barra de uma linha (salvar/exportar + contagem). A lista de
+  // gráficos salvos só aparece quando existe algo salvo ou o usuário expande.
+  if (!expanded) {
+    return (
+      <div className="scatter-saved-bar scatter-saved-bar--compact" aria-label="Gráficos salvos">
+        <div className="scatter-saved-actions">{actions}</div>
+        <button
+          type="button"
+          className="scatter-saved-toggle"
+          onClick={() => setExpanded(true)}
+          disabled={!savedCharts.length}
+          title={savedCharts.length ? "Ver gráficos salvos" : saveHint}
+        >
+          {savedCharts.length}/{limit} salvos
+          {savedCharts.length ? <i className="fa-solid fa-chevron-down" aria-hidden="true" /> : null}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <section className="scatter-saved-bar" aria-label="Gráficos salvos">
@@ -70,44 +101,39 @@ export function ScatterSavedChartsBar({
           <h2 className="scatter-saved-title">Gráficos salvos</h2>
         </div>
         <div className="scatter-saved-actions">
-          <button type="button" className="btn btn-ghost btn-sm" disabled={!canSave} onClick={onSave} title={saveHint}>
-            <i className="fa-solid fa-bookmark" aria-hidden="true" /> Salvar gráfico
+          {actions}
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm scatter-saved-collapse"
+            onClick={() => setExpanded(false)}
+            aria-label="Recolher gráficos salvos"
+          >
+            <i className="fa-solid fa-chevron-up" aria-hidden="true" />
           </button>
-          <ScatterExportButton
-            family={family}
-            players={players}
-            savedCharts={savedCharts}
-            pickedSeasons={pickedSeasons}
-          />
         </div>
       </div>
       <p className="scatter-saved-hint">{saveHint}</p>
       <ol className="scatter-saved-slots">
         {slots.map((slot, index) => (
-          <li key={slot?.chart.id ?? `empty-${index}`} className={slot ? "is-filled" : "is-empty"}>
-            {slot ? (
-              <>
-                <div className="scatter-saved-slot-copy">
-                  <span className="scatter-saved-slot-index">{index + 1}</span>
-                  <div>
-                    <strong>{slot.title}</strong>
-                    <em>{slot.meta}</em>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm scatter-saved-remove"
-                  onClick={() => onRemove(slot.chart.id)}
-                  aria-label={`Remover gráfico ${index + 1}`}
-                >
-                  <i className="fa-solid fa-trash-can" aria-hidden="true" />
-                </button>
-              </>
-            ) : (
-              <span className="scatter-saved-empty">Slot {index + 1} vazio</span>
-            )}
+          <li key={slot.chart.id} className="is-filled">
+            <div className="scatter-saved-slot-copy">
+              <span className="scatter-saved-slot-index">{index + 1}</span>
+              <div>
+                <strong>{slot.title}</strong>
+                <em>{slot.meta}</em>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm scatter-saved-remove"
+              onClick={() => onRemove(slot.chart.id)}
+              aria-label={`Remover gráfico ${index + 1}`}
+            >
+              <i className="fa-solid fa-trash-can" aria-hidden="true" />
+            </button>
           </li>
         ))}
+        {!slots.length ? <li className="is-empty"><span className="scatter-saved-empty">Nenhum gráfico salvo ainda</span></li> : null}
       </ol>
     </section>
   );

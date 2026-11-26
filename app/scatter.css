@@ -2280,3 +2280,148 @@ a.sc-card-photo:hover {
     grid-column: 2 / span 2;
   }
 }
+
+/* ── Barra de gráficos salvos (modo compacto) ────────────────────────────── */
+
+.scatter-saved-bar--compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-block: 0.42rem;
+}
+
+.scatter-saved-bar--compact .scatter-saved-actions {
+  flex-wrap: nowrap;
+}
+
+.scatter-saved-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.24rem 0.4rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 650;
+  color: var(--text-3);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.scatter-saved-toggle:not(:disabled):hover {
+  color: var(--text-2);
+}
+
+.scatter-saved-toggle:disabled {
+  cursor: default;
+}
+
+.scatter-saved-collapse {
+  padding-inline: 0.5rem;
+}
+
+/* ── Painel de filtros como <details> (recolhível) ───────────────────────── */
+
+details.scatter-axis-panel > summary.sc-panel-head {
+  list-style: none;
+  cursor: pointer;
+  margin-bottom: 0;
+  align-items: center;
+}
+
+details.scatter-axis-panel > summary.sc-panel-head::-webkit-details-marker {
+  display: none;
+}
+
+details.scatter-axis-panel > summary.sc-panel-head h2 {
+  margin-bottom: 0;
+}
+
+details.scatter-axis-panel .sc-summary-caret {
+  margin-left: 0.4rem;
+  font-size: 0.58rem;
+  color: var(--text-3);
+  transition: transform 0.18s ease;
+}
+
+details.scatter-axis-panel[open] .sc-summary-caret {
+  transform: rotate(180deg);
+}
+
+details.scatter-axis-panel[open] > summary.sc-panel-head {
+  margin-bottom: 0.45rem;
+}
+
+/* ── Delta vs média: semântico (verde acima / vermelho abaixo) ───────────── */
+
+.sc-card-value em.is-up {
+  color: #34d399;
+}
+
+.sc-card-value em.is-down {
+  color: #fb7185;
+}
+
+/* ── Seletores de eixo mais largos (rótulos longos sem cortar) ───────────── */
+
+.scatter-axisbar .axis-select-wrap {
+  max-width: 24rem;
+}
+
+/* ── Mobile: gráfico primeiro, atletas depois, filtros por último ────────── */
+
+@media (max-width: 820px) {
+  .scatter-map {
+    order: 1;
+  }
+
+  .scatter-athletes-panel {
+    order: 2;
+  }
+
+  .scatter-read {
+    order: 3;
+  }
+
+  .scatter-axis-panel {
+    order: 4;
+  }
+
+  .scatter-rail-extra {
+    order: 5;
+  }
+
+  .scatter-saved-bar--compact {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 820px) {
+  /* Chips do contexto: não encolhem no mesmo flex-row do título — quebram para a linha de baixo. */
+  .scatter-context-chips {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .scatter-context {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 820px) {
+  /* A axisbar (2 selects ~13rem cada + swap) força min-width > viewport e
+     cria scroll horizontal — deixa quebrar linha e encolher os selects. */
+  .scatter-axisbar {
+    flex-wrap: wrap;
+  }
+
+  .scatter-axisbar .axis-select-wrap {
+    flex: 1 1 9rem;
+    min-width: 0;
+    max-width: none;
+  }
+}
