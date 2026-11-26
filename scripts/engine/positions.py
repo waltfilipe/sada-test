@@ -1385,6 +1385,10 @@ def attach_aspect_percentiles(pool: pd.DataFrame) -> pd.DataFrame:
         "rec_passes_long_vol": _pool_percentile(out, "Passes longos recebidos/90", "RecPassesLngs"),
         "xa_vol": _pool_percentile(out, "Assistências esperadas", "xA"),
         "pre_assist_total_vol": _pool_percentile(out, "PreAssistsTotal"),
+        "assist_total_vol": _pool_percentile(out, "Assist"),
+        "passes_chave_w_vol": percentile_rank(_num_col(out, "Passes chave/90"), ascending=True),
+        "cppa_vol": percentile_rank(_num_col(out, "Cruzamentos para a área de baliza/90"), ascending=True),
+        "faltas_sofridas_vol": _pool_percentile(out, "FaltasSfd", "Faltas sofridas/90"),
         "passes_criativos_vol": _pool_percentile(out, "Passes inteligentes/90", "PassesCriativos"),
         "passes_criativos_eff": _pct_eff(out, "Passes certos, %", "%EffPasse"),
         "passes_prof_vol": _pool_percentile(out, "Passes em profundidade/90", "PassesProf"),
@@ -1423,6 +1427,9 @@ def attach_aspect_percentiles(pool: pd.DataFrame) -> pd.DataFrame:
         + _feat_col(out, "Passes em profundidade/90", "PassesProf").astype(float)
     )
     mappings["passes_criativos_combined_vol"] = percentile_rank(passes_criativos_comb, ascending=True)
+    prof_certos = _feat_col(out, "PassesProf").astype(float) * _feat_col(out, "%EffPassesProf").astype(float)
+    out["_prof_certos_p90"] = prof_certos
+    mappings["prof_certos_vol"] = percentile_rank(prof_certos, ascending=True)
     for key, series in mappings.items():
         out[f"_asp_{key}"] = series
     return out
@@ -1743,6 +1750,146 @@ def _passes_chave_area_group(row: pd.Series) -> dict[str, Any]:
     )
 
 
+def _passes_chave_group(row: pd.Series) -> dict[str, Any]:
+    """Laterais/meio-campistas — sub-bloco "Passes Chave", tudo em certos/90."""
+    subs = [
+        _sub_metric(
+            "Assistências para remate",
+            percentile=row.get("_asp_passes_chave_vol", 0),
+            display_value=_fmt_per90(_row_vol(row, "PassesChave", "Assistências para remate/90")),
+        ),
+        _sub_metric(
+            "Passes para Área",
+            percentile=row.get("_asp_passe_area_certos90", 0),
+            display_value=_fmt_per90(_row_vol(row, "PasseAreaW")),
+        ),
+    ]
+    if pd.notna(row.get("Passes chave/90")):
+        subs.append(
+            _sub_metric(
+                "Passes Chave",
+                percentile=row.get("_asp_passes_chave_w_vol", 0),
+                display_value=_fmt_per90(float(row["Passes chave/90"])),
+            )
+        )
+    subs.append(
+        _sub_metric(
+            "Passes em Profundidade",
+            percentile=row.get("_asp_prof_certos_vol", 0),
+            display_value=_fmt_per90(float(row.get("_prof_certos_p90") or 0)),
+        )
+    )
+    return _metric_group_aspect(
+        "Passes Chave",
+        percentile=max(float(sub["percentile"]) for sub in subs),
+        sub_metrics=subs,
+    )
+
+
+def _assistencias_group(row: pd.Series) -> dict[str, Any]:
+    """Sub-bloco "Assistências": pré-assistências, xA e assistências (totais)."""
+    pre_total = _row_vol(row, "PreAssistsTotal")
+    xa_total = _row_vol(row, "xA", "Assistências esperadas")
+    assist_total = _row_vol(row, "Assist")
+    return _metric_group_aspect(
+        "Assistências",
+        percentile=max(
+            float(row.get("_asp_pre_assist_total_vol", 0) or 0),
+            float(row.get("_asp_xa_vol", 0) or 0),
+            float(row.get("_asp_assist_total_vol", 0) or 0),
+        ),
+        sub_metrics=[
+            _sub_metric(
+                "Pré Assistências",
+                percentile=row.get("_asp_pre_assist_total_vol", 0),
+                display_value=_fmt_num(pre_total, decimals=0),
+            ),
+            _sub_metric("xA", percentile=row.get("_asp_xa_vol", 0), display_value=_fmt_num(xa_total, decimals=2)),
+            _sub_metric(
+                "Assistências",
+                percentile=row.get("_asp_assist_total_vol", 0),
+                display_value=_fmt_num(assist_total, decimals=0),
+            ),
+        ],
+    )
+
+
+def _cruzamentos_group(row: pd.Series, *, cppa: bool = False) -> dict[str, Any]:
+    cruz_vol = _row_vol(row, "Cruz.", "Cruzamentos/90")
+    subs = [
+        _sub_metric("Cruzamentos", percentile=row.get("_asp_cruz_vol", 0), display_value=_fmt_per90(cruz_vol)),
+        _sub_metric(
+            "Eficiência",
+            percentile=row.get("_asp_cruz_eff", 0),
+            display_value=_raw_eff_display(row, "Cruzamentos certos, %", "%EffCruz."),
+        ),
+    ]
+    if cppa and pd.notna(row.get("Cruzamentos para a área de baliza/90")):
+        subs.append(
+            _sub_metric(
+                "CPPA",
+                percentile=row.get("_asp_cppa_vol", 0),
+                display_value=_fmt_per90(float(row["Cruzamentos para a área de baliza/90"])),
+            )
+        )
+    return _metric_group_aspect(
+        "Cruzamentos",
+        percentile=row.get("_asp_cruz_vol", 0),
+        eff_pct=row.get("_asp_cruz_eff", 0),
+        eff_display=_raw_eff_display(row, "Cruzamentos certos, %", "%EffCruz."),
+        sub_metrics=subs,
+    )
+
+
+def _ofensividade_group(row: pd.Series) -> dict[str, Any]:
+    return _metric_group_aspect(
+        "Ofensividade",
+        percentile=max(float(row.get("_asp_acoes_at_vol", 0) or 0), float(row.get("_asp_toques_area_vol", 0) or 0)),
+        sub_metrics=[
+            _sub_metric(
+                "Ações Ofensivas",
+                percentile=row.get("_asp_acoes_at_vol", 0),
+                display_value=_fmt_per90(_row_vol(row, "AcoesAtW", "Acções atacantes com sucesso/90")),
+            ),
+            _sub_metric(
+                "Toques na Área",
+                percentile=row.get("_asp_toques_area_vol", 0),
+                display_value=_fmt_per90(_row_vol(row, "ToquesArea", "Toques na área/90")),
+            ),
+        ],
+    )
+
+
+def _fin_block_group(row: pd.Series) -> dict[str, Any]:
+    """Bloco "Finalizações" dentro de Ofensividade: volume/90 + xG e Gols totais."""
+    fin_vol = _row_vol(row, "Finalizações", "Remates/90")
+    xg_total = _row_vol(row, "xGTotal", "Golos esperados")
+    gols_total = _row_vol(row, "Gols", "Golos")
+    return _metric_group_aspect(
+        "Finalizações",
+        percentile=row.get("_asp_fin_vol", 0),
+        sub_metrics=[
+            _sub_metric("Finalizações", percentile=row.get("_asp_fin_vol", 0), display_value=_fmt_per90(fin_vol)),
+            _sub_metric("xG", percentile=row.get("_asp_xg_total_vol", 0), display_value=_fmt_num(xg_total, decimals=2)),
+            _sub_metric(
+                "Gols",
+                percentile=row.get("_asp_gols_total_vol", 0),
+                display_value=_fmt_num(gols_total, decimals=0),
+            ),
+        ],
+    )
+
+
+def _disciplina_aspect(row: pd.Series) -> dict[str, Any] | None:
+    if pd.isna(row.get("Faltas/90")):
+        return None
+    return _metric_aspect(
+        "Disciplina",
+        percentile=row.get("_asp_faltas_vol", 0),
+        display_value=_fmt_per90(float(row["Faltas/90"])),
+    )
+
+
 def _build_ex_aspects(row: pd.Series) -> dict[str, list[dict[str, Any]]]:
     do_vol = _row_vol(row, "DuelosOf", "Duelos ofensivos/90")
     prog = float(row.get("Cond.Prog") or 0)
@@ -2021,12 +2168,12 @@ def _build_aspects(row: pd.Series, family_key: str = "zagueiros") -> dict[str, l
     cortes = float(row.get("total_clearance_p90") or row.get("Carrinhos") or 0)
     blocks = float(row.get("outfielder_block_p90") or row.get("Remates intercetados/90") or 0)
     prog = float(row.get("Cond.Prog") or 0)
-    accel = _row_vol(row, "Acelerações", "Acelerações/90")
     pp_e = row.get("_asp_passes_prog_eff", 0)
     ptf_e = row.get("_asp_ptf_eff", 0)
     pl_e = row.get("_asp_passes_long_eff", 0)
     spectrum_family = family_key in ("zagueiros", "laterais", "meio-campistas")
     tri_axis_family = family_key in ("laterais", "meio-campistas")
+    disciplina = _disciplina_aspect(row) if spectrum_family else None
 
     construcao = [
             _pass_aspect(
@@ -2051,7 +2198,7 @@ def _build_aspects(row: pd.Series, family_key: str = "zagueiros") -> dict[str, l
                 eff_display=_raw_eff_display(row, "Passes longos certos, %", "%EffPassesLng"),
             ),
         ]
-    if tri_axis_family:
+    if spectrum_family:
         construcao.append(
             _metric_group_aspect(
                 "Distribuição",
@@ -2081,55 +2228,30 @@ def _build_aspects(row: pd.Series, family_key: str = "zagueiros") -> dict[str, l
         ),
     ]
     if tri_axis_family:
-        if family_key == "laterais":
-            lat_prog_pct = max(
-                float(row.get("_asp_cond_prog_vol", 0) or 0),
-                float(row.get("_asp_acel_vol", 0) or 0),
+        if family_key == "meio-campistas" and pd.notna(row.get("Faltas sofridas/90")):
+            ofensivos.append(
+                _metric_aspect(
+                    "Faltas Sofridas",
+                    percentile=row.get("_asp_faltas_sofridas_vol", 0),
+                    display_value=_fmt_per90(_row_vol(row, "FaltasSfd", "Faltas sofridas/90")),
+                )
             )
-            ofensivos.extend(
-                [
-                    _metric_aspect(
-                        "1v1 - Ofensivo",
-                        percentile=row.get("_asp_dribles_vol", 0),
-                        display_value=_fmt_per90(_row_vol(row, "Dribles", "Dribles/90")),
-                        eff_pct=row.get("_asp_dribles_eff", 0),
-                        eff_display=_raw_eff_display(row, "Dribles com sucesso, %", "%EffDribles"),
-                    ),
-                    _metric_group_aspect(
-                        "Progressão",
-                        percentile=lat_prog_pct,
-                        sub_metrics=[
-                            _sub_metric(
-                                "Conduções Progressivas",
-                                percentile=row.get("_asp_cond_prog_vol", 0),
-                                display_value=_fmt_num(prog),
-                            ),
-                            _sub_metric(
-                                "Acelerações",
-                                percentile=row.get("_asp_acel_vol", 0),
-                                display_value=_fmt_per90(accel),
-                            ),
-                        ],
-                    ),
-                ]
-            )
-        else:
-            ofensivos.extend(
-                [
-                    _metric_aspect(
-                        "Conduções Progressivas",
-                        percentile=row.get("_asp_cond_prog_vol", 0),
-                        display_value=_fmt_num(prog),
-                    ),
-                    _metric_aspect(
-                        "1v1 - Ofensivo",
-                        percentile=row.get("_asp_dribles_vol", 0),
-                        display_value=_fmt_per90(_row_vol(row, "Dribles", "Dribles/90")),
-                        eff_pct=row.get("_asp_dribles_eff", 0),
-                        eff_display=_raw_eff_display(row, "Dribles com sucesso, %", "%EffDribles"),
-                    ),
-                ]
-            )
+        ofensivos.extend(
+            [
+                _metric_aspect(
+                    "Conduções Progressivas",
+                    percentile=row.get("_asp_cond_prog_vol", 0),
+                    display_value=_fmt_num(prog),
+                ),
+                _metric_aspect(
+                    "1v1 - Ofensivo",
+                    percentile=row.get("_asp_dribles_vol", 0),
+                    display_value=_fmt_per90(_row_vol(row, "Dribles", "Dribles/90")),
+                    eff_pct=row.get("_asp_dribles_eff", 0),
+                    eff_display=_raw_eff_display(row, "Dribles com sucesso, %", "%EffDribles"),
+                ),
+            ]
+        )
     else:
         ofensivos.append(
             _metric_aspect(
@@ -2173,6 +2295,7 @@ def _build_aspects(row: pd.Series, family_key: str = "zagueiros") -> dict[str, l
                 if family_key in ("zagueiros", "laterais", "meio-campistas")
                 else []
             ),
+            *([disciplina] if disciplina else []),
         ],
         "construcao": construcao,
         "perfil_construcao": [
@@ -2239,96 +2362,26 @@ def _build_aspects(row: pd.Series, family_key: str = "zagueiros") -> dict[str, l
         ]
 
     if family_key == "laterais":
-        cruz_vol = _row_vol(row, "Cruz.", "Cruzamentos/90")
         aspects["passes_finais"] = [
-            _metric_group_aspect(
-                "Cruzamentos",
-                percentile=row.get("_asp_cruz_vol", 0),
-                eff_pct=row.get("_asp_cruz_eff", 0),
-                eff_display=_raw_eff_display(row, "Cruzamentos certos, %", "%EffCruz."),
-                sub_metrics=[
-                    _sub_metric("Cruzamentos", percentile=row.get("_asp_cruz_vol", 0), display_value=_fmt_per90(cruz_vol)),
-                    _sub_metric(
-                        "Eficiência",
-                        percentile=row.get("_asp_cruz_eff", 0),
-                        display_value=_raw_eff_display(row, "Cruzamentos certos, %", "%EffCruz."),
-                    ),
-                ],
-            ),
-            _passes_chave_area_group(row),
+            _cruzamentos_group(row, cppa=True),
+            _passes_chave_group(row),
+            _assistencias_group(row),
             *_passes_criacao_extras(row),
         ]
         aspects["ofensividade"] = [
-            _metric_group_aspect(
-                "Ofensividade",
-                percentile=max(float(row.get("_asp_acoes_at_vol", 0) or 0), float(row.get("_asp_toques_area_vol", 0) or 0)),
-                sub_metrics=[
-                    _sub_metric(
-                        "Ações Ofensivas",
-                        percentile=row.get("_asp_acoes_at_vol", 0),
-                        display_value=_fmt_per90(_row_vol(row, "AcoesAtW", "Acções atacantes com sucesso/90")),
-                    ),
-                    _sub_metric(
-                        "Toques na Área",
-                        percentile=row.get("_asp_toques_area_vol", 0),
-                        display_value=_fmt_per90(_row_vol(row, "ToquesArea", "Toques na área/90")),
-                    ),
-                ],
-            ),
+            _ofensividade_group(row),
+            _fin_block_group(row),
         ]
     elif family_key == "meio-campistas":
-        fin_vol = _row_vol(row, "Finalizações", "Remates/90")
-        npxg = _row_vol(row, "npxG", "Golos esperados/90")
-        cruz_vol = _row_vol(row, "Cruz.", "Cruzamentos/90")
         aspects["passes_finais"] = [
-            _metric_group_aspect(
-                "Cruzamentos",
-                percentile=row.get("_asp_cruz_vol", 0),
-                eff_pct=row.get("_asp_cruz_eff", 0),
-                eff_display=_raw_eff_display(row, "Cruzamentos certos, %", "%EffCruz."),
-                sub_metrics=[
-                    _sub_metric("Cruzamentos", percentile=row.get("_asp_cruz_vol", 0), display_value=_fmt_per90(cruz_vol)),
-                    _sub_metric(
-                        "Eficiência",
-                        percentile=row.get("_asp_cruz_eff", 0),
-                        display_value=_raw_eff_display(row, "Cruzamentos certos, %", "%EffCruz."),
-                    ),
-                ],
-            ),
-            _passes_chave_area_group(row),
+            _cruzamentos_group(row),
+            _passes_chave_group(row),
+            _assistencias_group(row),
             *_passes_criacao_extras(row),
         ]
         aspects["ofensividade"] = [
-            _metric_group_aspect(
-                "Finalizações",
-                percentile=row.get("_asp_fin_vol", 0),
-                eff_pct=row.get("_asp_fin_xg", 0),
-                eff_display=_fmt_num(npxg, decimals=2),
-                sub_metrics=[
-                    _sub_metric("Finalizações", percentile=row.get("_asp_fin_vol", 0), display_value=_fmt_per90(fin_vol)),
-                    _sub_metric(
-                        "xG",
-                        percentile=row.get("_asp_fin_xg", 0),
-                        display_value=_fmt_num(npxg, decimals=2),
-                    ),
-                ],
-            ),
-            _metric_group_aspect(
-                "Ofensividade",
-                percentile=max(float(row.get("_asp_acoes_at_vol", 0) or 0), float(row.get("_asp_toques_area_vol", 0) or 0)),
-                sub_metrics=[
-                    _sub_metric(
-                        "Ações Ofensivas",
-                        percentile=row.get("_asp_acoes_at_vol", 0),
-                        display_value=_fmt_per90(_row_vol(row, "AcoesAtW", "Acções atacantes com sucesso/90")),
-                    ),
-                    _sub_metric(
-                        "Toques na Área",
-                        percentile=row.get("_asp_toques_area_vol", 0),
-                        display_value=_fmt_per90(_row_vol(row, "ToquesArea", "Toques na área/90")),
-                    ),
-                ],
-            ),
+            _ofensividade_group(row),
+            _fin_block_group(row),
         ]
 
     if family_key == "zagueiros":

@@ -2434,7 +2434,12 @@
       },
       "competition": "Pernambucano",
       "pass_distance_m": 21.27,
-      "transfermarkt": null,
+      "transfermarkt": {
+        "id": "550891",
+        "club": "Náutico",
+        "profile_url": "https://www.transfermarkt.com.br/wanderson/profil/spieler/550891",
+        "photo": "https://img.a.transfermarkt.technology/portrait/header/550891-1682598655.jpg?lm=4711"
+      },
       "athlete_id": "ath-004216",
       "discipline": {
         "fouls_per90": 1.24,
@@ -7352,11 +7357,6 @@
             "resid_sd": 0.0776,
             "train_n90": 22.44
           },
-          "Eficiência Defensiva::Índice de Eficiência": {
-            "predicted": -0.8462,
-            "resid_sd": 0.7979,
-            "train_n90": 20.73
-          },
           "Passes Progressivos": {
             "predicted": 8.5431,
             "resid_sd": 1.4755,
@@ -9785,7 +9785,6 @@
           },
           "Duelos Defensivos::Eficiência": {
             "predicted": 64.9505,
-            "role_change_flag": true,
             "resid_sd": 6.034,
             "train_n90": 22.44
           },
@@ -9803,6 +9802,12 @@
             "predicted": 0.6215,
             "resid_sd": 0.2729,
             "train_n90": 22.76
+          },
+          "Ações Defensivas e Recuperações::Recuperações": {
+            "predicted": 8.807,
+            "role_change_flag": true,
+            "resid_sd": 1.9249,
+            "train_n90": 23.0
           },
           "Eficiência Defensiva::Erros Totais": {
             "predicted": 0.0183,
@@ -9842,7 +9847,6 @@
           },
           "Disputas com Bola": {
             "predicted": 1.0546,
-            "role_change_flag": true,
             "resid_sd": 0.4927,
             "train_n90": 22.4
           },
@@ -9874,7 +9878,6 @@
           },
           "Aéreo": {
             "predicted": 2.7577,
-            "role_change_flag": true,
             "resid_sd": 0.8472,
             "train_n90": 22.3
           },

@@ -10,33 +10,33 @@
   "height": 181,
   "foot": "Destro",
   "minutes": 833,
-  "minutes_pct": 22.8,
+  "minutes_pct": 21.6,
   "goals": 0,
   "assists": 0,
-  "rating": 6.2,
+  "rating": 6.3,
   "ratings": {
-    "geral": 6.2,
-    "construcao": 6.5,
+    "geral": 6.3,
+    "construcao": 6.4,
     "defesa": 6.1,
-    "perfil": 6.3
+    "perfil": 6.4
   },
   "ranks": {
-    "geral": 116,
-    "construcao": 79,
+    "geral": 108,
+    "construcao": 86,
     "defesa": 97,
-    "perfil": 101
+    "perfil": 81
   },
   "profile": "Defensor de Área",
   "profile_shares": {
-    "construcao": 76.0,
-    "defesa": 24.0
+    "construcao": 73.0,
+    "defesa": 27.0
   },
   "tendencies": {
-    "construcao": 17.0,
-    "ofensividade": 63.0,
+    "construcao": 16.0,
+    "ofensividade": 65.0,
     "def1v1": 0.0,
     "contencao": 1.0,
-    "duelo_aereo": 20.0
+    "duelo_aereo": 19.0
   },
   "aspects": {
     "defensivos": [
@@ -47,18 +47,18 @@
         "percentile": 0.0,
         "stats": [],
         "display_value": "1,3",
-        "efficiency_pct": 50.0,
+        "efficiency_pct": 50.6,
         "efficiency_value": "58%"
       },
       {
         "label": "Ações Defensivas e Recuperações",
         "kind": "metric_group",
         "grade": "C-",
-        "percentile": 30.0,
+        "percentile": 30.4,
         "sub_metrics": [
           {
             "label": "Rebatidas",
-            "percentile": 46.3,
+            "percentile": 46.9,
             "display_value": "5,1"
           },
           {
@@ -68,12 +68,12 @@
           },
           {
             "label": "Chutes Bloqueados",
-            "percentile": 46.3,
+            "percentile": 46.9,
             "display_value": "0,7"
           },
           {
             "label": "Recuperações",
-            "percentile": 26.2,
+            "percentile": 26.5,
             "display_value": "2,9"
           }
         ],
@@ -82,12 +82,12 @@
       {
         "label": "Eficiência Defensiva",
         "kind": "def_efficiency_group",
-        "grade": "C+",
-        "percentile": 53.7,
+        "grade": "B-",
+        "percentile": 55.3,
         "pair_badge": [
           50.0,
-          12.4,
-          53.7
+          7.1,
+          55.3
         ],
         "sub_metrics": [
           {
@@ -97,16 +97,24 @@
           },
           {
             "label": "Ações sem Bola/90",
-            "percentile": 12.4,
-            "display_value": "9,6"
+            "percentile": 7.1,
+            "display_value": "9,7"
           },
           {
             "label": "Índice de Eficiência",
-            "percentile": 53.7,
-            "display_value": "+0,1"
+            "percentile": 55.3,
+            "display_value": "+0,3"
           }
         ],
         "stats": []
+      },
+      {
+        "label": "Disciplina",
+        "kind": "metric",
+        "grade": "D",
+        "percentile": 1.6,
+        "stats": [],
+        "display_value": "0,4"
       }
     ],
     "construcao": [
@@ -116,8 +124,8 @@
         "grade": "D",
         "certos_per90": 2.92,
         "display_value": "2,9",
-        "percentile": 1.2,
-        "efficiency_pct": 23.5,
+        "percentile": 0.0,
+        "efficiency_pct": 24.4,
         "efficiency_value": "63%",
         "stats": []
       },
@@ -127,8 +135,8 @@
         "grade": "C",
         "certos_per90": 4.54,
         "display_value": "4,5",
-        "percentile": 38.6,
-        "efficiency_pct": 79.0,
+        "percentile": 38.2,
+        "efficiency_pct": 78.8,
         "efficiency_value": "76%",
         "stats": []
       },
@@ -138,9 +146,28 @@
         "grade": "C",
         "certos_per90": 4.54,
         "display_value": "4,5",
-        "percentile": 39.0,
+        "percentile": 40.5,
         "efficiency_pct": 97.5,
         "efficiency_value": "69%",
+        "stats": []
+      },
+      {
+        "label": "Distribuição",
+        "kind": "metric_group",
+        "grade": "B-",
+        "percentile": 63.4,
+        "sub_metrics": [
+          {
+            "label": "Passes",
+            "percentile": 63.4,
+            "display_value": "46,0"
+          },
+          {
+            "label": "Passes Recebidos",
+            "percentile": 71.4,
+            "display_value": "34,2"
+          }
+        ],
         "stats": []
       }
     ],
@@ -149,10 +176,10 @@
         "label": "Tendência de Passe",
         "kind": "construction_share",
         "grade": "C-",
-        "percentile": 27.9,
+        "percentile": 25.9,
         "display_value": "10%",
         "share_pct": 9.9,
-        "pool_avg_pct": 11.7,
+        "pool_avg_pct": 11.8,
         "scale_max_pct": 24.0,
         "stats": [],
         "bar_key": "pass_tendency",
@@ -192,10 +219,10 @@
       {
         "label": "Disciplina defensiva",
         "kind": "construction_share",
-        "grade": "C-",
-        "percentile": 29.1,
+        "grade": "B-",
+        "percentile": 55.3,
         "display_value": "2%",
-        "share_pct": 1.7,
+        "share_pct": 1.6,
         "pool_avg_pct": 1.1,
         "scale_max_pct": 100.0,
         "stats": [],
@@ -209,17 +236,17 @@
         "label": "Disputas com Bola",
         "kind": "metric",
         "grade": "C",
-        "percentile": 37.8,
+        "percentile": 36.6,
         "stats": [],
         "display_value": "0,8",
-        "efficiency_pct": 62.5,
+        "efficiency_pct": 62.1,
         "efficiency_value": "57%"
       },
       {
         "label": "Conduções Progressivas",
         "kind": "metric",
-        "grade": "C+",
-        "percentile": 46.0,
+        "grade": "C",
+        "percentile": 42.6,
         "stats": [],
         "display_value": "0,5"
       },
@@ -241,7 +268,7 @@
           },
           {
             "label": "Eficiência de finalização",
-            "percentile": 77.5,
+            "percentile": 78.8,
             "display_value": "+0,0"
           },
           {
@@ -258,10 +285,10 @@
         "label": "Aéreo",
         "kind": "metric",
         "grade": "D",
-        "percentile": 5.3,
+        "percentile": 3.9,
         "stats": [],
         "display_value": "2,0",
-        "efficiency_pct": 93.6,
+        "efficiency_pct": 93.4,
         "efficiency_value": "74%"
       }
     ]
@@ -275,10 +302,10 @@
     "duelos_def": 1.3,
     "confrontos_of": 0.76,
     "intervencoes": 0.23872679045092837,
-    "construcao": 17.441860465116278,
-    "duelo_ar": 20.0,
-    "contencao": 1.2345679012345678,
-    "ofensividade": 62.7906976744186,
+    "construcao": 16.470588235294116,
+    "duelo_ar": 19.047619047619047,
+    "contencao": 1.25,
+    "ofensividade": 64.70588235294117,
     "passes_prog": 2.92
   },
   "hybrid_lean": "+ Construtor",
@@ -289,13 +316,13 @@
     "construtor_badge": null,
     "construtor_badge_short": null,
     "shares": {
-      "defensor_area": 76.7,
-      "construtor": 17.2,
+      "defensor_area": 76.9,
+      "construtor": 17.0,
       "combativo": 6.1
     },
     "ratings": {
-      "defensor_area": 6.3,
-      "construtor": 7.0,
+      "defensor_area": 6.5,
+      "construtor": 6.9,
       "combativo": 5.9
     }
   },
@@ -2472,37 +2499,6 @@
       "sprinting_km_p90": 100
     }
   },
-  "discipline": {
-    "fouls_per90": 0.43,
-    "fouls_total": 4,
-    "yellow_per90": 0.22,
-    "yellow_total": 2,
-    "red_per90": 0.0,
-    "red_total": 0,
-    "pool": {
-      "fouls_per90": 1.13,
-      "yellow_per90": 0.2,
-      "red_per90": 0.01
-    }
-  },
-  "pass_distance_m": 21.89,
-  "xprog": {
-    "actual": 2.92,
-    "expected": 5.57,
-    "delta": -2.65,
-    "delta_pct": 2.1,
-    "passes90": 46.0,
-    "pass_pct": 93.9,
-    "team_p90": 35.2,
-    "sd": 1.13,
-    "r2": 0.596,
-    "n": 95,
-    "low_sample": false,
-    "acc_actual": 63.0,
-    "acc_expected": 60.8,
-    "acc_delta": 2.1,
-    "acc_r2": 0.462
-  },
   "cross_season": {
     "seasons": [
       {
@@ -2653,5 +2649,36 @@
     }
   },
   "athlete_id": "ath-002760",
-  "person_key": "name:manoel|1990|0"
+  "person_key": "name:manoel|1990|0",
+  "xprog": {
+    "actual": 2.92,
+    "expected": 5.43,
+    "delta": -2.51,
+    "delta_pct": 2.1,
+    "passes90": 46.0,
+    "pass_pct": 93.9,
+    "team_p90": 35.0,
+    "sd": 1.09,
+    "r2": 0.621,
+    "n": 94,
+    "low_sample": false,
+    "acc_actual": 63.0,
+    "acc_expected": 60.3,
+    "acc_delta": 2.7,
+    "acc_r2": 0.43
+  },
+  "pass_distance_m": 21.89,
+  "discipline": {
+    "fouls_per90": 0.43,
+    "fouls_total": 4,
+    "yellow_per90": 0.22,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.11,
+      "yellow_per90": 0.2,
+      "red_per90": 0.02
+    }
+  }
 }

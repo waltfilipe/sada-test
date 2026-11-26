@@ -269,7 +269,7 @@ def _prune_orphan_heatmaps() -> None:
         if not folder.exists():
             continue
         for path in folder.iterdir():
-            if path.name == "index.json":
+            if path.name == "index.json" or path.is_dir():
                 continue
             if path.stem not in live_ids:
                 path.unlink()

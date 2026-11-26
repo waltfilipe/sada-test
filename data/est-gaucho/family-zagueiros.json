@@ -15897,7 +15897,6 @@
           },
           "Aéreo": {
             "predicted": 3.5883,
-            "role_change_flag": true,
             "resid_sd": 0.8472,
             "train_n90": 22.3
           },
@@ -18932,7 +18931,171 @@
         "market_value": "€ 75 mil",
         "market_value_eur": 75000
       },
-      "athlete_id": "ath-000097"
+      "athlete_id": "ath-000097",
+      "cross_season": {
+        "seasons": [
+          {
+            "year": "2022",
+            "league": "serie-b",
+            "minutes": 1959,
+            "club": "Londrina"
+          },
+          {
+            "year": "2023",
+            "league": "serie-b",
+            "minutes": 2845,
+            "club": "Juventude"
+          },
+          {
+            "year": "2024",
+            "league": "serie-a",
+            "minutes": 2551,
+            "club": "Juventude"
+          },
+          {
+            "year": "2025",
+            "league": "serie-a",
+            "minutes": 1391,
+            "club": "Juventude"
+          }
+        ],
+        "metrics": {
+          "Passes Progressivos": {
+            "predicted": 6.1768,
+            "role_change_flag": true,
+            "resid_sd": 1.1178,
+            "train_n90": 19.55
+          },
+          "Passes Progressivos::Eficiência": {
+            "predicted": 76.9575,
+            "resid_sd": 7.2587,
+            "train_n90": 19.55
+          },
+          "Passes para Terço Final": {
+            "predicted": 4.4907,
+            "role_change_flag": true,
+            "resid_sd": 1.0504,
+            "train_n90": 19.55
+          },
+          "Passes para Terço Final::Eficiência": {
+            "predicted": 70.9976,
+            "resid_sd": 9.0444,
+            "train_n90": 19.55
+          },
+          "Passes Longos": {
+            "predicted": 2.862,
+            "role_change_flag": true,
+            "resid_sd": 0.8181,
+            "train_n90": 19.55
+          },
+          "Passes Longos::Eficiência": {
+            "predicted": 55.3059,
+            "resid_sd": 11.2759,
+            "train_n90": 19.55
+          },
+          "Distribuição::Passes": {
+            "predicted": 31.1985,
+            "role_change_flag": true,
+            "resid_sd": 4.6023,
+            "train_n90": 19.55
+          },
+          "Distribuição::Passes Recebidos": {
+            "predicted": 24.0246,
+            "role_change_flag": true,
+            "resid_sd": 3.9334,
+            "train_n90": 19.55
+          },
+          "Passes Chave e Área::Assistências para remate": {
+            "predicted": 1.0719,
+            "role_change_flag": true,
+            "resid_sd": 0.4285,
+            "train_n90": 19.55
+          },
+          "Passes Chave e Área::Passes para Área": {
+            "predicted": 1.1727,
+            "role_change_flag": true,
+            "resid_sd": 0.4547,
+            "train_n90": 19.55
+          },
+          "Cruzamentos::Cruzamentos": {
+            "predicted": 1.8507,
+            "role_change_flag": true,
+            "resid_sd": 0.7799,
+            "train_n90": 19.6
+          },
+          "Cruzamentos::Eficiência": {
+            "predicted": 34.476,
+            "role_change_flag": true,
+            "resid_sd": 10.1016,
+            "train_n90": 19.6
+          },
+          "Pré Assistências e xA::Pré Assistências": {
+            "predicted": 0.0771,
+            "resid_sd": 0.0708,
+            "train_n90": 19.55
+          },
+          "Pré Assistências e xA::xA": {
+            "predicted": 0.1142,
+            "resid_sd": 0.0559,
+            "train_n90": 19.55
+          },
+          "Passes Criativos::Passes Criativos": {
+            "predicted": 0.2
+          },
+          "Passes Criativos::Passes Inteligentes": {
+            "predicted": 0.1
+          },
+          "Passes Criativos::Passes em Profundidade": {
+            "predicted": 0.1
+          },
+          "Passes Criativos::Eficiência": {
+            "predicted": 56.3569,
+            "resid_sd": 11.4434,
+            "train_n90": 19.55
+          },
+          "Gols e xG::Gols": {
+            "predicted": 0.1455,
+            "resid_sd": 0.1092,
+            "train_n90": 19.52
+          },
+          "Gols e xG::xG": {
+            "predicted": 0.1237,
+            "resid_sd": 0.0695,
+            "train_n90": 19.52
+          },
+          "Disputas com Bola": {
+            "predicted": 3.2345,
+            "role_change_flag": true,
+            "resid_sd": 1.4005,
+            "train_n90": 19.55
+          },
+          "Disputas com Bola::Eficiência": {
+            "predicted": 44.4682,
+            "resid_sd": 6.091,
+            "train_n90": 19.55
+          },
+          "1v1 - Ofensivo": {
+            "predicted": 1.1822,
+            "resid_sd": 1.1534,
+            "train_n90": 19.55
+          },
+          "1v1 - Ofensivo::Eficiência": {
+            "predicted": 53.7402,
+            "resid_sd": 8.5979,
+            "train_n90": 19.55
+          },
+          "Progressão::Conduções Progressivas": {
+            "predicted": 1.0989,
+            "resid_sd": 0.6511,
+            "train_n90": 19.52
+          },
+          "Progressão::Acelerações": {
+            "predicted": 0.059,
+            "resid_sd": 0.3238,
+            "train_n90": 19.52
+          }
+        }
+      }
     },
     {
       "player_id": "est-gaucho-w-kannemann-gr-mio-268-2026",
@@ -19321,6 +19484,11 @@
             "predicted": 0.0,
             "resid_sd": 0.0776,
             "train_n90": 22.44
+          },
+          "Eficiência Defensiva::Índice de Eficiência": {
+            "predicted": -0.9104,
+            "resid_sd": 0.7979,
+            "train_n90": 20.73
           },
           "Passes Progressivos": {
             "predicted": 6.5598,

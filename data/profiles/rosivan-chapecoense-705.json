@@ -9,8 +9,8 @@
   "birth_year": 2000,
   "height": 0,
   "foot": null,
-  "minutes": 17,
-  "minutes_pct": 0.5,
+  "minutes": 40,
+  "minutes_pct": 1.1,
   "goals": 0,
   "assists": 0,
   "rating": 6.3,
@@ -18,19 +18,19 @@
     "geral": 6.3,
     "contencao": 6.4,
     "construtor": 6.4,
-    "boxtobox": 6.4
+    "boxtobox": 6.3
   },
   "ranks": {
-    "geral": 135,
+    "geral": 134,
     "contencao": 71,
-    "construtor": 67,
-    "boxtobox": 62
+    "construtor": 60,
+    "boxtobox": 86
   },
   "profile": "Box-to-box",
   "profile_shares": {
     "contencao": 22.0,
-    "construtor": 10.0,
-    "boxtobox": 68.0
+    "construtor": 11.0,
+    "boxtobox": 67.0
   },
   "tendencies": {
     "construcao": 0.0,
@@ -94,11 +94,11 @@
         "label": "Eficiência Defensiva",
         "kind": "def_efficiency_group",
         "grade": "C+",
-        "percentile": 47.3,
+        "percentile": 50.6,
         "pair_badge": [
           100.0,
-          48.7,
-          47.3
+          0.0,
+          50.6
         ],
         "sub_metrics": [
           {
@@ -108,12 +108,12 @@
           },
           {
             "label": "Ações sem Bola/90",
-            "percentile": 48.7,
+            "percentile": 0.0,
             "display_value": "0,0"
           },
           {
             "label": "Índice de Eficiência",
-            "percentile": 47.3,
+            "percentile": 50.6,
             "display_value": "-0,0"
           }
         ],
@@ -182,7 +182,7 @@
         "percentile": 0.0,
         "display_value": "0%",
         "share_pct": 0.0,
-        "pool_avg_pct": 7.1,
+        "pool_avg_pct": 6.9,
         "scale_max_pct": 30.0,
         "stats": [],
         "bar_key": "pass_tendency",
@@ -196,7 +196,7 @@
         "percentile": 0.0,
         "display_value": "0%",
         "share_pct": 0.0,
-        "pool_avg_pct": 13.0,
+        "pool_avg_pct": 12.8,
         "scale_max_pct": 30.0,
         "stats": [],
         "bar_key": "progressive_share",
@@ -212,7 +212,7 @@
         "percentile": 0.0,
         "display_value": "0,00",
         "share_pct": 0.0,
-        "pool_avg_pct": 2.6,
+        "pool_avg_pct": 2.7,
         "scale_max_pct": 100.0,
         "stats": [],
         "bar_key": "def_contact_style",
@@ -223,7 +223,7 @@
         "label": "Disciplina defensiva",
         "kind": "construction_share",
         "grade": "C+",
-        "percentile": 54.9,
+        "percentile": 50.6,
         "display_value": "0%",
         "share_pct": 0.0,
         "pool_avg_pct": 1.5,
@@ -266,7 +266,28 @@
     ],
     "passes_finais": [
       {
-        "label": "Passes Chave e Área",
+        "label": "Cruzamentos",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 0.0,
+        "sub_metrics": [
+          {
+            "label": "Cruzamentos",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          },
+          {
+            "label": "Eficiência",
+            "percentile": 0.0,
+            "display_value": "0%"
+          }
+        ],
+        "stats": [],
+        "efficiency_pct": 0.0,
+        "efficiency_value": "0%"
+      },
+      {
+        "label": "Passes Chave",
         "kind": "metric_group",
         "grade": "D",
         "percentile": 0.0,
@@ -280,15 +301,20 @@
             "label": "Passes para Área",
             "percentile": 0.0,
             "display_value": "0,0"
+          },
+          {
+            "label": "Passes em Profundidade",
+            "percentile": 0.0,
+            "display_value": "0,0"
           }
         ],
         "stats": []
       },
       {
-        "label": "Pré Assistências e xA",
+        "label": "Assistências",
         "kind": "metric_group",
         "grade": "D",
-        "percentile": 4.2,
+        "percentile": 2.8,
         "sub_metrics": [
           {
             "label": "Pré Assistências",
@@ -297,7 +323,31 @@
           },
           {
             "label": "xA",
-            "percentile": 4.2,
+            "percentile": 2.8,
+            "display_value": "0,04"
+          },
+          {
+            "label": "Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Pré Assistências e xA",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 2.8,
+        "sub_metrics": [
+          {
+            "label": "Pré Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
+          },
+          {
+            "label": "xA",
+            "percentile": 2.8,
             "display_value": "0,04"
           }
         ],
@@ -333,27 +383,6 @@
     ],
     "ofensividade": [
       {
-        "label": "Finalizações",
-        "kind": "metric_group",
-        "grade": "D",
-        "percentile": 0.0,
-        "sub_metrics": [
-          {
-            "label": "Finalizações",
-            "percentile": 0.0,
-            "display_value": "0,0"
-          },
-          {
-            "label": "xG",
-            "percentile": 0.0,
-            "display_value": "0,00"
-          }
-        ],
-        "stats": [],
-        "efficiency_pct": 0.0,
-        "efficiency_value": "0,00"
-      },
-      {
         "label": "Ofensividade",
         "kind": "metric_group",
         "grade": "D",
@@ -368,6 +397,30 @@
             "label": "Toques na Área",
             "percentile": 0.0,
             "display_value": "0,0"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Finalizações",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 0.0,
+        "sub_metrics": [
+          {
+            "label": "Finalizações",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          },
+          {
+            "label": "xG",
+            "percentile": 1.3,
+            "display_value": "0,05"
+          },
+          {
+            "label": "Gols",
+            "percentile": 0.0,
+            "display_value": "0"
           }
         ],
         "stats": []
@@ -394,14 +447,14 @@
     "hybrid_badge": null,
     "hybrid_badge_short": null,
     "shares": {
-      "contencao": 21.5,
-      "construtor": 10.5,
-      "boxtobox": 68.0
+      "contencao": 21.7,
+      "construtor": 11.2,
+      "boxtobox": 67.1
     },
     "ratings": {
       "contencao": 6.4,
       "construtor": 6.4,
-      "boxtobox": 6.4
+      "boxtobox": 6.3
     }
   },
   "transfermarkt": {

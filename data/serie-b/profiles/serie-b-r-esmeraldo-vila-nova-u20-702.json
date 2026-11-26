@@ -18,13 +18,13 @@
     "geral": 6.5,
     "construcao": 4.7,
     "defesa": 4.5,
-    "perfil": 6.5
+    "perfil": 6.4
   },
   "ranks": {
-    "geral": 85,
+    "geral": 86,
     "construcao": 118,
-    "defesa": 120,
-    "perfil": 77
+    "defesa": 119,
+    "perfil": 81
   },
   "profile": "Defensor de Área",
   "profile_shares": {
@@ -33,7 +33,7 @@
   },
   "tendencies": {
     "construcao": 1.0,
-    "ofensividade": 1.0,
+    "ofensividade": 0.0,
     "def1v1": 0.0,
     "contencao": 0.0,
     "duelo_aereo": 0.0
@@ -73,7 +73,7 @@
           },
           {
             "label": "Recuperações",
-            "percentile": 0,
+            "percentile": 0.0,
             "display_value": "0,0"
           }
         ],
@@ -83,11 +83,11 @@
         "label": "Eficiência Defensiva",
         "kind": "def_efficiency_group",
         "grade": "B-",
-        "percentile": 56.2,
+        "percentile": 55.3,
         "pair_badge": [
           100.0,
-          95.0,
-          56.2
+          100.0,
+          55.3
         ],
         "sub_metrics": [
           {
@@ -97,13 +97,13 @@
           },
           {
             "label": "Ações sem Bola/90",
-            "percentile": 95.0,
+            "percentile": 100.0,
             "display_value": "18,0"
           },
           {
             "label": "Índice de Eficiência",
-            "percentile": 56.2,
-            "display_value": "+0,2"
+            "percentile": 55.3,
+            "display_value": "+0,3"
           }
         ],
         "stats": []
@@ -142,6 +142,25 @@
         "efficiency_pct": 0.0,
         "efficiency_value": "0%",
         "stats": []
+      },
+      {
+        "label": "Distribuição",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 0.0,
+        "sub_metrics": [
+          {
+            "label": "Passes",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          },
+          {
+            "label": "Passes Recebidos",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          }
+        ],
+        "stats": []
       }
     ],
     "perfil_construcao": [
@@ -152,7 +171,7 @@
         "percentile": 0.0,
         "display_value": "0%",
         "share_pct": 0.0,
-        "pool_avg_pct": 11.7,
+        "pool_avg_pct": 11.8,
         "scale_max_pct": 24.0,
         "stats": [],
         "bar_key": "pass_tendency",
@@ -193,7 +212,7 @@
         "label": "Disciplina defensiva",
         "kind": "construction_share",
         "grade": "B-",
-        "percentile": 60.5,
+        "percentile": 55.3,
         "display_value": "0%",
         "share_pct": 0.0,
         "pool_avg_pct": 1.1,
@@ -241,7 +260,7 @@
           },
           {
             "label": "Eficiência de finalização",
-            "percentile": 77.5,
+            "percentile": 78.8,
             "display_value": "+0,0"
           },
           {
@@ -275,10 +294,10 @@
     "duelos_def": 0.0,
     "confrontos_of": 0.0,
     "intervencoes": 0.0,
-    "construcao": 1.1627906976744187,
+    "construcao": 1.1764705882352942,
     "duelo_ar": 0.0,
     "contencao": 0.0,
-    "ofensividade": 1.1627906976744187,
+    "ofensividade": 0.0,
     "passes_prog": 0.0
   },
   "hybrid_lean": "+ Defensivo",
@@ -289,14 +308,14 @@
     "construtor_badge": null,
     "construtor_badge_short": null,
     "shares": {
-      "defensor_area": 95.8,
-      "construtor": 2.8,
+      "defensor_area": 97.4,
+      "construtor": 1.3,
       "combativo": 1.4
     },
     "ratings": {
-      "defensor_area": 6.5,
+      "defensor_area": 6.4,
       "construtor": 6.4,
-      "combativo": 6.4
+      "combativo": 6.3
     }
   },
   "transfermarkt": null,
@@ -422,7 +441,7 @@
     "percentiles": {},
     "ranks": {}
   },
-  "pass_distance_m": 28.29,
   "athlete_id": "ath-003403",
-  "person_key": "name:r esmeraldo|2008|0"
+  "person_key": "name:r esmeraldo|2008|0",
+  "pass_distance_m": 28.29
 }

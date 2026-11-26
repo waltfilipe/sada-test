@@ -21,16 +21,16 @@
     "ruptura": 6.4
   },
   "ranks": {
-    "geral": 152,
-    "driblador": 88,
-    "meia_ponta": 64,
+    "geral": 155,
+    "driblador": 81,
+    "meia_ponta": 67,
     "ruptura": 91
   },
   "profile": "Ruptura",
   "profile_shares": {
-    "driblador": 21.0,
-    "meia_ponta": 17.0,
-    "ruptura": 62.0
+    "driblador": 20.0,
+    "meia_ponta": 16.0,
+    "ruptura": 64.0
   },
   "tendencies": {
     "construcao": 0.0,
@@ -55,9 +55,17 @@
         "label": "Ações Defensivas",
         "kind": "metric",
         "grade": "D",
-        "percentile": 7.2,
+        "percentile": 7.3,
         "stats": [],
         "display_value": "0,5"
+      },
+      {
+        "label": "Recuperações",
+        "kind": "metric",
+        "grade": "C",
+        "percentile": 36.6,
+        "stats": [],
+        "display_value": "3,4"
       }
     ],
     "construcao": [
@@ -221,7 +229,7 @@
           },
           {
             "label": "Eficiência de finalização",
-            "percentile": 60.5,
+            "percentile": 56.1,
             "display_value": "-0,1"
           }
         ],
@@ -351,9 +359,9 @@
     "hybrid_badge": null,
     "hybrid_badge_short": null,
     "shares": {
-      "driblador": 21.3,
-      "meia_ponta": 17.2,
-      "ruptura": 61.5
+      "driblador": 19.8,
+      "meia_ponta": 16.5,
+      "ruptura": 63.8
     },
     "ratings": {
       "driblador": 6.5,
@@ -371,7 +379,7 @@
     "source": "sofascore_run",
     "competition": "Brasileirão Série B",
     "position_pool": "Meia Ofensivo",
-    "position_pool_size": 35,
+    "position_pool_size": 39,
     "matches": 28,
     "minutes": 1699,
     "kilometers_p90": 7.82,
@@ -381,23 +389,22 @@
     "high_speed_km_p90": 0.39,
     "sprinting_km_p90": 0.15,
     "percentiles": {
-      "kilometers_p90": 46.7,
-      "top_speed": 48.1,
-      "sprints_p90": 53.3,
-      "running_km_p90": 40.0,
-      "high_speed_km_p90": 50.0,
-      "sprinting_km_p90": 73.3
+      "kilometers_p90": 47.1,
+      "top_speed": 50.0,
+      "sprints_p90": 52.9,
+      "running_km_p90": 41.2,
+      "high_speed_km_p90": 52.9,
+      "sprinting_km_p90": 70.6
     },
     "ranks": {
-      "kilometers_p90": 17,
-      "top_speed": 17,
-      "sprints_p90": 15,
-      "running_km_p90": 19,
-      "high_speed_km_p90": 16,
-      "sprinting_km_p90": 9
+      "kilometers_p90": 19,
+      "top_speed": 19,
+      "sprints_p90": 17,
+      "running_km_p90": 21,
+      "high_speed_km_p90": 17,
+      "sprinting_km_p90": 11
     }
   },
-  "pass_distance_m": 19.61,
   "cross_season": {
     "seasons": [
       {
@@ -424,6 +431,11 @@
         "predicted": 1.4867,
         "resid_sd": 0.6525,
         "train_n90": 19.58
+      },
+      "Recuperações": {
+        "predicted": 4.1919,
+        "resid_sd": 0.8921,
+        "train_n90": 19.59
       },
       "Passes Progressivos": {
         "predicted": 3.7308,
@@ -604,5 +616,6 @@
   },
   "athlete_id": "ath-004477",
   "person_key": "name:vitinho|1999|8",
-  "identity_label": "Vitinho (extremo, n.2002)"
+  "identity_label": "Vitinho (extremo, n.2002)",
+  "pass_distance_m": 19.61
 }

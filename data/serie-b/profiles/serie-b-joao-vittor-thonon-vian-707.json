@@ -21,15 +21,15 @@
     "ofensivo": 6.4
   },
   "ranks": {
-    "geral": 111,
-    "defensivo": 56,
-    "construtor": 57,
-    "ofensivo": 60
+    "geral": 117,
+    "defensivo": 64,
+    "construtor": 63,
+    "ofensivo": 66
   },
   "profile": "Ofensivo",
   "profile_shares": {
-    "defensivo": 13.0,
-    "construtor": 4.0,
+    "defensivo": 12.0,
+    "construtor": 5.0,
     "ofensivo": 83.0
   },
   "tendencies": {
@@ -94,11 +94,11 @@
         "label": "Eficiência Defensiva",
         "kind": "def_efficiency_group",
         "grade": "B-",
-        "percentile": 63.1,
+        "percentile": 58.4,
         "pair_badge": [
           100.0,
-          99.2,
-          63.1
+          100.0,
+          58.4
         ],
         "sub_metrics": [
           {
@@ -108,13 +108,13 @@
           },
           {
             "label": "Ações sem Bola/90",
-            "percentile": 99.2,
+            "percentile": 100.0,
             "display_value": "18,0"
           },
           {
             "label": "Índice de Eficiência",
-            "percentile": 63.1,
-            "display_value": "+0,1"
+            "percentile": 58.4,
+            "display_value": "+0,2"
           }
         ],
         "stats": []
@@ -182,7 +182,7 @@
         "percentile": 0.0,
         "display_value": "0%",
         "share_pct": 0.0,
-        "pool_avg_pct": 10.5,
+        "pool_avg_pct": 10.3,
         "scale_max_pct": 30.0,
         "stats": [],
         "bar_key": "pass_tendency",
@@ -196,8 +196,8 @@
         "percentile": 0.0,
         "display_value": "0%",
         "share_pct": 0.0,
-        "pool_avg_pct": 19.7,
-        "scale_max_pct": 39.5,
+        "pool_avg_pct": 19.6,
+        "scale_max_pct": 39.3,
         "stats": [],
         "bar_key": "progressive_share",
         "axis_left": "Baixo",
@@ -222,8 +222,8 @@
       {
         "label": "Disciplina defensiva",
         "kind": "construction_share",
-        "grade": "C+",
-        "percentile": 46.8,
+        "grade": "B-",
+        "percentile": 58.4,
         "display_value": "0%",
         "share_pct": 0.0,
         "pool_avg_pct": 1.3,
@@ -246,6 +246,14 @@
         "efficiency_value": "0%"
       },
       {
+        "label": "Conduções Progressivas",
+        "kind": "metric",
+        "grade": "D",
+        "percentile": 0.0,
+        "stats": [],
+        "display_value": "0,0"
+      },
+      {
         "label": "1v1 - Ofensivo",
         "kind": "metric",
         "grade": "D",
@@ -254,25 +262,6 @@
         "display_value": "0,0",
         "efficiency_pct": 0.0,
         "efficiency_value": "0%"
-      },
-      {
-        "label": "Progressão",
-        "kind": "metric_group",
-        "grade": "D",
-        "percentile": 0.0,
-        "sub_metrics": [
-          {
-            "label": "Conduções Progressivas",
-            "percentile": 0.0,
-            "display_value": "0,0"
-          },
-          {
-            "label": "Acelerações",
-            "percentile": 0.0,
-            "display_value": "0,0"
-          }
-        ],
-        "stats": []
       },
       {
         "label": "Gols e xG",
@@ -292,7 +281,7 @@
           },
           {
             "label": "Eficiência de finalização",
-            "percentile": 69.0,
+            "percentile": 67.1,
             "display_value": "+0,0"
           }
         ],
@@ -322,7 +311,7 @@
         "efficiency_value": "0%"
       },
       {
-        "label": "Passes Chave e Área",
+        "label": "Passes Chave",
         "kind": "metric_group",
         "grade": "D",
         "percentile": 0.0,
@@ -336,15 +325,20 @@
             "label": "Passes para Área",
             "percentile": 0.0,
             "display_value": "0,0"
+          },
+          {
+            "label": "Passes em Profundidade",
+            "percentile": 0.0,
+            "display_value": "0,0"
           }
         ],
         "stats": []
       },
       {
-        "label": "Pré Assistências e xA",
+        "label": "Assistências",
         "kind": "metric_group",
         "grade": "D",
-        "percentile": 11.8,
+        "percentile": 12.9,
         "sub_metrics": [
           {
             "label": "Pré Assistências",
@@ -353,7 +347,31 @@
           },
           {
             "label": "xA",
-            "percentile": 11.8,
+            "percentile": 12.9,
+            "display_value": "0,39"
+          },
+          {
+            "label": "Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Pré Assistências e xA",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 12.9,
+        "sub_metrics": [
+          {
+            "label": "Pré Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
+          },
+          {
+            "label": "xA",
+            "percentile": 12.9,
             "display_value": "0,39"
           }
         ],
@@ -406,6 +424,30 @@
           }
         ],
         "stats": []
+      },
+      {
+        "label": "Finalizações",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 0.0,
+        "sub_metrics": [
+          {
+            "label": "Finalizações",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          },
+          {
+            "label": "xG",
+            "percentile": 0.0,
+            "display_value": "0,00"
+          },
+          {
+            "label": "Gols",
+            "percentile": 0.0,
+            "display_value": "0"
+          }
+        ],
+        "stats": []
       }
     ]
   },
@@ -429,12 +471,12 @@
     "hybrid_badge": null,
     "hybrid_badge_short": null,
     "shares": {
-      "defensivo": 12.6,
-      "construtor": 4.4,
-      "ofensivo": 83.0
+      "defensivo": 12.1,
+      "construtor": 4.7,
+      "ofensivo": 83.2
     },
     "ratings": {
-      "defensivo": 6.4,
+      "defensivo": 6.5,
       "construtor": 6.4,
       "ofensivo": 6.4
     }
@@ -566,7 +608,7 @@
     "source": "sofascore_run",
     "competition": "Brasileirão Série B",
     "position_pool": "Lateral Direito",
-    "position_pool_size": 55,
+    "position_pool_size": 57,
     "matches": 1,
     "minutes": 20,
     "kilometers_p90": 0.0,
@@ -578,7 +620,7 @@
     "percentiles": {},
     "ranks": {}
   },
-  "pass_distance_m": 38.99,
   "athlete_id": "ath-002052",
-  "person_key": "name:joao vittor|2006|0"
+  "person_key": "name:joao vittor|2006|0",
+  "pass_distance_m": 38.99
 }

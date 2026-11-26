@@ -21,16 +21,16 @@
     "boxtobox": 6.3
   },
   "ranks": {
-    "geral": 134,
-    "contencao": 80,
-    "construtor": 62,
-    "boxtobox": 90
+    "geral": 139,
+    "contencao": 71,
+    "construtor": 63,
+    "boxtobox": 89
   },
   "profile": "Box-to-box",
   "profile_shares": {
-    "contencao": 18.0,
-    "construtor": 9.0,
-    "boxtobox": 74.0
+    "contencao": 17.0,
+    "construtor": 10.0,
+    "boxtobox": 72.0
   },
   "tendencies": {
     "construcao": 0.0,
@@ -65,7 +65,7 @@
         "label": "Ações Defensivas e Recuperações",
         "kind": "metric_group",
         "grade": "D",
-        "percentile": 10.9,
+        "percentile": 11.0,
         "sub_metrics": [
           {
             "label": "Rebatidas",
@@ -84,7 +84,7 @@
           },
           {
             "label": "Recuperações",
-            "percentile": 43.7,
+            "percentile": 43.9,
             "display_value": "4,1"
           }
         ],
@@ -93,12 +93,12 @@
       {
         "label": "Eficiência Defensiva",
         "kind": "def_efficiency_group",
-        "grade": "C+",
-        "percentile": 46.7,
+        "grade": "B-",
+        "percentile": 57.1,
         "pair_badge": [
           100.0,
-          4.7,
-          46.7
+          1.2,
+          57.1
         ],
         "sub_metrics": [
           {
@@ -108,13 +108,13 @@
           },
           {
             "label": "Ações sem Bola/90",
-            "percentile": 4.7,
+            "percentile": 1.2,
             "display_value": "4,1"
           },
           {
             "label": "Índice de Eficiência",
-            "percentile": 46.7,
-            "display_value": "-0,1"
+            "percentile": 57.1,
+            "display_value": "+0,0"
           }
         ],
         "stats": []
@@ -196,7 +196,7 @@
         "percentile": 0.0,
         "display_value": "0%",
         "share_pct": 0.0,
-        "pool_avg_pct": 14.3,
+        "pool_avg_pct": 14.4,
         "scale_max_pct": 30.0,
         "stats": [],
         "bar_key": "progressive_share",
@@ -222,11 +222,11 @@
       {
         "label": "Disciplina defensiva",
         "kind": "construction_share",
-        "grade": "C+",
-        "percentile": 51.9,
+        "grade": "B-",
+        "percentile": 57.1,
         "display_value": "0%",
         "share_pct": 0.0,
-        "pool_avg_pct": 1.6,
+        "pool_avg_pct": 1.5,
         "scale_max_pct": 100.0,
         "stats": [],
         "bar_key": "def_foul_style",
@@ -266,7 +266,28 @@
     ],
     "passes_finais": [
       {
-        "label": "Passes Chave e Área",
+        "label": "Cruzamentos",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 0.0,
+        "sub_metrics": [
+          {
+            "label": "Cruzamentos",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          },
+          {
+            "label": "Eficiência",
+            "percentile": 0.0,
+            "display_value": "0%"
+          }
+        ],
+        "stats": [],
+        "efficiency_pct": 0.0,
+        "efficiency_value": "0%"
+      },
+      {
+        "label": "Passes Chave",
         "kind": "metric_group",
         "grade": "D",
         "percentile": 0.0,
@@ -280,6 +301,35 @@
             "label": "Passes para Área",
             "percentile": 0.0,
             "display_value": "0,0"
+          },
+          {
+            "label": "Passes em Profundidade",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Assistências",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 0.0,
+        "sub_metrics": [
+          {
+            "label": "Pré Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
+          },
+          {
+            "label": "xA",
+            "percentile": 0.0,
+            "display_value": "0,00"
+          },
+          {
+            "label": "Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
           }
         ],
         "stats": []
@@ -333,27 +383,6 @@
     ],
     "ofensividade": [
       {
-        "label": "Finalizações",
-        "kind": "metric_group",
-        "grade": "D",
-        "percentile": 0.0,
-        "sub_metrics": [
-          {
-            "label": "Finalizações",
-            "percentile": 0.0,
-            "display_value": "0,0"
-          },
-          {
-            "label": "xG",
-            "percentile": 0.0,
-            "display_value": "0,00"
-          }
-        ],
-        "stats": [],
-        "efficiency_pct": 0.0,
-        "efficiency_value": "0,00"
-      },
-      {
         "label": "Ofensividade",
         "kind": "metric_group",
         "grade": "D",
@@ -368,6 +397,30 @@
             "label": "Toques na Área",
             "percentile": 0.0,
             "display_value": "0,0"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Finalizações",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 0.0,
+        "sub_metrics": [
+          {
+            "label": "Finalizações",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          },
+          {
+            "label": "xG",
+            "percentile": 0.0,
+            "display_value": "0,06"
+          },
+          {
+            "label": "Gols",
+            "percentile": 0.0,
+            "display_value": "0"
           }
         ],
         "stats": []
@@ -394,12 +447,12 @@
     "hybrid_badge": null,
     "hybrid_badge_short": null,
     "shares": {
-      "contencao": 17.5,
-      "construtor": 8.8,
-      "boxtobox": 73.6
+      "contencao": 17.2,
+      "construtor": 10.5,
+      "boxtobox": 72.3
     },
     "ratings": {
-      "contencao": 6.5,
+      "contencao": 6.4,
       "construtor": 6.4,
       "boxtobox": 6.3
     }
@@ -531,7 +584,7 @@
     "source": "sofascore_run",
     "competition": "Brasileirão Série B",
     "position_pool": "Meio-campista",
-    "position_pool_size": 108,
+    "position_pool_size": 109,
     "matches": 1,
     "minutes": 22,
     "kilometers_p90": 12.8,
@@ -543,7 +596,7 @@
     "percentiles": {},
     "ranks": {}
   },
-  "pass_distance_m": 17.72,
   "athlete_id": "ath-004080",
-  "person_key": "name:victor feitosa|1996|0"
+  "person_key": "name:victor feitosa|1996|0",
+  "pass_distance_m": 18.13
 }

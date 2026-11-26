@@ -9,34 +9,34 @@
   "birth_year": 2000,
   "height": 185,
   "foot": "Destro",
-  "minutes": 922,
-  "minutes_pct": 27.1,
+  "minutes": 976,
+  "minutes_pct": 26.4,
   "goals": 0,
   "assists": 0,
   "rating": 6.1,
   "ratings": {
     "geral": 6.1,
-    "construcao": 7.5,
-    "defesa": 5.4,
-    "perfil": 6.1
+    "construcao": 7.7,
+    "defesa": 5.6,
+    "perfil": 6.2
   },
   "ranks": {
-    "geral": 114,
-    "construcao": 28,
-    "defesa": 104,
-    "perfil": 112
+    "geral": 118,
+    "construcao": 14,
+    "defesa": 101,
+    "perfil": 103
   },
   "profile": "Combativo",
   "profile_shares": {
-    "construcao": 65.0,
-    "defesa": 35.0
+    "construcao": 69.0,
+    "defesa": 31.0
   },
   "tendencies": {
-    "construcao": 92.0,
-    "ofensividade": 15.0,
-    "def1v1": 57.0,
+    "construcao": 95.0,
+    "ofensividade": 29.0,
+    "def1v1": 49.0,
     "contencao": 0.0,
-    "duelo_aereo": 15.0
+    "duelo_aereo": 14.0
   },
   "aspects": {
     "defensivos": [
@@ -44,10 +44,10 @@
         "label": "Duelos Defensivos",
         "kind": "metric",
         "grade": "B+",
-        "percentile": 81.8,
+        "percentile": 76.1,
         "stats": [],
-        "display_value": "5,1",
-        "efficiency_pct": 8.6,
+        "display_value": "5,0",
+        "efficiency_pct": 8.5,
         "efficiency_value": "50%"
       },
       {
@@ -86,7 +86,7 @@
         "percentile": 0.0,
         "pair_badge": [
           100.0,
-          2.6,
+          0.0,
           0.0
         ],
         "sub_metrics": [
@@ -97,16 +97,24 @@
           },
           {
             "label": "Ações sem Bola/90",
-            "percentile": 2.6,
-            "display_value": "3,4"
+            "percentile": 0.0,
+            "display_value": "2,5"
           },
           {
             "label": "Índice de Eficiência",
             "percentile": 0.0,
-            "display_value": "-3,1"
+            "display_value": "-3,6"
           }
         ],
         "stats": []
+      },
+      {
+        "label": "Disciplina",
+        "kind": "metric",
+        "grade": "B+",
+        "percentile": 80.7,
+        "stats": [],
+        "display_value": "1,3"
       }
     ],
     "construcao": [
@@ -114,33 +122,52 @@
         "label": "Passes Progressivos",
         "kind": "pass_certos",
         "grade": "B+",
-        "certos_per90": 8.2,
-        "display_value": "8,2",
-        "percentile": 78.6,
-        "efficiency_pct": 93.2,
-        "efficiency_value": "80%",
+        "certos_per90": 8.48,
+        "display_value": "8,5",
+        "percentile": 81.3,
+        "efficiency_pct": 96.1,
+        "efficiency_value": "82%",
         "stats": []
       },
       {
         "label": "Passes para Terço Final",
         "kind": "pass_certos",
         "grade": "A",
-        "certos_per90": 9.66,
-        "display_value": "9,7",
-        "percentile": 98.6,
-        "efficiency_pct": 86.7,
-        "efficiency_value": "81%",
+        "certos_per90": 10.05,
+        "display_value": "10,1",
+        "percentile": 100.0,
+        "efficiency_pct": 89.3,
+        "efficiency_value": "83%",
         "stats": []
       },
       {
         "label": "Passes Longos",
         "kind": "pass_certos",
         "grade": "B",
-        "certos_per90": 5.37,
+        "certos_per90": 5.44,
         "display_value": "5,4",
-        "percentile": 68.1,
+        "percentile": 67.6,
         "efficiency_pct": 93.1,
-        "efficiency_value": "64%",
+        "efficiency_value": "66%",
+        "stats": []
+      },
+      {
+        "label": "Distribuição",
+        "kind": "metric_group",
+        "grade": "B+",
+        "percentile": 78.2,
+        "sub_metrics": [
+          {
+            "label": "Passes",
+            "percentile": 78.2,
+            "display_value": "49,3"
+          },
+          {
+            "label": "Passes Recebidos",
+            "percentile": 75.6,
+            "display_value": "35,0"
+          }
+        ],
         "stats": []
       }
     ],
@@ -149,10 +176,10 @@
         "label": "Tendência de Passe",
         "kind": "construction_share",
         "grade": "B-",
-        "percentile": 58.7,
+        "percentile": 61.5,
         "display_value": "11%",
         "share_pct": 11.0,
-        "pool_avg_pct": 10.9,
+        "pool_avg_pct": 10.7,
         "scale_max_pct": 24.0,
         "stats": [],
         "bar_key": "pass_tendency",
@@ -162,12 +189,12 @@
       {
         "label": "Passes Progressivos",
         "kind": "construction_share",
-        "grade": "B-",
-        "percentile": 60.0,
+        "grade": "B",
+        "percentile": 67.9,
         "display_value": "17%",
-        "share_pct": 16.8,
-        "pool_avg_pct": 15.9,
-        "scale_max_pct": 31.7,
+        "share_pct": 17.2,
+        "pool_avg_pct": 15.6,
+        "scale_max_pct": 31.1,
         "stats": [],
         "bar_key": "progressive_share",
         "axis_left": "Baixo",
@@ -180,7 +207,7 @@
         "kind": "construction_share",
         "grade": "A",
         "percentile": 100.0,
-        "display_value": "2,00",
+        "display_value": "2,16",
         "share_pct": 100.0,
         "pool_avg_pct": 0.7,
         "scale_max_pct": 100.0,
@@ -193,9 +220,9 @@
         "label": "Disciplina defensiva",
         "kind": "construction_share",
         "grade": "D",
-        "percentile": 1.3,
+        "percentile": 0.0,
         "display_value": "81%",
-        "share_pct": 81.5,
+        "share_pct": 80.7,
         "pool_avg_pct": 0.9,
         "scale_max_pct": 100.0,
         "stats": [],
@@ -208,26 +235,26 @@
       {
         "label": "Disputas com Bola",
         "kind": "metric",
-        "grade": "C+",
-        "percentile": 52.4,
+        "grade": "B-",
+        "percentile": 62.3,
         "stats": [],
         "display_value": "0,6",
-        "efficiency_pct": 66.7,
-        "efficiency_value": "60%"
+        "efficiency_pct": 75.5,
+        "efficiency_value": "64%"
       },
       {
         "label": "Conduções Progressivas",
         "kind": "metric",
-        "grade": "D",
-        "percentile": 24.6,
+        "grade": "C-",
+        "percentile": 33.9,
         "stats": [],
-        "display_value": "0,2"
+        "display_value": "0,3"
       },
       {
         "label": "Gols e xG",
         "kind": "metric_group",
         "grade": "D",
-        "percentile": 3.0,
+        "percentile": 1.5,
         "sub_metrics": [
           {
             "label": "Gols",
@@ -236,12 +263,12 @@
           },
           {
             "label": "xG",
-            "percentile": 3.0,
+            "percentile": 1.5,
             "display_value": "0,13"
           },
           {
             "label": "Eficiência de finalização",
-            "percentile": 58.8,
+            "percentile": 57.1,
             "display_value": "-0,1"
           },
           {
@@ -258,11 +285,11 @@
         "label": "Aéreo",
         "kind": "metric",
         "grade": "D",
-        "percentile": 20.3,
+        "percentile": 15.2,
         "stats": [],
-        "display_value": "2,5",
-        "efficiency_pct": 21.1,
-        "efficiency_value": "54%"
+        "display_value": "2,3",
+        "efficiency_pct": 26.5,
+        "efficiency_value": "56%"
       }
     ]
   },
@@ -272,14 +299,14 @@
     "Híbrido"
   ],
   "scatter": {
-    "duelos_def": 5.08,
-    "confrontos_of": 0.59,
+    "duelos_def": 4.98,
+    "confrontos_of": 0.64,
     "intervencoes": 0.0,
-    "construcao": 92.0,
-    "duelo_ar": 15.068493150684931,
+    "construcao": 94.87179487179486,
+    "duelo_ar": 14.473684210526317,
     "contencao": 0.0,
-    "ofensividade": 14.864864864864865,
-    "passes_prog": 8.2
+    "ofensividade": 29.48717948717949,
+    "passes_prog": 8.48
   },
   "hybrid_lean": null,
   "cluster": {
@@ -289,28 +316,47 @@
     "construtor_badge": null,
     "construtor_badge_short": null,
     "shares": {
-      "defensor_area": 1.4,
-      "construtor": 19.4,
-      "combativo": 79.2
+      "defensor_area": 1.2,
+      "construtor": 21.8,
+      "combativo": 77.0
     },
     "ratings": {
-      "defensor_area": 5.5,
-      "construtor": 7.4,
-      "combativo": 6.1
+      "defensor_area": 5.6,
+      "construtor": 7.5,
+      "combativo": 6.2
     }
   },
   "transfermarkt": {
     "id": "732899",
     "photo": "https://img.a.transfermarkt.technology/portrait/header/732899-1721245448.jpg?lm=4711",
-    "market_value": "€ 3.50 mi.",
+    "market_value": "€ 3.50 mi",
     "market_value_eur": 3500000,
     "contract_until": "2029-12-31",
-    "contract_remaining": "3 anos e 2 meses",
+    "contract_remaining": "3 anos e 1 mes",
     "on_loan_from": null,
     "club": "RB Bragantino",
     "profile_url": "https://www.transfermarkt.com.br/guzman-rodriguez/profil/spieler/732899",
     "foot": "Destro",
-    "height": 185
+    "height": 185,
+    "matched_name": "Guzmán Rodríguez",
+    "match_via": "Red Bull Bragantino 2025"
   },
-  "athlete_id": "ath-001595"
+  "athlete_id": "ath-001595",
+  "xprog": {
+    "actual": 8.48,
+    "expected": 7.49,
+    "delta": 0.99,
+    "delta_pct": 80.2,
+    "passes90": 49.3,
+    "pass_pct": 90.1,
+    "team_p90": 30.9,
+    "sd": 1.15,
+    "r2": 0.642,
+    "n": 86,
+    "low_sample": false,
+    "acc_actual": 81.5,
+    "acc_expected": 75.1,
+    "acc_delta": 6.4,
+    "acc_r2": 0.453
+  }
 }

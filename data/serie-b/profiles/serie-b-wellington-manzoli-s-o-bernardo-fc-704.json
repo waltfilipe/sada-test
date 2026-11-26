@@ -18,13 +18,13 @@
     "geral": 6.5,
     "construcao": 4.7,
     "defesa": 4.5,
-    "perfil": 6.5
+    "perfil": 6.4
   },
   "ranks": {
-    "geral": 85,
+    "geral": 86,
     "construcao": 118,
-    "defesa": 120,
-    "perfil": 77
+    "defesa": 119,
+    "perfil": 81
   },
   "profile": "Defensor de Área",
   "profile_shares": {
@@ -33,7 +33,7 @@
   },
   "tendencies": {
     "construcao": 1.0,
-    "ofensividade": 1.0,
+    "ofensividade": 0.0,
     "def1v1": 0.0,
     "contencao": 0.0,
     "duelo_aereo": 0.0
@@ -73,7 +73,7 @@
           },
           {
             "label": "Recuperações",
-            "percentile": 0,
+            "percentile": 0.0,
             "display_value": "0,0"
           }
         ],
@@ -82,12 +82,12 @@
       {
         "label": "Eficiência Defensiva",
         "kind": "def_efficiency_group",
-        "grade": "B+",
-        "percentile": 76.9,
+        "grade": "B-",
+        "percentile": 63.5,
         "pair_badge": [
           100.0,
-          96.7,
-          76.9
+          100.0,
+          63.5
         ],
         "sub_metrics": [
           {
@@ -97,13 +97,13 @@
           },
           {
             "label": "Ações sem Bola/90",
-            "percentile": 96.7,
+            "percentile": 100.0,
             "display_value": "21,2"
           },
           {
             "label": "Índice de Eficiência",
-            "percentile": 76.9,
-            "display_value": "+0,8"
+            "percentile": 63.5,
+            "display_value": "+0,4"
           }
         ],
         "stats": []
@@ -142,6 +142,25 @@
         "efficiency_pct": 0.0,
         "efficiency_value": "0%",
         "stats": []
+      },
+      {
+        "label": "Distribuição",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 0.0,
+        "sub_metrics": [
+          {
+            "label": "Passes",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          },
+          {
+            "label": "Passes Recebidos",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          }
+        ],
+        "stats": []
       }
     ],
     "perfil_construcao": [
@@ -152,7 +171,7 @@
         "percentile": 0.0,
         "display_value": "0%",
         "share_pct": 0.0,
-        "pool_avg_pct": 11.7,
+        "pool_avg_pct": 11.8,
         "scale_max_pct": 24.0,
         "stats": [],
         "bar_key": "pass_tendency",
@@ -193,7 +212,7 @@
         "label": "Disciplina defensiva",
         "kind": "construction_share",
         "grade": "B-",
-        "percentile": 62.8,
+        "percentile": 63.5,
         "display_value": "0%",
         "share_pct": 0.0,
         "pool_avg_pct": 1.1,
@@ -241,7 +260,7 @@
           },
           {
             "label": "Eficiência de finalização",
-            "percentile": 77.5,
+            "percentile": 78.8,
             "display_value": "+0,0"
           },
           {
@@ -275,10 +294,10 @@
     "duelos_def": 0.0,
     "confrontos_of": 0.0,
     "intervencoes": 0.0,
-    "construcao": 1.1627906976744187,
+    "construcao": 1.1764705882352942,
     "duelo_ar": 0.0,
     "contencao": 0.0,
-    "ofensividade": 1.1627906976744187,
+    "ofensividade": 0.0,
     "passes_prog": 0.0
   },
   "hybrid_lean": "+ Defensivo",
@@ -289,14 +308,14 @@
     "construtor_badge": null,
     "construtor_badge_short": null,
     "shares": {
-      "defensor_area": 99.9,
+      "defensor_area": 100.0,
       "construtor": 0.0,
       "combativo": 0.0
     },
     "ratings": {
       "defensor_area": 6.5,
       "construtor": 6.4,
-      "combativo": 6.4
+      "combativo": 6.3
     }
   },
   "transfermarkt": {
@@ -368,7 +387,6 @@
     "percentiles": {},
     "ranks": {}
   },
-  "pass_distance_m": 14.85,
   "cross_season": {
     "seasons": [
       {
@@ -502,5 +520,6 @@
     }
   },
   "athlete_id": "ath-004227",
-  "person_key": "name:wellington manzoli|2001|0"
+  "person_key": "name:wellington manzoli|2001|0",
+  "pass_distance_m": 14.85
 }

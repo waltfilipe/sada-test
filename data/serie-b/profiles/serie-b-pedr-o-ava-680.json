@@ -10,21 +10,21 @@
   "height": 190,
   "foot": "Destro",
   "minutes": 62,
-  "minutes_pct": 1.7,
+  "minutes_pct": 1.6,
   "goals": 0,
   "assists": 0,
   "rating": 6.8,
   "ratings": {
     "geral": 6.8,
-    "construcao": 6.1,
+    "construcao": 6.0,
     "defesa": 5.9,
     "perfil": 6.6
   },
   "ranks": {
-    "geral": 41,
-    "construcao": 97,
-    "defesa": 109,
-    "perfil": 66
+    "geral": 42,
+    "construcao": 98,
+    "defesa": 110,
+    "perfil": 69
   },
   "profile": "Defensor de Área",
   "profile_shares": {
@@ -33,7 +33,7 @@
   },
   "tendencies": {
     "construcao": 1.0,
-    "ofensividade": 1.0,
+    "ofensividade": 0.0,
     "def1v1": 0.0,
     "contencao": 0.0,
     "duelo_aereo": 100.0
@@ -44,7 +44,7 @@
         "label": "Duelos Defensivos",
         "kind": "metric",
         "grade": "D",
-        "percentile": 1.2,
+        "percentile": 1.4,
         "stats": [],
         "display_value": "1,4",
         "efficiency_pct": 0.0,
@@ -73,7 +73,7 @@
           },
           {
             "label": "Recuperações",
-            "percentile": 0,
+            "percentile": 0.0,
             "display_value": "0,0"
           }
         ],
@@ -82,12 +82,12 @@
       {
         "label": "Eficiência Defensiva",
         "kind": "def_efficiency_group",
-        "grade": "A",
-        "percentile": 87.6,
+        "grade": "B",
+        "percentile": 71.8,
         "pair_badge": [
           100.0,
-          97.5,
-          87.6
+          100.0,
+          71.8
         ],
         "sub_metrics": [
           {
@@ -97,16 +97,24 @@
           },
           {
             "label": "Ações sem Bola/90",
-            "percentile": 97.5,
+            "percentile": 100.0,
             "display_value": "21,7"
           },
           {
             "label": "Índice de Eficiência",
-            "percentile": 87.6,
-            "display_value": "+1,1"
+            "percentile": 71.8,
+            "display_value": "+0,6"
           }
         ],
         "stats": []
+      },
+      {
+        "label": "Disciplina",
+        "kind": "metric",
+        "grade": "D",
+        "percentile": 0.0,
+        "stats": [],
+        "display_value": "0,0"
       }
     ],
     "construcao": [
@@ -127,7 +135,7 @@
         "grade": "D",
         "certos_per90": 1.45,
         "display_value": "1,4",
-        "percentile": 1.2,
+        "percentile": 1.3,
         "efficiency_pct": 100.0,
         "efficiency_value": "100%",
         "stats": []
@@ -142,6 +150,25 @@
         "efficiency_pct": 0.0,
         "efficiency_value": "0%",
         "stats": []
+      },
+      {
+        "label": "Distribuição",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 0.0,
+        "sub_metrics": [
+          {
+            "label": "Passes",
+            "percentile": 0.0,
+            "display_value": "18,9"
+          },
+          {
+            "label": "Passes Recebidos",
+            "percentile": 0.0,
+            "display_value": "11,6"
+          }
+        ],
+        "stats": []
       }
     ],
     "perfil_construcao": [
@@ -149,10 +176,10 @@
         "label": "Tendência de Passe",
         "kind": "construction_share",
         "grade": "D",
-        "percentile": 18.6,
+        "percentile": 17.6,
         "display_value": "8%",
         "share_pct": 7.7,
-        "pool_avg_pct": 11.7,
+        "pool_avg_pct": 11.8,
         "scale_max_pct": 24.0,
         "stats": [],
         "bar_key": "pass_tendency",
@@ -163,7 +190,7 @@
         "label": "Passes Progressivos",
         "kind": "construction_share",
         "grade": "D",
-        "percentile": 2.3,
+        "percentile": 2.4,
         "display_value": "8%",
         "share_pct": 7.7,
         "pool_avg_pct": 16.1,
@@ -192,8 +219,8 @@
       {
         "label": "Disciplina defensiva",
         "kind": "construction_share",
-        "grade": "B+",
-        "percentile": 79.1,
+        "grade": "B",
+        "percentile": 71.8,
         "display_value": "0%",
         "share_pct": 0.0,
         "pool_avg_pct": 1.1,
@@ -227,7 +254,7 @@
         "label": "Gols e xG",
         "kind": "metric_group",
         "grade": "D",
-        "percentile": 14.9,
+        "percentile": 15.1,
         "sub_metrics": [
           {
             "label": "Gols",
@@ -236,7 +263,7 @@
           },
           {
             "label": "xG",
-            "percentile": 14.9,
+            "percentile": 15.1,
             "display_value": "0,30"
           },
           {
@@ -261,7 +288,7 @@
         "percentile": 100.0,
         "stats": [],
         "display_value": "8,7",
-        "efficiency_pct": 67.9,
+        "efficiency_pct": 68.4,
         "efficiency_value": "67%"
       }
     ]
@@ -275,10 +302,10 @@
     "duelos_def": 1.45,
     "confrontos_of": 0.0,
     "intervencoes": 0.0,
-    "construcao": 1.1627906976744187,
+    "construcao": 1.1764705882352942,
     "duelo_ar": 100.0,
     "contencao": 0.0,
-    "ofensividade": 1.1627906976744187,
+    "ofensividade": 0.0,
     "passes_prog": 1.45
   },
   "hybrid_lean": "+ Defensivo",
@@ -294,7 +321,7 @@
       "combativo": 0.0
     },
     "ratings": {
-      "defensor_area": 6.6,
+      "defensor_area": 6.5,
       "construtor": 6.4,
       "combativo": 6.3
     }
@@ -384,20 +411,6 @@
     "percentiles": {},
     "ranks": {}
   },
-  "discipline": {
-    "fouls_per90": 0.0,
-    "fouls_total": 0,
-    "yellow_per90": 0.0,
-    "yellow_total": 0,
-    "red_per90": 0.0,
-    "red_total": 0,
-    "pool": {
-      "fouls_per90": 1.13,
-      "yellow_per90": 0.2,
-      "red_per90": 0.01
-    }
-  },
-  "pass_distance_m": 17.86,
   "cross_season": {
     "seasons": [
       {
@@ -528,5 +541,19 @@
     }
   },
   "athlete_id": "ath-003309",
-  "person_key": "name:pedrao|2004|0"
+  "person_key": "name:pedrao|2004|0",
+  "pass_distance_m": 17.86,
+  "discipline": {
+    "fouls_per90": 0.0,
+    "fouls_total": 0,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.11,
+      "yellow_per90": 0.2,
+      "red_per90": 0.02
+    }
+  }
 }
