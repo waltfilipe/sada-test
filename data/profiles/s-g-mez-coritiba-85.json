@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 15.0,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.4,
       "construtor": 5.2,
       "boxtobox": 5.9
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.14,
+        "pct": 43.1,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": -2.18,
+        "pct": 0.3,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": -0.84,
+        "pct": 14.7,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -3876,6 +3888,7 @@
     }
   },
   "athlete_id": "ath-003830",
+  "person_key": "name:s gomez|1996|0",
   "xprog": {
     "actual": 2.79,
     "expected": 3.19,
@@ -3892,5 +3905,19 @@
     "acc_expected": 67.6,
     "acc_delta": -2.4,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.01,
+  "discipline": {
+    "fouls_per90": 1.47,
+    "fouls_total": 47,
+    "yellow_per90": 0.16,
+    "yellow_total": 5,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

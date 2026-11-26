@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 74.0,
             "display_value": "0,6"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 31.0,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 5.5,
       "construtor": 5.4,
       "ofensivo": 5.9
+    },
+    "hist": {
+      "defensivo": {
+        "z": -1.51,
+        "pct": 2.4,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": -1.71,
+        "pct": 1.8,
+        "grade": "D"
+      },
+      "ofensivo": {
+        "z": -0.84,
+        "pct": 15.7,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -1626,6 +1638,7 @@
     }
   },
   "athlete_id": "ath-004152",
+  "person_key": "name:vitinho|1999|2",
   "identity_label": "Vitinho (lateral)",
   "xprog": {
     "actual": 6.42,
@@ -1643,5 +1656,19 @@
     "acc_expected": 67.2,
     "acc_delta": -0.7,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 18.81,
+  "discipline": {
+    "fouls_per90": 0.93,
+    "fouls_total": 32,
+    "yellow_per90": 0.09,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

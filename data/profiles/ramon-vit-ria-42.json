@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 66.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 50.0,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.4,
       "construtor": 5.5,
       "ofensivo": 5.9
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.14,
+        "pct": 42.5,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": -1.51,
+        "pct": 3.2,
+        "grade": "D"
+      },
+      "ofensivo": {
+        "z": -0.84,
+        "pct": 15.7,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -4802,6 +4814,7 @@
     }
   },
   "athlete_id": "ath-003519",
+  "person_key": "name:ramon|1997|1",
   "xprog": {
     "actual": 6.42,
     "expected": 7.0,
@@ -4818,5 +4831,19 @@
     "acc_expected": 66.6,
     "acc_delta": 5.4,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.64,
+  "discipline": {
+    "fouls_per90": 1.3,
+    "fouls_total": 29,
+    "yellow_per90": 0.22,
+    "yellow_total": 5,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

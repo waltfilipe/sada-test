@@ -326,8 +326,8 @@
       {
         "label": "Passes Chave",
         "kind": "metric_group",
-        "grade": "A",
-        "percentile": 85.7,
+        "grade": "B+",
+        "percentile": 83.3,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 54.0,
             "display_value": "0,4"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 85.7,
-            "display_value": "0,2"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.6,
       "construtor": 7.7,
       "ofensivo": 7.0
+    },
+    "hist": {
+      "defensivo": {
+        "z": 1.71,
+        "pct": 98.7,
+        "grade": "A+"
+      },
+      "construtor": {
+        "z": 1.93,
+        "pct": 99.4,
+        "grade": "A+"
+      },
+      "ofensivo": {
+        "z": 0.69,
+        "pct": 82.3,
+        "grade": "B+"
+      }
     }
   },
   "transfermarkt": {
@@ -5642,6 +5654,7 @@
     }
   },
   "athlete_id": "ath-002618",
+  "person_key": "name:luciano juba|1999|0",
   "xprog": {
     "actual": 6.92,
     "expected": 7.24,
@@ -5658,5 +5671,19 @@
     "acc_expected": 70.5,
     "acc_delta": -2.4,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.42,
+  "discipline": {
+    "fouls_per90": 0.47,
+    "fouls_total": 16,
+    "yellow_per90": 0.09,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

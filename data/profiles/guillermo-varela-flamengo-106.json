@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 64.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.3,
       "construtor": 6.8,
       "ofensivo": 7.3
+    },
+    "hist": {
+      "defensivo": {
+        "z": 1.16,
+        "pct": 93.2,
+        "grade": "A"
+      },
+      "construtor": {
+        "z": 0.41,
+        "pct": 72.2,
+        "grade": "B"
+      },
+      "ofensivo": {
+        "z": 1.16,
+        "pct": 93.5,
+        "grade": "A"
+      }
     }
   },
   "transfermarkt": {
@@ -4523,6 +4535,7 @@
     }
   },
   "athlete_id": "ath-001523",
+  "person_key": "name:guillermo varela|1993|0",
   "xprog": {
     "actual": 5.83,
     "expected": 6.01,
@@ -4539,5 +4552,19 @@
     "acc_expected": 70.4,
     "acc_delta": 3.2,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 15.73,
+  "discipline": {
+    "fouls_per90": 0.48,
+    "fouls_total": 14,
+    "yellow_per90": 0.14,
+    "yellow_total": 4,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

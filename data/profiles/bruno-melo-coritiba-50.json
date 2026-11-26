@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 10.0,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 2.4,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.5,
       "construtor": 5.3,
       "ofensivo": 4.9
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.0,
+        "pct": 49.5,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": -1.93,
+        "pct": 0.8,
+        "grade": "D"
+      },
+      "ofensivo": {
+        "z": -3.28,
+        "pct": 0.0,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -4575,6 +4587,7 @@
     }
   },
   "athlete_id": "ath-000401",
+  "person_key": "name:bruno melo|1992|0",
   "xprog": {
     "actual": 5.92,
     "expected": 6.18,
@@ -4591,5 +4604,19 @@
     "acc_expected": 68.3,
     "acc_delta": -4.2,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.19,
+  "discipline": {
+    "fouls_per90": 0.46,
+    "fouls_total": 15,
+    "yellow_per90": 0.15,
+    "yellow_total": 5,
+    "red_per90": 0.03,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

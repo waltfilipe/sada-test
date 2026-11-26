@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 45.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 15.2,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.8,
       "construtor": 7.4,
       "boxtobox": 6.9
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.41,
+        "pct": 70.3,
+        "grade": "B"
+      },
+      "construtor": {
+        "z": 1.33,
+        "pct": 96.1,
+        "grade": "A"
+      },
+      "boxtobox": {
+        "z": 0.55,
+        "pct": 77.1,
+        "grade": "B+"
+      }
     }
   },
   "transfermarkt": {
@@ -5809,6 +5821,7 @@
     }
   },
   "athlete_id": "ath-002882",
+  "person_key": "name:martinelli|2001|0",
   "xprog": {
     "actual": 6.75,
     "expected": 7.55,
@@ -5825,5 +5838,19 @@
     "acc_expected": 79.9,
     "acc_delta": -3.8,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.77,
+  "discipline": {
+    "fouls_per90": 1.39,
+    "fouls_total": 32,
+    "yellow_per90": 0.22,
+    "yellow_total": 5,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

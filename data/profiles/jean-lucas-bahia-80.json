@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 80.0,
             "display_value": "0,4"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 10.9,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.2,
       "construtor": 5.5,
       "boxtobox": 5.7
+    },
+    "hist": {
+      "contencao": {
+        "z": -2.18,
+        "pct": 0.2,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": -1.51,
+        "pct": 3.2,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": -1.16,
+        "pct": 7.3,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -4244,6 +4256,7 @@
     }
   },
   "athlete_id": "ath-001907",
+  "person_key": "name:jean lucas|1998|0",
   "xprog": {
     "actual": 3.59,
     "expected": 3.39,
@@ -4260,5 +4273,19 @@
     "acc_expected": 70.0,
     "acc_delta": 8.7,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.2,
+  "discipline": {
+    "fouls_per90": 1.83,
+    "fouls_total": 48,
+    "yellow_per90": 0.27,
+    "yellow_total": 7,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

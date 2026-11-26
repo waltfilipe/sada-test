@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 42.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 9.5,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.5,
       "construtor": 6.4,
       "ofensivo": 6.1
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.0,
+        "pct": 49.5,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": -0.14,
+        "pct": 45.9,
+        "grade": "C+"
+      },
+      "ofensivo": {
+        "z": -0.55,
+        "pct": 26.2,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -4392,6 +4404,7 @@
     }
   },
   "athlete_id": "ath-000019",
+  "person_key": "name:a giay|2004|0",
   "xprog": {
     "actual": 5.82,
     "expected": 7.05,
@@ -4408,5 +4421,19 @@
     "acc_expected": 68.1,
     "acc_delta": -0.5,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.95,
+  "discipline": {
+    "fouls_per90": 1.67,
+    "fouls_total": 40,
+    "yellow_per90": 0.33,
+    "yellow_total": 8,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

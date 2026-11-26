@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 30.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 37.0,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.8,
       "construtor": 7.0,
       "boxtobox": 5.9
+    },
+    "hist": {
+      "defensor_area": {
+        "z": -0.27,
+        "pct": 36.6,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": 0.55,
+        "pct": 76.7,
+        "grade": "B+"
+      },
+      "combativo": {
+        "z": -1.16,
+        "pct": 8.4,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -4294,6 +4306,7 @@
     }
   },
   "athlete_id": "ath-000905",
+  "person_key": "name:e noriega|2001|0",
   "xprog": {
     "actual": 7.99,
     "expected": 6.16,
@@ -4310,5 +4323,19 @@
     "acc_expected": 77.6,
     "acc_delta": -7.8,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 19.42,
+  "discipline": {
+    "fouls_per90": 1.98,
+    "fouls_total": 50,
+    "yellow_per90": 0.36,
+    "yellow_total": 9,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

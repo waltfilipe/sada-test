@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 57.5,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 26.1,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.8,
       "construtor": 6.0,
       "boxtobox": 5.8
+    },
+    "hist": {
+      "contencao": {
+        "z": -1.0,
+        "pct": 9.8,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": -0.69,
+        "pct": 20.8,
+        "grade": "C-"
+      },
+      "boxtobox": {
+        "z": -1.0,
+        "pct": 10.6,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -1885,6 +1897,7 @@
     }
   },
   "athlete_id": "ath-002734",
+  "person_key": "name:m villasanti|1997|0",
   "xprog": {
     "actual": 4.27,
     "expected": 5.25,
@@ -1901,5 +1914,19 @@
     "acc_expected": 73.0,
     "acc_delta": 2.0,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.76,
+  "discipline": {
+    "fouls_per90": 1.13,
+    "fouls_total": 19,
+    "yellow_per90": 0.18,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

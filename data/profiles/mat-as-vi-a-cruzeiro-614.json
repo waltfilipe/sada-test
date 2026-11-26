@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.4,
       "construtor": 6.6,
       "ofensivo": 6.1
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.14,
+        "pct": 42.5,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": 0.14,
+        "pct": 59.5,
+        "grade": "B-"
+      },
+      "ofensivo": {
+        "z": -0.55,
+        "pct": 26.2,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -704,6 +716,7 @@
     }
   },
   "athlete_id": "ath-003003",
+  "person_key": "name:matias vina|1997|0",
   "xprog": {
     "actual": 6.83,
     "expected": 6.9,
@@ -720,5 +733,19 @@
     "acc_expected": 68.2,
     "acc_delta": 1.3,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 18.27,
+  "discipline": {
+    "fouls_per90": 0.59,
+    "fouls_total": 2,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

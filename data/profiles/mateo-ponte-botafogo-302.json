@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 26.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.6,
       "construtor": 6.1,
       "ofensivo": 6.1
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.14,
+        "pct": 56.5,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": -0.55,
+        "pct": 26.5,
+        "grade": "C-"
+      },
+      "ofensivo": {
+        "z": -0.55,
+        "pct": 26.2,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -2296,6 +2308,7 @@
     }
   },
   "athlete_id": "ath-002884",
+  "person_key": "name:mateo ponte|2003|0",
   "xprog": {
     "actual": 3.82,
     "expected": 4.67,
@@ -2312,5 +2325,19 @@
     "acc_expected": 66.0,
     "acc_delta": -6.6,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.03,
+  "discipline": {
+    "fouls_per90": 1.08,
+    "fouls_total": 9,
+    "yellow_per90": 0.48,
+    "yellow_total": 4,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

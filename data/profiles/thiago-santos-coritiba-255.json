@@ -305,8 +305,8 @@
       {
         "label": "Passes Chave",
         "kind": "metric_group",
-        "grade": "B",
-        "percentile": 69.6,
+        "grade": "C-",
+        "percentile": 30.1,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 27.5,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 69.6,
-            "display_value": "0,2"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.1,
       "construtor": 5.6,
       "boxtobox": 6.3
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.84,
+        "pct": 86.3,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": -1.33,
+        "pct": 5.2,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": -0.27,
+        "pct": 37.6,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -2725,6 +2737,7 @@
     }
   },
   "athlete_id": "ath-003990",
+  "person_key": "name:thiago santos|1989|0",
   "xprog": {
     "actual": 3.66,
     "expected": 4.18,
@@ -2741,5 +2754,19 @@
     "acc_expected": 68.5,
     "acc_delta": -15.8,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.63,
+  "discipline": {
+    "fouls_per90": 2.08,
+    "fouls_total": 42,
+    "yellow_per90": 0.5,
+    "yellow_total": 10,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

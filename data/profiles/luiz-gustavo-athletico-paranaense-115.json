@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 35.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 32.6,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.9,
       "construtor": 7.2,
       "boxtobox": 7.1
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.55,
+        "pct": 76.2,
+        "grade": "B+"
+      },
+      "construtor": {
+        "z": 1.0,
+        "pct": 91.0,
+        "grade": "A-"
+      },
+      "boxtobox": {
+        "z": 0.84,
+        "pct": 86.8,
+        "grade": "A-"
+      }
     }
   },
   "transfermarkt": {
@@ -4349,6 +4361,7 @@
     }
   },
   "athlete_id": "ath-002670",
+  "person_key": "name:luiz gustavo|1987|0",
   "xprog": {
     "actual": 5.17,
     "expected": 4.82,
@@ -4365,5 +4378,19 @@
     "acc_expected": 75.7,
     "acc_delta": 10.0,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 18.27,
+  "discipline": {
+    "fouls_per90": 1.41,
+    "fouls_total": 40,
+    "yellow_per90": 0.18,
+    "yellow_total": 5,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

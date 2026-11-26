@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 22.5,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 2.2,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.6,
       "construtor": 6.0,
       "boxtobox": 6.5
+    },
+    "hist": {
+      "contencao": {
+        "z": 1.71,
+        "pct": 98.7,
+        "grade": "A+"
+      },
+      "construtor": {
+        "z": -0.69,
+        "pct": 20.8,
+        "grade": "C-"
+      },
+      "boxtobox": {
+        "z": 0.0,
+        "pct": 51.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -5007,6 +5019,7 @@
     }
   },
   "athlete_id": "ath-000510",
+  "person_key": "name:camilo|1999|0",
   "xprog": {
     "actual": 4.95,
     "expected": 5.32,
@@ -5023,5 +5036,19 @@
     "acc_expected": 72.5,
     "acc_delta": -5.2,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 19.03,
+  "discipline": {
+    "fouls_per90": 1.62,
+    "fouls_total": 53,
+    "yellow_per90": 0.37,
+    "yellow_total": 12,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 47.5,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.5,
       "construtor": 6.8,
       "boxtobox": 6.6
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.0,
+        "pct": 50.0,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": 0.41,
+        "pct": 72.4,
+        "grade": "B"
+      },
+      "boxtobox": {
+        "z": 0.14,
+        "pct": 58.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -1366,6 +1378,7 @@
     }
   },
   "athlete_id": "ath-001099",
+  "person_key": "name:f krovinovic|1995|0",
   "xprog": {
     "actual": 6.46,
     "expected": 6.52,
@@ -1382,5 +1395,19 @@
     "acc_expected": 78.3,
     "acc_delta": 6.6,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 15.63,
+  "discipline": {
+    "fouls_per90": 0.98,
+    "fouls_total": 8,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

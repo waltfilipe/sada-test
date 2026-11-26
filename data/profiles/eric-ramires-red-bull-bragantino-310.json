@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 5.0,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.8,
       "construtor": 6.3,
       "boxtobox": 5.6
+    },
+    "hist": {
+      "contencao": {
+        "z": -1.0,
+        "pct": 9.8,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": -0.27,
+        "pct": 39.2,
+        "grade": "C"
+      },
+      "boxtobox": {
+        "z": -1.33,
+        "pct": 4.7,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -2366,6 +2378,7 @@
     }
   },
   "athlete_id": "ath-001016",
+  "person_key": "name:eric ramires|2000|0",
   "xprog": {
     "actual": 3.89,
     "expected": 3.71,
@@ -2382,5 +2395,19 @@
     "acc_expected": 71.7,
     "acc_delta": 8.9,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.19,
+  "discipline": {
+    "fouls_per90": 1.19,
+    "fouls_total": 22,
+    "yellow_per90": 0.16,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

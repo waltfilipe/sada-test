@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 24.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 21.4,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.2,
       "construtor": 6.7,
       "ofensivo": 5.5
+    },
+    "hist": {
+      "defensivo": {
+        "z": 1.0,
+        "pct": 90.0,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": 0.27,
+        "pct": 66.1,
+        "grade": "B"
+      },
+      "ofensivo": {
+        "z": -1.51,
+        "pct": 3.2,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -3699,6 +3711,7 @@
     }
   },
   "athlete_id": "ath-003030",
+  "person_key": "name:mayk|1999|0",
   "xprog": {
     "actual": 9.02,
     "expected": 7.53,
@@ -3715,5 +3728,19 @@
     "acc_expected": 70.6,
     "acc_delta": -0.8,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 20.2,
+  "discipline": {
+    "fouls_per90": 0.4,
+    "fouls_total": 7,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

@@ -1394,6 +1394,7 @@ def attach_aspect_percentiles(pool: pd.DataFrame) -> pd.DataFrame:
         "passes_prof_vol": _pool_percentile(out, "Passes em profundidade/90", "PassesProf"),
         "passes_prof_eff": _pct_eff(out, "Passes em profundidade certos, %", "%EffPassesProf"),
         "gols_total_vol": _pool_percentile(out, "Golos"),
+        "gols_cabeca_vol": percentile_rank(_num_col(out, "Golos de cabeça/90"), ascending=True),
         "xg_total_vol": _pool_percentile(out, "xGTotal", "Golos esperados"),
         "gol_xg_diff": percentile_rank(_gol_minus_xg(out), ascending=True),
         "gols_vol": _pool_percentile(out, "Golos/90", "Gols"),
@@ -1427,9 +1428,6 @@ def attach_aspect_percentiles(pool: pd.DataFrame) -> pd.DataFrame:
         + _feat_col(out, "Passes em profundidade/90", "PassesProf").astype(float)
     )
     mappings["passes_criativos_combined_vol"] = percentile_rank(passes_criativos_comb, ascending=True)
-    prof_certos = _feat_col(out, "PassesProf").astype(float) * _feat_col(out, "%EffPassesProf").astype(float)
-    out["_prof_certos_p90"] = prof_certos
-    mappings["prof_certos_vol"] = percentile_rank(prof_certos, ascending=True)
     for key, series in mappings.items():
         out[f"_asp_{key}"] = series
     return out
@@ -1730,26 +1728,6 @@ def _passes_criacao_extras(row: pd.Series) -> list[dict[str, Any]]:
     ]
 
 
-def _passes_chave_area_group(row: pd.Series) -> dict[str, Any]:
-    passe_area = float(row.get("PasseAreaW") or 0)
-    return _metric_group_aspect(
-        "Passes Chave e Área",
-        percentile=max(float(row.get("_asp_passes_chave_vol", 0) or 0), float(row.get("_asp_passe_area_certos90", 0) or 0)),
-        sub_metrics=[
-            _sub_metric(
-                "Assistências para remate",
-                percentile=row.get("_asp_passes_chave_vol", 0),
-                display_value=_fmt_per90(_row_vol(row, "PassesChave", "Assistências para remate/90")),
-            ),
-            _sub_metric(
-                "Passes para Área",
-                percentile=row.get("_asp_passe_area_certos90", 0),
-                display_value=_fmt_per90(passe_area),
-            ),
-        ],
-    )
-
-
 def _passes_chave_group(row: pd.Series) -> dict[str, Any]:
     """Laterais/meio-campistas — sub-bloco "Passes Chave", tudo em certos/90."""
     subs = [
@@ -1772,13 +1750,6 @@ def _passes_chave_group(row: pd.Series) -> dict[str, Any]:
                 display_value=_fmt_per90(float(row["Passes chave/90"])),
             )
         )
-    subs.append(
-        _sub_metric(
-            "Passes em Profundidade",
-            percentile=row.get("_asp_prof_certos_vol", 0),
-            display_value=_fmt_per90(float(row.get("_prof_certos_p90") or 0)),
-        )
-    )
     return _metric_group_aspect(
         "Passes Chave",
         percentile=max(float(sub["percentile"]) for sub in subs),
@@ -1893,12 +1864,9 @@ def _disciplina_aspect(row: pd.Series) -> dict[str, Any] | None:
 def _build_ex_aspects(row: pd.Series) -> dict[str, list[dict[str, Any]]]:
     do_vol = _row_vol(row, "DuelosOf", "Duelos ofensivos/90")
     prog = float(row.get("Cond.Prog") or 0)
-    accel = _row_vol(row, "Acelerações", "Acelerações/90")
-    cruz_vol = _row_vol(row, "Cruz.", "Cruzamentos/90")
     pp_e = row.get("_asp_passes_prog_eff", 0)
     ptf_e = row.get("_asp_ptf_eff", 0)
     pl_e = row.get("_asp_passes_long_eff", 0)
-    prog_pct = max(float(row.get("_asp_cond_prog_vol", 0) or 0), float(row.get("_asp_acel_vol", 0) or 0))
 
     dd_won = float(row.get("DuelosDef") or 0) * float(row.get("%DuelosDefW") or 0)
     inter = float(row.get("interception_won_p90") or row.get("Interseções") or 0)
@@ -1979,21 +1947,9 @@ def _build_ex_aspects(row: pd.Series) -> dict[str, list[dict[str, Any]]]:
     ]
 
     passes_finais = [
-        _passes_chave_area_group(row),
-        _metric_group_aspect(
-            "Cruzamentos",
-            percentile=row.get("_asp_cruz_vol", 0),
-            eff_pct=row.get("_asp_cruz_eff", 0),
-            eff_display=_raw_eff_display(row, "Cruzamentos certos, %", "%EffCruz."),
-            sub_metrics=[
-                _sub_metric("Cruzamentos", percentile=row.get("_asp_cruz_vol", 0), display_value=_fmt_per90(cruz_vol)),
-                _sub_metric(
-                    "Eficiência",
-                    percentile=row.get("_asp_cruz_eff", 0),
-                    display_value=_raw_eff_display(row, "Cruzamentos certos, %", "%EffCruz."),
-                ),
-            ],
-        ),
+        _cruzamentos_group(row, cppa=True),
+        _passes_chave_group(row),
+        _assistencias_group(row),
         *_passes_criacao_extras(row),
     ]
 
@@ -2036,19 +1992,16 @@ def _build_ex_aspects(row: pd.Series) -> dict[str, list[dict[str, Any]]]:
             eff_display=_raw_eff_display(row, "Duelos ofensivos ganhos, %", "%DuelosOfW"),
         ),
         _metric_aspect(
+            "Conduções Progressivas",
+            percentile=row.get("_asp_cond_prog_vol", 0),
+            display_value=_fmt_num(prog),
+        ),
+        _metric_aspect(
             "1v1 - Ofensivo",
             percentile=row.get("_asp_dribles_vol", 0),
             display_value=_fmt_per90(_row_vol(row, "Dribles", "Dribles/90")),
             eff_pct=row.get("_asp_dribles_eff", 0),
             eff_display=_raw_eff_display(row, "Dribles com sucesso, %", "%EffDribles"),
-        ),
-        _metric_group_aspect(
-            "Progressão",
-            percentile=prog_pct,
-            sub_metrics=[
-                _sub_metric("Conduções Progressivas", percentile=row.get("_asp_cond_prog_vol", 0), display_value=_fmt_num(prog)),
-                _sub_metric("Acelerações", percentile=row.get("_asp_acel_vol", 0), display_value=_fmt_per90(accel)),
-            ],
         ),
     ]
 
@@ -2090,6 +2043,15 @@ def _build_ex_aspects(row: pd.Series) -> dict[str, list[dict[str, Any]]]:
         "finalizacao": finalizacao,
         "conducao_drible": conducao_drible,
         "ofensividade": ofensividade,
+        "aereo": [
+            _metric_aspect(
+                "Aéreo",
+                percentile=row.get("_asp_duelos_ar_vol", 0),
+                display_value=_fmt_per90(_row_vol(row, "DuelosAr", "Duelos aérios/90")),
+                eff_pct=row.get("_asp_duelos_ar_eff", 0),
+                eff_display=_raw_eff_display(row, "Duelos aéreos ganhos, %", "%DuelosAr"),
+            ),
+        ],
     }
 
 
@@ -2097,13 +2059,35 @@ def _build_at_aspects(row: pd.Series) -> dict[str, list[dict[str, Any]]]:
     aspects = _build_ex_aspects(row)
     da_vol = _row_vol(row, "DuelosAr", "Duelos aérios/90")
     aspects.pop("defensivos", None)
+    aspects["passes_finais"] = [
+        _cruzamentos_group(row),
+        _passes_chave_group(row),
+        _assistencias_group(row),
+        *_passes_criacao_extras(row),
+    ]
     aspects["aereo"] = [
-        _metric_aspect(
-            "Duelos Aéreos",
+        _metric_group_aspect(
+            "Aéreo",
             percentile=row.get("_asp_duelos_ar_vol", 0),
-            display_value=_fmt_per90(da_vol),
             eff_pct=row.get("_asp_duelos_ar_eff", 0),
             eff_display=_raw_eff_display(row, "Duelos aéreos ganhos, %", "%DuelosAr"),
+            sub_metrics=[
+                _sub_metric(
+                    "Duelos Aéreos",
+                    percentile=row.get("_asp_duelos_ar_vol", 0),
+                    display_value=_fmt_per90(da_vol),
+                ),
+                _sub_metric(
+                    "Eficiência",
+                    percentile=row.get("_asp_duelos_ar_eff", 0),
+                    display_value=_raw_eff_display(row, "Duelos aéreos ganhos, %", "%DuelosAr"),
+                ),
+                _sub_metric(
+                    "Gols de Cabeça",
+                    percentile=row.get("_asp_gols_cabeca_vol", 0),
+                    display_value=_fmt_per90(_row_vol(row, "Golos de cabeça/90")),
+                ),
+            ],
         ),
     ]
     aspects.setdefault("finalizacao", []).append(

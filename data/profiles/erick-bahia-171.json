@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 52.5,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.0,
       "construtor": 5.7,
       "boxtobox": 7.0
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.69,
+        "pct": 18.5,
+        "grade": "C-"
+      },
+      "construtor": {
+        "z": -1.16,
+        "pct": 8.0,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": 0.69,
+        "pct": 82.3,
+        "grade": "B+"
+      }
     }
   },
   "transfermarkt": {
@@ -3456,6 +3468,7 @@
     }
   },
   "athlete_id": "ath-001026",
+  "person_key": "name:erick|1997|1",
   "xprog": {
     "actual": 3.09,
     "expected": 3.07,
@@ -3472,6 +3485,20 @@
     "acc_expected": 70.2,
     "acc_delta": 1.0,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 15.92,
+  "discipline": {
+    "fouls_per90": 1.64,
+    "fouls_total": 35,
+    "yellow_per90": 0.28,
+    "yellow_total": 6,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   },
   "identity_label": "Erick (meia)"
 }

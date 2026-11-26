@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 62.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 28.6,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.0,
       "construtor": 6.3,
       "ofensivo": 6.0
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.69,
+        "pct": 18.0,
+        "grade": "C-"
+      },
+      "construtor": {
+        "z": -0.27,
+        "pct": 39.1,
+        "grade": "C"
+      },
+      "ofensivo": {
+        "z": -0.69,
+        "pct": 20.7,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -3314,6 +3326,7 @@
     }
   },
   "athlete_id": "ath-002283",
+  "person_key": "name:khellven|2001|0",
   "xprog": {
     "actual": 6.1,
     "expected": 6.52,
@@ -3330,5 +3343,19 @@
     "acc_expected": 67.5,
     "acc_delta": -6.9,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.12,
+  "discipline": {
+    "fouls_per90": 1.41,
+    "fouls_total": 24,
+    "yellow_per90": 0.23,
+    "yellow_total": 4,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

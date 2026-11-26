@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 62.5,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 84.8,
-            "display_value": "0,2"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.3,
       "construtor": 6.7,
       "boxtobox": 6.0
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.27,
+        "pct": 36.3,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": 0.27,
+        "pct": 66.2,
+        "grade": "B"
+      },
+      "boxtobox": {
+        "z": -0.69,
+        "pct": 19.6,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -4774,6 +4786,7 @@
     }
   },
   "athlete_id": "ath-002092",
+  "person_key": "name:jose aldo|1998|0",
   "xprog": {
     "actual": 9.08,
     "expected": 7.04,
@@ -4790,5 +4803,19 @@
     "acc_expected": 79.8,
     "acc_delta": 1.3,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 18.93,
+  "discipline": {
+    "fouls_per90": 1.77,
+    "fouls_total": 31,
+    "yellow_per90": 0.46,
+    "yellow_total": 8,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

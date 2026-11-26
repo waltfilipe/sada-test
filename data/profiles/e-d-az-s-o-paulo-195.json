@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 28.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 45.2,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.6,
       "construtor": 6.9,
       "ofensivo": 6.4
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.14,
+        "pct": 56.5,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": 0.55,
+        "pct": 77.9,
+        "grade": "B+"
+      },
+      "ofensivo": {
+        "z": -0.14,
+        "pct": 45.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -3479,6 +3491,7 @@
     }
   },
   "athlete_id": "ath-000899",
+  "person_key": "name:e diaz|1996|0",
   "xprog": {
     "actual": 7.45,
     "expected": 6.43,
@@ -3495,5 +3508,19 @@
     "acc_expected": 70.4,
     "acc_delta": 0.4,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.92,
+  "discipline": {
+    "fouls_per90": 1.84,
+    "fouls_total": 22,
+    "yellow_per90": 0.59,
+    "yellow_total": 7,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

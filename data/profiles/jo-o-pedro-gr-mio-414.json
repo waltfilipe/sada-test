@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 5.8,
       "construtor": 6.5,
       "ofensivo": 6.5
+    },
+    "hist": {
+      "defensivo": {
+        "z": -1.0,
+        "pct": 9.6,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.8,
+        "grade": "B-"
+      },
+      "ofensivo": {
+        "z": 0.0,
+        "pct": 52.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -1534,6 +1546,7 @@
     }
   },
   "athlete_id": "ath-002018",
+  "person_key": "name:joao pedro|1996|0",
   "xprog": {
     "actual": 4.98,
     "expected": 5.22,
@@ -1550,6 +1563,20 @@
     "acc_expected": 66.6,
     "acc_delta": 4.2,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.95,
+  "discipline": {
+    "fouls_per90": 1.45,
+    "fouls_total": 14,
+    "yellow_per90": 0.31,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   },
   "identity_label": "João Pedro (lateral)"
 }

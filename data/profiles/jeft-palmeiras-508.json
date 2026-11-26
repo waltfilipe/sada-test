@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 36.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.7,
       "construtor": 6.2,
       "ofensivo": 6.2
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.27,
+        "pct": 63.3,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": -0.41,
+        "pct": 32.6,
+        "grade": "C"
+      },
+      "ofensivo": {
+        "z": -0.41,
+        "pct": 32.3,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -1478,6 +1490,7 @@
     }
   },
   "athlete_id": "ath-001935",
+  "person_key": "name:jefte|2004|0",
   "xprog": {
     "actual": 5.08,
     "expected": 5.13,
@@ -1494,5 +1507,19 @@
     "acc_expected": 67.7,
     "acc_delta": -26.5,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 21.95,
+  "discipline": {
+    "fouls_per90": 1.5,
+    "fouls_total": 5,
+    "yellow_per90": 0.3,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

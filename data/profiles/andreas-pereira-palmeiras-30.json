@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 90.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 47.8,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.6,
       "construtor": 7.3,
       "boxtobox": 6.3
+    },
+    "hist": {
+      "contencao": {
+        "z": -1.33,
+        "pct": 4.2,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 1.16,
+        "pct": 93.9,
+        "grade": "A"
+      },
+      "boxtobox": {
+        "z": -0.27,
+        "pct": 37.6,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -5830,6 +5842,7 @@
     }
   },
   "athlete_id": "ath-000216",
+  "person_key": "name:andreas pereira|1996|0",
   "xprog": {
     "actual": 7.22,
     "expected": 6.29,
@@ -5846,5 +5859,19 @@
     "acc_expected": 75.8,
     "acc_delta": 5.9,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.92,
+  "discipline": {
+    "fouls_per90": 0.8,
+    "fouls_total": 26,
+    "yellow_per90": 0.15,
+    "yellow_total": 5,
+    "red_per90": 0.03,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

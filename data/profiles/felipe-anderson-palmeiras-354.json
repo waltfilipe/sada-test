@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 64.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 59.5,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 5.9,
       "construtor": 6.8,
       "ofensivo": 7.0
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.84,
+        "pct": 13.4,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 0.41,
+        "pct": 72.2,
+        "grade": "B"
+      },
+      "ofensivo": {
+        "z": 0.69,
+        "pct": 82.3,
+        "grade": "B+"
+      }
     }
   },
   "transfermarkt": {
@@ -2448,6 +2460,7 @@
     }
   },
   "athlete_id": "ath-001150",
+  "person_key": "name:felipe anderson|1993|0",
   "xprog": {
     "actual": 6.37,
     "expected": 8.14,
@@ -2464,5 +2477,19 @@
     "acc_expected": 67.6,
     "acc_delta": 10.0,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.05,
+  "discipline": {
+    "fouls_per90": 1.24,
+    "fouls_total": 13,
+    "yellow_per90": 0.1,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

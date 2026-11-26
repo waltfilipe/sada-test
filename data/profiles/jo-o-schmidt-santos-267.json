@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 85.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.6,
       "construtor": 6.5,
       "boxtobox": 5.8
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.14,
+        "pct": 57.0,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.9,
+        "grade": "B-"
+      },
+      "boxtobox": {
+        "z": -1.0,
+        "pct": 10.6,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -3281,6 +3293,7 @@
     }
   },
   "athlete_id": "ath-002028",
+  "person_key": "name:joao schmidt|1993|0",
   "xprog": {
     "actual": 6.88,
     "expected": 5.73,
@@ -3297,5 +3310,19 @@
     "acc_expected": 76.3,
     "acc_delta": 5.7,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.55,
+  "discipline": {
+    "fouls_per90": 2.01,
+    "fouls_total": 26,
+    "yellow_per90": 0.46,
+    "yellow_total": 6,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

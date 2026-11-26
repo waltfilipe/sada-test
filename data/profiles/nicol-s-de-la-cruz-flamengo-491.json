@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 90.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.5,
       "construtor": 6.5,
       "boxtobox": 6.2
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.0,
+        "pct": 50.0,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.9,
+        "grade": "B-"
+      },
+      "boxtobox": {
+        "z": -0.41,
+        "pct": 31.1,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -1613,6 +1625,7 @@
     }
   },
   "athlete_id": "ath-003164",
+  "person_key": "name:nicolas de la cruz|1997|0",
   "xprog": {
     "actual": 6.28,
     "expected": 5.88,
@@ -1629,5 +1642,19 @@
     "acc_expected": 73.3,
     "acc_delta": -9.3,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.09,
+  "discipline": {
+    "fouls_per90": 2.26,
+    "fouls_total": 9,
+    "yellow_per90": 0.75,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

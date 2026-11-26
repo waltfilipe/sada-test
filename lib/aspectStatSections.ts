@@ -23,7 +23,7 @@ const ZAG_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
   },
   {
-    title: "Eficiência",
+    title: "Erros e Faltas",
     tone: "eficiencia",
     labels: ["Eficiência Defensiva", "Disciplina"],
   },
@@ -51,7 +51,7 @@ const LAT_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
   },
   {
-    title: "Eficiência",
+    title: "Erros e Faltas",
     tone: "eficiencia",
     labels: ["Eficiência Defensiva", "Disciplina"],
   },
@@ -94,7 +94,7 @@ const MC_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
   },
   {
-    title: "Eficiência",
+    title: "Erros e Faltas",
     tone: "eficiencia",
     labels: ["Eficiência Defensiva", "Disciplina"],
   },
@@ -134,12 +134,17 @@ const EX_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Passes Finais",
     tone: "finais",
-    labels: ["Passes Chave e Área", "Cruzamentos", "Pré Assistências e xA", "Passes Criativos"],
+    labels: ["Passes Chave", "Assistências"],
   },
   {
-    title: "Condução e Drible",
+    title: "Cruzamentos",
+    tone: "passes",
+    labels: ["Cruzamentos"],
+  },
+  {
+    title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "1v1 - Ofensivo", "Progressão"],
+    labels: ["Disputas com Bola", "Conduções Progressivas", "1v1 - Ofensivo"],
   },
   {
     title: "Finalização",
@@ -156,6 +161,11 @@ const EX_STAT_SECTIONS: StatSectionSpec[] = [
     tone: "defensivos",
     labels: ["Duelos Vencidos", "Ações Defensivas", "Recuperações"],
   },
+  {
+    title: "Aéreo",
+    tone: "aereo",
+    labels: ["Aéreo"],
+  },
 ];
 
 const AT_STAT_SECTIONS: StatSectionSpec[] = [
@@ -165,9 +175,9 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Gols e xG", "Finalizações", "Efetividade"],
   },
   {
-    title: "Duelos Aéreos",
+    title: "Aéreo",
     tone: "aereo",
-    labels: ["Duelos Aéreos"],
+    labels: ["Aéreo"],
   },
   {
     title: "Passes",
@@ -177,12 +187,12 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Passes Finais",
     tone: "finais",
-    labels: ["Passes Chave e Área", "Cruzamentos", "Pré Assistências e xA", "Passes Criativos"],
+    labels: ["Cruzamentos", "Passes Chave", "Assistências"],
   },
   {
-    title: "Condução e Drible",
+    title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "1v1 - Ofensivo", "Progressão"],
+    labels: ["Disputas com Bola", "Conduções Progressivas", "1v1 - Ofensivo"],
   },
   {
     title: "Ofensividade",

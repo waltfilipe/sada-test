@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 35.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 26.1,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.6,
       "construtor": 6.7,
       "boxtobox": 6.0
+    },
+    "hist": {
+      "contencao": {
+        "z": -1.33,
+        "pct": 4.2,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 0.27,
+        "pct": 66.2,
+        "grade": "B"
+      },
+      "boxtobox": {
+        "z": -0.69,
+        "pct": 19.6,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -1194,7 +1206,8 @@
       }
     }
   },
-  "athlete_id": "ath-001390",
+  "athlete_id": "ath-001388",
+  "person_key": "name:gabriel|1991|0",
   "xprog": {
     "actual": 4.45,
     "expected": 4.68,
@@ -1211,5 +1224,19 @@
     "acc_expected": 72.8,
     "acc_delta": 5.8,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.93,
+  "discipline": {
+    "fouls_per90": 1.25,
+    "fouls_total": 21,
+    "yellow_per90": 0.36,
+    "yellow_total": 6,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

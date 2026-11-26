@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 40.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.2,
       "construtor": 6.3,
       "boxtobox": 6.1
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.41,
+        "pct": 29.8,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": -0.27,
+        "pct": 39.2,
+        "grade": "C"
+      },
+      "boxtobox": {
+        "z": -0.55,
+        "pct": 25.1,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -1786,6 +1798,7 @@
     }
   },
   "athlete_id": "ath-004323",
+  "person_key": "name:willian|1986|1",
   "xprog": {
     "actual": 4.04,
     "expected": 5.13,
@@ -1802,5 +1815,19 @@
     "acc_expected": 71.4,
     "acc_delta": 3.6,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.11,
+  "discipline": {
+    "fouls_per90": 0.2,
+    "fouls_total": 1,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

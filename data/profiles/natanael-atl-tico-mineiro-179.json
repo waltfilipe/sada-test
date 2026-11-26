@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 44.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.1,
       "construtor": 6.3,
       "ofensivo": 7.1
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.84,
+        "pct": 86.0,
+        "grade": "B+"
+      },
+      "construtor": {
+        "z": -0.27,
+        "pct": 39.1,
+        "grade": "C"
+      },
+      "ofensivo": {
+        "z": 0.84,
+        "pct": 86.8,
+        "grade": "A-"
+      }
     }
   },
   "transfermarkt": {
@@ -4023,6 +4035,7 @@
     }
   },
   "athlete_id": "ath-003120",
+  "person_key": "name:natanael|2002|0",
   "xprog": {
     "actual": 6.26,
     "expected": 5.97,
@@ -4039,5 +4052,19 @@
     "acc_expected": 69.5,
     "acc_delta": -5.6,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.62,
+  "discipline": {
+    "fouls_per90": 1.06,
+    "fouls_total": 28,
+    "yellow_per90": 0.08,
+    "yellow_total": 2,
+    "red_per90": 0.04,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 17.5,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.7,
       "construtor": 6.1,
       "boxtobox": 6.4
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.27,
+        "pct": 63.8,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": -0.55,
+        "pct": 26.5,
+        "grade": "C-"
+      },
+      "boxtobox": {
+        "z": -0.14,
+        "pct": 44.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -2105,6 +2117,7 @@
     }
   },
   "athlete_id": "ath-003780",
+  "person_key": "name:ronaldo|1996|0",
   "xprog": {
     "actual": 5.23,
     "expected": 4.55,
@@ -2121,5 +2134,19 @@
     "acc_expected": 74.4,
     "acc_delta": 7.1,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 15.4,
+  "discipline": {
+    "fouls_per90": 2.33,
+    "fouls_total": 24,
+    "yellow_per90": 0.19,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

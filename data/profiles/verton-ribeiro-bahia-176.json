@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 100.0,
             "display_value": "0,7"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 100.0,
-            "display_value": "0,4"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.2,
       "construtor": 6.7,
       "boxtobox": 7.5
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.41,
+        "pct": 29.8,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": 0.27,
+        "pct": 66.2,
+        "grade": "B"
+      },
+      "boxtobox": {
+        "z": 1.51,
+        "pct": 97.6,
+        "grade": "A"
+      }
     }
   },
   "transfermarkt": {
@@ -4276,6 +4288,7 @@
     }
   },
   "athlete_id": "ath-001066",
+  "person_key": "name:everton ribeiro|1989|0",
   "xprog": {
     "actual": 7.71,
     "expected": 8.15,
@@ -4292,5 +4305,19 @@
     "acc_expected": 71.9,
     "acc_delta": 10.5,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.06,
+  "discipline": {
+    "fouls_per90": 0.74,
+    "fouls_total": 12,
+    "yellow_per90": 0.06,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 40.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.2,
       "construtor": 6.3,
       "boxtobox": 6.0
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.41,
+        "pct": 29.8,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": -0.27,
+        "pct": 39.2,
+        "grade": "C"
+      },
+      "boxtobox": {
+        "z": -0.69,
+        "pct": 19.6,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -3874,6 +3886,7 @@
     }
   },
   "athlete_id": "ath-003226",
+  "person_key": "name:pablo maia|2002|0",
   "xprog": {
     "actual": 4.94,
     "expected": 6.49,
@@ -3890,5 +3903,19 @@
     "acc_expected": 75.2,
     "acc_delta": -8.2,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.16,
+  "discipline": {
+    "fouls_per90": 1.93,
+    "fouls_total": 38,
+    "yellow_per90": 0.2,
+    "yellow_total": 4,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

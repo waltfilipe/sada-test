@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 25.0,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.1,
       "construtor": 6.3,
       "boxtobox": 5.8
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.55,
+        "pct": 23.8,
+        "grade": "C-"
+      },
+      "construtor": {
+        "z": -0.27,
+        "pct": 39.2,
+        "grade": "C"
+      },
+      "boxtobox": {
+        "z": -1.0,
+        "pct": 10.6,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -1333,6 +1345,7 @@
     }
   },
   "athlete_id": "ath-000844",
+  "person_key": "name:dodi|1996|0",
   "xprog": {
     "actual": 3.96,
     "expected": 2.86,
@@ -1349,5 +1362,19 @@
     "acc_expected": 73.5,
     "acc_delta": -5.7,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 15.3,
+  "discipline": {
+    "fouls_per90": 1.66,
+    "fouls_total": 13,
+    "yellow_per90": 0.38,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

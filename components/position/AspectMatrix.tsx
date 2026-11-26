@@ -16,10 +16,11 @@ const TRI_AXIS_FAMILIES = new Set<PositionFamily>(["laterais", "meio-campistas"]
 const EX_GROUPS = [
   { key: "construcao", title: "Passes" },
   { key: "passes_finais", title: "Passes Finais" },
-  { key: "conducao_drible", title: "Condução e Drible" },
+  { key: "conducao_drible", title: "Ações com bola" },
   { key: "finalizacao", title: "Finalização" },
   { key: "ofensividade", title: "Ofensividade" },
   { key: "defensivos", title: "Defensivos" },
+  { key: "aereo", title: "Aéreo" },
 ] as const;
 
 export function AspectMatrix({ player, family }: { player: PlayerProfile; family?: PositionFamily }) {

@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 97.5,
             "display_value": "0,7"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 56.5,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.2,
       "construtor": 5.8,
       "boxtobox": 7.3
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.41,
+        "pct": 29.8,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": -1.0,
+        "pct": 11.5,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": 1.16,
+        "pct": 93.6,
+        "grade": "A"
+      }
     }
   },
   "transfermarkt": {
@@ -2190,6 +2202,7 @@
     }
   },
   "athlete_id": "ath-001563",
+  "person_key": "name:gustavo neves|2004|0",
   "xprog": {
     "actual": 4.07,
     "expected": 5.12,
@@ -2206,5 +2219,19 @@
     "acc_expected": 62.8,
     "acc_delta": 3.9,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.59,
+  "discipline": {
+    "fouls_per90": 1.46,
+    "fouls_total": 14,
+    "yellow_per90": 0.1,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

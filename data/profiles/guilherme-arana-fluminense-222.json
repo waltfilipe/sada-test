@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 4.0,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.3,
       "construtor": 7.6,
       "ofensivo": 7.6
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.27,
+        "pct": 35.7,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": 1.71,
+        "pct": 98.8,
+        "grade": "A+"
+      },
+      "ofensivo": {
+        "z": 1.71,
+        "pct": 98.7,
+        "grade": "A+"
+      }
     }
   },
   "transfermarkt": {
@@ -3575,6 +3587,7 @@
     }
   },
   "athlete_id": "ath-001470",
+  "person_key": "name:guilherme arana|1997|0",
   "xprog": {
     "actual": 8.39,
     "expected": 8.76,
@@ -3591,5 +3604,19 @@
     "acc_expected": 74.6,
     "acc_delta": 3.6,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.02,
+  "discipline": {
+    "fouls_per90": 1.07,
+    "fouls_total": 17,
+    "yellow_per90": 0.25,
+    "yellow_total": 4,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

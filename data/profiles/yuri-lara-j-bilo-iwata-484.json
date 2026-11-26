@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 50.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.3,
       "construtor": 6.0,
       "boxtobox": 6.7
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.27,
+        "pct": 36.3,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": -0.69,
+        "pct": 20.8,
+        "grade": "C-"
+      },
+      "boxtobox": {
+        "z": 0.27,
+        "pct": 64.9,
+        "grade": "B"
+      }
     }
   },
   "transfermarkt": {
@@ -686,6 +698,7 @@
     }
   },
   "athlete_id": "ath-004382",
+  "person_key": "name:yuri lara|1994|0",
   "xprog": {
     "actual": 3.95,
     "expected": 5.23,
@@ -702,5 +715,19 @@
     "acc_expected": 64.7,
     "acc_delta": -33.4,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.61,
+  "discipline": {
+    "fouls_per90": 0.99,
+    "fouls_total": 4,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.25,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

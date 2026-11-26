@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 68.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 31.0,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.4,
       "construtor": 7.8,
       "ofensivo": 7.7
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.14,
+        "pct": 42.5,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": 2.18,
+        "pct": 99.8,
+        "grade": "A+"
+      },
+      "ofensivo": {
+        "z": 1.93,
+        "pct": 99.4,
+        "grade": "A+"
+      }
     }
   },
   "transfermarkt": {
@@ -3817,6 +3829,7 @@
     }
   },
   "athlete_id": "ath-002998",
+  "person_key": "name:matheuzinho|1994|0",
   "xprog": {
     "actual": 9.7,
     "expected": 8.36,
@@ -3833,5 +3846,19 @@
     "acc_expected": 74.3,
     "acc_delta": 6.9,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.11,
+  "discipline": {
+    "fouls_per90": 0.91,
+    "fouls_total": 29,
+    "yellow_per90": 0.19,
+    "yellow_total": 6,
+    "red_per90": 0.03,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

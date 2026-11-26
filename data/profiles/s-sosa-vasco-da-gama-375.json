@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 62.5,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.2,
       "construtor": 6.5,
       "boxtobox": 6.8
+    },
+    "hist": {
+      "contencao": {
+        "z": 1.0,
+        "pct": 90.2,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.9,
+        "grade": "B-"
+      },
+      "boxtobox": {
+        "z": 0.41,
+        "pct": 71.2,
+        "grade": "B"
+      }
     }
   },
   "transfermarkt": {
@@ -1340,6 +1352,7 @@
     }
   },
   "athlete_id": "ath-003843",
+  "person_key": "name:s sosa|1999|0",
   "xprog": {
     "actual": 8.37,
     "expected": 8.31,
@@ -1356,5 +1369,19 @@
     "acc_expected": 77.5,
     "acc_delta": -7.8,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 19.67,
+  "discipline": {
+    "fouls_per90": 1.86,
+    "fouls_total": 22,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

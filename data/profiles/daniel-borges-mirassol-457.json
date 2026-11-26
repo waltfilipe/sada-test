@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 100.0,
             "display_value": "0,8"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 95.2,
-            "display_value": "0,2"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.5,
       "construtor": 6.4,
       "ofensivo": 7.1
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.0,
+        "pct": 49.5,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": -0.14,
+        "pct": 45.9,
+        "grade": "C+"
+      },
+      "ofensivo": {
+        "z": 0.84,
+        "pct": 86.8,
+        "grade": "A-"
+      }
     }
   },
   "transfermarkt": {
@@ -1817,6 +1829,7 @@
     }
   },
   "athlete_id": "ath-000668",
+  "person_key": "name:daniel borges|1993|0",
   "xprog": {
     "actual": 5.92,
     "expected": 5.27,
@@ -1833,5 +1846,19 @@
     "acc_expected": 69.6,
     "acc_delta": 16.1,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.97,
+  "discipline": {
+    "fouls_per90": 0.42,
+    "fouls_total": 2,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

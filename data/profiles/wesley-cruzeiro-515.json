@@ -124,25 +124,6 @@
     ],
     "passes_finais": [
       {
-        "label": "Passes Chave e Área",
-        "kind": "metric_group",
-        "grade": "C-",
-        "percentile": 32.2,
-        "sub_metrics": [
-          {
-            "label": "Assistências para remate",
-            "percentile": 1.4,
-            "display_value": "0,2"
-          },
-          {
-            "label": "Passes para Área",
-            "percentile": 32.2,
-            "display_value": "1,1"
-          }
-        ],
-        "stats": []
-      },
-      {
         "label": "Cruzamentos",
         "kind": "metric_group",
         "grade": "B",
@@ -157,11 +138,64 @@
             "label": "Eficiência",
             "percentile": 57.4,
             "display_value": "36%"
+          },
+          {
+            "label": "CPPA",
+            "percentile": 68.0,
+            "display_value": "0,5"
           }
         ],
         "stats": [],
         "efficiency_pct": 57.4,
         "efficiency_value": "36%"
+      },
+      {
+        "label": "Passes Chave",
+        "kind": "metric_group",
+        "grade": "C-",
+        "percentile": 32.2,
+        "sub_metrics": [
+          {
+            "label": "Assistências para remate",
+            "percentile": 1.4,
+            "display_value": "0,2"
+          },
+          {
+            "label": "Passes para Área",
+            "percentile": 32.2,
+            "display_value": "1,1"
+          },
+          {
+            "label": "Passes Chave",
+            "percentile": 10.5,
+            "display_value": "0,2"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Assistências",
+        "kind": "metric_group",
+        "grade": "C+",
+        "percentile": 51.4,
+        "sub_metrics": [
+          {
+            "label": "Pré Assistências",
+            "percentile": 51.4,
+            "display_value": "2"
+          },
+          {
+            "label": "xA",
+            "percentile": 1.2,
+            "display_value": "0,16"
+          },
+          {
+            "label": "Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
+          }
+        ],
+        "stats": []
       },
       {
         "label": "Pré Assistências e xA",
@@ -269,6 +303,14 @@
         "efficiency_value": "59%"
       },
       {
+        "label": "Conduções Progressivas",
+        "kind": "metric",
+        "grade": "A",
+        "percentile": 100.0,
+        "stats": [],
+        "display_value": "4,5"
+      },
+      {
         "label": "1v1 - Ofensivo",
         "kind": "metric",
         "grade": "A",
@@ -277,25 +319,6 @@
         "display_value": "6,8",
         "efficiency_pct": 92.0,
         "efficiency_value": "70%"
-      },
-      {
-        "label": "Progressão",
-        "kind": "metric_group",
-        "grade": "A",
-        "percentile": 100.0,
-        "sub_metrics": [
-          {
-            "label": "Conduções Progressivas",
-            "percentile": 100.0,
-            "display_value": "4,5"
-          },
-          {
-            "label": "Acelerações",
-            "percentile": 43.2,
-            "display_value": "0,2"
-          }
-        ],
-        "stats": []
       }
     ],
     "ofensividade": [
@@ -337,6 +360,18 @@
         ],
         "stats": []
       }
+    ],
+    "aereo": [
+      {
+        "label": "Aéreo",
+        "kind": "metric",
+        "grade": "C",
+        "percentile": 42.5,
+        "stats": [],
+        "display_value": "1,4",
+        "efficiency_pct": 13.6,
+        "efficiency_value": "17%"
+      }
     ]
   },
   "profiles_available": [
@@ -367,7 +402,34 @@
       "driblador": 7.2,
       "meia_ponta": 6.6,
       "ruptura": 6.9
+    },
+    "hist": {
+      "driblador": {
+        "z": 1.0,
+        "pct": 91.3,
+        "grade": "A-"
+      },
+      "meia_ponta": {
+        "z": 0.14,
+        "pct": 60.8,
+        "grade": "B-"
+      },
+      "ruptura": {
+        "z": 0.55,
+        "pct": 79.3,
+        "grade": "B+"
+      }
     }
+  },
+  "transfermarkt": {
+    "photo": "https://img.a.transfermarkt.technology/portrait/header/1007378-1719453433.jpg?lm=4711",
+    "foot": "Destro",
+    "height": 170,
+    "matched_name": "Wesley Gasolina",
+    "match_via": "Cruzeiro 2023",
+    "id": "1007378",
+    "club": "Cruzeiro EC",
+    "profile_url": "https://www.transfermarkt.com.br/wesley/profil/spieler/1007378"
   },
   "heatmap": {
     "tournament_id": 325,
@@ -938,6 +1000,9 @@
       }
     }
   },
+  "athlete_id": "ath-004280",
+  "person_key": "name:wesley|2004|0",
+  "identity_label": "Wesley (atacante, n.2006)",
   "xprog": {
     "actual": 3.85,
     "expected": 4.0,
@@ -954,5 +1019,19 @@
     "acc_expected": 74.0,
     "acc_delta": -3.4,
     "acc_r2": 0.308
+  },
+  "pass_distance_m": 18.57,
+  "discipline": {
+    "fouls_per90": 0.91,
+    "fouls_total": 4,
+    "yellow_per90": 0.45,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.24,
+      "yellow_per90": 0.19,
+      "red_per90": 0.0
+    }
   }
 }

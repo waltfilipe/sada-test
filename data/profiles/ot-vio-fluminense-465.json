@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.6,
       "construtor": 6.6,
       "boxtobox": 6.3
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.14,
+        "pct": 57.0,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": 0.14,
+        "pct": 59.7,
+        "grade": "B-"
+      },
+      "boxtobox": {
+        "z": -0.27,
+        "pct": 37.6,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -1789,6 +1801,7 @@
     }
   },
   "athlete_id": "ath-003204",
+  "person_key": "name:otavio|1994|0",
   "xprog": {
     "actual": 6.38,
     "expected": 6.84,
@@ -1805,5 +1818,19 @@
     "acc_expected": 79.0,
     "acc_delta": -10.0,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.27,
+  "discipline": {
+    "fouls_per90": 1.54,
+    "fouls_total": 7,
+    "yellow_per90": 0.44,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

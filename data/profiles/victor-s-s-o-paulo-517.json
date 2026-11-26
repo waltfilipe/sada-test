@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 34.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.7,
       "construtor": 6.2,
       "ofensivo": 6.8
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.27,
+        "pct": 63.3,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": -0.41,
+        "pct": 32.6,
+        "grade": "C"
+      },
+      "ofensivo": {
+        "z": 0.41,
+        "pct": 71.6,
+        "grade": "B"
+      }
     }
   },
   "transfermarkt": {
@@ -994,6 +1006,7 @@
     }
   },
   "athlete_id": "ath-004094",
+  "person_key": "name:victor sa|1994|0",
   "xprog": {
     "actual": 4.59,
     "expected": 4.46,
@@ -1010,5 +1023,19 @@
     "acc_expected": 67.5,
     "acc_delta": -5.0,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 12.65,
+  "discipline": {
+    "fouls_per90": 1.72,
+    "fouls_total": 6,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

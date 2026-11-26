@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.9,
       "construtor": 5.5,
       "boxtobox": 6.1
+    },
+    "hist": {
+      "contencao": {
+        "z": 2.47,
+        "pct": 99.9,
+        "grade": "A+"
+      },
+      "construtor": {
+        "z": -1.51,
+        "pct": 3.2,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": -0.55,
+        "pct": 25.1,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -4556,6 +4568,7 @@
     }
   },
   "athlete_id": "ath-000497",
+  "person_key": "name:caique|1995|0",
   "name_display": "Caíque Gonçalves",
   "xprog": {
     "actual": 4.38,
@@ -4573,5 +4586,19 @@
     "acc_expected": 73.1,
     "acc_delta": -11.9,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 19.13,
+  "discipline": {
+    "fouls_per90": 1.01,
+    "fouls_total": 28,
+    "yellow_per90": 0.18,
+    "yellow_total": 5,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

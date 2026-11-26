@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 16.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.9,
       "construtor": 6.1,
       "ofensivo": 6.0
+    },
+    "hist": {
+      "defensivo": {
+        "z": 2.47,
+        "pct": 99.9,
+        "grade": "A+"
+      },
+      "construtor": {
+        "z": -0.55,
+        "pct": 26.5,
+        "grade": "C-"
+      },
+      "ofensivo": {
+        "z": -0.69,
+        "pct": 20.7,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -5113,6 +5125,7 @@
     }
   },
   "athlete_id": "ath-001457",
+  "person_key": "name:gonzalo escobar|1997|0",
   "xprog": {
     "actual": 6.83,
     "expected": 7.1,
@@ -5129,5 +5142,19 @@
     "acc_expected": 70.3,
     "acc_delta": -3.7,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 15.2,
+  "discipline": {
+    "fouls_per90": 1.08,
+    "fouls_total": 28,
+    "yellow_per90": 0.31,
+    "yellow_total": 8,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

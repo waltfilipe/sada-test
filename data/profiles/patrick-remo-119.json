@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 55.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 13.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.1,
       "construtor": 5.6,
       "boxtobox": 7.0
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.84,
+        "pct": 86.3,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": -1.33,
+        "pct": 5.2,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": 0.69,
+        "pct": 82.3,
+        "grade": "B+"
+      }
     }
   },
   "transfermarkt": {
@@ -4256,7 +4268,9 @@
       }
     }
   },
-  "athlete_id": "ath-003218",
+  "athlete_id": "ath-003259",
+  "person_key": "name:patrick|1992|0",
+  "identity_label": "Patrick (meia, n.1993)",
   "xprog": {
     "actual": 4.84,
     "expected": 5.46,
@@ -4273,5 +4287,19 @@
     "acc_expected": 69.9,
     "acc_delta": -1.2,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.94,
+  "discipline": {
+    "fouls_per90": 0.94,
+    "fouls_total": 23,
+    "yellow_per90": 0.04,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

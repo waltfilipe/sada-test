@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 40.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 16.7,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.2,
       "construtor": 7.0,
       "ofensivo": 6.7
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.41,
+        "pct": 29.3,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": 0.69,
+        "pct": 82.9,
+        "grade": "B+"
+      },
+      "ofensivo": {
+        "z": 0.27,
+        "pct": 65.4,
+        "grade": "B"
+      }
     }
   },
   "transfermarkt": {
@@ -3874,6 +3886,7 @@
     }
   },
   "athlete_id": "ath-004243",
+  "person_key": "name:wendell|1993|0",
   "xprog": {
     "actual": 7.48,
     "expected": 7.23,
@@ -3890,5 +3903,19 @@
     "acc_expected": 71.8,
     "acc_delta": -1.3,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.99,
+  "discipline": {
+    "fouls_per90": 2.31,
+    "fouls_total": 43,
+    "yellow_per90": 0.27,
+    "yellow_total": 5,
+    "red_per90": 0.05,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

@@ -124,25 +124,6 @@
     ],
     "passes_finais": [
       {
-        "label": "Passes Chave e Área",
-        "kind": "metric_group",
-        "grade": "C-",
-        "percentile": 29.6,
-        "sub_metrics": [
-          {
-            "label": "Assistências para remate",
-            "percentile": 29.6,
-            "display_value": "0,8"
-          },
-          {
-            "label": "Passes para Área",
-            "percentile": 14.9,
-            "display_value": "0,8"
-          }
-        ],
-        "stats": []
-      },
-      {
         "label": "Cruzamentos",
         "kind": "metric_group",
         "grade": "B",
@@ -157,11 +138,64 @@
             "label": "Eficiência",
             "percentile": 5.9,
             "display_value": "17%"
+          },
+          {
+            "label": "CPPA",
+            "percentile": 30.0,
+            "display_value": "0,2"
           }
         ],
         "stats": [],
         "efficiency_pct": 5.9,
         "efficiency_value": "17%"
+      },
+      {
+        "label": "Passes Chave",
+        "kind": "metric_group",
+        "grade": "B-",
+        "percentile": 61.4,
+        "sub_metrics": [
+          {
+            "label": "Assistências para remate",
+            "percentile": 29.6,
+            "display_value": "0,8"
+          },
+          {
+            "label": "Passes para Área",
+            "percentile": 14.9,
+            "display_value": "0,8"
+          },
+          {
+            "label": "Passes Chave",
+            "percentile": 61.4,
+            "display_value": "0,6"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Assistências",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 9.8,
+        "sub_metrics": [
+          {
+            "label": "Pré Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
+          },
+          {
+            "label": "xA",
+            "percentile": 9.8,
+            "display_value": "0,71"
+          },
+          {
+            "label": "Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
+          }
+        ],
+        "stats": []
       },
       {
         "label": "Pré Assistências e xA",
@@ -269,6 +303,14 @@
         "efficiency_value": "50%"
       },
       {
+        "label": "Conduções Progressivas",
+        "kind": "metric",
+        "grade": "C",
+        "percentile": 35.4,
+        "stats": [],
+        "display_value": "1,5"
+      },
+      {
         "label": "1v1 - Ofensivo",
         "kind": "metric",
         "grade": "C-",
@@ -277,25 +319,6 @@
         "display_value": "2,3",
         "efficiency_pct": 97.3,
         "efficiency_value": "73%"
-      },
-      {
-        "label": "Progressão",
-        "kind": "metric_group",
-        "grade": "C",
-        "percentile": 35.4,
-        "sub_metrics": [
-          {
-            "label": "Conduções Progressivas",
-            "percentile": 35.4,
-            "display_value": "1,5"
-          },
-          {
-            "label": "Acelerações",
-            "percentile": 0.0,
-            "display_value": "0,0"
-          }
-        ],
-        "stats": []
       }
     ],
     "ofensividade": [
@@ -337,6 +360,18 @@
         ],
         "stats": []
       }
+    ],
+    "aereo": [
+      {
+        "label": "Aéreo",
+        "kind": "metric",
+        "grade": "D",
+        "percentile": 12.3,
+        "stats": [],
+        "display_value": "0,8",
+        "efficiency_pct": 27.3,
+        "efficiency_value": "25%"
+      }
     ]
   },
   "profiles_available": [
@@ -367,6 +402,23 @@
       "driblador": 6.7,
       "meia_ponta": 6.4,
       "ruptura": 6.2
+    },
+    "hist": {
+      "driblador": {
+        "z": 0.27,
+        "pct": 65.3,
+        "grade": "B"
+      },
+      "meia_ponta": {
+        "z": -0.14,
+        "pct": 46.3,
+        "grade": "C+"
+      },
+      "ruptura": {
+        "z": -0.41,
+        "pct": 30.8,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -1075,6 +1127,7 @@
     }
   },
   "athlete_id": "ath-001578",
+  "person_key": "name:gustavo silva|1997|0",
   "xprog": {
     "actual": 1.9,
     "expected": 3.57,
@@ -1091,5 +1144,19 @@
     "acc_expected": 72.1,
     "acc_delta": 16.8,
     "acc_r2": 0.308
+  },
+  "pass_distance_m": 15.37,
+  "discipline": {
+    "fouls_per90": 0.63,
+    "fouls_total": 3,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.24,
+      "yellow_per90": 0.19,
+      "red_per90": 0.0
+    }
   }
 }

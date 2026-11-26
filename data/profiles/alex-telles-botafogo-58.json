@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 70.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 4.8,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.2,
       "construtor": 6.9,
       "ofensivo": 6.4
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.41,
+        "pct": 29.3,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": 0.55,
+        "pct": 77.9,
+        "grade": "B+"
+      },
+      "ofensivo": {
+        "z": -0.14,
+        "pct": 45.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -4292,6 +4304,7 @@
     }
   },
   "athlete_id": "ath-000129",
+  "person_key": "name:alex telles|1993|0",
   "xprog": {
     "actual": 6.16,
     "expected": 5.68,
@@ -4308,5 +4321,19 @@
     "acc_expected": 68.7,
     "acc_delta": 8.9,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.76,
+  "discipline": {
+    "fouls_per90": 1.22,
+    "fouls_total": 38,
+    "yellow_per90": 0.13,
+    "yellow_total": 4,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

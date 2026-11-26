@@ -306,7 +306,7 @@
         "label": "Passes Chave",
         "kind": "metric_group",
         "grade": "D",
-        "percentile": 23.9,
+        "percentile": 22.5,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
@@ -321,11 +321,6 @@
           {
             "label": "Passes Chave",
             "percentile": 22.5,
-            "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 23.9,
             "display_value": "0,1"
           }
         ],
@@ -476,6 +471,23 @@
       "contencao": 6.3,
       "construtor": 6.3,
       "boxtobox": 6.1
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.27,
+        "pct": 36.3,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": -0.27,
+        "pct": 39.2,
+        "grade": "C"
+      },
+      "boxtobox": {
+        "z": -0.55,
+        "pct": 25.1,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -2368,6 +2380,7 @@
     }
   },
   "athlete_id": "ath-001670",
+  "person_key": "name:huguinho|2007|0",
   "xprog": {
     "actual": 3.58,
     "expected": 4.06,
@@ -2384,5 +2397,19 @@
     "acc_expected": 70.7,
     "acc_delta": -9.0,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 18.09,
+  "discipline": {
+    "fouls_per90": 2.21,
+    "fouls_total": 37,
+    "yellow_per90": 0.36,
+    "yellow_total": 6,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

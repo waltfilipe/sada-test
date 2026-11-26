@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 12.5,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.3,
       "construtor": 5.6,
       "boxtobox": 7.1
+    },
+    "hist": {
+      "contencao": {
+        "z": 1.16,
+        "pct": 93.4,
+        "grade": "A"
+      },
+      "construtor": {
+        "z": -1.33,
+        "pct": 5.2,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": 0.84,
+        "pct": 86.8,
+        "grade": "A-"
+      }
     }
   },
   "transfermarkt": {
@@ -2703,6 +2715,7 @@
     }
   },
   "athlete_id": "ath-004105",
+  "person_key": "name:vini paulista|2001|0",
   "xprog": {
     "actual": 2.05,
     "expected": 3.18,
@@ -2719,5 +2732,19 @@
     "acc_expected": 65.0,
     "acc_delta": -2.0,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 12.62,
+  "discipline": {
+    "fouls_per90": 0.91,
+    "fouls_total": 12,
+    "yellow_per90": 0.23,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

@@ -279,7 +279,7 @@ export const REPORT_COPY = {
 
 const EN_SECTIONS: Record<string, string> = {
   Defensivos: "Defending",
-  Eficiência: "Efficiency",
+  "Erros e Faltas": "Errors & Fouls",
   Aéreo: "Aerial",
   Passes: "Passing",
   "Dribles e Condução": "Dribbling & Carrying",
@@ -339,6 +339,7 @@ const EN_LABELS: Record<string, string> = {
   "Finalizações certas": "Shots on Target",
   "Finalizações certas / passe recebido": "Shots on Target / Pass Received",
   Gols: "Goals",
+  "Gols de Cabeça": "Headed Goals",
   "Gols / toques na área": "Goals / Box Touches",
   Interceptações: "Interceptions",
   "Passes Chave": "Key Passes",

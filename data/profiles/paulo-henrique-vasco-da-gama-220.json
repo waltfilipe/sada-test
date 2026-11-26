@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 80.0,
             "display_value": "0,6"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.1,
       "construtor": 6.0,
       "ofensivo": 6.5
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.84,
+        "pct": 86.0,
+        "grade": "B+"
+      },
+      "construtor": {
+        "z": -0.69,
+        "pct": 20.9,
+        "grade": "C-"
+      },
+      "ofensivo": {
+        "z": 0.0,
+        "pct": 52.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -4015,6 +4027,7 @@
     }
   },
   "athlete_id": "ath-003290",
+  "person_key": "name:paulo henrique|1996|0",
   "xprog": {
     "actual": 7.26,
     "expected": 6.49,
@@ -4031,5 +4044,19 @@
     "acc_expected": 69.1,
     "acc_delta": -0.8,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.62,
+  "discipline": {
+    "fouls_per90": 1.33,
+    "fouls_total": 26,
+    "yellow_per90": 0.31,
+    "yellow_total": 6,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

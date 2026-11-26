@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 76.0,
             "display_value": "0,6"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 19.0,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.0,
       "construtor": 7.2,
       "ofensivo": 7.2
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.69,
+        "pct": 81.3,
+        "grade": "B+"
+      },
+      "construtor": {
+        "z": 1.0,
+        "pct": 90.9,
+        "grade": "A-"
+      },
+      "ofensivo": {
+        "z": 1.0,
+        "pct": 90.5,
+        "grade": "A-"
+      }
     }
   },
   "transfermarkt": {
@@ -3397,6 +3409,7 @@
     }
   },
   "athlete_id": "ath-001432",
+  "person_key": "name:gilberto|1993|0",
   "xprog": {
     "actual": 8.03,
     "expected": 8.33,
@@ -3413,5 +3426,19 @@
     "acc_expected": 71.5,
     "acc_delta": 5.5,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.91,
+  "discipline": {
+    "fouls_per90": 0.58,
+    "fouls_total": 11,
+    "yellow_per90": 0.16,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

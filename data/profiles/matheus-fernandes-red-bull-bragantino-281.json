@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 32.5,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 71.7,
-            "display_value": "0,2"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.8,
       "construtor": 6.0,
       "boxtobox": 6.6
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.41,
+        "pct": 70.3,
+        "grade": "B"
+      },
+      "construtor": {
+        "z": -0.69,
+        "pct": 20.8,
+        "grade": "C-"
+      },
+      "boxtobox": {
+        "z": 0.14,
+        "pct": 58.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -2595,6 +2607,7 @@
     }
   },
   "athlete_id": "ath-002935",
+  "person_key": "name:matheus fernandes|1998|0",
   "xprog": {
     "actual": 4.91,
     "expected": 3.96,
@@ -2611,5 +2624,19 @@
     "acc_expected": 72.2,
     "acc_delta": 0.7,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.88,
+  "discipline": {
+    "fouls_per90": 1.33,
+    "fouls_total": 16,
+    "yellow_per90": 0.25,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

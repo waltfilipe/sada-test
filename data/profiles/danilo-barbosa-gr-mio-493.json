@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 45.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.9,
       "construtor": 6.5,
       "boxtobox": 6.2
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.84,
+        "pct": 13.8,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.9,
+        "grade": "B-"
+      },
+      "boxtobox": {
+        "z": -0.41,
+        "pct": 31.1,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -674,6 +686,7 @@
     }
   },
   "athlete_id": "ath-000695",
+  "person_key": "name:danilo barbosa|1996|0",
   "xprog": {
     "actual": 5.17,
     "expected": 5.5,
@@ -690,5 +703,19 @@
     "acc_expected": 71.0,
     "acc_delta": -8.5,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 18.93,
+  "discipline": {
+    "fouls_per90": 1.29,
+    "fouls_total": 6,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

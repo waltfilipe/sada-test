@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 37.5,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 28.3,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.6,
       "construtor": 7.4,
       "boxtobox": 5.9
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.14,
+        "pct": 57.0,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": 1.33,
+        "pct": 96.1,
+        "grade": "A"
+      },
+      "boxtobox": {
+        "z": -0.84,
+        "pct": 14.7,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -2377,6 +2389,7 @@
     }
   },
   "athlete_id": "ath-000164",
+  "person_key": "name:allan|1997|0",
   "xprog": {
     "actual": 7.93,
     "expected": 8.0,
@@ -2393,5 +2406,19 @@
     "acc_expected": 79.0,
     "acc_delta": -5.3,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 19.27,
+  "discipline": {
+    "fouls_per90": 1.43,
+    "fouls_total": 22,
+    "yellow_per90": 0.26,
+    "yellow_total": 4,
+    "red_per90": 0.06,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

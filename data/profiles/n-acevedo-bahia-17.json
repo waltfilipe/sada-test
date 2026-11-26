@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 47.5,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 4.3,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.8,
       "construtor": 6.6,
       "boxtobox": 7.5
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.41,
+        "pct": 70.3,
+        "grade": "B"
+      },
+      "construtor": {
+        "z": 0.14,
+        "pct": 59.7,
+        "grade": "B-"
+      },
+      "boxtobox": {
+        "z": 1.51,
+        "pct": 97.6,
+        "grade": "A"
+      }
     }
   },
   "transfermarkt": {
@@ -7892,6 +7904,7 @@
     }
   },
   "athlete_id": "ath-003091",
+  "person_key": "name:n acevedo|1999|0",
   "xprog": {
     "actual": 8.57,
     "expected": 8.38,
@@ -7908,5 +7921,19 @@
     "acc_expected": 78.0,
     "acc_delta": -5.2,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 18.08,
+  "discipline": {
+    "fouls_per90": 2.03,
+    "fouls_total": 67,
+    "yellow_per90": 0.36,
+    "yellow_total": 12,
+    "red_per90": 0.03,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

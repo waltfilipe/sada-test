@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 8.0,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.2,
       "construtor": 6.0,
       "ofensivo": 5.4
+    },
+    "hist": {
+      "defensivo": {
+        "z": 1.0,
+        "pct": 90.0,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": -0.69,
+        "pct": 20.9,
+        "grade": "C-"
+      },
+      "ofensivo": {
+        "z": -1.71,
+        "pct": 1.8,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -1787,6 +1799,7 @@
     }
   },
   "athlete_id": "ath-000894",
+  "person_key": "name:e britez|1992|0",
   "xprog": {
     "actual": 5.51,
     "expected": 4.61,
@@ -1803,5 +1816,19 @@
     "acc_expected": 68.4,
     "acc_delta": -4.0,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.77,
+  "discipline": {
+    "fouls_per90": 0.91,
+    "fouls_total": 12,
+    "yellow_per90": 0.23,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

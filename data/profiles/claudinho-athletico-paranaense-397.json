@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 82.0,
             "display_value": "0,6"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.7,
       "construtor": 6.2,
       "ofensivo": 6.5
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.27,
+        "pct": 63.3,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": -0.41,
+        "pct": 32.6,
+        "grade": "C"
+      },
+      "ofensivo": {
+        "z": 0.0,
+        "pct": 52.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -955,6 +967,7 @@
     "ranks": {}
   },
   "athlete_id": "ath-004489",
+  "person_key": "name:claudinho|2005|0",
   "xprog": {
     "actual": 6.63,
     "expected": 7.41,
@@ -971,6 +984,20 @@
     "acc_expected": 68.2,
     "acc_delta": 3.9,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.65,
+  "discipline": {
+    "fouls_per90": 1.54,
+    "fouls_total": 10,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   },
   "identity_label": "Claudinho (lateral, n.2005)"
 }

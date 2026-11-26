@@ -326,8 +326,8 @@
       {
         "label": "Passes Chave",
         "kind": "metric_group",
-        "grade": "C",
-        "percentile": 42.9,
+        "grade": "D",
+        "percentile": 6.0,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
@@ -342,11 +342,6 @@
           {
             "label": "Passes Chave",
             "percentile": 6.0,
-            "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 42.9,
             "display_value": "0,1"
           }
         ],
@@ -497,6 +492,23 @@
       "defensivo": 7.2,
       "construtor": 6.0,
       "ofensivo": 5.3
+    },
+    "hist": {
+      "defensivo": {
+        "z": 1.0,
+        "pct": 90.0,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": -0.69,
+        "pct": 20.9,
+        "grade": "C-"
+      },
+      "ofensivo": {
+        "z": -1.93,
+        "pct": 0.9,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -3167,6 +3179,7 @@
     }
   },
   "athlete_id": "ath-003130",
+  "person_key": "name:nathan mendes|2002|0",
   "xprog": {
     "actual": 4.55,
     "expected": 5.43,
@@ -3183,5 +3196,19 @@
     "acc_expected": 66.8,
     "acc_delta": -2.9,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.26,
+  "discipline": {
+    "fouls_per90": 1.04,
+    "fouls_total": 14,
+    "yellow_per90": 0.22,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

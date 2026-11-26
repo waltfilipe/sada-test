@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 50.0,
             "display_value": "0,4"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 38.1,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.2,
       "construtor": 6.9,
       "ofensivo": 7.2
+    },
+    "hist": {
+      "defensivo": {
+        "z": 1.0,
+        "pct": 90.0,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": 0.55,
+        "pct": 77.9,
+        "grade": "B+"
+      },
+      "ofensivo": {
+        "z": 1.0,
+        "pct": 90.5,
+        "grade": "A-"
+      }
     }
   },
   "transfermarkt": {
@@ -5380,6 +5392,7 @@
     }
   },
   "athlete_id": "ath-002920",
+  "person_key": "name:matheus bidu|1999|0",
   "xprog": {
     "actual": 7.16,
     "expected": 7.11,
@@ -5396,5 +5409,19 @@
     "acc_expected": 69.9,
     "acc_delta": 2.4,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.34,
+  "discipline": {
+    "fouls_per90": 1.14,
+    "fouls_total": 35,
+    "yellow_per90": 0.16,
+    "yellow_total": 5,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

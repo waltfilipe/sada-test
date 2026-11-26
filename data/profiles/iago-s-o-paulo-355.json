@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 74.0,
             "display_value": "0,6"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 45.2,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.0,
       "construtor": 6.4,
       "ofensivo": 6.9
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.69,
+        "pct": 18.0,
+        "grade": "C-"
+      },
+      "construtor": {
+        "z": -0.14,
+        "pct": 45.9,
+        "grade": "C+"
+      },
+      "ofensivo": {
+        "z": 0.55,
+        "pct": 77.3,
+        "grade": "B+"
+      }
     }
   },
   "transfermarkt": {
@@ -1927,6 +1939,7 @@
     }
   },
   "athlete_id": "ath-001698",
+  "person_key": "name:iago|1996|0",
   "xprog": {
     "actual": 7.47,
     "expected": 7.19,
@@ -1943,5 +1956,19 @@
     "acc_expected": 69.9,
     "acc_delta": 1.7,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.75,
+  "discipline": {
+    "fouls_per90": 1.34,
+    "fouls_total": 17,
+    "yellow_per90": 0.24,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

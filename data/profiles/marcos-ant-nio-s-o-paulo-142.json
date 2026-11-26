@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 72.5,
             "display_value": "0,4"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 91.3,
-            "display_value": "0,3"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.2,
       "construtor": 7.6,
       "boxtobox": 5.6
+    },
+    "hist": {
+      "contencao": {
+        "z": -2.18,
+        "pct": 0.2,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 1.71,
+        "pct": 98.8,
+        "grade": "A+"
+      },
+      "boxtobox": {
+        "z": -1.33,
+        "pct": 4.7,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -5482,6 +5494,7 @@
     }
   },
   "athlete_id": "ath-002820",
+  "person_key": "name:marcos antonio|2000|0",
   "xprog": {
     "actual": 8.44,
     "expected": 7.74,
@@ -5498,5 +5511,19 @@
     "acc_expected": 80.2,
     "acc_delta": -0.8,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.41,
+  "discipline": {
+    "fouls_per90": 1.1,
+    "fouls_total": 26,
+    "yellow_per90": 0.08,
+    "yellow_total": 2,
+    "red_per90": 0.04,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

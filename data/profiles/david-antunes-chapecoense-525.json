@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.2,
       "construtor": 6.3,
       "boxtobox": 6.1
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.41,
+        "pct": 29.8,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": -0.27,
+        "pct": 39.2,
+        "grade": "C"
+      },
+      "boxtobox": {
+        "z": -0.55,
+        "pct": 25.1,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -1253,6 +1265,7 @@
     }
   },
   "athlete_id": "ath-000726",
+  "person_key": "name:david antunes|2005|0",
   "xprog": {
     "actual": 4.3,
     "expected": 4.61,
@@ -1269,5 +1282,19 @@
     "acc_expected": 71.8,
     "acc_delta": -9.3,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 18.0,
+  "discipline": {
+    "fouls_per90": 1.75,
+    "fouls_total": 13,
+    "yellow_per90": 0.13,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

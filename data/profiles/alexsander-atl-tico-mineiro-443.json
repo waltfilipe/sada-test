@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 95.0,
             "display_value": "0,7"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.7,
       "construtor": 7.1,
       "boxtobox": 7.7
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.27,
+        "pct": 63.8,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": 0.84,
+        "pct": 87.4,
+        "grade": "A-"
+      },
+      "boxtobox": {
+        "z": 1.93,
+        "pct": 99.4,
+        "grade": "A+"
+      }
     }
   },
   "transfermarkt": {
@@ -1587,6 +1599,7 @@
     }
   },
   "athlete_id": "ath-000139",
+  "person_key": "name:alexsander|2003|0",
   "xprog": {
     "actual": 7.96,
     "expected": 8.49,
@@ -1603,5 +1616,19 @@
     "acc_expected": 78.9,
     "acc_delta": -7.7,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 15.2,
+  "discipline": {
+    "fouls_per90": 1.33,
+    "fouls_total": 11,
+    "yellow_per90": 0.24,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

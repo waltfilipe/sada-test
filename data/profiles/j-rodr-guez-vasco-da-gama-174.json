@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 100.0,
             "display_value": "1,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.2,
       "construtor": 6.5,
       "ofensivo": 6.9
+    },
+    "hist": {
+      "defensivo": {
+        "z": 1.0,
+        "pct": 90.0,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.8,
+        "grade": "B-"
+      },
+      "ofensivo": {
+        "z": 0.55,
+        "pct": 77.3,
+        "grade": "B+"
+      }
     }
   },
   "transfermarkt": {
@@ -1183,6 +1195,7 @@
     }
   },
   "athlete_id": "ath-001851",
+  "person_key": "name:j rodriguez|1997|0",
   "xprog": {
     "actual": 7.19,
     "expected": 7.31,
@@ -1199,5 +1212,19 @@
     "acc_expected": 68.6,
     "acc_delta": 4.5,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.55,
+  "discipline": {
+    "fouls_per90": 0.46,
+    "fouls_total": 10,
+    "yellow_per90": 0.09,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

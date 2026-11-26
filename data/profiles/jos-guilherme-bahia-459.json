@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 82.0,
             "display_value": "0,6"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.9,
       "construtor": 6.4,
       "ofensivo": 7.0
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.55,
+        "pct": 75.8,
+        "grade": "B"
+      },
+      "construtor": {
+        "z": -0.14,
+        "pct": 45.9,
+        "grade": "C+"
+      },
+      "ofensivo": {
+        "z": 0.69,
+        "pct": 82.3,
+        "grade": "B+"
+      }
     }
   },
   "transfermarkt": {
@@ -1779,6 +1791,7 @@
     }
   },
   "athlete_id": "ath-002096",
+  "person_key": "name:jose guilherme|2005|0",
   "xprog": {
     "actual": 7.21,
     "expected": 7.35,
@@ -1795,5 +1808,19 @@
     "acc_expected": 69.5,
     "acc_delta": -3.8,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.17,
+  "discipline": {
+    "fouls_per90": 1.03,
+    "fouls_total": 5,
+    "yellow_per90": 0.62,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

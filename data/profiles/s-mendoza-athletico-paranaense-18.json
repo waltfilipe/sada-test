@@ -326,8 +326,8 @@
       {
         "label": "Passes Chave",
         "kind": "metric_group",
-        "grade": "B+",
-        "percentile": 81.0,
+        "grade": "B",
+        "percentile": 66.7,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 58.0,
             "display_value": "0,4"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 81.0,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 5.8,
       "construtor": 6.5,
       "ofensivo": 7.0
+    },
+    "hist": {
+      "defensivo": {
+        "z": -1.0,
+        "pct": 9.6,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.8,
+        "grade": "B-"
+      },
+      "ofensivo": {
+        "z": 0.69,
+        "pct": 82.3,
+        "grade": "B+"
+      }
     }
   },
   "transfermarkt": {
@@ -4814,6 +4826,7 @@
     }
   },
   "athlete_id": "ath-003832",
+  "person_key": "name:s mendoza|1992|0",
   "xprog": {
     "actual": 4.96,
     "expected": 5.21,
@@ -4830,5 +4843,19 @@
     "acc_expected": 67.7,
     "acc_delta": 8.7,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.45,
+  "discipline": {
+    "fouls_per90": 0.52,
+    "fouls_total": 19,
+    "yellow_per90": 0.05,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

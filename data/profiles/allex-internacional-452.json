@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 52.0,
             "display_value": "0,4"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.3,
       "construtor": 6.3,
       "ofensivo": 6.7
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.27,
+        "pct": 35.7,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": -0.27,
+        "pct": 39.1,
+        "grade": "C"
+      },
+      "ofensivo": {
+        "z": 0.27,
+        "pct": 65.4,
+        "grade": "B"
+      }
     }
   },
   "transfermarkt": {
@@ -1497,6 +1509,7 @@
     }
   },
   "athlete_id": "ath-000166",
+  "person_key": "name:allex|2006|0",
   "xprog": {
     "actual": 4.04,
     "expected": 6.87,
@@ -1513,5 +1526,19 @@
     "acc_expected": 64.7,
     "acc_delta": 0.3,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 18.43,
+  "discipline": {
+    "fouls_per90": 0.4,
+    "fouls_total": 2,
+    "yellow_per90": 0.2,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

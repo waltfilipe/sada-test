@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 100.0,
             "display_value": "0,9"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.6,
       "construtor": 6.3,
       "ofensivo": 6.4
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.14,
+        "pct": 56.5,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": -0.27,
+        "pct": 39.1,
+        "grade": "C"
+      },
+      "ofensivo": {
+        "z": -0.14,
+        "pct": 45.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -906,5 +918,20 @@
       }
     }
   },
-  "athlete_id": "ath-003127"
+  "athlete_id": "ath-003127",
+  "person_key": "name:nathan fernandes|2005|0",
+  "pass_distance_m": 24.09,
+  "discipline": {
+    "fouls_per90": 1.71,
+    "fouls_total": 2,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
+  }
 }

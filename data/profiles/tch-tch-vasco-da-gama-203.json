@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 52.5,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 60.9,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.0,
       "construtor": 6.1,
       "boxtobox": 6.6
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.69,
+        "pct": 18.5,
+        "grade": "C-"
+      },
+      "construtor": {
+        "z": -0.55,
+        "pct": 26.5,
+        "grade": "C-"
+      },
+      "boxtobox": {
+        "z": 0.14,
+        "pct": 58.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -3333,6 +3345,7 @@
     }
   },
   "athlete_id": "ath-003939",
+  "person_key": "name:tche tche|1992|0",
   "xprog": {
     "actual": 3.83,
     "expected": 3.52,
@@ -3349,5 +3362,19 @@
     "acc_expected": 72.6,
     "acc_delta": 11.5,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 15.0,
+  "discipline": {
+    "fouls_per90": 0.94,
+    "fouls_total": 17,
+    "yellow_per90": 0.17,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

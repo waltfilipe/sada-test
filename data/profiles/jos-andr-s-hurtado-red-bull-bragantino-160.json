@@ -326,8 +326,8 @@
       {
         "label": "Passes Chave",
         "kind": "metric_group",
-        "grade": "B+",
-        "percentile": 78.6,
+        "grade": "C+",
+        "percentile": 45.0,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 42.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 78.6,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.0,
       "construtor": 6.9,
       "ofensivo": 6.8
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.69,
+        "pct": 81.3,
+        "grade": "B+"
+      },
+      "construtor": {
+        "z": 0.55,
+        "pct": 77.9,
+        "grade": "B+"
+      },
+      "ofensivo": {
+        "z": 0.41,
+        "pct": 71.6,
+        "grade": "B"
+      }
     }
   },
   "transfermarkt": {
@@ -3391,6 +3403,7 @@
     }
   },
   "athlete_id": "ath-002093",
+  "person_key": "name:jose andres hurtado|2002|0",
   "xprog": {
     "actual": 8.18,
     "expected": 6.66,
@@ -3407,5 +3420,19 @@
     "acc_expected": 70.9,
     "acc_delta": 5.9,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 20.18,
+  "discipline": {
+    "fouls_per90": 0.59,
+    "fouls_total": 9,
+    "yellow_per90": 0.13,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

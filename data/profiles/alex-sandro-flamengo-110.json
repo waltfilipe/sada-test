@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 40.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.2,
       "construtor": 7.7,
       "ofensivo": 7.5
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.41,
+        "pct": 29.3,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": 1.93,
+        "pct": 99.4,
+        "grade": "A+"
+      },
+      "ofensivo": {
+        "z": 1.51,
+        "pct": 97.5,
+        "grade": "A"
+      }
     }
   },
   "transfermarkt": {
@@ -4060,6 +4072,7 @@
     }
   },
   "athlete_id": "ath-000124",
+  "person_key": "name:alex sandro|1991|0",
   "xprog": {
     "actual": 7.19,
     "expected": 6.26,
@@ -4076,5 +4089,19 @@
     "acc_expected": 71.8,
     "acc_delta": 7.6,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.97,
+  "discipline": {
+    "fouls_per90": 1.66,
+    "fouls_total": 36,
+    "yellow_per90": 0.28,
+    "yellow_total": 6,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

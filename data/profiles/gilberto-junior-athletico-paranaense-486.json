@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 28.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.2,
       "construtor": 6.4,
       "ofensivo": 6.4
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.41,
+        "pct": 29.3,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": -0.14,
+        "pct": 45.9,
+        "grade": "C+"
+      },
+      "ofensivo": {
+        "z": -0.14,
+        "pct": 45.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -1363,6 +1375,7 @@
     }
   },
   "athlete_id": "ath-001430",
+  "person_key": "name:gilberto junior|2005|0",
   "xprog": {
     "actual": 5.72,
     "expected": 7.29,
@@ -1379,5 +1392,19 @@
     "acc_expected": 64.3,
     "acc_delta": 14.0,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.75,
+  "discipline": {
+    "fouls_per90": 0.75,
+    "fouls_total": 3,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

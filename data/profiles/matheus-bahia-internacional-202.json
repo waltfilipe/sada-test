@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 36.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 16.7,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.2,
       "construtor": 5.8,
       "ofensivo": 5.7
+    },
+    "hist": {
+      "defensivo": {
+        "z": 1.0,
+        "pct": 90.0,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": -1.0,
+        "pct": 11.6,
+        "grade": "D"
+      },
+      "ofensivo": {
+        "z": -1.16,
+        "pct": 8.0,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -3210,6 +3222,7 @@
     }
   },
   "athlete_id": "ath-002916",
+  "person_key": "name:matheus bahia|1999|0",
   "xprog": {
     "actual": 6.15,
     "expected": 6.06,
@@ -3226,5 +3239,19 @@
     "acc_expected": 65.6,
     "acc_delta": 3.2,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.67,
+  "discipline": {
+    "fouls_per90": 1.31,
+    "fouls_total": 26,
+    "yellow_per90": 0.25,
+    "yellow_total": 5,
+    "red_per90": 0.05,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

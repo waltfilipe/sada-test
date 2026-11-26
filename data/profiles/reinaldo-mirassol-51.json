@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 50.0,
             "display_value": "0,4"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 71.4,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 5.8,
       "construtor": 6.2,
       "ofensivo": 5.7
+    },
+    "hist": {
+      "defensivo": {
+        "z": -1.0,
+        "pct": 9.6,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": -0.41,
+        "pct": 32.6,
+        "grade": "C"
+      },
+      "ofensivo": {
+        "z": -1.16,
+        "pct": 8.0,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -5051,6 +5063,7 @@
     }
   },
   "athlete_id": "ath-003560",
+  "person_key": "name:reinaldo|1989|0",
   "xprog": {
     "actual": 10.06,
     "expected": 7.58,
@@ -5067,5 +5080,19 @@
     "acc_expected": 70.9,
     "acc_delta": 0.0,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 20.31,
+  "discipline": {
+    "fouls_per90": 0.5,
+    "fouls_total": 18,
+    "yellow_per90": 0.11,
+    "yellow_total": 4,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

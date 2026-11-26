@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 60.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.9,
       "construtor": 6.1,
       "ofensivo": 6.3
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.55,
+        "pct": 75.8,
+        "grade": "B"
+      },
+      "construtor": {
+        "z": -0.55,
+        "pct": 26.5,
+        "grade": "C-"
+      },
+      "ofensivo": {
+        "z": -0.27,
+        "pct": 38.7,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -1511,6 +1523,7 @@
     }
   },
   "athlete_id": "ath-004129",
+  "person_key": "name:vinicius lira|2008|0",
   "xprog": {
     "actual": 5.18,
     "expected": 5.1,
@@ -1527,5 +1540,19 @@
     "acc_expected": 65.6,
     "acc_delta": 12.7,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 14.88,
+  "discipline": {
+    "fouls_per90": 1.35,
+    "fouls_total": 6,
+    "yellow_per90": 0.23,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

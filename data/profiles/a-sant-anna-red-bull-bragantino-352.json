@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 72.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 83.3,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.4,
       "construtor": 5.9,
       "ofensivo": 6.5
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.14,
+        "pct": 42.5,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": -0.84,
+        "pct": 15.9,
+        "grade": "D"
+      },
+      "ofensivo": {
+        "z": 0.0,
+        "pct": 52.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -2863,6 +2875,7 @@
     }
   },
   "athlete_id": "ath-000043",
+  "person_key": "name:a sant anna|1997|0",
   "xprog": {
     "actual": 8.35,
     "expected": 7.25,
@@ -2879,5 +2892,19 @@
     "acc_expected": 69.1,
     "acc_delta": 3.2,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 18.27,
+  "discipline": {
+    "fouls_per90": 1.19,
+    "fouls_total": 16,
+    "yellow_per90": 0.37,
+    "yellow_total": 5,
+    "red_per90": 0.07,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

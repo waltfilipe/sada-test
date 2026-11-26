@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 10.0,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 34.8,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.2,
       "construtor": 6.8,
       "boxtobox": 5.8
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.41,
+        "pct": 29.8,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": 0.41,
+        "pct": 72.4,
+        "grade": "B"
+      },
+      "boxtobox": {
+        "z": -1.0,
+        "pct": 10.6,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -1061,6 +1073,7 @@
     }
   },
   "athlete_id": "ath-001114",
+  "person_key": "name:fabinho|2001|0",
   "xprog": {
     "actual": 4.94,
     "expected": 5.54,
@@ -1077,6 +1090,20 @@
     "acc_expected": 70.6,
     "acc_delta": 10.2,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.4,
+  "discipline": {
+    "fouls_per90": 1.76,
+    "fouls_total": 26,
+    "yellow_per90": 0.14,
+    "yellow_total": 2,
+    "red_per90": 0.14,
+    "red_total": 2,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   },
   "identity_label": "Fabinho (meia)"
 }

@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 60.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.4,
       "construtor": 5.9,
       "ofensivo": 6.5
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.14,
+        "pct": 42.5,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": -0.84,
+        "pct": 15.9,
+        "grade": "D"
+      },
+      "ofensivo": {
+        "z": 0.0,
+        "pct": 52.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -3283,6 +3295,7 @@
     }
   },
   "athlete_id": "ath-000246",
+  "person_key": "name:arthur gabriel|2005|0",
   "xprog": {
     "actual": 7.41,
     "expected": 6.29,
@@ -3299,5 +3312,19 @@
     "acc_expected": 69.2,
     "acc_delta": -3.9,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 18.81,
+  "discipline": {
+    "fouls_per90": 1.46,
+    "fouls_total": 29,
+    "yellow_per90": 0.15,
+    "yellow_total": 3,
+    "red_per90": 0.05,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

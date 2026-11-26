@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 50.0,
             "display_value": "0,4"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.9,
       "construtor": 6.2,
       "ofensivo": 6.5
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.55,
+        "pct": 75.8,
+        "grade": "B"
+      },
+      "construtor": {
+        "z": -0.41,
+        "pct": 32.6,
+        "grade": "C"
+      },
+      "ofensivo": {
+        "z": 0.0,
+        "pct": 52.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -983,6 +995,7 @@
     }
   },
   "athlete_id": "ath-002386",
+  "person_key": "name:leo derik|2005|0",
   "xprog": {
     "actual": 4.78,
     "expected": 5.39,
@@ -999,5 +1012,19 @@
     "acc_expected": 68.0,
     "acc_delta": 10.4,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.28,
+  "discipline": {
+    "fouls_per90": 0.26,
+    "fouls_total": 2,
+    "yellow_per90": 0.13,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

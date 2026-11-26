@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 34.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.1,
       "construtor": 7.1,
       "ofensivo": 6.8
+    },
+    "hist": {
+      "defensor_area": {
+        "z": 0.0,
+        "pct": 49.6,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.0,
+        "grade": "B-"
+      },
+      "combativo": {
+        "z": -0.14,
+        "pct": 44.5,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -1199,6 +1211,7 @@
     }
   },
   "athlete_id": "ath-002839",
+  "person_key": "name:marcos victor|2002|0",
   "xprog": {
     "actual": 8.61,
     "expected": 8.38,
@@ -1215,5 +1228,19 @@
     "acc_expected": 73.4,
     "acc_delta": -14.4,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 18.94,
+  "discipline": {
+    "fouls_per90": 1.27,
+    "fouls_total": 13,
+    "yellow_per90": 0.1,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

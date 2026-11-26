@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 92.5,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.0,
       "construtor": 6.4,
       "boxtobox": 6.3
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.69,
+        "pct": 18.5,
+        "grade": "C-"
+      },
+      "construtor": {
+        "z": -0.14,
+        "pct": 46.0,
+        "grade": "C+"
+      },
+      "boxtobox": {
+        "z": -0.27,
+        "pct": 37.6,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -2439,7 +2451,9 @@
       }
     }
   },
-  "athlete_id": "ath-002046",
+  "athlete_id": "ath-002045",
+  "person_key": "name:joao vitor|1998|0",
+  "identity_label": "João Vitor (lateral)",
   "xprog": {
     "actual": 7.71,
     "expected": 5.99,
@@ -2456,5 +2470,19 @@
     "acc_expected": 72.2,
     "acc_delta": 10.6,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 21.65,
+  "discipline": {
+    "fouls_per90": 1.73,
+    "fouls_total": 13,
+    "yellow_per90": 0.13,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

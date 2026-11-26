@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 64.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 5.1,
       "construtor": 5.1,
       "ofensivo": 6.5
+    },
+    "hist": {
+      "defensivo": {
+        "z": -2.47,
+        "pct": 0.1,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": -2.47,
+        "pct": 0.1,
+        "grade": "D"
+      },
+      "ofensivo": {
+        "z": 0.0,
+        "pct": 52.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -1572,6 +1584,7 @@
     }
   },
   "athlete_id": "ath-004150",
+  "person_key": "name:vitinho|1999|0",
   "identity_label": "Vitinho (extremo, n.2000)",
   "xprog": {
     "actual": 5.0,
@@ -1589,5 +1602,19 @@
     "acc_expected": 63.6,
     "acc_delta": 8.0,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.42,
+  "discipline": {
+    "fouls_per90": 1.63,
+    "fouls_total": 54,
+    "yellow_per90": 0.24,
+    "yellow_total": 8,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

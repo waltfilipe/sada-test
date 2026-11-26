@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 55.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.7,
       "construtor": 6.5,
       "boxtobox": 6.5
+    },
+    "hist": {
+      "contencao": {
+        "z": -1.16,
+        "pct": 6.7,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.9,
+        "grade": "B-"
+      },
+      "boxtobox": {
+        "z": 0.0,
+        "pct": 51.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -1405,7 +1417,8 @@
       }
     }
   },
-  "athlete_id": "ath-004478",
+  "athlete_id": "ath-004348",
+  "person_key": "name:yago felipe|1995|0",
   "xprog": {
     "actual": 4.46,
     "expected": 5.44,
@@ -1422,5 +1435,19 @@
     "acc_expected": 72.8,
     "acc_delta": -3.2,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.87,
+  "discipline": {
+    "fouls_per90": 2.62,
+    "fouls_total": 27,
+    "yellow_per90": 0.29,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

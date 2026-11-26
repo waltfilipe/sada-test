@@ -326,8 +326,8 @@
       {
         "label": "Passes Chave",
         "kind": "metric_group",
-        "grade": "C+",
-        "percentile": 52.4,
+        "grade": "C-",
+        "percentile": 32.0,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 32.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 52.4,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.0,
       "construtor": 7.1,
       "ofensivo": 7.0
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.69,
+        "pct": 81.3,
+        "grade": "B+"
+      },
+      "construtor": {
+        "z": 0.84,
+        "pct": 87.3,
+        "grade": "A-"
+      },
+      "ofensivo": {
+        "z": 0.69,
+        "pct": 82.3,
+        "grade": "B+"
+      }
     }
   },
   "transfermarkt": {
@@ -2336,6 +2348,7 @@
     }
   },
   "athlete_id": "ath-000482",
+  "person_key": "name:caio paulista|1998|0",
   "xprog": {
     "actual": 6.12,
     "expected": 7.57,
@@ -2352,5 +2365,19 @@
     "acc_expected": 69.2,
     "acc_delta": 2.1,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.18,
+  "discipline": {
+    "fouls_per90": 0.56,
+    "fouls_total": 6,
+    "yellow_per90": 0.19,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

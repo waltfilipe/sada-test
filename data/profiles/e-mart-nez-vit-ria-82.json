@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 40.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 6.5,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.3,
       "construtor": 5.9,
       "boxtobox": 6.3
+    },
+    "hist": {
+      "contencao": {
+        "z": 1.16,
+        "pct": 93.4,
+        "grade": "A"
+      },
+      "construtor": {
+        "z": -0.84,
+        "pct": 15.8,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": -0.27,
+        "pct": 37.6,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -4743,6 +4755,7 @@
     }
   },
   "athlete_id": "ath-000903",
+  "person_key": "name:e martinez|1994|0",
   "xprog": {
     "actual": 5.04,
     "expected": 4.76,
@@ -4759,5 +4772,19 @@
     "acc_expected": 73.3,
     "acc_delta": -0.2,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.59,
+  "discipline": {
+    "fouls_per90": 1.32,
+    "fouls_total": 39,
+    "yellow_per90": 0.3,
+    "yellow_total": 9,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

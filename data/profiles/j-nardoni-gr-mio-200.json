@@ -305,8 +305,8 @@
       {
         "label": "Passes Chave",
         "kind": "metric_group",
-        "grade": "B+",
-        "percentile": 82.6,
+        "grade": "C",
+        "percentile": 41.0,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 82.6,
-            "display_value": "0,2"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.4,
       "construtor": 6.2,
       "boxtobox": 6.7
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.14,
+        "pct": 43.1,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": -0.41,
+        "pct": 32.6,
+        "grade": "C"
+      },
+      "boxtobox": {
+        "z": 0.27,
+        "pct": 64.9,
+        "grade": "B"
+      }
     }
   },
   "transfermarkt": {
@@ -2848,6 +2860,7 @@
     }
   },
   "athlete_id": "ath-001838",
+  "person_key": "name:j nardoni|2002|0",
   "xprog": {
     "actual": 3.16,
     "expected": 3.47,
@@ -2864,5 +2877,19 @@
     "acc_expected": 68.0,
     "acc_delta": 3.5,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.45,
+  "discipline": {
+    "fouls_per90": 1.58,
+    "fouls_total": 21,
+    "yellow_per90": 0.15,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

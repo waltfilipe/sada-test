@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 96.0,
             "display_value": "0,8"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 88.1,
-            "display_value": "0,2"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.3,
       "construtor": 7.0,
       "ofensivo": 7.4
+    },
+    "hist": {
+      "defensivo": {
+        "z": 1.16,
+        "pct": 93.2,
+        "grade": "A"
+      },
+      "construtor": {
+        "z": 0.69,
+        "pct": 82.9,
+        "grade": "B+"
+      },
+      "ofensivo": {
+        "z": 1.33,
+        "pct": 95.8,
+        "grade": "A"
+      }
     }
   },
   "transfermarkt": {
@@ -5540,6 +5552,7 @@
     }
   },
   "athlete_id": "ath-000626",
+  "person_key": "name:cristian pavon|1996|0",
   "xprog": {
     "actual": 7.97,
     "expected": 7.82,
@@ -5556,5 +5569,19 @@
     "acc_expected": 70.2,
     "acc_delta": 0.7,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.66,
+  "discipline": {
+    "fouls_per90": 0.74,
+    "fouls_total": 21,
+    "yellow_per90": 0.25,
+    "yellow_total": 7,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

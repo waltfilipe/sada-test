@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 27.5,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.8,
       "construtor": 7.0,
       "boxtobox": 6.4
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.41,
+        "pct": 70.3,
+        "grade": "B"
+      },
+      "construtor": {
+        "z": 0.69,
+        "pct": 83.1,
+        "grade": "B+"
+      },
+      "boxtobox": {
+        "z": -0.14,
+        "pct": 44.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -4146,6 +4158,7 @@
     }
   },
   "athlete_id": "ath-002943",
+  "person_key": "name:matheus henrique|1998|0",
   "xprog": {
     "actual": 6.17,
     "expected": 5.27,
@@ -4162,5 +4175,19 @@
     "acc_expected": 77.2,
     "acc_delta": 2.0,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 15.75,
+  "discipline": {
+    "fouls_per90": 1.23,
+    "fouls_total": 25,
+    "yellow_per90": 0.25,
+    "yellow_total": 5,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

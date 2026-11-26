@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 47.5,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 21.7,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.1,
       "construtor": 5.8,
       "boxtobox": 6.6
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.84,
+        "pct": 86.3,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": -1.0,
+        "pct": 11.5,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": 0.14,
+        "pct": 58.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -3300,6 +3312,7 @@
     }
   },
   "athlete_id": "ath-000450",
+  "person_key": "name:c oliva|1996|0",
   "xprog": {
     "actual": 6.31,
     "expected": 5.47,
@@ -3316,5 +3329,19 @@
     "acc_expected": 73.0,
     "acc_delta": 1.6,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.22,
+  "discipline": {
+    "fouls_per90": 1.37,
+    "fouls_total": 29,
+    "yellow_per90": 0.09,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

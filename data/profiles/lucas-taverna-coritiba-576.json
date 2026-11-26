@@ -326,8 +326,8 @@
       {
         "label": "Passes Chave",
         "kind": "metric_group",
-        "grade": "A",
-        "percentile": 100.0,
+        "grade": "D",
+        "percentile": 0.0,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 100.0,
-            "display_value": "0,6"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.7,
       "construtor": 6.3,
       "ofensivo": 6.3
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.27,
+        "pct": 63.3,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": -0.27,
+        "pct": 39.1,
+        "grade": "C"
+      },
+      "ofensivo": {
+        "z": -0.27,
+        "pct": 38.7,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -960,5 +972,20 @@
     "percentiles": {},
     "ranks": {}
   },
-  "athlete_id": "ath-002598"
+  "athlete_id": "ath-002598",
+  "person_key": "name:lucas taverna|2007|0",
+  "pass_distance_m": 14.37,
+  "discipline": {
+    "fouls_per90": 1.85,
+    "fouls_total": 3,
+    "yellow_per90": 0.62,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
+  }
 }

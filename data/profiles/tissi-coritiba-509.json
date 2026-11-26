@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 52.5,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.7,
       "construtor": 6.2,
       "boxtobox": 6.2
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.27,
+        "pct": 63.8,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": -0.41,
+        "pct": 32.6,
+        "grade": "C"
+      },
+      "boxtobox": {
+        "z": -0.41,
+        "pct": 31.1,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -936,6 +948,7 @@
     "ranks": {}
   },
   "athlete_id": "ath-004026",
+  "person_key": "name:tissi|2007|0",
   "xprog": {
     "actual": 2.61,
     "expected": 4.19,
@@ -952,5 +965,19 @@
     "acc_expected": 67.0,
     "acc_delta": -7.0,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.55,
+  "discipline": {
+    "fouls_per90": 1.04,
+    "fouls_total": 4,
+    "yellow_per90": 0.52,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

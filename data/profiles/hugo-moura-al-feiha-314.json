@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 27.5,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.1,
       "construtor": 6.6,
       "boxtobox": 6.7
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.84,
+        "pct": 86.3,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": 0.14,
+        "pct": 59.7,
+        "grade": "B-"
+      },
+      "boxtobox": {
+        "z": 0.27,
+        "pct": 64.9,
+        "grade": "B"
+      }
     }
   },
   "transfermarkt": {
@@ -2641,6 +2653,7 @@
     }
   },
   "athlete_id": "ath-001666",
+  "person_key": "name:hugo moura|1998|0",
   "xprog": {
     "actual": 4.25,
     "expected": 5.74,
@@ -2657,5 +2670,19 @@
     "acc_expected": 74.6,
     "acc_delta": -6.8,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 18.11,
+  "discipline": {
+    "fouls_per90": 1.1,
+    "fouls_total": 8,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

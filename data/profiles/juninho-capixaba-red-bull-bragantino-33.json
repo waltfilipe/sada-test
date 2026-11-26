@@ -327,7 +327,7 @@
         "label": "Passes Chave",
         "kind": "metric_group",
         "grade": "B",
-        "percentile": 73.8,
+        "percentile": 73.3,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 60.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 73.8,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.4,
       "construtor": 7.8,
       "ofensivo": 7.7
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.14,
+        "pct": 42.5,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": 2.18,
+        "pct": 99.8,
+        "grade": "A+"
+      },
+      "ofensivo": {
+        "z": 1.93,
+        "pct": 99.4,
+        "grade": "A+"
+      }
     }
   },
   "transfermarkt": {
@@ -6012,6 +6024,7 @@
     }
   },
   "athlete_id": "ath-002142",
+  "person_key": "name:juninho capixaba|1997|0",
   "xprog": {
     "actual": 9.51,
     "expected": 8.39,
@@ -6028,5 +6041,19 @@
     "acc_expected": 72.4,
     "acc_delta": 1.1,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 20.51,
+  "discipline": {
+    "fouls_per90": 1.57,
+    "fouls_total": 56,
+    "yellow_per90": 0.39,
+    "yellow_total": 14,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

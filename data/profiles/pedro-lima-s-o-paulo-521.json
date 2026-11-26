@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 98.0,
             "display_value": "0,8"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 5.6,
       "construtor": 5.7,
       "ofensivo": 6.5
+    },
+    "hist": {
+      "defensivo": {
+        "z": -1.33,
+        "pct": 4.1,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": -1.16,
+        "pct": 8.1,
+        "grade": "D"
+      },
+      "ofensivo": {
+        "z": 0.0,
+        "pct": 52.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -927,6 +939,7 @@
     }
   },
   "athlete_id": "ath-003349",
+  "person_key": "name:pedro lima|2006|0",
   "xprog": {
     "actual": 5.15,
     "expected": 6.64,
@@ -943,5 +956,19 @@
     "acc_expected": 63.8,
     "acc_delta": 0.9,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.63,
+  "discipline": {
+    "fouls_per90": 1.92,
+    "fouls_total": 19,
+    "yellow_per90": 0.2,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

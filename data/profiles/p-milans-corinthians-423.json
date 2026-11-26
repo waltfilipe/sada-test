@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 12.0,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.7,
       "construtor": 6.0,
       "ofensivo": 5.8
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.27,
+        "pct": 63.3,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": -0.69,
+        "pct": 20.9,
+        "grade": "C-"
+      },
+      "ofensivo": {
+        "z": -1.0,
+        "pct": 11.5,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -1599,6 +1611,7 @@
     }
   },
   "athlete_id": "ath-003212",
+  "person_key": "name:p milans|2002|0",
   "xprog": {
     "actual": 5.87,
     "expected": 4.26,
@@ -1615,5 +1628,19 @@
     "acc_expected": 68.3,
     "acc_delta": -10.8,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 14.96,
+  "discipline": {
+    "fouls_per90": 1.32,
+    "fouls_total": 9,
+    "yellow_per90": 0.29,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

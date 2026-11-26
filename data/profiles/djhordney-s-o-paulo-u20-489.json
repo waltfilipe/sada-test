@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.4,
       "construtor": 6.4,
       "boxtobox": 6.5
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.14,
+        "pct": 43.1,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": -0.14,
+        "pct": 46.0,
+        "grade": "C+"
+      },
+      "boxtobox": {
+        "z": 0.0,
+        "pct": 51.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -522,6 +534,7 @@
     }
   },
   "athlete_id": "ath-000843",
+  "person_key": "name:djhordney|2007|0",
   "xprog": {
     "actual": 3.74,
     "expected": 4.65,
@@ -538,5 +551,19 @@
     "acc_expected": 72.7,
     "acc_delta": 8.8,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 14.49,
+  "discipline": {
+    "fouls_per90": 2.35,
+    "fouls_total": 17,
+    "yellow_per90": 0.69,
+    "yellow_total": 5,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

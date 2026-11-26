@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 30.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.0,
       "construtor": 6.9,
       "ofensivo": 6.8
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.69,
+        "pct": 81.3,
+        "grade": "B+"
+      },
+      "construtor": {
+        "z": 0.55,
+        "pct": 77.9,
+        "grade": "B+"
+      },
+      "ofensivo": {
+        "z": 0.41,
+        "pct": 71.6,
+        "grade": "B"
+      }
     }
   },
   "transfermarkt": {
@@ -3217,6 +3229,7 @@
     }
   },
   "athlete_id": "ath-001000",
+  "person_key": "name:emerson royal|1999|0",
   "xprog": {
     "actual": 5.03,
     "expected": 6.31,
@@ -3233,5 +3246,19 @@
     "acc_expected": 68.2,
     "acc_delta": 6.5,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 14.99,
+  "discipline": {
+    "fouls_per90": 1.61,
+    "fouls_total": 24,
+    "yellow_per90": 0.07,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

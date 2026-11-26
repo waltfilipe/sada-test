@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 70.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 40.5,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.8,
       "construtor": 6.8,
       "ofensivo": 6.6
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.41,
+        "pct": 69.8,
+        "grade": "B"
+      },
+      "construtor": {
+        "z": 0.41,
+        "pct": 72.2,
+        "grade": "B"
+      },
+      "ofensivo": {
+        "z": 0.14,
+        "pct": 58.9,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -2394,6 +2406,7 @@
     }
   },
   "athlete_id": "ath-001085",
+  "person_key": "name:f angileri|1994|0",
   "xprog": {
     "actual": 10.94,
     "expected": 8.6,
@@ -2410,5 +2423,19 @@
     "acc_expected": 74.5,
     "acc_delta": -6.3,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 19.66,
+  "discipline": {
+    "fouls_per90": 0.8,
+    "fouls_total": 11,
+    "yellow_per90": 0.29,
+    "yellow_total": 4,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

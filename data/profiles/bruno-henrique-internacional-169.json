@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 77.5,
             "display_value": "0,4"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 54.3,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.8,
       "construtor": 5.7,
       "boxtobox": 6.4
+    },
+    "hist": {
+      "contencao": {
+        "z": -1.0,
+        "pct": 9.8,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": -1.16,
+        "pct": 8.0,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": -0.14,
+        "pct": 44.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -3577,6 +3589,7 @@
     }
   },
   "athlete_id": "ath-000387",
+  "person_key": "name:bruno henrique|1989|1",
   "xprog": {
     "actual": 4.86,
     "expected": 5.02,
@@ -3593,5 +3606,19 @@
     "acc_expected": 67.6,
     "acc_delta": 11.4,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 18.91,
+  "discipline": {
+    "fouls_per90": 1.94,
+    "fouls_total": 38,
+    "yellow_per90": 0.1,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

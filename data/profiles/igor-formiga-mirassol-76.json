@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 46.0,
             "display_value": "0,3"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 26.2,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.2,
       "construtor": 5.9,
       "ofensivo": 6.5
+    },
+    "hist": {
+      "defensivo": {
+        "z": 1.0,
+        "pct": 90.0,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": -0.84,
+        "pct": 15.9,
+        "grade": "D"
+      },
+      "ofensivo": {
+        "z": 0.0,
+        "pct": 52.2,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -5340,6 +5352,7 @@
     }
   },
   "athlete_id": "ath-001725",
+  "person_key": "name:igor formiga|1999|0",
   "xprog": {
     "actual": 6.82,
     "expected": 7.11,
@@ -5356,5 +5369,19 @@
     "acc_expected": 68.4,
     "acc_delta": -2.2,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.6,
+  "discipline": {
+    "fouls_per90": 1.28,
+    "fouls_total": 44,
+    "yellow_per90": 0.09,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

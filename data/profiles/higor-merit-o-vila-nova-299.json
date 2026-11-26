@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.7,
       "construtor": 6.1,
       "boxtobox": 7.1
+    },
+    "hist": {
+      "contencao": {
+        "z": 0.27,
+        "pct": 63.8,
+        "grade": "B-"
+      },
+      "construtor": {
+        "z": -0.55,
+        "pct": 26.5,
+        "grade": "C-"
+      },
+      "boxtobox": {
+        "z": 0.84,
+        "pct": 86.8,
+        "grade": "A-"
+      }
     }
   },
   "transfermarkt": {
@@ -2264,6 +2276,7 @@
     }
   },
   "athlete_id": "ath-001652",
+  "person_key": "name:higor meritao|1994|0",
   "xprog": {
     "actual": 3.99,
     "expected": 3.59,
@@ -2280,5 +2293,19 @@
     "acc_expected": 71.1,
     "acc_delta": -3.4,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.81,
+  "discipline": {
+    "fouls_per90": 2.06,
+    "fouls_total": 16,
+    "yellow_per90": 0.13,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

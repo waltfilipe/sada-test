@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 15.0,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 45.7,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.7,
       "construtor": 5.9,
       "boxtobox": 6.5
+    },
+    "hist": {
+      "contencao": {
+        "z": -1.16,
+        "pct": 6.7,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": -0.84,
+        "pct": 15.8,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": 0.0,
+        "pct": 51.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -2320,8 +2332,9 @@
       }
     }
   },
-  "athlete_id": "ath-003738",
-  "identity_label": "Rodriguinho (meia, n.2004)",
+  "athlete_id": "ath-003739",
+  "person_key": "name:rodriguinho|2001|1",
+  "identity_label": "Rodriguinho (meia, n.2006)",
   "xprog": {
     "actual": 2.97,
     "expected": 3.47,
@@ -2338,5 +2351,19 @@
     "acc_expected": 67.0,
     "acc_delta": 17.8,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.14,
+  "discipline": {
+    "fouls_per90": 1.53,
+    "fouls_total": 17,
+    "yellow_per90": 0.27,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

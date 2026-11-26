@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.5,
       "construtor": 6.1,
       "ofensivo": 5.8
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.0,
+        "pct": 49.5,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": -0.55,
+        "pct": 26.5,
+        "grade": "C-"
+      },
+      "ofensivo": {
+        "z": -1.0,
+        "pct": 11.5,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -743,6 +755,7 @@
     }
   },
   "athlete_id": "ath-001092",
+  "person_key": "name:f bustos|1996|0",
   "xprog": {
     "actual": 3.96,
     "expected": 6.76,
@@ -759,5 +772,19 @@
     "acc_expected": 61.3,
     "acc_delta": -18.5,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.32,
+  "discipline": {
+    "fouls_per90": 1.13,
+    "fouls_total": 4,
+    "yellow_per90": 0.28,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

@@ -96,25 +96,6 @@
     ],
     "passes_finais": [
       {
-        "label": "Passes Chave e Área",
-        "kind": "metric_group",
-        "grade": "C+",
-        "percentile": 48.4,
-        "sub_metrics": [
-          {
-            "label": "Assistências para remate",
-            "percentile": 48.4,
-            "display_value": "0,6"
-          },
-          {
-            "label": "Passes para Área",
-            "percentile": 30.8,
-            "display_value": "0,3"
-          }
-        ],
-        "stats": []
-      },
-      {
         "label": "Cruzamentos",
         "kind": "metric_group",
         "grade": "C+",
@@ -134,6 +115,54 @@
         "stats": [],
         "efficiency_pct": 0.0,
         "efficiency_value": "0%"
+      },
+      {
+        "label": "Passes Chave",
+        "kind": "metric_group",
+        "grade": "A",
+        "percentile": 89.3,
+        "sub_metrics": [
+          {
+            "label": "Assistências para remate",
+            "percentile": 48.4,
+            "display_value": "0,6"
+          },
+          {
+            "label": "Passes para Área",
+            "percentile": 30.8,
+            "display_value": "0,3"
+          },
+          {
+            "label": "Passes Chave",
+            "percentile": 89.3,
+            "display_value": "0,6"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Assistências",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 20.0,
+        "sub_metrics": [
+          {
+            "label": "Pré Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
+          },
+          {
+            "label": "xA",
+            "percentile": 8.1,
+            "display_value": "0,31"
+          },
+          {
+            "label": "Assistências",
+            "percentile": 20.0,
+            "display_value": "1"
+          }
+        ],
+        "stats": []
       },
       {
         "label": "Pré Assistências e xA",
@@ -260,6 +289,14 @@
         "efficiency_value": "56%"
       },
       {
+        "label": "Conduções Progressivas",
+        "kind": "metric",
+        "grade": "B-",
+        "percentile": 58.8,
+        "stats": [],
+        "display_value": "0,6"
+      },
+      {
         "label": "1v1 - Ofensivo",
         "kind": "metric",
         "grade": "B-",
@@ -268,25 +305,6 @@
         "display_value": "1,1",
         "efficiency_pct": 100.0,
         "efficiency_value": "100%"
-      },
-      {
-        "label": "Progressão",
-        "kind": "metric_group",
-        "grade": "A",
-        "percentile": 85.7,
-        "sub_metrics": [
-          {
-            "label": "Conduções Progressivas",
-            "percentile": 58.8,
-            "display_value": "0,6"
-          },
-          {
-            "label": "Acelerações",
-            "percentile": 85.7,
-            "display_value": "0,3"
-          }
-        ],
-        "stats": []
       }
     ],
     "ofensividade": [
@@ -331,12 +349,28 @@
     ],
     "aereo": [
       {
-        "label": "Duelos Aéreos",
-        "kind": "metric",
+        "label": "Aéreo",
+        "kind": "metric_group",
         "grade": "C+",
         "percentile": 47.4,
+        "sub_metrics": [
+          {
+            "label": "Duelos Aéreos",
+            "percentile": 47.4,
+            "display_value": "5,2"
+          },
+          {
+            "label": "Eficiência",
+            "percentile": 2.6,
+            "display_value": "11%"
+          },
+          {
+            "label": "Gols de Cabeça",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          }
+        ],
         "stats": [],
-        "display_value": "5,2",
         "efficiency_pct": 2.6,
         "efficiency_value": "11%"
       }

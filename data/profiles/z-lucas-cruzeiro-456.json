@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 42.5,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.2,
       "construtor": 6.5,
       "boxtobox": 7.2
+    },
+    "hist": {
+      "contencao": {
+        "z": 1.0,
+        "pct": 90.2,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.9,
+        "grade": "B-"
+      },
+      "boxtobox": {
+        "z": 1.0,
+        "pct": 90.6,
+        "grade": "A-"
+      }
     }
   },
   "transfermarkt": {
@@ -1278,6 +1290,7 @@
     }
   },
   "athlete_id": "ath-004397",
+  "person_key": "name:ze lucas|2008|0",
   "xprog": {
     "actual": 5.37,
     "expected": 5.87,
@@ -1294,5 +1307,19 @@
     "acc_expected": 74.7,
     "acc_delta": -1.6,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.49,
+  "discipline": {
+    "fouls_per90": 1.65,
+    "fouls_total": 16,
+    "yellow_per90": 0.1,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

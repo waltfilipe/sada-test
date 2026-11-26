@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 88.0,
             "display_value": "0,7"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 16.7,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 5.7,
       "construtor": 7.7,
       "ofensivo": 7.6
+    },
+    "hist": {
+      "defensivo": {
+        "z": -1.16,
+        "pct": 6.5,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 1.93,
+        "pct": 99.4,
+        "grade": "A+"
+      },
+      "ofensivo": {
+        "z": 1.71,
+        "pct": 98.7,
+        "grade": "A+"
+      }
     }
   },
   "transfermarkt": {
@@ -4031,7 +4043,8 @@
       }
     }
   },
-  "athlete_id": "ath-001280",
+  "athlete_id": "ath-001464",
+  "person_key": "name:guga|1998|0",
   "xprog": {
     "actual": 8.22,
     "expected": 9.18,
@@ -4048,5 +4061,19 @@
     "acc_expected": 73.7,
     "acc_delta": 3.5,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.86,
+  "discipline": {
+    "fouls_per90": 1.01,
+    "fouls_total": 21,
+    "yellow_per90": 0.14,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

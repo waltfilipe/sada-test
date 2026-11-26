@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 92.5,
             "display_value": "0,7"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 52.2,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.8,
       "construtor": 7.0,
       "boxtobox": 6.8
+    },
+    "hist": {
+      "contencao": {
+        "z": -1.0,
+        "pct": 9.8,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 0.69,
+        "pct": 83.1,
+        "grade": "B+"
+      },
+      "boxtobox": {
+        "z": 0.41,
+        "pct": 71.2,
+        "grade": "B"
+      }
     }
   },
   "transfermarkt": {
@@ -523,7 +535,8 @@
       "sprinting_km_p90": 11
     }
   },
-  "athlete_id": "ath-000040",
+  "athlete_id": "ath-000023",
+  "person_key": "name:a lescano|2001|0",
   "xprog": {
     "actual": 8.14,
     "expected": 8.17,
@@ -540,5 +553,19 @@
     "acc_expected": 77.4,
     "acc_delta": -2.4,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.87,
+  "discipline": {
+    "fouls_per90": 1.53,
+    "fouls_total": 15,
+    "yellow_per90": 0.1,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 17.5,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.4,
       "construtor": 5.7,
       "boxtobox": 7.2
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.14,
+        "pct": 43.1,
+        "grade": "C+"
+      },
+      "construtor": {
+        "z": -1.16,
+        "pct": 8.0,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": 1.0,
+        "pct": 90.6,
+        "grade": "A-"
+      }
     }
   },
   "transfermarkt": {
@@ -2630,6 +2642,7 @@
     }
   },
   "athlete_id": "ath-000211",
+  "person_key": "name:andre luiz|2006|0",
   "xprog": {
     "actual": 2.34,
     "expected": 2.62,
@@ -2646,5 +2659,19 @@
     "acc_expected": 66.5,
     "acc_delta": -4.3,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 14.29,
+  "discipline": {
+    "fouls_per90": 1.4,
+    "fouls_total": 27,
+    "yellow_per90": 0.1,
+    "yellow_total": 2,
+    "red_per90": 0.1,
+    "red_total": 2,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

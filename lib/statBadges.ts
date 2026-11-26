@@ -83,6 +83,11 @@ export const METRIC_BADGE_CATALOG: Record<string, Omit<StatMetricBadge, "key">> 
     icon: "fa-road",
     title: "Conduções progressivas — volume acima de P50",
   },
+  "Faltas Sofridas": {
+    label: "Faltas Sofridas",
+    icon: "fa-flag",
+    title: "Faltas sofridas por 90 acima de P50",
+  },
   Progressão: {
     label: "Progressão",
     icon: "fa-arrow-trend-up",

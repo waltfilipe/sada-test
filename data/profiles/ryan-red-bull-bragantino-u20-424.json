@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 94.0,
             "display_value": "0,8"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.0,
       "construtor": 6.1,
       "ofensivo": 6.6
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.69,
+        "pct": 18.0,
+        "grade": "C-"
+      },
+      "construtor": {
+        "z": -0.55,
+        "pct": 26.5,
+        "grade": "C-"
+      },
+      "ofensivo": {
+        "z": 0.14,
+        "pct": 58.9,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -1231,6 +1243,7 @@
     }
   },
   "athlete_id": "ath-003826",
+  "person_key": "name:ryan|2007|0",
   "xprog": {
     "actual": 5.61,
     "expected": 6.14,
@@ -1247,5 +1260,19 @@
     "acc_expected": 66.0,
     "acc_delta": 4.0,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 21.64,
+  "discipline": {
+    "fouls_per90": 0.75,
+    "fouls_total": 8,
+    "yellow_per90": 0.09,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

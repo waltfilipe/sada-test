@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 14.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 11.9,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.0,
       "construtor": 6.7,
       "ofensivo": 6.4
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.69,
+        "pct": 81.3,
+        "grade": "B+"
+      },
+      "construtor": {
+        "z": 0.27,
+        "pct": 66.1,
+        "grade": "B"
+      },
+      "ofensivo": {
+        "z": -0.14,
+        "pct": 45.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -4817,6 +4829,7 @@
     }
   },
   "athlete_id": "ath-001746",
+  "person_key": "name:igor vinicius|1997|0",
   "xprog": {
     "actual": 6.57,
     "expected": 6.58,
@@ -4833,5 +4846,19 @@
     "acc_expected": 70.0,
     "acc_delta": -2.7,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 15.6,
+  "discipline": {
+    "fouls_per90": 1.16,
+    "fouls_total": 26,
+    "yellow_per90": 0.18,
+    "yellow_total": 4,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

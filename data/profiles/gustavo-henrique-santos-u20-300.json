@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 17.5,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.7,
       "construtor": 5.7,
       "boxtobox": 6.8
+    },
+    "hist": {
+      "contencao": {
+        "z": 1.93,
+        "pct": 99.4,
+        "grade": "A+"
+      },
+      "construtor": {
+        "z": -1.16,
+        "pct": 8.0,
+        "grade": "D"
+      },
+      "boxtobox": {
+        "z": 0.41,
+        "pct": 71.2,
+        "grade": "B"
+      }
     }
   },
   "transfermarkt": null,
@@ -4983,6 +4995,8 @@
       "sprinting_km_p90": 104
     }
   },
+  "athlete_id": "ath-001551",
+  "person_key": "name:gustavo henrique|2005|0",
   "xprog": {
     "actual": 3.98,
     "expected": 4.56,
@@ -4999,5 +5013,19 @@
     "acc_expected": 70.5,
     "acc_delta": -15.4,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 15.98,
+  "discipline": {
+    "fouls_per90": 1.33,
+    "fouls_total": 26,
+    "yellow_per90": 0.36,
+    "yellow_total": 7,
+    "red_per90": 0.05,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

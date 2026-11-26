@@ -305,8 +305,8 @@
       {
         "label": "Passes Chave",
         "kind": "metric_group",
-        "grade": "B+",
-        "percentile": 76.1,
+        "grade": "C-",
+        "percentile": 28.9,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 10.0,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 76.1,
-            "display_value": "0,2"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 5.7,
       "construtor": 7.1,
       "boxtobox": 5.6
+    },
+    "hist": {
+      "contencao": {
+        "z": -1.16,
+        "pct": 6.7,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 0.84,
+        "pct": 87.4,
+        "grade": "A-"
+      },
+      "boxtobox": {
+        "z": -1.33,
+        "pct": 4.7,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -3671,6 +3683,7 @@
     }
   },
   "athlete_id": "ath-000007",
+  "person_key": "name:a carrillo|1991|0",
   "xprog": {
     "actual": 5.93,
     "expected": 5.99,
@@ -3687,5 +3700,19 @@
     "acc_expected": 76.1,
     "acc_delta": 1.7,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.87,
+  "discipline": {
+    "fouls_per90": 2.11,
+    "fouls_total": 32,
+    "yellow_per90": 0.33,
+    "yellow_total": 5,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 70.0,
             "display_value": "0,5"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.1,
       "construtor": 6.7,
       "ofensivo": 7.4
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.55,
+        "pct": 23.4,
+        "grade": "C-"
+      },
+      "construtor": {
+        "z": 0.27,
+        "pct": 66.1,
+        "grade": "B"
+      },
+      "ofensivo": {
+        "z": 1.33,
+        "pct": 95.8,
+        "grade": "A"
+      }
     }
   },
   "transfermarkt": {
@@ -1781,6 +1793,7 @@
     }
   },
   "athlete_id": "ath-002223",
+  "person_key": "name:kaua pascini|2008|0",
   "xprog": {
     "actual": 5.64,
     "expected": 7.37,
@@ -1797,5 +1810,19 @@
     "acc_expected": 69.1,
     "acc_delta": -9.1,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.13,
+  "discipline": {
+    "fouls_per90": 1.13,
+    "fouls_total": 11,
+    "yellow_per90": 0.21,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

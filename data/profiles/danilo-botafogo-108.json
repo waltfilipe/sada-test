@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 70.0,
             "display_value": "0,4"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 60.9,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.6,
       "construtor": 6.2,
       "boxtobox": 7.6
+    },
+    "hist": {
+      "contencao": {
+        "z": 1.71,
+        "pct": 98.7,
+        "grade": "A+"
+      },
+      "construtor": {
+        "z": -0.41,
+        "pct": 32.6,
+        "grade": "C"
+      },
+      "boxtobox": {
+        "z": 1.71,
+        "pct": 98.7,
+        "grade": "A+"
+      }
     }
   },
   "transfermarkt": {
@@ -2321,6 +2333,7 @@
     }
   },
   "athlete_id": "ath-000708",
+  "person_key": "name:danilo|2001|0",
   "xprog": {
     "actual": 6.31,
     "expected": 5.47,
@@ -2337,5 +2350,19 @@
     "acc_expected": 73.3,
     "acc_delta": 3.6,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 19.03,
+  "discipline": {
+    "fouls_per90": 1.42,
+    "fouls_total": 9,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 28.0,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 5.8,
       "construtor": 6.5,
       "ofensivo": 6.4
+    },
+    "hist": {
+      "defensivo": {
+        "z": -1.0,
+        "pct": 9.6,
+        "grade": "D"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.8,
+        "grade": "B-"
+      },
+      "ofensivo": {
+        "z": -0.14,
+        "pct": 45.4,
+        "grade": "C+"
+      }
     }
   },
   "transfermarkt": {
@@ -760,6 +772,7 @@
     }
   },
   "athlete_id": "ath-001228",
+  "person_key": "name:fernando|1999|0",
   "xprog": {
     "actual": 6.59,
     "expected": 6.58,
@@ -776,5 +789,19 @@
     "acc_expected": 69.1,
     "acc_delta": -6.8,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 16.4,
+  "discipline": {
+    "fouls_per90": 2.11,
+    "fouls_total": 17,
+    "yellow_per90": 0.37,
+    "yellow_total": 3,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.3,
       "construtor": 6.2,
       "ofensivo": 5.7
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.27,
+        "pct": 35.7,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": -0.41,
+        "pct": 32.6,
+        "grade": "C"
+      },
+      "ofensivo": {
+        "z": -1.16,
+        "pct": 8.0,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -545,6 +557,7 @@
     }
   },
   "athlete_id": "ath-000918",
+  "person_key": "name:edenilson|2005|0",
   "xprog": {
     "actual": 4.61,
     "expected": 4.73,
@@ -561,5 +574,19 @@
     "acc_expected": 69.2,
     "acc_delta": 4.1,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 17.74,
+  "discipline": {
+    "fouls_per90": 1.38,
+    "fouls_total": 9,
+    "yellow_per90": 0.46,
+    "yellow_total": 3,
+    "red_per90": 0.15,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

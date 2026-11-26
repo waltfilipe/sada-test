@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 7.0,
       "construtor": 6.4,
       "ofensivo": 6.1
+    },
+    "hist": {
+      "defensivo": {
+        "z": 0.69,
+        "pct": 81.3,
+        "grade": "B+"
+      },
+      "construtor": {
+        "z": -0.14,
+        "pct": 45.9,
+        "grade": "C+"
+      },
+      "ofensivo": {
+        "z": -0.55,
+        "pct": 26.2,
+        "grade": "C-"
+      }
     }
   },
   "transfermarkt": {
@@ -1599,6 +1611,7 @@
     }
   },
   "athlete_id": "ath-002910",
+  "person_key": "name:matheus alexandre|1999|0",
   "xprog": {
     "actual": 7.46,
     "expected": 5.98,
@@ -1615,5 +1628,19 @@
     "acc_expected": 69.5,
     "acc_delta": -15.9,
     "acc_r2": 0.152
+  },
+  "pass_distance_m": 13.18,
+  "discipline": {
+    "fouls_per90": 1.07,
+    "fouls_total": 4,
+    "yellow_per90": 0.27,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
   }
 }

@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 0.0,
             "display_value": "0,0"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 67.4,
-            "display_value": "0,1"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.0,
       "construtor": 6.9,
       "boxtobox": 5.7
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.69,
+        "pct": 18.5,
+        "grade": "C-"
+      },
+      "construtor": {
+        "z": 0.55,
+        "pct": 78.0,
+        "grade": "B+"
+      },
+      "boxtobox": {
+        "z": -1.16,
+        "pct": 7.3,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -842,6 +854,7 @@
     }
   },
   "athlete_id": "ath-002177",
+  "person_key": "name:k castano|2000|0",
   "xprog": {
     "actual": 11.03,
     "expected": 8.49,
@@ -858,5 +871,19 @@
     "acc_expected": 87.2,
     "acc_delta": -4.7,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.39,
+  "discipline": {
+    "fouls_per90": 0.96,
+    "fouls_total": 7,
+    "yellow_per90": 0.28,
+    "yellow_total": 2,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

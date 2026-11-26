@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 7.5,
             "display_value": "0,1"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 7.2,
       "construtor": 6.6,
       "boxtobox": 5.8
+    },
+    "hist": {
+      "contencao": {
+        "z": 1.0,
+        "pct": 90.2,
+        "grade": "A-"
+      },
+      "construtor": {
+        "z": 0.14,
+        "pct": 59.7,
+        "grade": "B-"
+      },
+      "boxtobox": {
+        "z": -1.0,
+        "pct": 10.6,
+        "grade": "D"
+      }
     }
   },
   "transfermarkt": {
@@ -3248,6 +3260,7 @@
     }
   },
   "athlete_id": "ath-003025",
+  "person_key": "name:maycon|1997|0",
   "xprog": {
     "actual": 5.97,
     "expected": 5.07,
@@ -3264,5 +3277,19 @@
     "acc_expected": 75.8,
     "acc_delta": -2.2,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 17.66,
+  "discipline": {
+    "fouls_per90": 0.73,
+    "fouls_total": 13,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }

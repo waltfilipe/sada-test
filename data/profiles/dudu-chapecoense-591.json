@@ -343,11 +343,6 @@
             "label": "Passes Chave",
             "percentile": 100.0,
             "display_value": "1,6"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -497,6 +492,23 @@
       "defensivo": 6.2,
       "construtor": 6.5,
       "ofensivo": 6.6
+    },
+    "hist": {
+      "defensivo": {
+        "z": -0.41,
+        "pct": 29.3,
+        "grade": "C"
+      },
+      "construtor": {
+        "z": 0.0,
+        "pct": 52.8,
+        "grade": "B-"
+      },
+      "ofensivo": {
+        "z": 0.14,
+        "pct": 58.9,
+        "grade": "B-"
+      }
     }
   },
   "transfermarkt": {
@@ -757,5 +769,20 @@
     }
   },
   "athlete_id": "ath-000884",
-  "identity_label": "Dudu (lateral, n.1998)"
+  "person_key": "name:dudu|1997|0",
+  "identity_label": "Dudu (lateral, n.1998)",
+  "pass_distance_m": 17.7,
+  "discipline": {
+    "fouls_per90": 0.0,
+    "fouls_total": 0,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.13,
+      "yellow_per90": 0.2,
+      "red_per90": 0.01
+    }
+  }
 }

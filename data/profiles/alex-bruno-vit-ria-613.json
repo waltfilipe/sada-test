@@ -96,25 +96,6 @@
     ],
     "passes_finais": [
       {
-        "label": "Passes Chave e Área",
-        "kind": "metric_group",
-        "grade": "C+",
-        "percentile": 52.2,
-        "sub_metrics": [
-          {
-            "label": "Assistências para remate",
-            "percentile": 48.6,
-            "display_value": "0,7"
-          },
-          {
-            "label": "Passes para Área",
-            "percentile": 52.2,
-            "display_value": "0,7"
-          }
-        ],
-        "stats": []
-      },
-      {
         "label": "Cruzamentos",
         "kind": "metric_group",
         "grade": "D",
@@ -134,6 +115,54 @@
         "stats": [],
         "efficiency_pct": 0.0,
         "efficiency_value": "0%"
+      },
+      {
+        "label": "Passes Chave",
+        "kind": "metric_group",
+        "grade": "C+",
+        "percentile": 52.2,
+        "sub_metrics": [
+          {
+            "label": "Assistências para remate",
+            "percentile": 48.6,
+            "display_value": "0,7"
+          },
+          {
+            "label": "Passes para Área",
+            "percentile": 52.2,
+            "display_value": "0,7"
+          },
+          {
+            "label": "Passes Chave",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Assistências",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 2.2,
+        "sub_metrics": [
+          {
+            "label": "Pré Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
+          },
+          {
+            "label": "xA",
+            "percentile": 2.2,
+            "display_value": "0,07"
+          },
+          {
+            "label": "Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
+          }
+        ],
+        "stats": []
       },
       {
         "label": "Pré Assistências e xA",
@@ -260,6 +289,14 @@
         "efficiency_value": "21%"
       },
       {
+        "label": "Conduções Progressivas",
+        "kind": "metric",
+        "grade": "D",
+        "percentile": 0.0,
+        "stats": [],
+        "display_value": "0,0"
+      },
+      {
         "label": "1v1 - Ofensivo",
         "kind": "metric",
         "grade": "D",
@@ -268,25 +305,6 @@
         "display_value": "0,7",
         "efficiency_pct": 0.0,
         "efficiency_value": "0%"
-      },
-      {
-        "label": "Progressão",
-        "kind": "metric_group",
-        "grade": "D",
-        "percentile": 0.0,
-        "sub_metrics": [
-          {
-            "label": "Conduções Progressivas",
-            "percentile": 0.0,
-            "display_value": "0,0"
-          },
-          {
-            "label": "Acelerações",
-            "percentile": 0.0,
-            "display_value": "0,0"
-          }
-        ],
-        "stats": []
       }
     ],
     "ofensividade": [
@@ -331,12 +349,28 @@
     ],
     "aereo": [
       {
-        "label": "Duelos Aéreos",
-        "kind": "metric",
+        "label": "Aéreo",
+        "kind": "metric_group",
         "grade": "C+",
         "percentile": 48.9,
+        "sub_metrics": [
+          {
+            "label": "Duelos Aéreos",
+            "percentile": 48.9,
+            "display_value": "3,9"
+          },
+          {
+            "label": "Eficiência",
+            "percentile": 56.1,
+            "display_value": "33%"
+          },
+          {
+            "label": "Gols de Cabeça",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          }
+        ],
         "stats": [],
-        "display_value": "3,9",
         "efficiency_pct": 56.1,
         "efficiency_value": "33%"
       }
@@ -369,6 +403,23 @@
       "finalizador": 6.3,
       "alvo": 6.3,
       "movel": 6.3
+    },
+    "hist": {
+      "finalizador": {
+        "z": -0.27,
+        "pct": 41.3,
+        "grade": "C+"
+      },
+      "alvo": {
+        "z": -0.27,
+        "pct": 43.2,
+        "grade": "C+"
+      },
+      "movel": {
+        "z": -0.27,
+        "pct": 37.2,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -382,5 +433,20 @@
     "club": "EC Vitória",
     "profile_url": "https://www.transfermarkt.com.br/alex-bruno/profil/spieler/979994"
   },
-  "athlete_id": "ath-000117"
+  "athlete_id": "ath-000117",
+  "person_key": "name:alex bruno|1999|0",
+  "pass_distance_m": 10.13,
+  "discipline": {
+    "fouls_per90": 1.31,
+    "fouls_total": 2,
+    "yellow_per90": 0.0,
+    "yellow_total": 0,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.52,
+      "yellow_per90": 0.2,
+      "red_per90": 0.03
+    }
+  }
 }

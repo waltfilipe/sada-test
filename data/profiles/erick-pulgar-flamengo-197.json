@@ -322,11 +322,6 @@
             "label": "Passes Chave",
             "percentile": 42.5,
             "display_value": "0,2"
-          },
-          {
-            "label": "Passes em Profundidade",
-            "percentile": 0.0,
-            "display_value": "0,0"
           }
         ],
         "stats": []
@@ -476,6 +471,23 @@
       "contencao": 6.0,
       "construtor": 7.7,
       "boxtobox": 6.2
+    },
+    "hist": {
+      "contencao": {
+        "z": -0.69,
+        "pct": 18.5,
+        "grade": "C-"
+      },
+      "construtor": {
+        "z": 1.93,
+        "pct": 99.4,
+        "grade": "A+"
+      },
+      "boxtobox": {
+        "z": -0.41,
+        "pct": 31.1,
+        "grade": "C"
+      }
     }
   },
   "transfermarkt": {
@@ -4890,6 +4902,7 @@
     }
   },
   "athlete_id": "ath-001022",
+  "person_key": "name:erick pulgar|1994|0",
   "xprog": {
     "actual": 6.18,
     "expected": 6.95,
@@ -4906,5 +4919,19 @@
     "acc_expected": 78.7,
     "acc_delta": 1.0,
     "acc_r2": 0.254
+  },
+  "pass_distance_m": 16.55,
+  "discipline": {
+    "fouls_per90": 1.46,
+    "fouls_total": 35,
+    "yellow_per90": 0.38,
+    "yellow_total": 9,
+    "red_per90": 0.04,
+    "red_total": 1,
+    "pool": {
+      "fouls_per90": 1.61,
+      "yellow_per90": 0.25,
+      "red_per90": 0.02
+    }
   }
 }
