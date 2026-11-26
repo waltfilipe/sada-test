@@ -78,6 +78,8 @@ export type PlayerSummary = {
   name_raw?: string | null;
   /** Nome de exibição canônico do atleta (override em identity-overrides.json) — promovido a `name` na fronteira. */
   name_display?: string | null;
+  /** Qualificador backend de homônimo ("Zé Vitor (zagueiro)") — auditoria/curadoria apenas, nunca renderizar. */
+  identity_label?: string | null;
   club: string;
   label: string;
   /** Campeonato real do atleta dentro da liga (ex.: "Paulista A2" em est-nv2). */

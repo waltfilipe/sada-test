@@ -53,6 +53,10 @@ def main() -> int:
     athletes = load_json(XS / "athletes.json", {}).get("athletes") or {}
     overrides = load_json(OVERRIDES, {})
     display_name: dict = overrides.setdefault("display_name", {})
+    identity_label: dict = overrides.setdefault("identity_label", {})
+    # display_name = nome real verificado (vai pra tela); identity_label =
+    # qualificador backend ("(zagueiro, n.1998)") — nunca renderizado
+    named_keys = set(display_name) | set(identity_label)
 
     # ancora disputada por 2+ pessoas nao pode nomear ninguem
     tm_claims: dict[str, int] = defaultdict(int)
@@ -93,7 +97,7 @@ def main() -> int:
         births_in_group = {(family_by_ath.get(a), (people.get(person_by_ath.get(a) or "") or {}).get("birth_year")) for a in aids}
         for aid in aids:
             pkey = person_by_ath.get(aid) or (athletes.get(aid) or {}).get("person_key")
-            if not pkey or pkey in display_name:
+            if not pkey or pkey in named_keys:
                 continue
             person = people.get(pkey) or {}
             tm = str(person.get("tm_id") or "")
@@ -119,7 +123,7 @@ def main() -> int:
                     suggestion = f"{base} ({', '.join(parts)})"
                     via = "family" + ("+birth" if same_fam > 1 and birth else "") + ("+club" if dup and club else "")
             if suggestion:
-                display_name[pkey] = suggestion
+                (display_name if via == "tm-name" else identity_label)[pkey] = suggestion
                 suggestions.append({
                     "athlete_id": aid, "person_key": pkey,
                     "was": base, "now": suggestion, "via": via,

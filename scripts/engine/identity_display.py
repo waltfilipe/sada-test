@@ -88,6 +88,17 @@ def sync_row_presentation(row: dict, person: dict) -> bool:
         del row["name_display"]
         changed = True
 
+    # Qualificador backend de homonimos ("Ze Vitor (zagueiro)") — nunca vai
+    # para a tela: fica na linha so para auditoria/curadoria e exports.
+    label = person.get("identity_label")
+    if label and label != row.get("name"):
+        if row.get("identity_label") != label:
+            row["identity_label"] = label
+            changed = True
+    elif row.get("identity_label") is not None:
+        del row["identity_label"]
+        changed = True
+
     p_tm = str(person.get("tm_id") or "")
     tm = row.get("transfermarkt")
     if p_tm:

@@ -85,6 +85,7 @@ def patch_row(row: dict, league: str, season: str, resolve, person_of,
     row.pop("person_key", None)
     # sem identidade o cartão canônico tambem não pode ficar (era de outro)
     row.pop("name_display", None)
+    row.pop("identity_label", None)
     return "none"
 
 

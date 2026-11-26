@@ -85,12 +85,14 @@ Audit (etapa 5) cobre a camada: `name-divergence` (nomes divergentes sem
 override → fila de sugestão), `photo-coverage` (foto em parte das linhas),
 `photo-mismatch` (foto provadamente alheia).
 
-`scripts/disambiguate_names.py` (`--apply`) — desambigua **apresentação** de
-homônimos confirmados: para cada atleta em `homonym-collision`, grava
-`display_name` usando o nome curto do TM quando difere do cru ("Nathan" →
-"Nathan Pelae"), senão qualificador estável "Nome (posição)" /
-"Nome (posição, n.AAAA)" / "Nome (clube)" — nunca inventa sobrenome e nunca
-usa âncora disputada. Depois rode build_people + apply_athlete_ids.
+`scripts/disambiguate_names.py` (`--apply`) — desambigua homônimos
+confirmados: para cada atleta em `homonym-collision`, grava `display_name`
+quando o nome curto do TM difere do cru ("Nathan" → "Nathan Pelae" — nome
+real, vai pra tela) senão `identity_label` com qualificador estável
+"Nome (posição)" / "Nome (posição, n.AAAA)" / "Nome (clube)" — **backend
+only**: fica na linha para auditoria/curadoria/exports e **nunca** é
+renderizado (o site só promove `name_display`). Nunca inventa sobrenome e
+nunca usa âncora disputada. Depois rode build_people + apply_athlete_ids.
 
 ## xProgressão (`xprog`)
 

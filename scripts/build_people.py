@@ -115,6 +115,7 @@ def main() -> int:
     overrides = json.loads(overrides_path.read_text(encoding="utf-8")) if overrides_path.exists() else {}
     tm_unanchor: dict = overrides.get("tm_unanchor") or {}
     display_names: dict = overrides.get("display_name") or {}
+    identity_labels: dict = overrides.get("identity_label") or {}
     canonical_photos: dict = overrides.get("canonical_photo") or {}
 
     people: dict[str, dict] = {}
@@ -227,6 +228,8 @@ def main() -> int:
         # traz o nome de registro da fonte) e foto de capa verificada.
         if display_names.get(person_key):
             rec["display_name"] = display_names[person_key]
+        if identity_labels.get(person_key):
+            rec["identity_label"] = identity_labels[person_key]
         if canonical_photos.get(person_key):
             rec["photo"] = canonical_photos[person_key]
 
