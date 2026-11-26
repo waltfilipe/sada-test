@@ -65,7 +65,7 @@
         "label": "Ações Defensivas e Recuperações",
         "kind": "metric_group",
         "grade": "B-",
-        "percentile": 62.8,
+        "percentile": 61.6,
         "sub_metrics": [
           {
             "label": "Rebatidas",
@@ -84,7 +84,7 @@
           },
           {
             "label": "Recuperações",
-            "percentile": 22.1,
+            "percentile": 17.4,
             "display_value": "3,6"
           }
         ],
@@ -94,11 +94,11 @@
         "label": "Eficiência Defensiva",
         "kind": "def_efficiency_group",
         "grade": "B",
-        "percentile": 65.6,
+        "percentile": 69.4,
         "pair_badge": [
           75.0,
-          71.4,
-          65.6
+          68.5,
+          69.4
         ],
         "sub_metrics": [
           {
@@ -108,16 +108,24 @@
           },
           {
             "label": "Ações sem Bola/90",
-            "percentile": 71.4,
-            "display_value": "11,6"
+            "percentile": 68.5,
+            "display_value": "11,5"
           },
           {
             "label": "Índice de Eficiência",
-            "percentile": 65.6,
+            "percentile": 69.4,
             "display_value": "+0,3"
           }
         ],
         "stats": []
+      },
+      {
+        "label": "Disciplina",
+        "kind": "metric",
+        "grade": "A",
+        "percentile": 86.6,
+        "stats": [],
+        "display_value": "2,2"
       }
     ],
     "construcao": [
@@ -222,8 +230,8 @@
       {
         "label": "Disciplina defensiva",
         "kind": "construction_share",
-        "grade": "C+",
-        "percentile": 46.8,
+        "grade": "B",
+        "percentile": 69.4,
         "display_value": "87%",
         "share_pct": 86.6,
         "pool_avg_pct": 1.4,
@@ -246,6 +254,14 @@
         "efficiency_value": "46%"
       },
       {
+        "label": "Faltas Sofridas",
+        "kind": "metric",
+        "grade": "C+",
+        "percentile": 49.4,
+        "stats": [],
+        "display_value": "1,1"
+      },
+      {
         "label": "Conduções Progressivas",
         "kind": "metric",
         "grade": "D",
@@ -266,7 +282,28 @@
     ],
     "passes_finais": [
       {
-        "label": "Passes Chave e Área",
+        "label": "Cruzamentos",
+        "kind": "metric_group",
+        "grade": "C-",
+        "percentile": 34.3,
+        "sub_metrics": [
+          {
+            "label": "Cruzamentos",
+            "percentile": 34.3,
+            "display_value": "0,4"
+          },
+          {
+            "label": "Eficiência",
+            "percentile": 29.5,
+            "display_value": "25%"
+          }
+        ],
+        "stats": [],
+        "efficiency_pct": 29.5,
+        "efficiency_value": "25%"
+      },
+      {
+        "label": "Passes Chave",
         "kind": "metric_group",
         "grade": "C",
         "percentile": 35.2,
@@ -280,6 +317,40 @@
             "label": "Passes para Área",
             "percentile": 35.2,
             "display_value": "0,5"
+          },
+          {
+            "label": "Passes Chave",
+            "percentile": 8.2,
+            "display_value": "0,1"
+          },
+          {
+            "label": "Passes em Profundidade",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Assistências",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 12.3,
+        "sub_metrics": [
+          {
+            "label": "Pré Assistências",
+            "percentile": 12.3,
+            "display_value": "1"
+          },
+          {
+            "label": "xA",
+            "percentile": 9.6,
+            "display_value": "0,13"
+          },
+          {
+            "label": "Assistências",
+            "percentile": 0.0,
+            "display_value": "0"
           }
         ],
         "stats": []
@@ -311,31 +382,27 @@
         "stats": [],
         "display_value": "0,0",
         "efficiency_pct": 3.7,
-        "efficiency_value": "40%"
+        "efficiency_value": "40%",
+        "sub_metrics": [
+          {
+            "label": "Passes Criativos",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          },
+          {
+            "label": "Passes Inteligentes",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          },
+          {
+            "label": "Passes em Profundidade",
+            "percentile": 0.0,
+            "display_value": "0,0"
+          }
+        ]
       }
     ],
     "ofensividade": [
-      {
-        "label": "Finalizações",
-        "kind": "metric_group",
-        "grade": "D",
-        "percentile": 0.0,
-        "sub_metrics": [
-          {
-            "label": "Finalizações",
-            "percentile": 0.0,
-            "display_value": "0,1"
-          },
-          {
-            "label": "xG",
-            "percentile": 0.0,
-            "display_value": "0,00"
-          }
-        ],
-        "stats": [],
-        "efficiency_pct": 0.0,
-        "efficiency_value": "0,00"
-      },
       {
         "label": "Ofensividade",
         "kind": "metric_group",
@@ -351,6 +418,30 @@
             "label": "Toques na Área",
             "percentile": 22.6,
             "display_value": "0,5"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Finalizações",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 0.0,
+        "sub_metrics": [
+          {
+            "label": "Finalizações",
+            "percentile": 0.0,
+            "display_value": "0,1"
+          },
+          {
+            "label": "xG",
+            "percentile": 2.3,
+            "display_value": "0,05"
+          },
+          {
+            "label": "Gols",
+            "percentile": 0.0,
+            "display_value": "0"
           }
         ],
         "stats": []

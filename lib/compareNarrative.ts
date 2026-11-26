@@ -21,6 +21,8 @@ function sectionPhrase(title: string): string {
     Passes: "passe",
     "Dribles e Condução": "condução",
     "Condução e Drible": "condução",
+    "Ações com bola": "condução",
+    Cruzamentos: "cruzamentos",
     "Passes Finais": "passe final",
     Ofensividade: "ofensividade",
     Finalização: "finalização",

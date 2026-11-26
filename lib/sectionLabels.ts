@@ -6,6 +6,8 @@ export function sectionShortLabel(title: string): string {
     Aéreo: "Aéreo",
     Passes: "Passe",
     "Dribles e Condução": "Condução",
+    "Ações com bola": "Ações c/ bola",
+    Cruzamentos: "Cruzam.",
     "Passes Finais e Ofensividade": "Passe final",
     "Pré Assistências e xA": "Pré-assist",
     "Passes Criativos": "Criativos",

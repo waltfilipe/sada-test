@@ -13,4 +13,11 @@ export const STAT_TOOLTIPS: Record<string, string> = {
     "Bolas recuperadas por 90 minutos: posse retomada após disputa, segunda bola ou bola solta.",
   "Passes Criativos":
     "Soma de Passes em Profundidade/90 + Passes Inteligentes/90 (through balls e smart passes): bolas que quebram linhas e criam chances de finalização.",
+  "Passes Chave":
+    "Passes decisivos certos por 90 minutos: assistências para remate, passes para a área, passes chave e passes em profundidade.",
+  Assistências:
+    "Criação de gols na temporada: pré-assistências, assistências esperadas (xA) e assistências totais.",
+  Disciplina: "Faltas cometidas por 90 minutos.",
+  "Faltas Sofridas": "Faltas sofridas por 90 minutos.",
+  CPPA: "Cruzamentos para a pequena área (área de baliza) por 90 minutos.",
 };

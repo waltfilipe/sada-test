@@ -288,6 +288,8 @@ const EN_SECTIONS: Record<string, string> = {
   Ofensividade: "Attacking Threat",
   Finalização: "Finishing",
   "Duelos Aéreos": "Aerial Duels",
+  "Ações com bola": "On-Ball Actions",
+  Cruzamentos: "Crosses",
 };
 
 const EN_LABELS: Record<string, string> = {
@@ -323,6 +325,8 @@ const EN_LABELS: Record<string, string> = {
   "Pré Assistências e xA": "Pre-assists & xA",
   "Tendência de Passe": "Passing Tendency",
   Verticalidade: "Verticality",
+  Assistências: "Assists",
+  Disciplina: "Discipline",
 
   // Sub-metrics
   "% Toque na Área": "% Touches in Box",
@@ -338,6 +342,9 @@ const EN_LABELS: Record<string, string> = {
   "Gols / toques na área": "Goals / Box Touches",
   Interceptações: "Interceptions",
   "Passes Chave": "Key Passes",
+  "Passes em Profundidade": "Through Balls",
+  "Faltas Sofridas": "Fouls Suffered",
+  CPPA: "CPPA",
   "Assistências para remate": "Shot assists",
   "Passes Recebidos": "Passes Received",
   "Passes para Área": "Passes to Box",

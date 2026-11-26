@@ -98,6 +98,16 @@ export const METRIC_BADGE_CATALOG: Record<string, Omit<StatMetricBadge, "key">> 
     icon: "fa-key",
     title: "Passes chave e área — ambas métricas acima de P50",
   },
+  "Passes Chave": {
+    label: "Passes Chave",
+    icon: "fa-key",
+    title: "Passes chave — todas as métricas acima de P50",
+  },
+  Assistências: {
+    label: "Assistências",
+    icon: "fa-handshake",
+    title: "Assistências — todas as métricas acima de P50",
+  },
   "Pré Assistências e xA": {
     label: "Pré Assistências e xA",
     icon: "fa-handshake",

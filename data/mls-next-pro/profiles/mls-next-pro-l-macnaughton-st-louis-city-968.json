@@ -73,7 +73,7 @@
           },
           {
             "label": "Recuperações",
-            "percentile": 0,
+            "percentile": 0.0,
             "display_value": "0,0"
           }
         ],
@@ -83,11 +83,11 @@
         "label": "Eficiência Defensiva",
         "kind": "def_efficiency_group",
         "grade": "B",
-        "percentile": 73.9,
+        "percentile": 65.2,
         "pair_badge": [
           100.0,
-          7.4,
-          73.9
+          2.7,
+          65.2
         ],
         "sub_metrics": [
           {
@@ -97,16 +97,24 @@
           },
           {
             "label": "Ações sem Bola/90",
-            "percentile": 7.4,
+            "percentile": 2.7,
             "display_value": "8,2"
           },
           {
             "label": "Índice de Eficiência",
-            "percentile": 73.9,
-            "display_value": "+0,6"
+            "percentile": 65.2,
+            "display_value": "+0,4"
           }
         ],
         "stats": []
+      },
+      {
+        "label": "Disciplina",
+        "kind": "metric",
+        "grade": "D",
+        "percentile": 0.0,
+        "stats": [],
+        "display_value": "0,0"
       }
     ],
     "construcao": [
@@ -141,6 +149,25 @@
         "percentile": 20.0,
         "efficiency_pct": 100.0,
         "efficiency_value": "100%",
+        "stats": []
+      },
+      {
+        "label": "Distribuição",
+        "kind": "metric_group",
+        "grade": "C-",
+        "percentile": 34.5,
+        "sub_metrics": [
+          {
+            "label": "Passes",
+            "percentile": 34.5,
+            "display_value": "48,2"
+          },
+          {
+            "label": "Passes Recebidos",
+            "percentile": 25.5,
+            "display_value": "33,0"
+          }
+        ],
         "stats": []
       }
     ],
@@ -192,8 +219,8 @@
       {
         "label": "Disciplina defensiva",
         "kind": "construction_share",
-        "grade": "A",
-        "percentile": 100.0,
+        "grade": "B",
+        "percentile": 65.2,
         "display_value": "0%",
         "share_pct": 0.0,
         "pool_avg_pct": 1.0,

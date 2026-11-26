@@ -63,9 +63,9 @@
         "label": "Recuperações",
         "kind": "metric",
         "grade": "C-",
-        "percentile": 29.3,
-        "display_value": "3,2",
-        "stats": []
+        "percentile": 30.5,
+        "stats": [],
+        "display_value": "3,2"
       }
     ],
     "construcao": [
@@ -190,7 +190,24 @@
         "stats": [],
         "display_value": "0,2",
         "efficiency_pct": 63.2,
-        "efficiency_value": "87%"
+        "efficiency_value": "87%",
+        "sub_metrics": [
+          {
+            "label": "Passes Criativos",
+            "percentile": 30.6,
+            "display_value": "0,2"
+          },
+          {
+            "label": "Passes Inteligentes",
+            "percentile": 25.0,
+            "display_value": "0,1"
+          },
+          {
+            "label": "Passes em Profundidade",
+            "percentile": 20.5,
+            "display_value": "0,1"
+          }
+        ]
       }
     ],
     "finalizacao": [

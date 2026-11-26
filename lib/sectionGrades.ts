@@ -94,6 +94,11 @@ function blockScore(item: AspectItem | undefined): number | undefined {
 const SECTION_BLOCK_WEIGHTS: Partial<
   Record<PositionFamily, Partial<Record<string, Partial<Record<string, number>>>>>
 > = {
+  zagueiros: {
+    Passes: {
+      Distribuição: 0.35,
+    },
+  },
   laterais: {
     Passes: {
       Distribuição: 0.35,
@@ -120,26 +125,30 @@ const SECTION_BLOCK_WEIGHTS: Partial<
 const SECTION_BLOCK_LABELS: Partial<Record<PositionFamily, Record<string, string[]>>> = {
   zagueiros: {
     Defensivos: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
+    // "Disciplina" (faltas cometidas) fica fora da nota: percentil alto = indisciplina.
     Eficiência: ["Eficiência Defensiva"],
     Aéreo: ["Aéreo"],
-    Passes: ["Passes Progressivos", "Passes para Terço Final", "Passes Longos"],
-    "Dribles e Condução": ["Disputas com Bola", "Conduções Progressivas"],
+    Passes: ["Passes Progressivos", "Passes para Terço Final", "Passes Longos", "Distribuição"],
+    "Ações com bola": ["Disputas com Bola", "Conduções Progressivas"],
   },
   laterais: {
-    Defensivos: ["Duelos Defensivos", "Ações Defensivas e Recuperações", "Eficiência Defensiva"],
+    Defensivos: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
+    Eficiência: ["Eficiência Defensiva"],
     Aéreo: ["Duelos Aéreos"],
     Passes: ["Passes Progressivos", "Passes para Terço Final", "Passes Longos", "Distribuição"],
-    "Dribles e Condução": ["Disputas com Bola", "1v1 - Ofensivo", "Progressão"],
-    "Passes Finais": ["Cruzamentos", "Passes Chave e Área", "Pré Assistências e xA", "Passes Criativos"],
-    Ofensividade: ["Ofensividade"],
+    "Passes Finais": ["Passes Chave", "Assistências"],
+    "Ações com bola": ["Disputas com Bola", "1v1 - Ofensivo", "Conduções Progressivas"],
+    Ofensividade: ["Ofensividade", "Finalizações"],
+    Cruzamentos: ["Cruzamentos"],
   },
   "meio-campistas": {
-    Defensivos: ["Duelos Defensivos", "Ações Defensivas e Recuperações", "Eficiência Defensiva", "Duelos Aéreos"],
+    Defensivos: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
+    Eficiência: ["Eficiência Defensiva"],
+    Aéreo: ["Duelos Aéreos"],
     Passes: ["Passes Progressivos", "Passes para Terço Final", "Passes Longos", "Distribuição"],
-    "Dribles e Condução": ["Disputas com Bola", "1v1 - Ofensivo", "Conduções Progressivas"],
-    "Passes Finais": ["Passes Chave e Área", "Pré Assistências e xA", "Passes Criativos"],
-    Finalização: ["Finalizações"],
-    Ofensividade: ["Ofensividade"],
+    "Passes Finais": ["Passes Chave", "Assistências"],
+    "Ações com bola": ["Disputas com Bola", "Faltas Sofridas", "Conduções Progressivas", "1v1 - Ofensivo"],
+    Ofensividade: ["Ofensividade", "Finalizações"],
   },
   extremos: {
     Passes: ["Passes Progressivos", "Passes para Terço Final", "Passes Longos", "Distribuição"],

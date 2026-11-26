@@ -54,7 +54,7 @@
         "label": "Ações Defensivas e Recuperações",
         "kind": "metric_group",
         "grade": "A",
-        "percentile": 85.6,
+        "percentile": 87.0,
         "sub_metrics": [
           {
             "label": "Rebatidas",
@@ -73,7 +73,7 @@
           },
           {
             "label": "Recuperações",
-            "percentile": 94.6,
+            "percentile": 100.0,
             "display_value": "14,5"
           }
         ],
@@ -82,12 +82,12 @@
       {
         "label": "Eficiência Defensiva",
         "kind": "def_efficiency_group",
-        "grade": "A",
-        "percentile": 85.8,
+        "grade": "B+",
+        "percentile": 81.5,
         "pair_badge": [
           80.0,
-          98.6,
-          85.8
+          100.0,
+          81.5
         ],
         "sub_metrics": [
           {
@@ -97,16 +97,24 @@
           },
           {
             "label": "Ações sem Bola/90",
-            "percentile": 98.6,
+            "percentile": 100.0,
             "display_value": "30,9"
           },
           {
             "label": "Índice de Eficiência",
-            "percentile": 85.8,
-            "display_value": "+1,0"
+            "percentile": 81.5,
+            "display_value": "+0,8"
           }
         ],
         "stats": []
+      },
+      {
+        "label": "Disciplina",
+        "kind": "metric",
+        "grade": "D",
+        "percentile": 4.2,
+        "stats": [],
+        "display_value": "0,5"
       }
     ],
     "construcao": [
@@ -141,6 +149,25 @@
         "percentile": 92.3,
         "efficiency_pct": 26.9,
         "efficiency_value": "40%",
+        "stats": []
+      },
+      {
+        "label": "Distribuição",
+        "kind": "metric_group",
+        "grade": "A",
+        "percentile": 85.2,
+        "sub_metrics": [
+          {
+            "label": "Passes",
+            "percentile": 85.2,
+            "display_value": "43,9"
+          },
+          {
+            "label": "Passes Recebidos",
+            "percentile": 48.1,
+            "display_value": "21,7"
+          }
+        ],
         "stats": []
       }
     ],
@@ -192,8 +219,8 @@
       {
         "label": "Disciplina defensiva",
         "kind": "construction_share",
-        "grade": "A",
-        "percentile": 92.6,
+        "grade": "B+",
+        "percentile": 81.5,
         "display_value": "4%",
         "share_pct": 4.2,
         "pool_avg_pct": 1.1,
