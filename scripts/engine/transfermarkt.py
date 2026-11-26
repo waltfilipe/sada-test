@@ -5,30 +5,35 @@ import os
 import re
 import time
 import unicodedata
-from datetime import date, datetime
+from datetime import date
 from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
 import requests
-from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE_PATH = ROOT / "data" / "transfermarkt-cache.json"
 CLUB_CACHE_PATH = ROOT / "data" / "transfermarkt-clubs.json"
 BASE_URL = "https://www.transfermarkt.com.br"
+API_URL = "https://tmapi-alpha.transfermarkt.technology"
 DEFAULT_SEASON = 2025
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    ),
+    "Accept": "application/json",
+    "User-Agent": "transfermarkt-api",
     "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
 }
 
 SESSION = requests.Session()
 SESSION.headers.update(HEADERS)
+
+# Clubs that are not real teams; mapped to the labels the old pt-BR scrape
+# produced so sentinel checks ("sem clube"/"fim de carreira") keep working.
+SPECIAL_CLUB_NAMES = {
+    "123": "Fim de carreira",
+    "515": "Sem clube",
+}
 
 CLUB_ALIASES: dict[str, list[str]] = {
     "athletico paranaense": ["athletico", "athletico paranaense", "cap"],
@@ -85,30 +90,6 @@ def _club_match_score(player_club: str, tm_club: str) -> int:
     return 0
 
 
-def _parse_market_value_eur(raw: str | None) -> int | None:
-    if not raw:
-        return None
-    text = raw.lower().strip()
-    match = re.search(r"€\s*([\d.,]+)\s*(mil(?:h[oõ]es)?|mi(?:l|lh[oõ]es)?|mio|m\b|k|th)?", text)
-    if not match:
-        return None
-    amount_str = match.group(1)
-    if "," in amount_str and "." in amount_str:
-        if amount_str.rfind(",") > amount_str.rfind("."):
-            amount_str = amount_str.replace(".", "").replace(",", ".")
-        else:
-            amount_str = amount_str.replace(",", "")
-    elif "," in amount_str:
-        amount_str = amount_str.replace(",", ".")
-    amount = float(amount_str)
-    unit = (match.group(2) or "").replace(".", "")
-    if unit in {"mi", "mio", "m"}:
-        return int(amount * 1_000_000)
-    if unit in {"mil", "k", "th"}:
-        return int(amount * 1_000)
-    return int(amount)
-
-
 def _format_market_value_pt(raw: str | None, eur: int | None) -> str | None:
     if raw:
         cleaned = re.split(r"\s+Última alteração:", raw, maxsplit=1)[0].strip()
@@ -127,23 +108,11 @@ def _format_market_value_pt(raw: str | None, eur: int | None) -> str | None:
     return f"€ {eur}"
 
 
-def _parse_contract_date(raw: str | None) -> str | None:
-    if not raw:
-        return None
-    raw = raw.strip()
-    for fmt in ("%d/%m/%Y", "%d.%m.%Y", "%Y-%m-%d"):
-        try:
-            return datetime.strptime(raw, fmt).date().isoformat()
-        except ValueError:
-            continue
-    return None
-
-
 def _contract_remaining(contract_until: str | None) -> str | None:
     if not contract_until:
         return None
     try:
-        end = datetime.fromisoformat(contract_until).date()
+        end = date.fromisoformat(contract_until)
     except ValueError:
         return None
     today = date.today()
@@ -219,6 +188,118 @@ def save_club_cache(cache: dict[str, Any]) -> None:
     CLUB_CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+# ── JSON API transport ────────────────────────────────────────────────────────
+# Transfermarkt's own frontend consumes an internal JSON API (tmapi-*). It is
+# undocumented and can change without notice, but it returns the same data the
+# HTML pages render — structured, faster and friendlier to rate limits.
+
+
+def _api_get(path: str, params: Any = None) -> Any:
+    """GET a tmapi route; returns the `data` payload, or None on 404."""
+    response = SESSION.get(f"{API_URL}{path}", params=params, timeout=25)
+    if response.status_code == 404:
+        return None
+    if response.status_code == 202 or response.headers.get("x-amzn-waf-action"):
+        raise RuntimeError(f"Transfermarkt API blocked the request for {path}")
+    response.raise_for_status()
+    body = response.json()
+    if not isinstance(body, dict) or not body.get("success") or "data" not in body:
+        raise RuntimeError(f"Transfermarkt API: unexpected payload for {path}")
+    return body["data"]
+
+
+def _api_batch(route: str, ids: Any) -> dict[str, dict]:
+    """Fetch records from a batch route (/players, /clubs), indexed by id."""
+    unique = [str(i) for i in dict.fromkeys(str(i) for i in ids if i not in (None, ""))]
+    out: dict[str, dict] = {}
+    for start in range(0, len(unique), 100):
+        chunk = unique[start : start + 100]
+        data = _api_get(route, [("ids[]", item) for item in chunk]) or []
+        for entity in data:
+            out[str(entity.get("id"))] = entity
+    return out
+
+
+# Run-scoped record cache: squad listings and searches already fetch the full
+# /players records, so profile lookups for matched players cost zero requests.
+_PLAYER_RECORDS: dict[str, dict] = {}
+
+
+def _player_records(ids: Any) -> dict[str, dict]:
+    fresh = _api_batch("/players", ids)
+    _PLAYER_RECORDS.update(fresh)
+    return fresh
+
+
+def _player_record(player_id: Any) -> dict | None:
+    pid = str(player_id)
+    if pid not in _PLAYER_RECORDS:
+        _player_records([pid])
+    return _PLAYER_RECORDS.get(pid)
+
+
+_CLUB_NAMES: dict[str, str] = {}
+
+
+def _club_names(ids: Any) -> dict[str, str]:
+    clubs = _api_batch("/clubs", ids)
+    names = {cid: club.get("name") for cid, club in clubs.items()}
+    _CLUB_NAMES.update(names)
+    return names
+
+
+def _club_name(club_id: Any) -> str | None:
+    cid = str(club_id) if club_id not in (None, "") else ""
+    if not cid:
+        return None
+    if cid in SPECIAL_CLUB_NAMES:
+        return SPECIAL_CLUB_NAMES[cid]
+    if cid not in _CLUB_NAMES:
+        _club_names([cid])
+    return _CLUB_NAMES.get(cid)
+
+
+# ── Player record helpers ─────────────────────────────────────────────────────
+
+
+def _current_assignment(player: dict) -> dict | None:
+    """Club assignment of type "current" (national-team entries are separate)."""
+    return next((a for a in player.get("clubAssignments") or [] if a.get("type") == "current"), None)
+
+
+def _record_birth_year(player: dict) -> int | None:
+    dob = (player.get("lifeDates") or {}).get("dateOfBirth") or ""
+    match = re.match(r"(\d{4})", dob)
+    return int(match.group(1)) if match else None
+
+
+def _record_height_cm(player: dict) -> int | None:
+    height = (player.get("attributes") or {}).get("height")
+    return round(height * 100) if height else None
+
+
+def _record_path(player: dict) -> str | None:
+    relative = player.get("relativeUrl")
+    if relative:
+        return relative
+    pid = player.get("id")
+    return f"/profil/spieler/{pid}" if pid else None
+
+
+def _mv_eur(money: dict | None) -> int | None:
+    """Numeric EUR value; upstream uses 0 for "no valuation" (shown as "-")."""
+    value = (money or {}).get("value")
+    try:
+        value = int(value)
+    except (TypeError, ValueError):
+        return None
+    return value or None
+
+
+def _mv_label(eur: int | None) -> str | None:
+    return _format_market_value_pt(None, eur)
+
+
 # ── Squad-based resolution ────────────────────────────────────────────────────
 # The quick search fails for the two most common shapes in the dataset:
 # abbreviated first names ("G. Gómez" returns zero hits) and very common single
@@ -243,25 +324,6 @@ def _format_foot_pt(raw: str | None) -> str | None:
     return None
 
 
-def _parse_squad_height(raw: str | None) -> int | None:
-    if not raw:
-        return None
-    match = re.search(r"(\d)[,.](\d{2})", raw)
-    if not match:
-        return None
-    return int(match.group(1)) * 100 + int(match.group(2))
-
-
-def _parse_squad_birth_year(raw: str | None) -> int | None:
-    if not raw:
-        return None
-    match = re.search(r"\b(\d{2})/(\d{2})/(\d{4})\b", raw)
-    if match:
-        return int(match.group(3))
-    match = re.search(r"\b(19|20)\d{2}\b", raw)
-    return int(match.group(0)) if match else None
-
-
 # Brazilian tiers are pulled as a directory so domestic clubs never fall through
 # to the global search, which happily returns US Cremonese for "Remo" and the
 # Portuguese Vitória SC for "Vitória".
@@ -283,21 +345,10 @@ CLUB_DIRECTORY_SKIP = {"juventus"}
 
 
 def fetch_competition_clubs(code: str, season: int = DEFAULT_SEASON) -> list[dict[str, Any]]:
-    response = SESSION.get(
-        f"{BASE_URL}/x/startseite/wettbewerb/{code}",
-        params={"saison_id": season},
-        timeout=25,
-    )
-    response.raise_for_status()
-    soup = BeautifulSoup(response.text, "lxml")
-
-    clubs: dict[str, str] = {}
-    for link in soup.select("table.items a[href*='/startseite/verein/']"):
-        match = re.search(r"/verein/(\d+)", link["href"])
-        label = link.get_text(strip=True)
-        if match and label:
-            clubs.setdefault(match.group(1), label)
-    return [{"id": club_id, "name": name} for club_id, name in clubs.items()]
+    data = _api_get(f"/competition/{code}/club", {"season": season}) or {}
+    club_ids = [str(i) for i in data.get("clubIds") or []]
+    names = _club_names(club_ids)
+    return [{"id": club_id, "name": names[club_id]} for club_id in club_ids if names.get(club_id)]
 
 
 def build_club_directory(
@@ -354,24 +405,11 @@ def match_club_in_directory(name: str, directory: list[dict[str, Any]]) -> dict[
 
 def search_club(name: str) -> dict[str, Any] | None:
     """Resolve a club name to its Transfermarkt id via the quick search."""
-    response = SESSION.get(
-        f"{BASE_URL}/schnellsuche/ergebnis/schnellsuche",
-        params={"query": name},
-        timeout=25,
-    )
-    response.raise_for_status()
-    soup = BeautifulSoup(response.text, "lxml")
+    data = _api_get("/quick-search", {"term": name, "page": 1}) or {}
+    club_ids = [str(i) for i in (data.get("result") or {}).get("clubIds") or []]
+    names = _club_names(club_ids)
 
-    candidates: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for link in soup.select("a[href*='/startseite/verein/']"):
-        match = re.search(r"/verein/(\d+)", link["href"])
-        label = link.get_text(strip=True)
-        if not match or not label or match.group(1) in seen:
-            continue
-        seen.add(match.group(1))
-        candidates.append({"id": match.group(1), "name": label})
-
+    candidates = [{"id": cid, "name": names[cid]} for cid in club_ids if names.get(cid)]
     if not candidates:
         return None
 
@@ -392,30 +430,24 @@ def search_club(name: str) -> dict[str, Any] | None:
 
 def fetch_club_squad(club_id: str, season: int = DEFAULT_SEASON) -> list[dict[str, Any]]:
     """Return every player listed on a club's squad page for the season."""
-    response = SESSION.get(
-        f"{BASE_URL}/x/kader/verein/{club_id}/saison_id/{season}/plus/1",
-        timeout=25,
-    )
-    response.raise_for_status()
-    soup = BeautifulSoup(response.text, "lxml")
+    params = {"season": season} if season is not None else None
+    data = _api_get(f"/club/{club_id}/squad", params) or {}
+    members = data.get("squad") or []
+    player_ids = [str(m["playerId"]) for m in members if m.get("playerId")]
+    records = _player_records(player_ids)
 
     squad: list[dict[str, Any]] = []
-    for row in soup.select("table.items > tbody > tr"):
-        link = row.select_one("td.hauptlink a[href*='/profil/spieler/']")
-        if not link:
+    for player_id in player_ids:
+        player = records.get(player_id)
+        if not player:
             continue
-        match = re.search(r"/spieler/(\d+)", link["href"])
-        if not match:
-            continue
-        cells = [cell.get_text(" ", strip=True) for cell in row.select("td")]
-        blob = " ".join(cells)
         squad.append(
             {
-                "id": match.group(1),
-                "name": link.get_text(strip=True),
-                "path": link["href"],
-                "birth_year": _parse_squad_birth_year(blob),
-                "height": _parse_squad_height(blob),
+                "id": player_id,
+                "name": player.get("name") or "",
+                "path": _record_path(player) or f"/profil/spieler/{player_id}",
+                "birth_year": _record_birth_year(player),
+                "height": _record_height_cm(player),
             }
         )
     return squad
@@ -524,42 +556,35 @@ def match_player_in_squad(
 
 
 def _search_players(name: str) -> list[dict[str, Any]]:
-    response = SESSION.get(
-        f"{BASE_URL}/schnellsuche/ergebnis/schnellsuche",
-        params={"query": name},
-        timeout=25,
-    )
-    response.raise_for_status()
-    soup = BeautifulSoup(response.text, "lxml")
-    results: list[dict[str, Any]] = []
-    seen: set[str] = set()
+    data = _api_get("/quick-search", {"term": name, "page": 1}) or {}
+    player_ids = [str(i) for i in (data.get("result") or {}).get("playerIds") or []]
+    records = _player_records(player_ids)
 
-    for row in soup.select("table.items tbody tr"):
-        link = row.select_one("a[href*='/profil/spieler/']")
-        market_cell = row.select_one("td.rechts.hauptlink")
-        if not link or not market_cell:
+    club_ids = {
+        str(a["clubId"])
+        for a in (_current_assignment(p) or {} for p in records.values())
+        if a.get("clubId")
+    }
+    clubs = _club_names(club_ids)
+
+    results: list[dict[str, Any]] = []
+    for player_id in player_ids:
+        player = records.get(player_id)
+        if not player:
             continue
-        href = link["href"]
-        match = re.search(r"/spieler/(\d+)", href)
-        if not match:
-            continue
-        player_id = match.group(1)
-        if player_id in seen:
-            continue
-        seen.add(player_id)
-        parts = [part.strip() for part in row.get_text(" | ", strip=True).split(" | ")]
-        age = next(
-            (int(part) for part in parts if re.fullmatch(r"\d{2}", part) and 15 <= int(part) <= 45),
-            None,
-        )
+        assignment = _current_assignment(player) or {}
+        club_id = str(assignment.get("clubId") or "")
+        club = SPECIAL_CLUB_NAMES.get(club_id) or clubs.get(club_id) or ""
+        eur = _mv_eur((player.get("marketValueDetails") or {}).get("current"))
         results.append(
             {
                 "id": player_id,
-                "name": link.get_text(strip=True),
-                "club": parts[1] if len(parts) > 1 else "",
-                "age": age,
-                "market_value": market_cell.get_text(strip=True),
-                "path": href,
+                "name": player.get("name") or "",
+                "club": club,
+                "age": (player.get("lifeDates") or {}).get("age"),
+                "market_value": _mv_label(eur),
+                "market_value_eur": eur,
+                "path": _record_path(player) or f"/profil/spieler/{player_id}",
             }
         )
     return results
@@ -667,50 +692,66 @@ def _pick_search_result(name: str, club: str, results: list[dict[str, Any]]) -> 
     return best if best_score >= 40 else None
 
 
+def _loan_parent(player_id: Any, current_club_id: str | None) -> str | None:
+    """
+    Name of the club that owns a player currently out on loan, or None.
+
+    The player record does not mark loans, so we look at the transfer history:
+    the latest movement effective today being an ACTIVE_LOAN_TRANSFER into the
+    current club means the source club is the parent. Scheduled future returns
+    (already listed under "terminated") are ignored by the date filter.
+    """
+    if not current_club_id or current_club_id in SPECIAL_CLUB_NAMES:
+        return None
+    history = _api_get(f"/transfer/history/player/{player_id}")
+    records = ((history or {}).get("history") or {}).get("terminated") or []
+    if not records:
+        return None
+
+    today = date.today().isoformat()
+    latest = max(
+        (r for r in records if ((r.get("details") or {}).get("date") or "")[:10] <= today),
+        key=lambda r: (r.get("details") or {}).get("date") or "",
+        default=None,
+    )
+    if not latest:
+        return None
+    type_details = (latest.get("typeDetails") or {}).get("type") or ""
+    destination = str((latest.get("transferDestination") or {}).get("clubId") or "")
+    if "LOAN" not in type_details.upper() or "RETURN" in type_details.upper() or "END" in type_details.upper():
+        return None
+    if destination != str(current_club_id):
+        return None
+    return _club_name((latest.get("transferSource") or {}).get("clubId"))
+
+
 def _scrape_profile(path: str) -> dict[str, Any]:
-    response = SESSION.get(f"{BASE_URL}{path}", timeout=25)
-    response.raise_for_status()
-    soup = BeautifulSoup(response.text, "lxml")
+    """Profile fields for a player, given any .../spieler/<id> path (or bare id)."""
+    match = re.search(r"/spieler/(\d+)", path) or re.search(r"/player/(\d+)", path)
+    player_id = match.group(1) if match else str(path).strip().rstrip("/").rsplit("/", 1)[-1]
+    player = _player_record(player_id)
+    if not player:
+        raise RuntimeError(f"Transfermarkt API: no record for player {player_id}")
 
-    image = soup.select_one("img.data-header__profile-image")
-    market_el = soup.select_one("a.data-header__market-value-wrapper")
-    market_raw = market_el.get_text(" ", strip=True) if market_el else None
-    market_eur = _parse_market_value_eur(market_raw)
+    attributes = player.get("attributes") or {}
+    assignment = _current_assignment(player) or {}
+    club_id = str(assignment.get("clubId") or "") or None
+    eur = _mv_eur((player.get("marketValueDetails") or {}).get("current"))
+    contract_until = attributes.get("contractUntil") or None
+    relative = _record_path(player) or f"/profil/spieler/{player_id}"
 
-    contract_raw = None
-    current_club = None
-    on_loan_from = None
-    foot_raw = None
-    spans = soup.select("span.info-table__content")
-    for index, span in enumerate(spans):
-        label = span.get_text(strip=True).lower()
-        if index + 1 >= len(spans):
-            continue
-        value = spans[index + 1].get_text(" ", strip=True)
-        if label.startswith("contrato até"):
-            contract_raw = value
-        if label == "clube atual:":
-            current_club = value
-        if label.startswith("emprestado de"):
-            on_loan_from = value
-        if label.startswith("pé"):
-            foot_raw = value
-
-    height_el = soup.select_one("[itemprop='height']")
-    height = _parse_squad_height(height_el.get_text(" ", strip=True) if height_el else None)
-    contract_until = _parse_contract_date(contract_raw)
     return {
-        "id": re.search(r"/spieler/(\d+)", path).group(1) if re.search(r"/spieler/(\d+)", path) else None,
-        "photo": image["src"] if image and image.get("src") else None,
-        "market_value": _format_market_value_pt(market_raw, market_eur),
-        "market_value_eur": market_eur,
+        "id": str(player.get("id") or player_id),
+        "photo": player.get("portraitUrl"),
+        "market_value": _mv_label(eur),
+        "market_value_eur": eur,
         "contract_until": contract_until,
         "contract_remaining": _contract_remaining(contract_until),
-        "on_loan_from": on_loan_from,
-        "club": current_club,
-        "profile_url": f"{BASE_URL}{path}",
-        "foot": _format_foot_pt(foot_raw),
-        "height": height,
+        "on_loan_from": _loan_parent(player.get("id"), club_id),
+        "club": _club_name(club_id),
+        "profile_url": f"{BASE_URL}{relative}",
+        "foot": _format_foot_pt((attributes.get("preferredFoot") or {}).get("name")),
+        "height": _record_height_cm(player),
     }
 
 
@@ -733,11 +774,8 @@ def fetch_player_transfermarkt(name: str, club: str, cache: dict[str, Any], dela
             cache[cache_key] = None
             return None
         if not profile.get("market_value") and picked.get("market_value"):
-            profile["market_value"] = _format_market_value_pt(
-                picked["market_value"],
-                _parse_market_value_eur(picked["market_value"]),
-            )
-            profile["market_value_eur"] = _parse_market_value_eur(picked["market_value"])
+            profile["market_value"] = picked["market_value"]
+            profile["market_value_eur"] = picked.get("market_value_eur")
         cache[cache_key] = profile
         time.sleep(delay)
         return profile
