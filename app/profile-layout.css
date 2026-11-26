@@ -3414,6 +3414,7 @@
 .similar-metric-group.tone-finais { --tone: #a21caf; }
 .similar-metric-group.tone-ofensividade { --tone: #c2410c; }
 .similar-metric-group.tone-finalizacao { --tone: #be123c; }
+.similar-metric-group.tone-eficiencia { --tone: #4d7c0f; }
 
 .similar-metric-group-title {
   display: block;
@@ -3623,6 +3624,7 @@
 .similar-result-block.tone-finais { --tone: #a21caf; }
 .similar-result-block.tone-ofensividade { --tone: #c2410c; }
 .similar-result-block.tone-finalizacao { --tone: #be123c; }
+.similar-result-block.tone-eficiencia { --tone: #4d7c0f; }
 
 .similar-result-block-title {
   grid-column: 1 / -1;
@@ -4382,6 +4384,16 @@
   border-color: rgba(251, 113, 133, 0.35);
   background: rgba(244, 63, 94, 0.16);
   color: #fda4af;
+}
+
+.player-badge-item.tone-eficiencia,
+.stat-badge-chip.tone-eficiencia,
+.row-badge-icon.tone-eficiencia,
+.badge-filter-icon.tone-eficiencia,
+.stat-badge-strip.tone-eficiencia .stat-badge-chip {
+  border-color: rgba(163, 230, 53, 0.35);
+  background: rgba(132, 204, 22, 0.16);
+  color: #bef264;
 }
 
 .stat-aspect-medal {
@@ -6287,6 +6299,7 @@
   .player-report .tone-finais { --tone: #a21caf; }
   .player-report .tone-ofensividade { --tone: #c2410c; }
   .player-report .tone-finalizacao { --tone: #be123c; }
+  .player-report .tone-eficiencia { --tone: #4d7c0f; }
 
   /* Page 2: compact identity */
   .player-report-mini {

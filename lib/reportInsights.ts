@@ -114,6 +114,11 @@ const BLOCK_VOICE: Record<string, { up: Pair; down: Pair; role: Pair }> = {
     down: { pt: "menos presente no jogo aéreo", en: "less present in the air" },
     role: { pt: "jogo aéreo", en: "aerial play" },
   },
+  eficiencia: {
+    up: { pt: "mais seguro defensivamente", en: "more secure defensively" },
+    down: { pt: "mais exposto defensivamente", en: "more exposed defensively" },
+    role: { pt: "segurança defensiva", en: "defensive security" },
+  },
 };
 
 const PROFILE_PHRASE: Record<string, Pair> = {
@@ -194,6 +199,7 @@ function aspectReads(metrics: InsightInput["metrics"]): AspectRead[] {
 
 function voiceKey(title: string): keyof typeof BLOCK_VOICE | null {
   const t = title.toLocaleLowerCase();
+  if (/(efici|efficien)/.test(t)) return "eficiencia";
   if (/(defens|defend)/.test(t)) return "defensivos";
   if (/(a[ée]re|aerial)/.test(t)) return "aereo";
   if (/(dribl|condu|carry)/.test(t)) return "dribles";

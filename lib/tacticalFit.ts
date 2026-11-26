@@ -13,7 +13,7 @@ import type { ReportLang } from "@/lib/reportI18n";
  *  uma vez entre os esquemas e uma entre as funções. `move` é o movimento típico da função
  *  (delta no campinho, lado direito, y negativo = para frente) — vira seta no card. */
 
-export type Trait = "defensivos" | "aereo" | "passes" | "dribles" | "finais" | "ofensividade" | "finalizacao";
+export type Trait = "defensivos" | "aereo" | "passes" | "dribles" | "finais" | "ofensividade" | "finalizacao" | "eficiencia";
 export type XY = [number, number];
 type Pair = { pt: string; en: string };
 type FormationKey = "4-3-3" | "4-2-3-1" | "4-4-2" | "3-5-2" | "3-4-3" | "4-1-2-1-2" | "3-4-2-1";

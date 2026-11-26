@@ -404,6 +404,7 @@ const SCREEN_TONE_COLORS: Record<string, string> = {
   finais: "#e879f9",
   ofensividade: "#fb923c",
   finalizacao: "#fb7185",
+  eficiencia: "#a3e635",
 };
 
 const TONE_COLORS: Record<string, string> = {
@@ -414,6 +415,7 @@ const TONE_COLORS: Record<string, string> = {
   finais: "#a21caf",
   ofensividade: "#c2410c",
   finalizacao: "#be123c",
+  eficiencia: "#4d7c0f",
 };
 
 type ReportMetric = {

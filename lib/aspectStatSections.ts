@@ -7,7 +7,8 @@ export type StatSectionTone =
   | "dribles"
   | "finais"
   | "ofensividade"
-  | "finalizacao";
+  | "finalizacao"
+  | "eficiencia";
 
 export type StatSectionSpec = {
   title: string;
@@ -19,7 +20,12 @@ const ZAG_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Defensivos",
     tone: "defensivos",
-    labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações", "Eficiência Defensiva"],
+    labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
+  },
+  {
+    title: "Eficiência",
+    tone: "eficiencia",
+    labels: ["Eficiência Defensiva"],
   },
   {
     title: "Aéreo",
@@ -42,7 +48,12 @@ const LAT_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Defensivos",
     tone: "defensivos",
-    labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações", "Eficiência Defensiva", "Duelos Aéreos"],
+    labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações", "Eficiência Defensiva"],
+  },
+  {
+    title: "Aéreo",
+    tone: "aereo",
+    labels: ["Duelos Aéreos"],
   },
   {
     title: "Passes",
@@ -88,9 +99,14 @@ const MC_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Passes Chave e Área", "Pré Assistências e xA", "Passes Criativos"],
   },
   {
+    title: "Finalização",
+    tone: "finalizacao",
+    labels: ["Finalizações"],
+  },
+  {
     title: "Ofensividade",
     tone: "ofensividade",
-    labels: ["Finalizações", "Ofensividade"],
+    labels: ["Ofensividade"],
   },
 ];
 
@@ -139,6 +155,11 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Duelos Aéreos"],
   },
   {
+    title: "Passes",
+    tone: "passes",
+    labels: ["Passes Progressivos", "Passes para Terço Final", "Passes Longos", "Distribuição"],
+  },
+  {
     title: "Passes Finais",
     tone: "finais",
     labels: ["Passes Chave e Área", "Cruzamentos", "Pré Assistências e xA", "Passes Criativos"],
@@ -147,6 +168,11 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
     title: "Condução e Drible",
     tone: "dribles",
     labels: ["Disputas com Bola", "1v1 - Ofensivo", "Progressão"],
+  },
+  {
+    title: "Ofensividade",
+    tone: "ofensividade",
+    labels: ["Ações Terminais", "Verticalidade"],
   },
 ];
 
