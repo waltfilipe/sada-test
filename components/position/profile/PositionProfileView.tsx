@@ -67,15 +67,24 @@ export function PositionProfileView({ player, family, players, currentPlayers, h
   // temporadas anteriores), navegáveis. Dedup por temporada+clube+competição.
   const careerRows = useMemo(() => {
     if (!athleteRows?.length) return [];
+    // player_id é posicional por liga — excluir só a linha exibida exige a
+    // temporada junto, senão somem as outras temporadas da mesma liga
+    // (ex.: serie-a/2023 e 2024 do Esquivel têm o mesmo player_id da de 2026)
+    const viewed = new Set<string>();
+    if (isArchiveView && displayPlayer?.player_id) {
+      viewed.add(`${archive.fichaLeague}|${fichaSeason}|${displayPlayer.player_id}`);
+    } else {
+      viewed.add(`${leagueId}|${hubSeason}|${player.player_id}`);
+    }
     const seen = new Map<string, AthleteSeasonRow>();
     for (const row of athleteRows) {
-      if (row.player_id === player.player_id && row.league === leagueId) continue;
+      if (viewed.has(`${row.league}|${row.season}|${row.player_id}`)) continue;
       const key = `${row.season}|${row.club}|${row.competition ?? row.league}`;
       const prev = seen.get(key);
       if (!prev || (prev.league !== leagueId && row.league === leagueId)) seen.set(key, row);
     }
     return [...seen.values()].sort((a, b) => b.season.localeCompare(a.season));
-  }, [athleteRows, player.player_id, leagueId]);
+  }, [athleteRows, player.player_id, leagueId, hubSeason, isArchiveView, displayPlayer, archive.fichaLeague, fichaSeason]);
 
   const archiveHubSlicer = useMemo(() => {
     if (isCurrentSeason) return undefined;
