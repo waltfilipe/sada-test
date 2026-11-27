@@ -25,7 +25,7 @@ const ZAG_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Erros e Faltas",
     tone: "eficiencia",
-    labels: ["Eficiência Defensiva", "Disciplina"],
+    labels: ["Eficiência Defensiva", "Faltas por 90"],
   },
   {
     title: "Aéreo",
@@ -53,7 +53,7 @@ const LAT_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Erros e Faltas",
     tone: "eficiencia",
-    labels: ["Eficiência Defensiva", "Disciplina"],
+    labels: ["Eficiência Defensiva", "Faltas por 90"],
   },
   {
     title: "Aéreo",
@@ -82,7 +82,7 @@ const LAT_STAT_SECTIONS: StatSectionSpec[] = [
   },
   {
     title: "Cruzamentos",
-    tone: "passes",
+    tone: "finais",
     labels: ["Cruzamentos"],
   },
 ];
@@ -96,7 +96,7 @@ const MC_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Erros e Faltas",
     tone: "eficiencia",
-    labels: ["Eficiência Defensiva", "Disciplina"],
+    labels: ["Eficiência Defensiva", "Faltas por 90"],
   },
   {
     title: "Aéreo",
@@ -138,7 +138,7 @@ const EX_STAT_SECTIONS: StatSectionSpec[] = [
   },
   {
     title: "Cruzamentos",
-    tone: "passes",
+    tone: "finais",
     labels: ["Cruzamentos"],
   },
   {
@@ -172,7 +172,7 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Finalização",
     tone: "finalizacao",
-    labels: ["Gols e xG", "Finalizações", "Efetividade"],
+    labels: ["Gols", "Gols e xG", "Finalizações", "Efetividade"],
   },
   {
     title: "Aéreo",

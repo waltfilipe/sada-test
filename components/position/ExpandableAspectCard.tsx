@@ -28,10 +28,21 @@ function MetricBar({
   value?: string;
   muted?: boolean;
 }) {
+  const tip = STAT_TOOLTIPS[label];
   return (
     <div className={`aspect-bar-row ${muted ? "aspect-bar-row-muted" : ""}`}>
       <div className="aspect-bar-head">
-        <span className="aspect-bar-label">{label}</span>
+        <span className="aspect-bar-label">
+          {label}
+          {tip ? (
+            <span className="stat-info" tabIndex={0} role="button" aria-label={tip}>
+              <i className="fa-solid fa-circle-info" aria-hidden="true" />
+              <span className="stat-info-bubble" role="tooltip">
+                {tip}
+              </span>
+            </span>
+          ) : null}
+        </span>
         <span className="aspect-bar-value" style={statValueStyle(pct)}>
           {value ?? "—"}
         </span>

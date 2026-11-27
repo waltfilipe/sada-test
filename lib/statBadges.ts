@@ -123,6 +123,11 @@ export const METRIC_BADGE_CATALOG: Record<string, Omit<StatMetricBadge, "key">> 
     icon: "fa-wand-magic-sparkles",
     title: "Passes criativos — volume e eficiência acima de P50",
   },
+  Gols: {
+    label: "Gols",
+    icon: "fa-bullseye-arrow",
+    title: "Gols — total na temporada acima de P50",
+  },
   "Gols e xG": {
     label: "Gols e xG",
     icon: "fa-futbol",

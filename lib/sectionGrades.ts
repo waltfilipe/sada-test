@@ -125,7 +125,7 @@ const SECTION_BLOCK_WEIGHTS: Partial<
 const SECTION_BLOCK_LABELS: Partial<Record<PositionFamily, Record<string, string[]>>> = {
   zagueiros: {
     Defensivos: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
-    // "Disciplina" (faltas cometidas) fica fora da nota: percentil alto = indisciplina.
+    // "Faltas por 90" fica fora da nota: percentil alto = indisciplina.
     "Erros e Faltas": ["Eficiência Defensiva"],
     Aéreo: ["Aéreo"],
     Passes: ["Passes Progressivos", "Passes para Terço Final", "Passes Longos", "Distribuição"],

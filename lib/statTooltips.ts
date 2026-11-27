@@ -17,7 +17,8 @@ export const STAT_TOOLTIPS: Record<string, string> = {
     "Passes decisivos certos por 90 minutos: assistências para remate, passes para a área, passes chave e passes em profundidade.",
   Assistências:
     "Criação de gols na temporada: pré-assistências, assistências esperadas (xA) e assistências totais.",
-  Disciplina: "Faltas cometidas por 90 minutos.",
+  "Faltas por 90": "Faltas cometidas por 90 minutos.",
   "Faltas Sofridas": "Faltas sofridas por 90 minutos.",
-  CPPA: "Cruzamentos para a pequena área (área de baliza) por 90 minutos.",
+  CPPA:
+    "CPPA = Cruzamentos Para a Pequena Área. Cruzamentos certos que chegam à área de baliza (a pequena área), por 90 minutos.",
 };

@@ -16,6 +16,7 @@ const PLAIN_LABELS = new Set([
   "índice de eficiência",
   "erros totais",
   "eficiência de finalização",
+  "faltas por 90",
 ]);
 
 export function isSeasonTotalLabel(label: string): boolean {

@@ -327,6 +327,7 @@ const EN_LABELS: Record<string, string> = {
   Verticalidade: "Verticality",
   Assistências: "Assists",
   Disciplina: "Discipline",
+  "Faltas por 90": "Fouls per 90",
 
   // Sub-metrics
   "% Toque na Área": "% Touches in Box",

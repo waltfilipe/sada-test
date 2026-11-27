@@ -51,11 +51,13 @@ function StatMetricRow({
   value,
   percentile,
   edge,
+  tipLabel,
 }: {
   label: string;
   value?: string | null;
   percentile?: number | null;
   edge?: StatEdge;
+  tipLabel?: string;
 }) {
   return (
     <div className="stat-metric-row">
@@ -63,6 +65,7 @@ function StatMetricRow({
         <span className="stat-metric-label">
           {label}
           <StatEdgeMark edge={edge} />
+          {tipLabel ? <StatInfoTip label={tipLabel} /> : null}
         </span>
         <span className="stat-metric-value tabular">{metricValue(value)}</span>
       </div>
@@ -113,6 +116,7 @@ function StatAspectBlock({
               value={metricValue(sub.display_value)}
               percentile={sub.percentile}
               edge={subEdges?.[sub.label]}
+              tipLabel={sub.label}
             />
           ))
         ) : (

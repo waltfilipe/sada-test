@@ -1855,7 +1855,7 @@ def _disciplina_aspect(row: pd.Series) -> dict[str, Any] | None:
     if pd.isna(row.get("Faltas/90")):
         return None
     return _metric_aspect(
-        "Disciplina",
+        "Faltas por 90",
         percentile=row.get("_asp_faltas_vol", 0),
         display_value=_fmt_per90(float(row["Faltas/90"])),
     )
@@ -2082,14 +2082,17 @@ def _build_at_aspects(row: pd.Series) -> dict[str, list[dict[str, Any]]]:
                     percentile=row.get("_asp_duelos_ar_eff", 0),
                     display_value=_raw_eff_display(row, "Duelos aéreos ganhos, %", "%DuelosAr"),
                 ),
-                _sub_metric(
-                    "Gols de Cabeça",
-                    percentile=row.get("_asp_gols_cabeca_vol", 0),
-                    display_value=_fmt_per90(_row_vol(row, "Golos de cabeça/90")),
-                ),
             ],
         ),
     ]
+    aspects.setdefault("finalizacao", []).insert(
+        0,
+        _metric_aspect(
+            "Gols",
+            percentile=row.get("_asp_gols_total_vol", 0),
+            display_value=_fmt_num(_row_vol(row, "Gols", "Golos"), decimals=0),
+        ),
+    )
     aspects.setdefault("finalizacao", []).append(
         _metric_group_aspect(
             "Efetividade",
