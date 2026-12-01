@@ -256,8 +256,15 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
 tm_id presente nas linhas do site (`GET tmapi-alpha.../player/{id}/performance-game`)
 e grava `data/match-logs/{tm_id}.json` compacto (só 2022+, sem "not in squad",
 chaves falsy omitidas — ~15KB/atleta). Servido por `/api/match-log?tm=` e
-exibido no popup "Histórico" do hero (gráfico de barras min/jogo com titular/
-sub/banco, gols, assistências e cartões, filtro por competição).
+exibido no popup "Histórico da Temporada" do hero (gráfico de barras min/jogo
+com titular/sub/banco, gols, assistências e cartões, filtro por competição).
+O modal exclui Copa do Brasil (BRC) e Copa Sul-Sudeste (CSUS) — filtro no
+front (EXCLUDED_COMPS em MatchLogModal.tsx), os dados seguem nos arquivos.
+Lesões: `GET /player/{id}/injury` do tmapi (mesma rodada do build; cache raw
+`{tid}.injuries.json`) vira `inj` no match-log — s/e (datas), n (nome EN),
+mg (jogos perdidos), d (dias). Tradução EN→PT-BR e filtro de não-lesões
+(Rest/Fitness) em MatchLogModal.tsx. Cobertura TM é comunitária: ligas
+menores podem ter histórico incompleto.
 Cache cru em `data/match-logs/raw/` (gitignored — 2,5GB); re-rodar com cache
 fresco (<5 dias) só recompacta. Nomes de competições/clubes ficam em
 `competitions.json`/`clubs.json` no mesmo diretório.

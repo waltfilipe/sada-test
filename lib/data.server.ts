@@ -323,10 +323,24 @@ export type MatchLogGame = {
   season?: number;
 };
 
+export type MatchLogInjury = {
+  /** início (ISO) */
+  s: string;
+  /** fim (ISO) — ausente se em aberto */
+  e?: string;
+  /** nome da lesão em inglês (Transfermarkt) */
+  n?: string;
+  /** jogos perdidos */
+  mg?: number;
+  /** dias fora */
+  d?: number;
+};
+
 export type MatchLogFile = {
   tm_id: string;
   fetched_at: number;
   games: MatchLogGame[];
+  inj?: MatchLogInjury[];
 };
 
 /** Match log compacto do atleta (data/match-logs/{tm_id}.json) — montado por scripts/build_match_logs.py. */

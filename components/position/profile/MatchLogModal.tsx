@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { MatchLogFile, MatchLogGame } from "@/lib/data.server";
+import type { MatchLogFile, MatchLogGame, MatchLogInjury } from "@/lib/data.server";
 import { StatWindow } from "./ScoutStatsSections";
 
 type Props = {
@@ -23,6 +23,199 @@ function fmtDate(iso: string): string {
 }
 
 function fmtDateLong(iso: string): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "short",
+  });
+}
+
+/** Competições fora do recorte do histórico (copas nacionais fora do escopo da análise). */
+const EXCLUDED_COMPS = new Set(["BRC", "CSUS"]);
+
+/** Ausências do TM que não são lesão — não entram no bloco. */
+const NON_INJURY = new Set(["rest", "fitness", "national team", "suspended", "unknown"]);
+
+/** Tradução dos nomes de lesão do Transfermarkt (EN → PT-BR). */
+const INJURY_PT: Record<string, string> = {
+  // posterior de coxa / coxa
+  "hamstring injury": "Lesão no posterior da coxa",
+  "hamstring strain": "Estiramento no posterior da coxa",
+  "hamstring muscle injury": "Lesão muscular no posterior da coxa",
+  "thigh problems": "Problemas na coxa",
+  "thigh injury": "Lesão na coxa",
+  "dead leg": "Traumatismo na coxa",
+  // muscular
+  "muscle injury": "Lesão muscular",
+  "muscular problems": "Problemas musculares",
+  "muscle strain": "Estiramento muscular",
+  "muscle tear": "Ruptura muscular",
+  "muscle fatigue": "Fadiga muscular",
+  "muscle fibre tear": "Estiramento muscular",
+  "torn muscle": "Ruptura muscular",
+  "torn muscle fiber": "Ruptura de fibra muscular",
+  "torn muscle bundle": "Ruptura de feixe muscular",
+  "overload": "Sobrecarga muscular",
+  // joelho
+  "knee injury": "Lesão no joelho",
+  "knee problems": "Problemas no joelho",
+  "knee surgery": "Cirurgia no joelho",
+  "knee bruise": "Contusão no joelho",
+  "meniscus injury": "Lesão no menisco",
+  "torn knee ligaments": "Ruptura de ligamentos do joelho",
+  "torn lateral knee ligament": "Ruptura do ligamento lateral do joelho",
+  "inner ligament stretch of the knee": "Estiramento do ligamento interno do joelho",
+  "inflammation of ligaments in the knee": "Inflamação de ligamentos no joelho",
+  "cruciate ligament tear": "Ruptura do ligamento cruzado",
+  "cruciate ligament strain": "Estiramento do ligamento cruzado",
+  "cruciate ligament injury": "Lesão do ligamento cruzado",
+  "cruciate ligament surgery": "Cirurgia do ligamento cruzado",
+  "cartilage damage": "Lesão de cartilagem",
+  "patella problems": "Problemas na patela",
+  // tornozelo / pe / perna
+  "ankle injury": "Lesão no tornozelo",
+  "ankle sprain": "Entorse de tornozelo",
+  "sprained ankle": "Entorse de tornozelo",
+  "ankle problems": "Problemas no tornozelo",
+  "injury to the ankle": "Lesão no tornozelo",
+  "ankle ligament tear": "Lesão ligamentar do tornozelo",
+  "calf injury": "Lesão na panturrilha",
+  "calf problems": "Problemas na panturrilha",
+  "calf strain": "Estiramento na panturrilha",
+  "calf muscle tear": "Ruptura na panturrilha",
+  "leg injury": "Lesão na perna",
+  "shin injury": "Lesão na canela",
+  "shin splints": "Canelite",
+  "achilles tendon injury": "Lesão no tendão de aquiles",
+  "achilles tendon problems": "Problemas no tendão de aquiles",
+  "achilles tendon rupture": "Ruptura do tendão de aquiles",
+  "achilles tendonitis": "Tendinite no aquiles",
+  "foot injury": "Lesão no pé",
+  "foot bruise": "Contusão no pé",
+  "foot fracture": "Fratura no pé",
+  "toe injury": "Lesão no dedo do pé",
+  "fractured toe": "Fratura no dedo do pé",
+  "heel injury": "Lesão no calcanhar",
+  "heel spur": "Esporão de calcâneo",
+  "metatarsal fracture": "Fratura de metatarso",
+  "fibula fracture": "Fratura de fíbula",
+  "broken leg": "Fratura na perna",
+  "stress fracture": "Fratura por estresse",
+  // quadril / virilha / adutor
+  "adductor injury": "Lesão no adutor",
+  "adductor problems": "Problemas no adutor",
+  "adductor pain": "Dor no adutor",
+  "groin injury": "Lesão na virilha",
+  "groin strain": "Estiramento na virilha",
+  "hip injury": "Lesão no quadril",
+  "hip problems": "Problemas no quadril",
+  "hip flexor problems": "Problemas no flexor do quadril",
+  "pubalgia": "Pubalgia",
+  "inflammation of pubic bone": "Inflamação do osso púbico",
+  "pubic bone bruise": "Contusão no osso púbico",
+  "pelvic injury": "Lesão pélvica",
+  // tronco / cabeca / bracos
+  "back injury": "Lesão nas costas",
+  "back problems": "Problemas nas costas",
+  "lumbar vertebra problems": "Problemas lombares",
+  "lower back pain": "Dor lombar",
+  "neck injury": "Lesão no pescoço",
+  "shoulder injury": "Lesão no ombro",
+  "shoulder problems": "Problemas no ombro",
+  "dislocated shoulder": "Luxação do ombro",
+  "collarbone fracture": "Fratura de clavícula",
+  "arm injury": "Lesão no braço",
+  "broken arm": "Fratura no braço",
+  "elbow injury": "Lesão no cotovelo",
+  "wrist injury": "Lesão no punho",
+  "hand injury": "Lesão na mão",
+  "finger injury": "Lesão no dedo",
+  "rib injury": "Lesão nas costelas",
+  "bruised ribs": "Contusão nas costelas",
+  "abdominal strain": "Estiramento abdominal",
+  "abdominal injury": "Lesão abdominal",
+  "abdominal problems": "Problemas abdominais",
+  "head injury": "Lesão na cabeça",
+  "concussion": "Concussão",
+  "facial injury": "Lesão facial",
+  "nose injury": "Lesão no nariz",
+  "broken nose": "Fratura no nariz",
+  "eye injury": "Lesão no olho",
+  // generico
+  "injury": "Lesão não especificada",
+  "unknown injury": "Lesão não especificada",
+  "knock": "Traumatismo",
+  "minor knock": "Traumatismo leve",
+  "bruise": "Contusão",
+  "contusion": "Contusão",
+  "laceration": "Corte",
+  "strain": "Estiramento",
+  "sprain": "Entorse",
+  "fracture": "Fratura",
+  "bone injury": "Lesão óssea",
+  "ligament injury": "Lesão ligamentar",
+  "ligament tear": "Ruptura ligamentar",
+  "tendonitis": "Tendinite",
+  "tendinitis": "Tendinite",
+  "inflammation": "Inflamação",
+  "surgery": "Cirurgia",
+  // doencas
+  "ill": "Doença",
+  "illness": "Doença",
+  "flu": "Gripe",
+  "virus": "Virose",
+  "corona virus": "COVID-19",
+  "coronavirus": "COVID-19",
+  "infection": "Infecção",
+  "inflammation of the bladder": "Infecção urinária",
+  "quarantine": "Quarentena",
+  "appendicitis": "Apendicite",
+  "mumps": "Caxumba",
+  "chickenpox": "Catapora",
+  // complementos do scan real
+  "groin problems": "Problemas na virilha",
+  "fever": "Febre",
+  "bruise on ankle": "Contusão no tornozelo",
+  "influenza": "Gripe",
+  "arthroscopy": "Artroscopia",
+  "meniscus tear": "Ruptura do menisco",
+  "tear of the lateral meniscus": "Ruptura do menisco lateral",
+  "torn ankle ligaments": "Ruptura de ligamentos do tornozelo",
+  "inner ankle ligament tear": "Ruptura do ligamento interno do tornozelo",
+  "ankle surgery": "Cirurgia no tornozelo",
+  "stomach problems": "Problemas estomacais",
+  "stomach flu": "Gastroenterite",
+  "rib fracture": "Fratura de costela",
+  "torn thigh muscle": "Ruptura muscular na coxa",
+  "broken hand": "Fratura na mão",
+  "cold": "Resfriado",
+  "broken collarbone": "Fratura de clavícula",
+  "muscle stiffness": "Rigidez muscular",
+  "tonsillitis": "Amigdalite",
+  "broken nose bone": "Fratura no nariz",
+  "broken fibula": "Fratura de fíbula",
+  "facial fracture": "Fratura facial",
+  "broken toe": "Fratura no dedo do pé",
+};
+
+function injuryLabel(name: string | undefined): string {
+  if (!name) return "Lesão não especificada";
+  const key = name.trim().toLowerCase();
+  return INJURY_PT[key] ?? name;
+}
+
+/** Lesões reais (filtra ausências que não são lesão) que tocam o ano da ficha. */
+function seasonInjuries(log: MatchLogFile, seasonYear: string): MatchLogInjury[] {
+  const yearStart = `${seasonYear}-01-01`;
+  const yearEnd = `${seasonYear}-12-31`;
+  return (log.inj ?? []).filter((inj) => {
+    if (inj.n && NON_INJURY.has(inj.n.trim().toLowerCase())) return false;
+    const end = inj.e || "9999-12-31";
+    return inj.s <= yearEnd && end >= yearStart;
+  });
+}
+
+function fmtInjuryDate(iso: string): string {
   const [year, month, day] = iso.split("-").map(Number);
   return new Date(year, month - 1, day).toLocaleDateString("pt-BR", {
     day: "2-digit",
@@ -77,7 +270,10 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
   const yearGames = useMemo(() => {
     if (state.status !== "ok") return [];
     return state.log.games.filter(
-      (game) => game.d.startsWith(seasonYear) && (game.st === "played" || game.st === "in squad"),
+      (game) =>
+        game.d.startsWith(seasonYear) &&
+        (game.st === "played" || game.st === "in squad") &&
+        !EXCLUDED_COMPS.has(game.cid ?? ""),
     );
   }, [state, seasonYear]);
 
@@ -106,6 +302,11 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
       reds: played.reduce((sum, game) => sum + (game.rc ?? 0) + (game.yrc ?? 0), 0),
     };
   }, [games]);
+
+  const injuries = useMemo(
+    () => (state.status === "ok" ? seasonInjuries(state.log, seasonYear) : []),
+    [state, seasonYear],
+  );
 
   const W = 780;
   const H = 210;
@@ -331,6 +532,46 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                 </div>
               </>
             )}
+
+            {injuries.length ? (
+              <section className="matchlog-injuries" aria-label="Lesões na temporada">
+                <header className="matchlog-injuries-head">
+                  <i className="fa-solid fa-kit-medical" aria-hidden="true" />
+                  <h4>Lesões na temporada</h4>
+                  <span className="matchlog-injuries-count tabular">{injuries.length}</span>
+                </header>
+                <ul>
+                  {injuries.map((inj, index) => (
+                    <li key={`${inj.s}-${index}`} className="matchlog-injury">
+                      <span className="matchlog-injury-icon" aria-hidden="true">
+                        <i className="fa-solid fa-user-injured" />
+                      </span>
+                      <div className="matchlog-injury-body">
+                        <strong>{injuryLabel(inj.n)}</strong>
+                        <span className="matchlog-injury-period">
+                          {fmtInjuryDate(inj.s)}
+                          {inj.e ? ` — ${fmtInjuryDate(inj.e)}` : " — em aberto"}
+                        </span>
+                      </div>
+                      <div className="matchlog-injury-meta">
+                        {inj.d ? (
+                          <span>
+                            <strong className="tabular">{inj.d}</strong> {inj.d === 1 ? "dia" : "dias"} fora
+                          </span>
+                        ) : null}
+                        {inj.mg ? (
+                          <span>
+                            <strong className="tabular">{inj.mg}</strong>{" "}
+                            {inj.mg === 1 ? "jogo perdido" : "jogos perdidos"}
+                          </span>
+                        ) : null}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <p className="matchlog-injuries-src">Histórico de lesões documentado pelo Transfermarkt.</p>
+              </section>
+            ) : null}
           </>
         ) : null}
       </div>

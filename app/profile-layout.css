@@ -9422,6 +9422,117 @@
 .matchlog-swatch.yellow { background: #fcd34d; }
 .matchlog-swatch.red { background: #fb7185; }
 
+/* ---- matchlog: lesoes na temporada ---- */
+.matchlog-injuries {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.matchlog-injuries-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.matchlog-injuries-head > i {
+  color: #fb7185;
+  font-size: 0.85rem;
+}
+
+.matchlog-injuries-head h4 {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  letter-spacing: 0.01em;
+}
+
+.matchlog-injuries-count {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fb7185;
+  background: rgba(251, 113, 133, 0.12);
+  border: 1px solid rgba(251, 113, 133, 0.25);
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  line-height: 1.3;
+}
+
+.matchlog-injuries ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.matchlog-injury {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(251, 113, 133, 0.05);
+  border: 1px solid rgba(251, 113, 133, 0.13);
+}
+
+.matchlog-injury-icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(251, 113, 133, 0.13);
+  color: #fb7185;
+  font-size: 0.78rem;
+}
+
+.matchlog-injury-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.matchlog-injury-body strong {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #e2e8f0;
+}
+
+.matchlog-injury-period {
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.matchlog-injury-meta {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+  font-size: 0.7rem;
+  color: #94a3b8;
+  text-align: right;
+}
+
+.matchlog-injury-meta strong {
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.matchlog-injuries-src {
+  margin: 0.55rem 0 0;
+  font-size: 0.64rem;
+  color: #64748b;
+}
+
 .hero-matchlog-btn {
   white-space: nowrap;
   margin-left: 0.15rem;

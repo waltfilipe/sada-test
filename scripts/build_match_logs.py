@@ -90,6 +90,28 @@ def fetch_performance(tm_id: str) -> list[dict] | None:
     return data.get("performance") or []
 
 
+def fetch_injuries(tm_id: str) -> list[dict] | None:
+    data = api_get(f"/player/{tm_id}/injury")
+    if data is None:
+        return None
+    return data.get("injuries") or []
+
+
+def compact_injury(entry: dict) -> dict | None:
+    start = (entry.get("start") or "")[:10]
+    end = (entry.get("end") or "")[:10]
+    if not start:
+        return None
+    out = {
+        "s": start,
+        "e": end or None,
+        "n": entry.get("name"),
+        "mg": entry.get("missedGamesCount") or 0,
+        "d": ((entry.get("durationDetails") or {}).get("days")) or 0,
+    }
+    return {key: value for key, value in out.items() if value not in (None, 0)}
+
+
 def compact_game(entry: dict) -> dict | None:
     gi = entry.get("gameInformation") or {}
     st = entry.get("statistics") or {}
@@ -191,6 +213,35 @@ def main() -> None:
 
     print(f"download ok; {len(failures)} falhas")
 
+    # ---- passo 1b: baixar histórico de lesões (cache raw separado) ----
+    inj_todo: list[str] = []
+    for tid in tm_ids:
+        raw_path = RAW_DIR / f"{tid}.injuries.json"
+        if raw_path.is_file() and (now - raw_path.stat().st_mtime) < args.refresh_days * 86400:
+            continue
+        inj_todo.append(tid)
+    print(f"{len(inj_todo)} históricos de lesão para baixar")
+
+    inj_done = 0
+    inj_failures = 0
+
+    def fetch_inj_one(tid: str):
+        return tid, fetch_injuries(tid)
+
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        futures = {pool.submit(fetch_inj_one, tid): tid for tid in inj_todo}
+        for fut in as_completed(futures):
+            tid, injuries = fut.result()
+            if injuries is None:
+                inj_failures += 1
+            else:
+                save_json(RAW_DIR / f"{tid}.injuries.json", injuries)
+            inj_done += 1
+            if inj_done % 200 == 0:
+                print(f"  {inj_done}/{len(inj_todo)} lesões")
+
+    print(f"lesões ok; {inj_failures} falhas")
+
     # ---- passo 2: compactar e coletar ids de competição/clube ----
     # Recortes para manter os arquivos leves o bastante para o repo/deploy:
     # - só 2022+ (o slicer de temporadas do site cobre 2022-2026)
@@ -278,7 +329,15 @@ def main() -> None:
             g["opp"] = clubs.get(g.get("oid") or "", None)
             g.pop("oid", None)
             slimmed.append(slim(g))
+        injuries = [
+            inj
+            for inj in (compact_injury(e) for e in load_json(RAW_DIR / f"{tid}.injuries.json", []))
+            if inj and inj["s"] >= "2022-01-01"
+        ]
+        injuries.sort(key=lambda i: i["s"], reverse=True)
         payload = {"tm_id": tid, "fetched_at": int(now), "games": slimmed}
+        if injuries:
+            payload["inj"] = injuries
         save_json(LOGS_DIR / f"{tid}.json", payload)
         written += 1
     print(f"{written} match-logs escritos em {LOGS_DIR}")

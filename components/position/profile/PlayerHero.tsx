@@ -212,7 +212,7 @@ export function PlayerHero({
                     disabled={!tmId}
                     aria-disabled={!tmId}
                   >
-                    <i className="fa-solid fa-clock-rotate-left" aria-hidden="true" /> Histórico
+                    <i className="fa-solid fa-clock-rotate-left" aria-hidden="true" /> Histórico da Temporada
                   </button>
                 </span>
               </Tooltip>
