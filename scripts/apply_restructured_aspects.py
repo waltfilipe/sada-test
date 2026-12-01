@@ -97,6 +97,61 @@ def league_aspects(league_id: str) -> dict[str, dict[str, list[dict]]]:
     return out
 
 
+def hist_season_aspects(league_id: str, xlsx: Path, defensive_csv: Path | None) -> dict[str, dict[str, list[dict]]]:
+    """player_id -> aspects de UMA temporada arquivada, espelhando o input de build_historical_seasons."""
+    raw_df = load_players_dataframe(league_id, xlsx_override=[xlsx], prefer_period_club=True)
+    df = attach_base_measures(raw_df)
+    if defensive_csv is not None and defensive_csv.exists():
+        df = attach_sofascore_metrics(df, path=defensive_csv, require_club=False)
+    df = df[df["Posição"] != "Goleiro"].copy()
+
+    out: dict[str, dict[str, list[dict]]] = {}
+    for family_key in POSITION_FAMILIES:
+        computed = compute_family_metrics(df, family_key, publish_all=True)
+        reference_index = computed.attrs.get("reference_index")
+        if reference_index is not None:
+            with reference_pool(reference_index):
+                computed = attach_aspect_percentiles(computed)
+        else:
+            computed = attach_aspect_percentiles(computed)
+        for _, row in computed.iterrows():
+            out[str(row["player_id"])] = _build_aspects(row, family_key)
+    return out
+
+
+def patch_hist_season(league_id: str, year: str, xlsx: Path, defensive_csv: Path | None) -> None:
+    out_dir = DATA_DIR / league_id / "seasons" / year
+    if not (out_dir / "players.json").is_file():
+        print(f"  {league_id}/{year}: sem dados em disco, pulando")
+        return
+    if not xlsx.is_file():
+        print(f"  {league_id}/{year}: xlsx {xlsx.name} ausente, pulando")
+        return
+    aspects_by_pid = hist_season_aspects(league_id, xlsx, defensive_csv)
+    slug_index = _slug_index(aspects_by_pid, league_id)
+    targets = sorted(out_dir.glob("family-*.json"))
+    updated = missing = 0
+    missing_ids: list[str] = []
+    for path in targets:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        players = payload["players"] if isinstance(payload, dict) and "players" in payload else [payload]
+        changed = False
+        for player in players:
+            aspects = _lookup(aspects_by_pid, slug_index, player, league_id)
+            if aspects is None:
+                missing += 1
+                missing_ids.append(str(player.get("player_id")))
+                continue
+            player["aspects"] = aspects
+            updated += 1
+            changed = True
+        if changed:
+            path.write_text(dumps_json(payload), encoding="utf-8")
+    print(f"  {league_id}/{year}: {updated} linhas atualizadas, {missing} sem linha no pool")
+    if missing_ids:
+        print(f"    ids sem match: {sorted(set(missing_ids))[:10]}{'…' if len(set(missing_ids)) > 10 else ''}")
+
+
 def patch_league(league_id: str) -> None:
     out_dir = DATA_DIR / league_id
     if not (out_dir / "players.json").is_file():
@@ -203,7 +258,22 @@ def main() -> None:
     parser.add_argument("--league", help="regera aspectos de uma liga só")
     parser.add_argument("--est", metavar="SLUG", help="regera um campeonato estadual (ex.: paulista-a1)")
     parser.add_argument("--est-all", action="store_true", help="regera todos os campeonatos estaduais")
+    parser.add_argument("--hist", action="store_true", help="regera as temporadas arquivadas nacionais (seasons/)")
+    parser.add_argument("--hist-filter", metavar="LEAGUE", help="com --hist, só uma liga (ex.: serie-c)")
     args = parser.parse_args()
+
+    if args.hist:
+        from build_historical_seasons import SNAPSHOTS, SOFASCORE_CSV
+
+        for league_id, year, xlsx in SNAPSHOTS:
+            if args.hist_filter and league_id != args.hist_filter:
+                continue
+            print(f"\n=== {league_id}/{year} ===")
+            try:
+                patch_hist_season(league_id, year, xlsx, SOFASCORE_CSV.get((league_id, year)))
+            except Exception as exc:  # noqa: BLE001
+                print(f"  {league_id}/{year}: FALHOU ({exc})")
+        return
 
     if args.est or args.est_all:
         from build_est_championships import CHAMPIONSHIPS

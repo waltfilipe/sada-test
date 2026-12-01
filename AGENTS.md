@@ -94,6 +94,16 @@ only**: fica na linha para auditoria/curadoria/exports e **nunca** é
 renderizado (o site só promove `name_display`). Nunca inventa sobrenome e
 nunca usa âncora disputada. Depois rode build_people + apply_athlete_ids.
 
+## Aspectos em temporadas arquivadas nacionais
+
+`apply_restructured_aspects.py` cobre só a raiz das ligas (temporada corrente)
+e os estaduais. As seasons arquivadas de A/B/C (`data/serie-X/seasons/AAAA`)
+têm modo próprio: `--hist` (opcional `--hist-filter serie-c`) — espelha os
+inputs de `build_historical_seasons.py` (xlsx + csv defensivo por temporada,
+pool da própria temporada) e regera só o bloco `aspects` dos family-*.json.
+**Rode `--hist` sempre que a estrutura de aspectos mudar**, senão as fichas
+arquivadas ficam com o layout antigo dos blocos de stats.
+
 ## xProgressão (`xprog`)
 
 `python scripts/apply_xprog.py` — após rebuilds de dados (junto de
