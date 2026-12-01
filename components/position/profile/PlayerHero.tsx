@@ -16,6 +16,7 @@ import { SimilarCrossLeagueModal } from "@/components/position/profile/SimilarCr
 import { PlayerRunModal } from "@/components/position/profile/PlayerRunModal";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { DisciplineTendencies } from "./DisciplineTendencies";
+import { MatchLogModal } from "./MatchLogModal";
 import { PassTendencies } from "./PassTendencies";
 import { PlayerSeasonSlicer } from "@/components/PlayerSeasonSlicer";
 import { profileAccent } from "@/lib/profileShares";
@@ -139,9 +140,12 @@ export function PlayerHero({
   const source = similarSource ?? { league: leagueId, season: hubSeason };
   const [similarOpen, setSimilarOpen] = useState(false);
   const [runOpen, setRunOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
   const showRun = Boolean(scout.physical_run) && !isArchiveView;
   const age = player.birth_year ? new Date().getFullYear() - player.birth_year : null;
   const tm = player.transfermarkt;
+  const tmId = tm?.id ?? scout.transfermarkt?.id ?? null;
+  const logSeasonYear = seasonSlicer?.active ?? fichaSeason ?? CURRENT_SEASON;
 
   const months = monthsRemaining(tm?.contract_until);
   const onLoanFrom = tm?.on_loan_from ?? null;
@@ -193,6 +197,25 @@ export function PlayerHero({
                   onSelect={seasonSlicer.onSelect}
                 />
               ) : null}
+              <Tooltip
+                content={
+                  tmId
+                    ? "Minutos, gols, assistências e cartões jogo a jogo na temporada (Transfermarkt)."
+                    : "Histórico de partidas indisponível — atleta sem vínculo ao Transfermarkt."
+                }
+              >
+                <span className="hero-action-slot">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm hero-matchlog-btn"
+                    onClick={tmId ? () => setLogOpen(true) : undefined}
+                    disabled={!tmId}
+                    aria-disabled={!tmId}
+                  >
+                    <i className="fa-solid fa-clock-rotate-left" aria-hidden="true" /> Histórico
+                  </button>
+                </span>
+              </Tooltip>
             </div>
             {(player.position || player.profile) ? (
               <p className="player-hero-posline">
@@ -424,6 +447,14 @@ export function PlayerHero({
       ) : null}
       {runOpen && scout.physical_run ? (
         <PlayerRunModal player={scout} onClose={() => setRunOpen(false)} />
+      ) : null}
+      {logOpen && tmId ? (
+        <MatchLogModal
+          tmId={tmId}
+          playerName={player.name}
+          seasonYear={logSeasonYear}
+          onClose={() => setLogOpen(false)}
+        />
       ) : null}
     </section>
   );

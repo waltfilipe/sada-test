@@ -249,3 +249,16 @@ para reforçar encaixe "Zagueiro pelo lado". Sempre relativo ao pool da
 liga/temporada (heatmap mede jogador+time). Temporadas sem heatmap: omite.
 Ref.: análise Castán — Sport B24 x=36.9 (top ~15% zagueiros da liga);
 Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
+
+## Match logs por partida (Transfermarkt performance-game)
+
+`python scripts/build_match_logs.py` — baixa o histórico de partidas de cada
+tm_id presente nas linhas do site (`GET tmapi-alpha.../player/{id}/performance-game`)
+e grava `data/match-logs/{tm_id}.json` compacto (só 2022+, sem "not in squad",
+chaves falsy omitidas — ~15KB/atleta). Servido por `/api/match-log?tm=` e
+exibido no popup "Histórico" do hero (gráfico de barras min/jogo com titular/
+sub/banco, gols, assistências e cartões, filtro por competição).
+Cache cru em `data/match-logs/raw/` (gitignored — 2,5GB); re-rodar com cache
+fresco (<5 dias) só recompacta. Nomes de competições/clubes ficam em
+`competitions.json`/`clubs.json` no mesmo diretório.
+Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v, st.

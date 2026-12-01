@@ -9202,3 +9202,227 @@
   font-size: 0.64rem;
   line-height: 1.4;
 }
+
+/* Match log — histórico da temporada (gráfico de barras por partida) */
+.matchlog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.matchlog-empty {
+  color: var(--muted, #94a3b8);
+  font-size: 0.86rem;
+  text-align: center;
+  padding: 2rem 0;
+  margin: 0;
+}
+
+.matchlog-comps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.matchlog-comps button {
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.5);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.matchlog-comps button:hover {
+  border-color: rgba(49, 233, 129, 0.5);
+}
+
+.matchlog-comps button.is-active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(49, 233, 129, 0.55);
+  color: #6ee7b7;
+}
+
+.matchlog-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.matchlog-summary strong {
+  color: #e2e8f0;
+  font-weight: 600;
+  margin-right: 0.15rem;
+}
+
+.matchlog-summary-goal strong { color: #31e981; }
+.matchlog-summary-assist strong { color: #7dd3fc; }
+.matchlog-summary-yellow strong { color: #fcd34d; }
+.matchlog-summary-red strong { color: #fb7185; }
+
+.matchlog-chart-wrap {
+  position: relative;
+}
+
+.matchlog-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.matchlog-gridline {
+  stroke: rgba(148, 163, 184, 0.14);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.matchlog-tick {
+  fill: #64748b;
+  font-size: 8px;
+  font-family: inherit;
+}
+
+.matchlog-xlabel {
+  fill: #64748b;
+  font-size: 8px;
+  font-family: inherit;
+}
+
+.matchlog-bar {
+  transition: opacity 0.12s;
+}
+
+.matchlog-bar.xi {
+  fill: rgba(49, 233, 129, 0.85);
+}
+
+.matchlog-bar.sub {
+  fill: rgba(49, 233, 129, 0.32);
+}
+
+.matchlog-bar.bench {
+  fill: rgba(148, 163, 184, 0.45);
+}
+
+.matchlog-bar.is-hover {
+  fill: #6ee7b7;
+}
+
+.matchlog-dot-goal {
+  fill: #31e981;
+}
+
+.matchlog-dot-assist {
+  fill: none;
+  stroke: #7dd3fc;
+  stroke-width: 1.6;
+}
+
+.matchlog-dot-count {
+  fill: #052e16;
+  font-size: 7px;
+  font-weight: 700;
+  text-anchor: middle;
+  font-family: inherit;
+}
+
+.matchlog-card-yellow {
+  fill: #fcd34d;
+}
+
+.matchlog-card-red {
+  fill: #fb7185;
+}
+
+.matchlog-tip {
+  position: absolute;
+  right: 0.4rem;
+  top: 0.2rem;
+  z-index: 2;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  pointer-events: none;
+  min-width: 11rem;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.55);
+}
+
+.matchlog-tip-head {
+  display: flex;
+  gap: 0.45rem;
+  align-items: baseline;
+}
+
+.matchlog-tip-head strong {
+  color: #f1f5f9;
+}
+
+.matchlog-tip-head span {
+  color: #94a3b8;
+  font-size: 0.68rem;
+}
+
+.matchlog-tip-score {
+  color: #e2e8f0;
+}
+
+.matchlog-tip-score strong {
+  color: #f1f5f9;
+  margin-left: 0.2rem;
+}
+
+.matchlog-tip-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  color: #94a3b8;
+}
+
+.matchlog-tip-events {
+  color: #6ee7b7;
+  font-size: 0.7rem;
+}
+
+.matchlog-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.85rem;
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.matchlog-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.matchlog-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.matchlog-swatch.xi { background: rgba(49, 233, 129, 0.85); }
+.matchlog-swatch.sub { background: rgba(49, 233, 129, 0.32); }
+.matchlog-swatch.bench { background: rgba(148, 163, 184, 0.45); }
+.matchlog-swatch.goal { background: #31e981; border-radius: 50%; }
+.matchlog-swatch.assist { background: transparent; border: 1.6px solid #7dd3fc; border-radius: 50%; }
+.matchlog-swatch.yellow { background: #fcd34d; }
+.matchlog-swatch.red { background: #fb7185; }
+
+.hero-matchlog-btn {
+  white-space: nowrap;
+  margin-left: 0.15rem;
+}

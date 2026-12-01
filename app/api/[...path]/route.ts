@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   filterPlayers,
   getFamilyPlayers,
+  getMatchLog,
   getMeta,
   getPlayerProfile,
   getPlayers,
@@ -140,6 +141,18 @@ export async function GET(request: Request, { params }: Params) {
     );
     if (!hit) return NextResponse.json({ error: "not_found" }, { status: 404 });
     return NextResponse.json(hit, { headers: archiveCacheHeaders(season) });
+  }
+
+  if (resource === "match-log" && path.length === 1) {
+    const tm = url.searchParams.get("tm");
+    if (!tm || !/^\d+$/.test(tm)) {
+      return NextResponse.json({ error: "missing_params" }, { status: 400 });
+    }
+    const log = getMatchLog(tm);
+    if (!log) return NextResponse.json({ error: "not_found" }, { status: 404 });
+    return NextResponse.json(log, {
+      headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600" },
+    });
   }
 
   if (resource === "athlete-rows" && path.length === 1) {

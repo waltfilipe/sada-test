@@ -301,3 +301,41 @@ export function filterPlayers(
     return true;
   });
 }
+
+export type MatchLogGame = {
+  d: string;
+  cid?: string | null;
+  comp?: string | null;
+  rd?: number | null;
+  min?: number | null;
+  xi?: number;
+  in?: number | null;
+  out?: number | null;
+  g?: number;
+  a?: number;
+  yc?: number;
+  rc?: number;
+  yrc?: number;
+  opp?: string | null;
+  sc?: string | null;
+  v?: "h" | "a";
+  st?: string | null;
+  season?: number;
+};
+
+export type MatchLogFile = {
+  tm_id: string;
+  fetched_at: number;
+  games: MatchLogGame[];
+};
+
+/** Match log compacto do atleta (data/match-logs/{tm_id}.json) — montado por scripts/build_match_logs.py. */
+export function getMatchLog(tmId: string): MatchLogFile | null {
+  const file = path.join(DATA_DIR, "match-logs", `${tmId}.json`);
+  if (!fs.existsSync(file)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf-8")) as MatchLogFile;
+  } catch {
+    return null;
+  }
+}
