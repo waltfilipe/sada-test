@@ -9207,7 +9207,7 @@
 .matchlog {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.85rem;
 }
 
 .matchlog-empty {
@@ -9219,50 +9219,113 @@
 }
 
 .matchlog-comps {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  align-self: flex-start;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.18);
 }
 
 .matchlog-comps button {
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  background: rgba(30, 41, 59, 0.5);
-  color: #cbd5e1;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
   font-size: 0.72rem;
-  padding: 0.22rem 0.6rem;
+  font-weight: 600;
+  padding: 0.28rem 0.8rem;
   border-radius: 999px;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: color 0.15s, background 0.15s;
 }
 
 .matchlog-comps button:hover {
-  border-color: rgba(49, 233, 129, 0.5);
+  color: #e2e8f0;
 }
 
 .matchlog-comps button.is-active {
-  background: rgba(16, 185, 129, 0.18);
-  border-color: rgba(49, 233, 129, 0.55);
+  background: rgba(49, 233, 129, 0.16);
   color: #6ee7b7;
+  box-shadow: inset 0 0 0 1px rgba(49, 233, 129, 0.4);
 }
 
-.matchlog-summary {
+.matchlog-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.matchlog-kpi {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
-  font-size: 0.78rem;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  min-width: 0;
+}
+
+.matchlog-kpi-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.matchlog-kpi strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.matchlog-kpi.tone-goal strong { color: #31e981; }
+.matchlog-kpi.tone-assist strong { color: #7dd3fc; }
+
+.matchlog-kpi-sub {
+  font-size: 0.66rem;
   color: #94a3b8;
 }
 
-.matchlog-summary strong {
-  color: #e2e8f0;
-  font-weight: 600;
-  margin-right: 0.15rem;
+.matchlog-kpi-cards {
+  gap: 0.7rem;
 }
 
-.matchlog-summary-goal strong { color: #31e981; }
-.matchlog-summary-assist strong { color: #7dd3fc; }
-.matchlog-summary-yellow strong { color: #fcd34d; }
-.matchlog-summary-red strong { color: #fb7185; }
+.matchlog-kpi-cards span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.matchlog-card-chip {
+  display: inline-block;
+  width: 8px;
+  height: 11px;
+  border-radius: 1.5px;
+  flex-shrink: 0;
+}
+
+.matchlog-card-chip.yellow { background: #fcd34d; }
+.matchlog-card-chip.red { background: #fb7185; }
+
+.matchlog-chart-outer {
+  position: relative;
+}
+
+.matchlog-chart-scroll {
+  overflow-x: auto;
+  padding: 0.5rem 0.3rem 0.2rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
 
 .matchlog-chart-wrap {
   position: relative;
@@ -9272,12 +9335,23 @@
   width: 100%;
   height: auto;
   display: block;
+  overflow: visible;
 }
 
 .matchlog-gridline {
-  stroke: rgba(148, 163, 184, 0.14);
+  stroke: rgba(148, 163, 184, 0.16);
   stroke-width: 1;
   stroke-dasharray: 3 4;
+}
+
+.matchlog-baseline {
+  stroke: rgba(148, 163, 184, 0.3);
+  stroke-width: 1;
+}
+
+.matchlog-month-sep {
+  stroke: rgba(148, 163, 184, 0.1);
+  stroke-width: 1;
 }
 
 .matchlog-tick {
@@ -9287,21 +9361,20 @@
 }
 
 .matchlog-xlabel {
-  fill: #64748b;
-  font-size: 8px;
+  fill: #94a3b8;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   font-family: inherit;
 }
 
+.matchlog-hover-col {
+  fill: rgba(148, 163, 184, 0.09);
+}
+
 .matchlog-bar {
-  transition: opacity 0.12s;
-}
-
-.matchlog-bar.xi {
-  fill: rgba(49, 233, 129, 0.85);
-}
-
-.matchlog-bar.sub {
-  fill: rgba(49, 233, 129, 0.32);
+  transition: filter 0.12s;
 }
 
 .matchlog-bar.bench {
@@ -9309,24 +9382,51 @@
 }
 
 .matchlog-bar.is-hover {
-  fill: #6ee7b7;
+  filter: brightness(1.25);
 }
 
-.matchlog-dot-goal {
-  fill: #31e981;
+.matchlog-injury-fill {
+  stroke: rgba(251, 113, 133, 0.28);
+  stroke-width: 1;
 }
 
-.matchlog-dot-assist {
-  fill: none;
-  stroke: #7dd3fc;
-  stroke-width: 1.6;
+.matchlog-injury-edge {
+  stroke: rgba(251, 113, 133, 0.7);
+  stroke-width: 1.4;
 }
 
-.matchlog-dot-count {
-  fill: #052e16;
-  font-size: 7px;
+.matchlog-med-mark {
+  fill: #fb7185;
+}
+
+.matchlog-injury-label {
+  fill: #fda4af;
+  font-size: 8.5px;
   font-weight: 700;
-  text-anchor: middle;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-family: inherit;
+  pointer-events: none;
+}
+
+.matchlog-injury-band {
+  pointer-events: none;
+}
+
+.matchlog-badge {
+  fill: #31e981;
+  stroke: #0f172a;
+  stroke-width: 1;
+}
+
+.matchlog-badge.assist {
+  fill: #7dd3fc;
+}
+
+.matchlog-badge-text {
+  fill: #052e16;
+  font-size: 6.5px;
+  font-weight: 800;
   font-family: inherit;
 }
 
@@ -9340,27 +9440,42 @@
 
 .matchlog-tip {
   position: absolute;
-  right: 0.4rem;
   top: 0.2rem;
   z-index: 2;
-  background: rgba(15, 23, 42, 0.95);
+  background: rgba(15, 23, 42, 0.96);
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 10px;
-  padding: 0.5rem 0.7rem;
+  padding: 0.55rem 0.75rem;
   font-size: 0.74rem;
   color: #cbd5e1;
   display: flex;
   flex-direction: column;
-  gap: 0.18rem;
+  gap: 0.2rem;
   pointer-events: none;
-  min-width: 11rem;
-  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.55);
+  min-width: 11.5rem;
+  max-width: 17rem;
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.6);
+  backdrop-filter: blur(4px);
 }
+
+.matchlog-tip.is-right { transform: translateX(14px); }
+.matchlog-tip.is-left { transform: translateX(calc(-100% - 14px)); }
 
 .matchlog-tip-head {
   display: flex;
-  gap: 0.45rem;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.45rem;
   align-items: baseline;
+}
+
+.matchlog-tip-head.is-injury {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.matchlog-tip-head.is-injury i {
+  color: #fb7185;
+  font-size: 0.78rem;
 }
 
 .matchlog-tip-head strong {
@@ -9389,14 +9504,26 @@
 }
 
 .matchlog-tip-events {
-  color: #6ee7b7;
-  font-size: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: 0.15rem;
+  padding-top: 0.3rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  color: #e2e8f0;
+  font-size: 0.72rem;
+}
+
+.matchlog-tip-events span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .matchlog-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem 0.85rem;
+  gap: 0.35rem 0.9rem;
   font-size: 0.7rem;
   color: #94a3b8;
 }
@@ -9408,23 +9535,27 @@
 }
 
 .matchlog-swatch {
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
   display: inline-block;
 }
 
-.matchlog-swatch.xi { background: rgba(49, 233, 129, 0.85); }
-.matchlog-swatch.sub { background: rgba(49, 233, 129, 0.32); }
+.matchlog-swatch.xi { background: linear-gradient(#6ee7b7, #10b981); }
+.matchlog-swatch.sub { background: rgba(49, 233, 129, 0.35); }
 .matchlog-swatch.bench { background: rgba(148, 163, 184, 0.45); }
-.matchlog-swatch.goal { background: #31e981; border-radius: 50%; }
-.matchlog-swatch.assist { background: transparent; border: 1.6px solid #7dd3fc; border-radius: 50%; }
-.matchlog-swatch.yellow { background: #fcd34d; }
-.matchlog-swatch.red { background: #fb7185; }
+.matchlog-swatch.injury {
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(251, 113, 133, 0.7) 0 2px,
+    rgba(251, 113, 133, 0.12) 2px 4px
+  );
+  border: 1px solid rgba(251, 113, 133, 0.5);
+}
 
 /* ---- matchlog: lesoes na temporada ---- */
 .matchlog-injuries {
-  margin-top: 1rem;
+  margin-top: 0.4rem;
   padding-top: 0.85rem;
   border-top: 1px solid rgba(148, 163, 184, 0.14);
 }
@@ -9472,36 +9603,38 @@
 .matchlog-injury {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.5rem 0.65rem;
-  border-radius: 8px;
-  background: rgba(251, 113, 133, 0.05);
-  border: 1px solid rgba(251, 113, 133, 0.13);
+  flex-wrap: wrap;
+  gap: 0.5rem 0.7rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-left: 3px solid #fb7185;
 }
 
 .matchlog-injury-icon {
   flex-shrink: 0;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(251, 113, 133, 0.13);
+  background: rgba(251, 113, 133, 0.14);
   color: #fb7185;
   font-size: 0.78rem;
 }
 
 .matchlog-injury-body {
   flex: 1;
-  min-width: 0;
+  min-width: 10rem;
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
 }
 
 .matchlog-injury-body strong {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 650;
   color: #e2e8f0;
 }
@@ -9512,18 +9645,23 @@
 }
 
 .matchlog-injury-meta {
-  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.1rem;
-  font-size: 0.7rem;
-  color: #94a3b8;
-  text-align: right;
+  flex-wrap: wrap;
+  gap: 0.3rem;
 }
 
-.matchlog-injury-meta strong {
-  color: #cbd5e1;
+.matchlog-chip {
+  font-size: 0.68rem;
+  color: #fda4af;
+  background: rgba(251, 113, 133, 0.1);
+  border: 1px solid rgba(251, 113, 133, 0.22);
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+  white-space: nowrap;
+}
+
+.matchlog-chip strong {
+  color: #fecdd3;
   font-weight: 700;
 }
 
@@ -9531,6 +9669,21 @@
   margin: 0.55rem 0 0;
   font-size: 0.64rem;
   color: #64748b;
+}
+
+@media (max-width: 640px) {
+  .matchlog-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .matchlog-kpi strong {
+    font-size: 1.1rem;
+  }
+
+  .matchlog-tip {
+    max-width: 13.5rem;
+    min-width: 10rem;
+  }
 }
 
 .hero-matchlog-btn {

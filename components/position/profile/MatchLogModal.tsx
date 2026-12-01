@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { MatchLogFile, MatchLogGame, MatchLogInjury } from "@/lib/data.server";
 import { StatWindow } from "./ScoutStatsSections";
+import { BallIcon, BootIcon } from "./matchLogIcons";
 
 type Props = {
   tmId: string;
@@ -223,17 +224,6 @@ function fmtInjuryDate(iso: string): string {
   });
 }
 
-/** Resumo de eventos de um jogo, na ordem gol → assist → cartões. */
-function gameEvents(game: MatchLogGame): string[] {
-  const events: string[] = [];
-  if (game.g) events.push(`${game.g} ${game.g === 1 ? "gol" : "gols"}`);
-  if (game.a) events.push(`${game.a} ${game.a === 1 ? "assistência" : "assistências"}`);
-  if (game.yrc) events.push("2º amarelo (expulso)");
-  else if (game.yc) events.push(game.yc > 1 ? `${game.yc} amarelos` : "amarelo");
-  if (game.rc) events.push("vermelho direto");
-  return events;
-}
-
 function participationLabel(game: MatchLogGame): string {
   if (game.st === "in squad") return "Ficou no banco";
   if (game.xi) return "Titular";
@@ -247,10 +237,69 @@ function minutesLabel(game: MatchLogGame): string {
   return `${game.min}'${game.out != null ? ` (saiu ${game.out}')` : ""}`;
 }
 
+
+const MONTHS_PT = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+type TimelineItem =
+  | { kind: "game"; game: MatchLogGame }
+  | { kind: "injury"; band: number };
+
+type InjuryBand = { inj: MatchLogInjury; start: number; slots: number };
+
+function injurySlots(inj: MatchLogInjury): number {
+  return Math.min(10, Math.max(1, inj.mg ?? Math.ceil((inj.d ?? 7) / 7)));
+}
+
+function buildTimeline(games: MatchLogGame[], injuries: MatchLogInjury[]) {
+  const sortedGames = [...games].sort((a, b) => a.d.localeCompare(b.d));
+  const sortedInjuries = [...injuries].sort((a, b) => a.s.localeCompare(b.s));
+  const items: TimelineItem[] = [];
+  const bands: InjuryBand[] = [];
+  let next = 0;
+  const pushBand = (inj: MatchLogInjury) => {
+    const slots = injurySlots(inj);
+    const band = bands.length;
+    bands.push({ inj, start: items.length, slots });
+    for (let k = 0; k < slots; k += 1) items.push({ kind: "injury", band });
+  };
+  for (const game of sortedGames) {
+    while (next < sortedInjuries.length && sortedInjuries[next].s <= game.d) {
+      pushBand(sortedInjuries[next]);
+      next += 1;
+    }
+    items.push({ kind: "game", game });
+  }
+  while (next < sortedInjuries.length) {
+    pushBand(sortedInjuries[next]);
+    next += 1;
+  }
+  return { items, bands };
+}
+
+function CardChip({ tone }: { tone: "yellow" | "red" }) {
+  return <i className={`matchlog-card-chip ${tone}`} aria-hidden="true" />;
+}
+
+function MedicalMark({ x, y, size = 12 }: { x: number; y: number; size?: number }) {
+  const arm = size * 0.16;
+  const mid = size / 2;
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <rect width={size} height={size} rx={size * 0.26} className="matchlog-med-mark" />
+      <rect x={mid - arm} y={size * 0.2} width={arm * 2} height={size * 0.6} rx={0.6} fill="#fff" />
+      <rect x={size * 0.2} y={mid - arm} width={size * 0.6} height={arm * 2} rx={0.6} fill="#fff" />
+    </g>
+  );
+}
+
 export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) {
   const [state, setState] = useState<FetchState>({ status: "loading" });
   const [compFilter, setCompFilter] = useState<string | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
+  const uid = useId().replace(/:/g, "");
+  const outerRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [tipPos, setTipPos] = useState<{ x: number; flip: boolean } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -308,16 +357,57 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
     [state, seasonYear],
   );
 
-  const W = 780;
-  const H = 210;
-  const laneTop = 26;
+  const { items, bands } = useMemo(() => buildTimeline(games, injuries), [games, injuries]);
+
+  const gutterL = 26;
+  const padR = 6;
+  const laneTop = 50;
   const barAreaH = 150;
   const baseY = laneTop + barAreaH;
-  const n = Math.max(games.length, 1);
-  const slot = W / n;
+  const H = baseY + 26;
+  const W = Math.max(520, items.length * 12 + gutterL + padR);
+  const n = Math.max(items.length, 1);
+  const slot = (W - gutterL - padR) / n;
   const barW = Math.max(4, Math.min(16, slot * 0.62));
   const maxMin = 100;
-  const labelEvery = Math.max(1, Math.ceil(n / 8));
+  const slotX = (index: number) => gutterL + index * slot;
+  const slotCx = (index: number) => slotX(index) + slot / 2;
+
+  const monthMarks = useMemo(() => {
+    const marks: { index: number; label: string }[] = [];
+    let lastMonth = "";
+    items.forEach((item, index) => {
+      if (item.kind !== "game") return;
+      const month = item.game.d.slice(0, 7);
+      if (month === lastMonth) return;
+      lastMonth = month;
+      marks.push({ index, label: MONTHS_PT[Number(month.slice(5, 7)) - 1] });
+    });
+    return marks;
+  }, [items]);
+
+  const hoveredItem = hovered != null ? items[hovered] : null;
+  const tipAnchor = (() => {
+    if (!hoveredItem) return 0;
+    if (hoveredItem.kind === "injury") {
+      const band = bands[hoveredItem.band];
+      return slotX(band.start) + (band.slots * slot) / 2;
+    }
+    return slotCx(hovered!);
+  })();
+
+  useLayoutEffect(() => {
+    const outer = outerRef.current;
+    const wrap = wrapRef.current;
+    if (hovered == null || !outer || !wrap) {
+      setTipPos(null);
+      return;
+    }
+    const outerRect = outer.getBoundingClientRect();
+    const wrapRect = wrap.getBoundingClientRect();
+    const x = wrapRect.left - outerRect.left + (tipAnchor / W) * wrapRect.width;
+    setTipPos({ x, flip: x > outerRect.width / 2 });
+  }, [hovered, tipAnchor, W]);
 
   return (
     <StatWindow title={`Histórico da Temporada — ${playerName}`} onClose={onClose}>
@@ -358,153 +448,360 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
               <p className="matchlog-empty">Nenhuma partida registrada em {seasonYear}.</p>
             ) : (
               <>
-                <div className="matchlog-summary">
-                  <span>
-                    <strong className="tabular">{totals.apps}</strong> jogos
-                  </span>
-                  <span>
-                    <strong className="tabular">{totals.xi}</strong> titular
-                  </span>
-                  <span>
-                    <strong className="tabular">{totals.minutes.toLocaleString("pt-BR")}</strong> min
-                  </span>
-                  <span className="matchlog-summary-goal">
-                    <strong className="tabular">{totals.goals}</strong> gols
-                  </span>
-                  <span className="matchlog-summary-assist">
-                    <strong className="tabular">{totals.assists}</strong> assist.
-                  </span>
-                  <span className="matchlog-summary-yellow">
-                    <strong className="tabular">{totals.yellows}</strong> amarelos
-                  </span>
-                  {totals.reds ? (
-                    <span className="matchlog-summary-red">
-                      <strong className="tabular">{totals.reds}</strong> {totals.reds === 1 ? "vermelho" : "vermelhos"}
+                <div className="matchlog-kpis">
+                  <div className="matchlog-kpi">
+                    <span className="matchlog-kpi-label">Jogos</span>
+                    <strong className="tabular">{totals.apps}</strong>
+                  </div>
+                  <div className="matchlog-kpi">
+                    <span className="matchlog-kpi-label">Titular</span>
+                    <strong className="tabular">{totals.xi}</strong>
+                    <span className="matchlog-kpi-sub tabular">
+                      {totals.apps ? Math.round((totals.xi / totals.apps) * 100) : 0}% dos jogos
                     </span>
-                  ) : null}
+                  </div>
+                  <div className="matchlog-kpi">
+                    <span className="matchlog-kpi-label">Minutos</span>
+                    <strong className="tabular">{totals.minutes.toLocaleString("pt-BR")}</strong>
+                    <span className="matchlog-kpi-sub tabular">
+                      {totals.apps ? Math.round(totals.minutes / totals.apps) : 0} min/jogo
+                    </span>
+                  </div>
+                  <div className="matchlog-kpi tone-goal">
+                    <span className="matchlog-kpi-label">Gols</span>
+                    <strong className="tabular">
+                      <BallIcon size={18} />
+                      {totals.goals}
+                    </strong>
+                  </div>
+                  <div className="matchlog-kpi tone-assist">
+                    <span className="matchlog-kpi-label">Assistências</span>
+                    <strong className="tabular">
+                      <BootIcon size={18} />
+                      {totals.assists}
+                    </strong>
+                  </div>
+                  <div className="matchlog-kpi">
+                    <span className="matchlog-kpi-label">Cartões</span>
+                    <strong className="tabular matchlog-kpi-cards">
+                      <span>
+                        <CardChip tone="yellow" />
+                        {totals.yellows}
+                      </span>
+                      <span>
+                        <CardChip tone="red" />
+                        {totals.reds}
+                      </span>
+                    </strong>
+                  </div>
                 </div>
 
-                <div className="matchlog-chart-wrap">
-                  <svg
-                    className="matchlog-chart"
-                    viewBox={`0 0 ${W} ${H}`}
-                    role="img"
-                    aria-label="Minutos por partida na temporada"
-                  >
-                    {[30, 60, 90].map((tick) => {
-                      const y = baseY - (tick / maxMin) * barAreaH;
-                      return (
-                        <g key={tick}>
-                          <line x1="0" x2={W} y1={y} y2={y} className="matchlog-gridline" />
-                          <text x="2" y={y - 3} className="matchlog-tick">
-                            {tick}
-                          </text>
-                        </g>
-                      );
-                    })}
-                    {games.map((game, index) => {
-                      const x = index * slot + (slot - barW) / 2;
-                      const minutes = game.st === "played" ? (game.min ?? 0) : 0;
-                      const h = Math.max(2, (Math.min(minutes, maxMin) / maxMin) * barAreaH);
-                      const y = baseY - h;
-                      const bench = game.st !== "played";
-                      const markerX = index * slot + slot / 2;
-                      return (
-                        <g
-                          key={`${game.d}-${index}`}
-                          onMouseEnter={() => setHovered(index)}
-                          onMouseLeave={() => setHovered((current) => (current === index ? null : current))}
+                <div className="matchlog-chart-outer" ref={outerRef}>
+                <div className="matchlog-chart-scroll">
+                  <div className="matchlog-chart-wrap" ref={wrapRef} style={{ minWidth: Math.round(W * 0.8) }}>
+                    <svg
+                      className="matchlog-chart"
+                      viewBox={`0 0 ${W} ${H}`}
+                      role="img"
+                      aria-label="Minutos por partida na temporada, com lesões"
+                    >
+                      <defs>
+                        <pattern
+                          id={`${uid}-hatch`}
+                          width="7"
+                          height="7"
+                          patternUnits="userSpaceOnUse"
+                          patternTransform="rotate(45)"
                         >
-                          <rect x={index * slot} y={0} width={slot} height={H} fill="transparent" />
-                          {/* marcadores de evento acima da barra */}
-                          {(() => {
-                            let my = laneTop - 6;
-                            const markers = [];
-                            if (game.g) {
-                              markers.push(
-                                <g key="g">
-                                  <circle cx={markerX} cy={my} r="5.2" className="matchlog-dot-goal" />
-                                  {game.g > 1 ? (
-                                    <text x={markerX} y={my + 2.6} className="matchlog-dot-count">
-                                      {game.g}
-                                    </text>
-                                  ) : null}
-                                </g>,
-                              );
-                              my -= 8;
-                            }
-                            if (game.a) {
-                              markers.push(<circle key="a" cx={markerX} cy={my + 3} r="3.4" className="matchlog-dot-assist" />);
-                            }
-                            return markers;
-                          })()}
-                          {(game.yc || game.rc || game.yrc) && game.st === "played" ? (
-                            <g transform={`translate(${markerX - (game.yrc || (game.yc && game.rc) ? 6 : 3)},${laneTop + 3})`}>
-                              {game.yrc ? (
-                                <>
-                                  <rect width="4.4" height="6.4" rx="0.8" className="matchlog-card-yellow" />
-                                  <rect x="4.8" width="4.4" height="6.4" rx="0.8" className="matchlog-card-red" />
-                                </>
-                              ) : (
-                                <>
-                                  {game.yc ? <rect width="4.4" height="6.4" rx="0.8" className="matchlog-card-yellow" /> : null}
-                                  {game.rc ? (
-                                    <rect x={game.yc ? 4.8 : 0} width="4.4" height="6.4" rx="0.8" className="matchlog-card-red" />
-                                  ) : null}
-                                </>
-                              )}
-                            </g>
+                          <rect width="7" height="7" fill="rgba(251,113,133,0.07)" />
+                          <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(251,113,133,0.4)" strokeWidth="2.2" />
+                        </pattern>
+                        <linearGradient id={`${uid}-xi`} x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#6ee7b7" />
+                          <stop offset="100%" stopColor="#10b981" stopOpacity="0.85" />
+                        </linearGradient>
+                        <linearGradient id={`${uid}-sub`} x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#6ee7b7" stopOpacity="0.55" />
+                          <stop offset="100%" stopColor="#31e981" stopOpacity="0.28" />
+                        </linearGradient>
+                      </defs>
+
+                      {[0, 45, 90].map((tick) => {
+                        const y = baseY - (tick / maxMin) * barAreaH;
+                        return (
+                          <g key={tick}>
+                            <line
+                              x1={gutterL}
+                              x2={W - padR}
+                              y1={y}
+                              y2={y}
+                              className={tick === 0 ? "matchlog-baseline" : "matchlog-gridline"}
+                            />
+                            <text x={gutterL - 6} y={y + 3} className="matchlog-tick" textAnchor="end">
+                              {tick}
+                            </text>
+                          </g>
+                        );
+                      })}
+
+                      {monthMarks.map((mark, markIndex) => (
+                        <g key={mark.index}>
+                          {markIndex > 0 ? (
+                            <line
+                              x1={slotX(mark.index)}
+                              x2={slotX(mark.index)}
+                              y1={laneTop - 4}
+                              y2={baseY + 5}
+                              className="matchlog-month-sep"
+                            />
                           ) : null}
-                          <rect
-                            x={x}
-                            y={bench ? baseY - 3 : y}
-                            width={barW}
-                            height={bench ? 3 : h}
-                            rx={Math.min(2.5, barW / 3)}
-                            className={
-                              bench
-                                ? "matchlog-bar bench"
-                                : game.xi
-                                  ? `matchlog-bar xi${hovered === index ? " is-hover" : ""}`
-                                  : `matchlog-bar sub${hovered === index ? " is-hover" : ""}`
-                            }
-                          />
-                          {index % labelEvery === 0 || index === games.length - 1 ? (
-                            <text x={markerX} y={baseY + 16} className="matchlog-xlabel" textAnchor="middle">
-                              {fmtDate(game.d)}
+                          {markIndex === 0 || slotX(mark.index) - slotX(monthMarks[markIndex - 1].index) >= 22 ? (
+                            <text x={slotX(mark.index) + 3} y={baseY + 17} className="matchlog-xlabel">
+                              {mark.label}
                             </text>
                           ) : null}
                         </g>
-                      );
-                    })}
-                  </svg>
+                      ))}
 
-                  {hovered != null && games[hovered] ? (
-                    <div className="matchlog-tip" role="tooltip">
-                      {(() => {
-                        const game = games[hovered];
-                        const events = gameEvents(game);
+                      {hovered != null ? (
+                        <rect
+                          x={
+                            hoveredItem?.kind === "injury"
+                              ? slotX(bands[hoveredItem.band].start)
+                              : slotX(hovered)
+                          }
+                          y={laneTop - 4}
+                          width={hoveredItem?.kind === "injury" ? bands[hoveredItem.band].slots * slot : slot}
+                          height={barAreaH + 4}
+                          rx="3"
+                          className="matchlog-hover-col"
+                        />
+                      ) : null}
+
+                      {bands.map((band, bandIndex) => {
+                        const x = slotX(band.start);
+                        const width = band.slots * slot;
+                        const cx = x + width / 2;
                         return (
-                          <>
-                            <div className="matchlog-tip-head">
-                              <strong>{fmtDateLong(game.d)}</strong>
-                              <span>{game.comp}</span>
-                              {game.rd ? <span>R{game.rd}</span> : null}
-                            </div>
-                            <div className="matchlog-tip-score">
-                              {game.v === "h" ? "vs" : "em"} {game.opp ?? "adversário —"}
-                              {game.sc ? <strong className="tabular"> {game.sc}</strong> : null}
-                            </div>
-                            <div className="matchlog-tip-line">
-                              <span>{participationLabel(game)}</span>
-                              <span className="tabular">{minutesLabel(game)}</span>
-                            </div>
-                            {events.length ? <div className="matchlog-tip-events">{events.join(" · ")}</div> : null}
-                          </>
+                          <g key={`${band.inj.s}-${bandIndex}`} className="matchlog-injury-band">
+                            <rect
+                              x={x + 0.5}
+                              y={laneTop - 4}
+                              width={Math.max(width - 1, 1)}
+                              height={barAreaH + 4}
+                              rx="3"
+                              fill={`url(#${uid}-hatch)`}
+                              className="matchlog-injury-fill"
+                            />
+                            <line x1={x + 0.5} x2={x + 0.5} y1={laneTop - 4} y2={baseY} className="matchlog-injury-edge" />
+                            <MedicalMark x={cx - 6} y={laneTop + 2} />
+                            <text
+                              transform={`translate(${cx + 3},${laneTop + 82}) rotate(-90)`}
+                              className="matchlog-injury-label"
+                              textAnchor="middle"
+                            >
+                              Lesão{band.inj.mg ? ` · ${band.inj.mg} ${band.inj.mg === 1 ? "jogo" : "jogos"}` : ""}
+                            </text>
+                          </g>
                         );
-                      })()}
-                    </div>
-                  ) : null}
+                      })}
+
+                      {items.map((item, index) => {
+                        if (item.kind === "injury") {
+                          return (
+                            <rect
+                              key={`inj-${index}`}
+                              x={slotX(index)}
+                              y={0}
+                              width={slot}
+                              height={H}
+                              fill="transparent"
+                              onMouseEnter={() => setHovered(index)}
+                              onMouseLeave={() => setHovered((current) => (current === index ? null : current))}
+                            />
+                          );
+                        }
+                        const { game } = item;
+                        const x = slotX(index) + (slot - barW) / 2;
+                        const minutes = game.st === "played" ? (game.min ?? 0) : 0;
+                        const h = Math.max(2, (Math.min(minutes, maxMin) / maxMin) * barAreaH);
+                        const bench = game.st !== "played";
+                        const top = bench ? baseY - 4 : baseY - h;
+                        const markerX = slotCx(index);
+                        let cursor = top - 3;
+                        const stack: ReactNode[] = [];
+                        if (!bench && (game.yc || game.rc || game.yrc)) {
+                          const two = Boolean(game.yrc || (game.yc && game.rc));
+                          cursor -= 6.4;
+                          stack.push(
+                            <g key="cards" transform={`translate(${markerX - (two ? 4.8 : 2.2)},${cursor})`}>
+                              {game.yrc ? (
+                                <>
+                                  <rect width="4.4" height="6.4" rx="0.9" className="matchlog-card-yellow" />
+                                  <rect x="5.2" width="4.4" height="6.4" rx="0.9" className="matchlog-card-red" />
+                                </>
+                              ) : (
+                                <>
+                                  {game.yc ? (
+                                    <rect width="4.4" height="6.4" rx="0.9" className="matchlog-card-yellow" />
+                                  ) : null}
+                                  {game.rc ? (
+                                    <rect x={game.yc ? 5.2 : 0} width="4.4" height="6.4" rx="0.9" className="matchlog-card-red" />
+                                  ) : null}
+                                </>
+                              )}
+                            </g>,
+                          );
+                          cursor -= 3;
+                        }
+                        const iconSize = Math.min(16, Math.max(13, slot * 0.9));
+                        if (game.g) {
+                          cursor -= iconSize;
+                          stack.push(
+                            <g key="g">
+                              <BallIcon size={iconSize} x={markerX - iconSize / 2} y={cursor} />
+                              {game.g > 1 ? (
+                                <g transform={`translate(${markerX + iconSize / 2 - 1},${cursor + 1})`}>
+                                  <circle r="4.4" className="matchlog-badge" />
+                                  <text y="2.6" className="matchlog-badge-text" textAnchor="middle">
+                                    {game.g}
+                                  </text>
+                                </g>
+                              ) : null}
+                            </g>,
+                          );
+                          cursor -= 2;
+                        }
+                        if (game.a) {
+                          cursor -= iconSize;
+                          stack.push(
+                            <g key="a">
+                              <BootIcon size={iconSize} x={markerX - iconSize / 2} y={cursor} />
+                              {game.a > 1 ? (
+                                <g transform={`translate(${markerX + iconSize / 2 - 1},${cursor + 1})`}>
+                                  <circle r="4.4" className="matchlog-badge assist" />
+                                  <text y="2.6" className="matchlog-badge-text" textAnchor="middle">
+                                    {game.a}
+                                  </text>
+                                </g>
+                              ) : null}
+                            </g>,
+                          );
+                        }
+                        const fill = bench ? undefined : `url(#${uid}-${game.xi ? "xi" : "sub"})`;
+                        return (
+                          <g
+                            key={`${game.d}-${index}`}
+                            onMouseEnter={() => setHovered(index)}
+                            onMouseLeave={() => setHovered((current) => (current === index ? null : current))}
+                          >
+                            <rect x={slotX(index)} y={0} width={slot} height={H} fill="transparent" />
+                            {stack}
+                            <rect
+                              x={x}
+                              y={top}
+                              width={barW}
+                              height={bench ? 4 : h}
+                              rx={Math.min(3, barW / 3)}
+                              fill={fill}
+                              className={`matchlog-bar ${bench ? "bench" : game.xi ? "xi" : "sub"}${hovered === index ? " is-hover" : ""}`}
+                            />
+                          </g>
+                        );
+                      })}
+                    </svg>
+
+                  </div>
+                </div>
+                    {hoveredItem && tipPos ? (
+                      <div
+                        className={`matchlog-tip${tipPos.flip ? " is-left" : " is-right"}`}
+                        style={{ left: tipPos.x }}
+                        role="tooltip"
+                      >
+                        {hoveredItem.kind === "game" ? (
+                          (() => {
+                            const { game } = hoveredItem;
+                            return (
+                              <>
+                                <div className="matchlog-tip-head">
+                                  <strong>{fmtDateLong(game.d)}</strong>
+                                  <span>{game.comp}</span>
+                                  {game.rd ? <span>R{game.rd}</span> : null}
+                                </div>
+                                <div className="matchlog-tip-score">
+                                  {game.v === "h" ? "vs" : "em"} {game.opp ?? "adversário —"}
+                                  {game.sc ? <strong className="tabular"> {game.sc}</strong> : null}
+                                </div>
+                                <div className="matchlog-tip-line">
+                                  <span>{participationLabel(game)}</span>
+                                  <span className="tabular">{minutesLabel(game)}</span>
+                                </div>
+                                {game.st === "played" && (game.g || game.a || game.yc || game.rc || game.yrc) ? (
+                                  <div className="matchlog-tip-events">
+                                    {game.g ? (
+                                      <span>
+                                        <BallIcon size={13} /> {game.g} {game.g === 1 ? "gol" : "gols"}
+                                      </span>
+                                    ) : null}
+                                    {game.a ? (
+                                      <span>
+                                        <BootIcon size={13} /> {game.a} {game.a === 1 ? "assistência" : "assistências"}
+                                      </span>
+                                    ) : null}
+                                    {game.yrc ? (
+                                      <span>
+                                        <CardChip tone="yellow" />
+                                        <CardChip tone="red" /> 2º amarelo (expulso)
+                                      </span>
+                                    ) : game.yc ? (
+                                      <span>
+                                        <CardChip tone="yellow" /> {game.yc > 1 ? `${game.yc} amarelos` : "amarelo"}
+                                      </span>
+                                    ) : null}
+                                    {game.rc ? (
+                                      <span>
+                                        <CardChip tone="red" /> vermelho direto
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                ) : null}
+                              </>
+                            );
+                          })()
+                        ) : (
+                          (() => {
+                            const { inj } = bands[hoveredItem.band];
+                            return (
+                              <>
+                                <div className="matchlog-tip-head is-injury">
+                                  <i className="fa-solid fa-kit-medical" aria-hidden="true" />
+                                  <strong>{injuryLabel(inj.n)}</strong>
+                                </div>
+                                <div className="matchlog-tip-score">
+                                  {fmtInjuryDate(inj.s)}
+                                  {inj.e ? ` — ${fmtInjuryDate(inj.e)}` : " — em aberto"}
+                                </div>
+                                <div className="matchlog-tip-line">
+                                  {inj.d ? (
+                                    <span className="tabular">
+                                      {inj.d} {inj.d === 1 ? "dia" : "dias"} fora
+                                    </span>
+                                  ) : (
+                                    <span />
+                                  )}
+                                  {inj.mg ? (
+                                    <span className="tabular">
+                                      {inj.mg} {inj.mg === 1 ? "jogo perdido" : "jogos perdidos"}
+                                    </span>
+                                  ) : null}
+                                </div>
+                              </>
+                            );
+                          })()
+                        )}
+                      </div>
+                    ) : null}
                 </div>
 
                 <div className="matchlog-legend" aria-hidden="true">
@@ -518,17 +815,22 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                     <i className="matchlog-swatch bench" /> Banco
                   </span>
                   <span>
-                    <i className="matchlog-swatch goal" /> Gol
+                    <BallIcon size={13} /> Gol
                   </span>
                   <span>
-                    <i className="matchlog-swatch assist" /> Assist.
+                    <BootIcon size={13} /> Assist.
                   </span>
                   <span>
-                    <i className="matchlog-swatch yellow" /> Amarelo
+                    <CardChip tone="yellow" /> Amarelo
                   </span>
                   <span>
-                    <i className="matchlog-swatch red" /> Vermelho
+                    <CardChip tone="red" /> Vermelho
                   </span>
+                  {bands.length ? (
+                    <span>
+                      <i className="matchlog-swatch injury" /> Lesão (jogos perdidos)
+                    </span>
+                  ) : null}
                 </div>
               </>
             )}
@@ -555,12 +857,12 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                       </div>
                       <div className="matchlog-injury-meta">
                         {inj.d ? (
-                          <span>
+                          <span className="matchlog-chip">
                             <strong className="tabular">{inj.d}</strong> {inj.d === 1 ? "dia" : "dias"} fora
                           </span>
                         ) : null}
                         {inj.mg ? (
-                          <span>
+                          <span className="matchlog-chip">
                             <strong className="tabular">{inj.mg}</strong>{" "}
                             {inj.mg === 1 ? "jogo perdido" : "jogos perdidos"}
                           </span>
