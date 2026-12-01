@@ -302,6 +302,37 @@ def main() -> None:
     for key in timeline:
         timeline[key].sort(key=lambda r: (r.get("_season") or "", r.get("_league") or ""))
 
+    # ── Estaduais entram no histórico da projeção ────────────────────────────
+    # Linhas est-* NÃO participam do clustering acima (person_keys nacionais
+    # ficam intactos). Entram aqui pelo athlete_id carimbado pela cadeia de
+    # identidade, mapeado ao person_key via athletes.json. Cobre o grupo
+    # "sem histórico nacional" com temporadas reais medidas.
+    athlete_person: dict[str, str] = {}
+    reg_path = DATA / "cross-season" / "athletes.json"
+    if reg_path.is_file():
+        try:
+            for aid, rec in (json.loads(reg_path.read_text(encoding="utf-8")).get("athletes") or {}).items():
+                if rec.get("person_key"):
+                    athlete_person[aid] = rec["person_key"]
+        except json.JSONDecodeError:
+            pass
+    est_injected = 0
+    for est_dir in sorted(DATA.glob("est-*")):
+        seasons_dir = est_dir / "seasons"
+        if not seasons_dir.is_dir():
+            continue
+        for season_dir in sorted(seasons_dir.iterdir()):
+            if not season_dir.is_dir() or season_dir.name == CURRENT:
+                continue
+            for row in load_season_players(est_dir.name, season_dir.name):
+                key = athlete_person.get(row.get("athlete_id") or "")
+                if not key or (row.get("minutes") or 0) < 180:
+                    continue
+                row["_estadual"] = True
+                timeline.setdefault(key, []).append(row)
+                est_injected += 1
+    print(f"Linhas estaduais no historico da projecao: {est_injected}")
+
     from projection_model import (  # noqa: E402
         backtest,
         extract_samples,
@@ -316,6 +347,51 @@ def main() -> None:
         for row in rows:
             row["_samples"] = extract_samples(row)
             row["_n90"] = (row.get("minutes") or 0) / 90
+
+    # Agrega linhas da MESMA temporada (nacional + estadual no mesmo ano):
+    # minutos somados, amostras ponderadas por minutos, liga/clube/família da
+    # linha dominante. Sem isso y1/hist ficam ambíguos entre duas linhas do
+    # mesmo ano. Famílias divergentes na mesma temporada não se misturam —
+    # ficam só as da família dominante em minutos.
+    for key, rows in timeline.items():
+        by_season: dict[str, list[dict]] = {}
+        for r in rows:
+            by_season.setdefault(r.get("_season") or "", []).append(r)
+        merged_rows: list[dict] = []
+        for season, group in by_season.items():
+            fam_minutes: dict[str, float] = {}
+            for r in group:
+                fam = r.get("position_family") or ""
+                fam_minutes[fam] = fam_minutes.get(fam, 0.0) + (r.get("minutes") or 0)
+            dom_fam = max(fam_minutes, key=fam_minutes.get)
+            grp = [r for r in group if (r.get("position_family") or "") == dom_fam] or list(group)
+            rep = max(grp, key=lambda r: r.get("minutes") or 0)
+            total_minutes = sum((r.get("minutes") or 0) for r in grp)
+            merged = dict(rep)
+            merged["minutes"] = total_minutes
+            merged["_n90"] = total_minutes / 90
+            merged["_has_national"] = any(not g.get("_estadual") for g in grp)
+            merged["_league"] = rep.get("_league")
+            sample_keys: set[str] = set()
+            for r in grp:
+                sample_keys.update((r.get("_samples") or {}).keys())
+            merged_samples: dict[str, dict] = {}
+            for sk in sample_keys:
+                num = den = 0.0
+                meta = None
+                for r in grp:
+                    s = (r.get("_samples") or {}).get(sk)
+                    if s is None:
+                        continue
+                    w = max(1.0, (r.get("_n90") or 0))
+                    num += s["value"] * w
+                    den += w
+                    meta = s
+                if den > 0 and meta is not None:
+                    merged_samples[sk] = {**meta, "value": num / den}
+            merged["_samples"] = merged_samples
+            merged_rows.append(merged)
+        timeline[key] = sorted(merged_rows, key=lambda r: (r.get("_season") or "", r.get("_league") or ""))
 
     families = sorted({r.get("position_family") for rows in timeline.values() for r in rows if r.get("position_family")})
     keys_by_family: dict[str, set[str]] = {}
@@ -371,10 +447,16 @@ def main() -> None:
                 hist = timeline.get(key, []) if key else []
                 owned = athlete_rows.get(player.get("athlete_id") or "")
                 if owned and hist:
+                    # Posse por tupla do registro (linhas nacionais) OU pelo
+                    # athlete_id carimbado na propria linha — o registro nao
+                    # lista linhas est-*, sem isso o filtro descartava todo
+                    # o historico estadual injetado.
+                    aid = player.get("athlete_id") or ""
                     filtered = [
                         h
                         for h in hist
                         if (h.get("_league"), h.get("_season"), h.get("player_id")) in owned
+                        or (aid and h.get("athlete_id") == aid)
                     ]
                     if filtered:
                         hist = filtered
@@ -423,6 +505,7 @@ def main() -> None:
                             "club": h.get("club"),
                         }
                         for h in past
+                        if h.get("_has_national", True)
                     ],
                     "metrics": metrics,
                 }

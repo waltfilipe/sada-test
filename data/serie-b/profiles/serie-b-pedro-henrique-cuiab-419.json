@@ -453,74 +453,6 @@
       "sprinting_km_p90": 11
     }
   },
-  "cross_season": {
-    "seasons": [
-      {
-        "year": "2023",
-        "league": "serie-a",
-        "minutes": 976,
-        "club": "Athletico Paranaense"
-      },
-      {
-        "year": "2024",
-        "league": "serie-a",
-        "minutes": 2454,
-        "club": "Red Bull Bragantino"
-      }
-    ],
-    "metrics": {
-      "Passes Progressivos": {
-        "predicted": 6.4997,
-        "resid_sd": 0.8886,
-        "train_n90": 18.88
-      },
-      "Passes Progressivos::Eficiência": {
-        "predicted": 70.3388,
-        "resid_sd": 11.0039,
-        "train_n90": 18.88
-      },
-      "Passes para Terço Final": {
-        "predicted": 4.9928,
-        "resid_sd": 0.816,
-        "train_n90": 18.88
-      },
-      "Passes para Terço Final::Eficiência": {
-        "predicted": 66.4546,
-        "resid_sd": 12.0044,
-        "train_n90": 18.88
-      },
-      "Passes Longos": {
-        "predicted": 5.2638,
-        "resid_sd": 0.5671,
-        "train_n90": 18.88
-      },
-      "Passes Longos::Eficiência": {
-        "predicted": 56.5366,
-        "resid_sd": 19.2975,
-        "train_n90": 18.88
-      },
-      "Gols e xG::Gols": {
-        "predicted": 0.2582,
-        "resid_sd": 0.1459,
-        "train_n90": 18.92
-      },
-      "Gols e xG::xG": {
-        "predicted": 0.2524,
-        "resid_sd": 0.0994,
-        "train_n90": 18.92
-      },
-      "Disputas com Bola": {
-        "predicted": 2.2056,
-        "resid_sd": 1.3538,
-        "train_n90": 18.88
-      },
-      "Disputas com Bola::Eficiência": {
-        "predicted": 39.2015,
-        "resid_sd": 6.3692,
-        "train_n90": 18.88
-      }
-    }
-  },
   "athlete_id": "ath-004434",
   "person_key": "name:pedro henrique|1994|1",
   "identity_label": "Pedro Henrique (zagueiro, n.1997)",
@@ -536,6 +468,96 @@
       "fouls_per90": 1.61,
       "yellow_per90": 0.2,
       "red_per90": 0.01
+    }
+  },
+  "cross_season": {
+    "seasons": [
+      {
+        "year": "2023",
+        "league": "serie-a",
+        "minutes": 1697,
+        "club": "Athletico Paranaense"
+      },
+      {
+        "year": "2024",
+        "league": "serie-a",
+        "minutes": 2454,
+        "club": "Red Bull Bragantino"
+      }
+    ],
+    "metrics": {
+      "Passes Progressivos": {
+        "predicted": 5.8138,
+        "resid_sd": 1.029,
+        "train_n90": 20.77
+      },
+      "Passes Progressivos::Eficiência": {
+        "predicted": 70.1234,
+        "resid_sd": 11.2076,
+        "train_n90": 20.77
+      },
+      "Passes para Terço Final": {
+        "predicted": 4.378,
+        "resid_sd": 0.9744,
+        "train_n90": 20.77
+      },
+      "Passes para Terço Final::Eficiência": {
+        "predicted": 65.2544,
+        "resid_sd": 11.886,
+        "train_n90": 20.77
+      },
+      "Passes Longos": {
+        "predicted": 4.4645,
+        "resid_sd": 0.6865,
+        "train_n90": 20.77
+      },
+      "Passes Longos::Eficiência": {
+        "predicted": 57.5112,
+        "resid_sd": 17.889,
+        "train_n90": 20.77
+      },
+      "Distribuição::Passes": {
+        "predicted": 33.4385,
+        "role_change_flag": true,
+        "resid_sd": 4.3081,
+        "train_n90": 20.81
+      },
+      "Distribuição::Passes Recebidos": {
+        "predicted": 24.5694,
+        "role_change_flag": true,
+        "resid_sd": 3.4552,
+        "train_n90": 20.81
+      },
+      "Gols e xG::Gols": {
+        "predicted": 0.2657,
+        "resid_sd": 0.1487,
+        "train_n90": 20.85
+      },
+      "Gols e xG::xG": {
+        "predicted": 0.2321,
+        "resid_sd": 0.1041,
+        "train_n90": 20.85
+      },
+      "Disputas com Bola": {
+        "predicted": 2.8552,
+        "resid_sd": 1.4281,
+        "train_n90": 20.77
+      },
+      "Disputas com Bola::Eficiência": {
+        "predicted": 38.2398,
+        "resid_sd": 6.3061,
+        "train_n90": 20.77
+      },
+      "Conduções Progressivas": {
+        "predicted": 0.6361,
+        "resid_sd": 0.4698,
+        "train_n90": 22.19
+      },
+      "Aéreo::Eficiência": {
+        "predicted": 40.0458,
+        "resid_sd": 10.2922,
+        "train_n90": 22.2
+      }
     }
   }
 }

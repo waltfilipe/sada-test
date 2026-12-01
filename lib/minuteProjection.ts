@@ -38,6 +38,8 @@ export type ProjectionReliability = {
   /** Metrics where current season looks like noise vs prior seasons (low minutes). */
   roleChangeFlags: number;
   crossSeasonSeasons: number;
+  /** Projected full-season nineties used to scale season totals (mean across metrics). */
+  exposureNinety: number;
 };
 
 export type MinuteProjectionReport = {
@@ -104,6 +106,30 @@ type BuiltModel = {
   metrics: MetricFit[];
   target: PlayerProfile;
 };
+
+/**
+ * Full-season nineties projected for the athlete. Season totals (gols, xG…) are rate × this —
+ * scaling by the mean exposure of regulars assumed every reserve becomes a full-time starter,
+ * which inflated totals into unrealistic territory. pace = refExposure × minutes share vs 50%
+ * (floor 15%), blended 50/50 with the minutes-weighted mean of past seasons when history exists.
+ */
+export function projectedSeasonExposure(player: PlayerProfile, refExposure: number): number {
+  const pct = player.minutes_pct ?? 0;
+  const paceFactor = clamp(pct / STARTER_MINUTES_PCT, 0.15, 1);
+  const pace = refExposure * paceFactor;
+  const seasons = player.cross_season?.seasons ?? [];
+  let num = 0;
+  let den = 0;
+  for (const season of seasons) {
+    const minutes = season.minutes ?? 0;
+    if (minutes <= 0) continue;
+    num += (minutes / 90) * minutes;
+    den += minutes;
+  }
+  if (!den) return pace;
+  const histMean = num / den;
+  return 0.5 * pace + 0.5 * Math.min(histMean, refExposure);
+}
 
 type Sample = {
   key: string;
@@ -226,7 +252,7 @@ function projectedMetrics(model: BuiltModel, scenario: ProjectionScenario): Map<
       sample: metric.sample,
       adverse: metric.adverse,
       seasonCount: metric.seasonCount,
-      refExposure: metric.prior.refExposure,
+      refExposure: projectedSeasonExposure(model.target, metric.prior.refExposure),
     });
   }
   return projected;
@@ -601,12 +627,17 @@ function reliabilityFrom(model: BuiltModel, sampleWeight: number): ProjectionRel
   const roleChangeFlags = model.metrics.filter((metric) => metric.roleChangeFlag).length;
   const crossSeasonSeasons = model.target.cross_season?.seasons?.length ?? 0;
 
+  const exposures = model.metrics.map((metric) =>
+    projectedSeasonExposure(model.target, metric.prior.refExposure),
+  );
+
   return {
     sampleWeight,
     tier: confidenceTier(sampleWeight),
     hotStreakRegressionPct: hotN ? (hotSum / hotN) * 100 : null,
     roleChangeFlags,
     crossSeasonSeasons,
+    exposureNinety: exposures.length ? mean(exposures) : 0,
   };
 }
 

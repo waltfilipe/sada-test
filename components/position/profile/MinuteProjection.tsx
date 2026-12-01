@@ -78,6 +78,8 @@ export function MinuteProjection({ player, family, players }: Props) {
                     grupo
                   </>
                 ) : null}
+                {" "}
+                · totais escalados por ~{Math.round(rel.exposureNinety)} jogos de 90'
                 {rel.crossSeasonSeasons > 0 ? (
                   <>
                     {" "}

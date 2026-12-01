@@ -326,21 +326,6 @@
       "combativo": 7.0
     }
   },
-  "transfermarkt": {
-    "id": "1362912",
-    "photo": "https://img.a.transfermarkt.technology/portrait/header/default.jpg?lm=4711",
-    "market_value": null,
-    "market_value_eur": null,
-    "contract_until": "2029-01-31",
-    "contract_remaining": "2 anos e 2 meses",
-    "on_loan_from": null,
-    "club": "RB Bragantino U20",
-    "profile_url": "https://www.transfermarkt.com.br/breno/profil/spieler/1362912",
-    "foot": "Destro",
-    "height": 184,
-    "matched_name": "Breno",
-    "match_via": "Red Bull Bragantino U20 2026"
-  },
   "heatmap": {
     "tournament_id": 390,
     "season_id": 89840,
@@ -2441,71 +2426,6 @@
       "sprinting_km_p90": 104
     }
   },
-  "cross_season": {
-    "seasons": [
-      {
-        "year": "2022",
-        "league": "serie-b",
-        "minutes": 265,
-        "club": "Cruzeiro"
-      }
-    ],
-    "metrics": {
-      "Passes Progressivos": {
-        "predicted": 3.2404,
-        "resid_sd": 1.4755,
-        "train_n90": 22.4
-      },
-      "Passes Progressivos::Eficiência": {
-        "predicted": 81.2841,
-        "resid_sd": 6.5663,
-        "train_n90": 22.4
-      },
-      "Passes para Terço Final": {
-        "predicted": 3.2085,
-        "role_change_flag": true,
-        "resid_sd": 1.486,
-        "train_n90": 22.4
-      },
-      "Passes para Terço Final::Eficiência": {
-        "predicted": 65.4249,
-        "resid_sd": 7.9733,
-        "train_n90": 22.4
-      },
-      "Passes Longos": {
-        "predicted": 2.0602,
-        "role_change_flag": true,
-        "resid_sd": 1.2377,
-        "train_n90": 22.4
-      },
-      "Passes Longos::Eficiência": {
-        "predicted": 38.9268,
-        "resid_sd": 7.0936,
-        "train_n90": 22.4
-      },
-      "Disputas com Bola": {
-        "predicted": 2.1766,
-        "role_change_flag": true,
-        "resid_sd": 0.4927,
-        "train_n90": 22.4
-      },
-      "Disputas com Bola::Eficiência": {
-        "predicted": 48.3937,
-        "resid_sd": 13.6618,
-        "train_n90": 22.4
-      },
-      "Gols e xG::Gols": {
-        "predicted": 0.028,
-        "resid_sd": 0.0459,
-        "train_n90": 22.32
-      },
-      "Gols e xG::xG": {
-        "predicted": 0.0624,
-        "resid_sd": 0.0314,
-        "train_n90": 22.32
-      }
-    }
-  },
   "athlete_id": "ath-000355",
   "person_key": "name:breno|2002|0",
   "xprog": {
@@ -2537,6 +2457,81 @@
       "fouls_per90": 1.11,
       "yellow_per90": 0.2,
       "red_per90": 0.02
+    }
+  },
+  "cross_season": {
+    "seasons": [
+      {
+        "year": "2022",
+        "league": "serie-b",
+        "minutes": 265,
+        "club": "Cruzeiro"
+      }
+    ],
+    "metrics": {
+      "Passes Progressivos": {
+        "predicted": 3.2277,
+        "resid_sd": 1.3675,
+        "train_n90": 25.03
+      },
+      "Passes Progressivos::Eficiência": {
+        "predicted": 81.6389,
+        "resid_sd": 6.1714,
+        "train_n90": 25.03
+      },
+      "Passes para Terço Final": {
+        "predicted": 3.2784,
+        "role_change_flag": true,
+        "resid_sd": 1.4127,
+        "train_n90": 25.03
+      },
+      "Passes para Terço Final::Eficiência": {
+        "predicted": 64.6809,
+        "resid_sd": 7.7808,
+        "train_n90": 25.03
+      },
+      "Passes Longos": {
+        "predicted": 2.1428,
+        "role_change_flag": true,
+        "resid_sd": 1.1818,
+        "train_n90": 25.03
+      },
+      "Passes Longos::Eficiência": {
+        "predicted": 39.0314,
+        "resid_sd": 6.8403,
+        "train_n90": 25.03
+      },
+      "Distribuição::Passes": {
+        "predicted": 34.4641,
+        "resid_sd": 8.2276,
+        "train_n90": 27.19
+      },
+      "Distribuição::Passes Recebidos": {
+        "predicted": 22.703,
+        "resid_sd": 7.2028,
+        "train_n90": 27.19
+      },
+      "Disputas com Bola": {
+        "predicted": 2.9878,
+        "role_change_flag": true,
+        "resid_sd": 0.4497,
+        "train_n90": 25.03
+      },
+      "Disputas com Bola::Eficiência": {
+        "predicted": 47.5816,
+        "resid_sd": 13.7628,
+        "train_n90": 25.03
+      },
+      "Gols e xG::Gols": {
+        "predicted": 0.0342,
+        "resid_sd": 0.0478,
+        "train_n90": 25.07
+      },
+      "Gols e xG::xG": {
+        "predicted": 0.0687,
+        "resid_sd": 0.0307,
+        "train_n90": 25.07
+      }
     }
   }
 }

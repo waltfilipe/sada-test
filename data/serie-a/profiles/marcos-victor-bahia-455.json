@@ -494,20 +494,20 @@
       "ofensivo": 6.8
     },
     "hist": {
-      "defensor_area": {
-        "z": 0.0,
-        "pct": 49.6,
-        "grade": "C+"
+      "defensivo": {
+        "z": 0.84,
+        "pct": 86.0,
+        "grade": "B+"
       },
       "construtor": {
-        "z": 0.0,
-        "pct": 52.0,
-        "grade": "B-"
+        "z": 0.84,
+        "pct": 87.3,
+        "grade": "A-"
       },
-      "combativo": {
-        "z": -0.14,
-        "pct": 44.5,
-        "grade": "C+"
+      "ofensivo": {
+        "z": 0.41,
+        "pct": 71.6,
+        "grade": "B"
       }
     }
   },
@@ -1106,110 +1106,6 @@
       "sprinting_km_p90": 51
     }
   },
-  "cross_season": {
-    "seasons": [
-      {
-        "year": "2022",
-        "league": "serie-a",
-        "minutes": 399,
-        "club": "Ceará"
-      },
-      {
-        "year": "2025",
-        "league": "serie-a",
-        "minutes": 1495,
-        "club": "Ceará"
-      }
-    ],
-    "metrics": {
-      "Duelos Defensivos": {
-        "predicted": 4.8639,
-        "resid_sd": 1.2004,
-        "train_n90": 21.15
-      },
-      "Duelos Defensivos::Eficiência": {
-        "predicted": 62.2329,
-        "resid_sd": 5.8616,
-        "train_n90": 21.15
-      },
-      "Ações Defensivas e Recuperações::Rebatidas": {
-        "predicted": 3.3344,
-        "role_change_flag": true,
-        "resid_sd": 1.1676,
-        "train_n90": 21.35
-      },
-      "Ações Defensivas e Recuperações::Interceptações": {
-        "predicted": 1.0156,
-        "resid_sd": 0.8234,
-        "train_n90": 21.35
-      },
-      "Ações Defensivas e Recuperações::Chutes Bloqueados": {
-        "predicted": 0.37,
-        "resid_sd": 0.1662,
-        "train_n90": 21.35
-      },
-      "Ações Defensivas e Recuperações::Recuperações": {
-        "predicted": 3.7183,
-        "resid_sd": 1.499,
-        "train_n90": 21.38
-      },
-      "Eficiência Defensiva::Erros Totais": {
-        "predicted": 0.0049,
-        "resid_sd": 0.0688,
-        "train_n90": 21.15
-      },
-      "Passes Progressivos": {
-        "predicted": 6.34,
-        "resid_sd": 1.4997,
-        "train_n90": 21.15
-      },
-      "Passes Progressivos::Eficiência": {
-        "predicted": 71.9967,
-        "resid_sd": 5.4506,
-        "train_n90": 21.15
-      },
-      "Passes para Terço Final": {
-        "predicted": 4.163,
-        "resid_sd": 1.3318,
-        "train_n90": 21.15
-      },
-      "Passes para Terço Final::Eficiência": {
-        "predicted": 72.4929,
-        "resid_sd": 7.4769,
-        "train_n90": 21.15
-      },
-      "Passes Longos": {
-        "predicted": 3.9,
-        "resid_sd": 1.0853,
-        "train_n90": 21.15
-      },
-      "Passes Longos::Eficiência": {
-        "predicted": 52.6732,
-        "resid_sd": 7.7545,
-        "train_n90": 21.15
-      },
-      "Disputas com Bola": {
-        "predicted": 2.3197,
-        "resid_sd": 0.8048,
-        "train_n90": 21.15
-      },
-      "Disputas com Bola::Eficiência": {
-        "predicted": 46.1426,
-        "resid_sd": 7.5028,
-        "train_n90": 21.15
-      },
-      "Gols e xG::Gols": {
-        "predicted": 0.0319,
-        "resid_sd": 0.0494,
-        "train_n90": 21.13
-      },
-      "Gols e xG::xG": {
-        "predicted": 0.0492,
-        "resid_sd": 0.036,
-        "train_n90": 21.13
-      }
-    }
-  },
   "athlete_id": "ath-002839",
   "person_key": "name:marcos victor|2002|0",
   "xprog": {
@@ -1241,6 +1137,131 @@
       "fouls_per90": 1.13,
       "yellow_per90": 0.2,
       "red_per90": 0.01
+    }
+  },
+  "cross_season": {
+    "seasons": [
+      {
+        "year": "2022",
+        "league": "serie-a",
+        "minutes": 399,
+        "club": "Ceará"
+      },
+      {
+        "year": "2025",
+        "league": "serie-a",
+        "minutes": 1866,
+        "club": "Ceará"
+      }
+    ],
+    "metrics": {
+      "Duelos Defensivos": {
+        "predicted": 5.1368,
+        "resid_sd": 1.1523,
+        "train_n90": 23.68
+      },
+      "Duelos Defensivos::Eficiência": {
+        "predicted": 62.1345,
+        "resid_sd": 5.6053,
+        "train_n90": 23.68
+      },
+      "Ações Defensivas e Recuperações::Rebatidas": {
+        "predicted": 2.4748,
+        "role_change_flag": true,
+        "resid_sd": 0.9673,
+        "train_n90": 23.81
+      },
+      "Ações Defensivas e Recuperações::Interceptações": {
+        "predicted": 1.4817,
+        "resid_sd": 0.9169,
+        "train_n90": 23.81
+      },
+      "Ações Defensivas e Recuperações::Chutes Bloqueados": {
+        "predicted": 0.3207,
+        "role_change_flag": true,
+        "resid_sd": 0.1553,
+        "train_n90": 23.81
+      },
+      "Ações Defensivas e Recuperações::Recuperações": {
+        "predicted": 3.309,
+        "resid_sd": 2.3094,
+        "train_n90": 23.91
+      },
+      "Eficiência Defensiva::Erros Totais": {
+        "predicted": 0.0146,
+        "resid_sd": 0.075,
+        "train_n90": 23.68
+      },
+      "Faltas por 90": {
+        "predicted": 0.9754,
+        "resid_sd": 0.5356,
+        "train_n90": 24.7
+      },
+      "Passes Progressivos": {
+        "predicted": 7.0162,
+        "resid_sd": 1.4168,
+        "train_n90": 23.68
+      },
+      "Passes Progressivos::Eficiência": {
+        "predicted": 72.3048,
+        "resid_sd": 5.401,
+        "train_n90": 23.68
+      },
+      "Passes para Terço Final": {
+        "predicted": 4.4015,
+        "resid_sd": 1.2371,
+        "train_n90": 23.68
+      },
+      "Passes para Terço Final::Eficiência": {
+        "predicted": 72.6641,
+        "resid_sd": 7.0473,
+        "train_n90": 23.68
+      },
+      "Passes Longos": {
+        "predicted": 3.9435,
+        "resid_sd": 1.0299,
+        "train_n90": 23.68
+      },
+      "Passes Longos::Eficiência": {
+        "predicted": 51.2545,
+        "resid_sd": 7.4005,
+        "train_n90": 23.68
+      },
+      "Distribuição::Passes": {
+        "predicted": 39.0261,
+        "resid_sd": 5.0988,
+        "train_n90": 23.66
+      },
+      "Distribuição::Passes Recebidos": {
+        "predicted": 26.9738,
+        "resid_sd": 4.509,
+        "train_n90": 23.66
+      },
+      "Disputas com Bola": {
+        "predicted": 2.0947,
+        "resid_sd": 0.7789,
+        "train_n90": 23.68
+      },
+      "Disputas com Bola::Eficiência": {
+        "predicted": 45.3718,
+        "resid_sd": 7.1692,
+        "train_n90": 23.68
+      },
+      "Conduções Progressivas": {
+        "predicted": 1.5605,
+        "resid_sd": 0.6576,
+        "train_n90": 24.79
+      },
+      "Gols e xG::Gols": {
+        "predicted": 0.0322,
+        "resid_sd": 0.0477,
+        "train_n90": 23.72
+      },
+      "Gols e xG::xG": {
+        "predicted": 0.0455,
+        "resid_sd": 0.0334,
+        "train_n90": 23.72
+      }
     }
   }
 }

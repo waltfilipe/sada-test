@@ -27,11 +27,38 @@ FEATURES = ("y1", "y2", "hist", "age", "tier_prev", "tier_cur")
 NUM_RE = re.compile(r"^\d+(\.\d+)?$")
 SIGNED_RE = re.compile(r"^-?\d+(\.\d+)?$")
 
-TIER = {"serie-a": 3.0, "serie-b": 2.0, "serie-c": 1.0}
+TIER = {"serie-a": 3.0, "serie-b": 2.0, "serie-c": 1.0, "serie-d": 0.7}
+
+# Nível estimado dos estaduais entre C (1.0) e D (0.7): Paulistão beira a B,
+# estaduais fortes de grandes centros ficam acima da C, copas/níveis abaixo.
+EST_TIER = {
+    "est-paulista-a1": 1.5,
+    "est-carioca": 1.2,
+    "est-mineiro": 1.2,
+    "est-gaucho": 1.2,
+    "est-paranaense": 1.1,
+    "est-pernambucano": 1.0,
+    "est-paulista-a2": 1.0,
+    "est-baiano": 1.0,
+    "est-catarinense": 1.0,
+    "est-goiano": 0.9,
+    "est-cearense": 0.9,
+    "est-alagoano": 0.8,
+    "est-paraense": 0.8,
+    "est-potiguar": 0.8,
+    "est-paulista-a3": 0.8,
+    "est-copa-paulista": 0.7,
+    "est-paulista-a4": 0.6,
+}
 
 
 def league_tier(league: str | None) -> float:
-    return TIER.get(league or "", 1.0)
+    key = league or ""
+    if key in TIER:
+        return TIER[key]
+    if key.startswith("est-"):
+        return EST_TIER.get(key, 0.8)
+    return 1.0
 
 
 def _is_season_total(label: str) -> bool:
@@ -149,7 +176,15 @@ def transitions(timeline: dict[str, list[dict]], family: str, key: str, max_cur_
             feats = _features(rows[:i], key, int(cur["_season"]) - (cur.get("birth_year") or 1998), league_tier(cur.get("_league")))
             if feats is None:
                 continue
-            rows_out.append({"x": feats, "y": cur["_samples"][key]["value"], "n90": cur["_n90"], "season": cur["_season"]})
+            past = rows[:i]
+            rows_out.append({
+                "x": feats,
+                "y": cur["_samples"][key]["value"],
+                "n90": cur["_n90"],
+                "season": cur["_season"],
+                "hist_rows": len(past),
+                "hist_minutes": sum((h.get("minutes") or 0) for h in past),
+            })
     return rows_out
 
 
@@ -197,11 +232,23 @@ def predict(model: dict, feats: list[float], signed: bool = False) -> float:
     return value if signed else max(0.0, value)
 
 
+def cohort_of(row: dict) -> str:
+    """Profundidade do histórico no ponto da transição: fino (1 temporada ou
+    <900 min somados) vs cheio. Transições sempre têm algum passado — o grupo
+    'sem histórico' não existe aqui por construção."""
+    if row.get("hist_rows", 1) <= 1 or row.get("hist_minutes", 0) < 900:
+        return "thin"
+    return "full"
+
+
 def backtest(timeline: dict[str, list[dict]], families: list[str], keys_by_family: dict[str, set[str]]) -> dict:
-    """Train on transitions ending <=2024, predict 2025. Errors normalised by the key's sd."""
+    """Train on transitions ending <=2024, predict 2025. Errors normalised by the key's sd.
+    Quebrado por coorte de profundidade de histórico (thin/full)."""
     report: dict[str, dict] = {}
     for family in families:
-        se_model, se_last, se_hist, covered, count = [], [], [], 0, 0
+        buckets: dict[str, dict] = {}
+        for cohort in ("thin", "full"):
+            buckets[cohort] = {"se_model": [], "se_last": [], "se_hist": [], "covered": 0, "count": 0}
         for key in sorted(keys_by_family.get(family, ())):
             train = transitions(timeline, family, key, "2024")
             model = fit_ridge(train)
@@ -211,18 +258,32 @@ def backtest(timeline: dict[str, list[dict]], families: list[str], keys_by_famil
             sd = model["y_sd"] or 1.0
             for r in test:
                 pred = predict(model, r["x"])
-                se_model.append(((pred - r["y"]) / sd) ** 2)
-                se_last.append(((r["x"][0] - r["y"]) / sd) ** 2)
-                se_hist.append(((r["x"][2] - r["y"]) / sd) ** 2)
-                count += 1
+                b = buckets[cohort_of(r)]
+                b["se_model"].append(((pred - r["y"]) / sd) ** 2)
+                b["se_last"].append(((r["x"][0] - r["y"]) / sd) ** 2)
+                b["se_hist"].append(((r["x"][2] - r["y"]) / sd) ** 2)
+                b["count"] += 1
                 if abs(pred - r["y"]) <= 1.2816 * model["resid_sd"]:
-                    covered += 1
-        if count:
-            report[family] = {
-                "n": count,
-                "rmse_ridge": round(float(np.sqrt(np.mean(se_model))), 4),
-                "rmse_last_season": round(float(np.sqrt(np.mean(se_last))), 4),
-                "rmse_history_mean": round(float(np.sqrt(np.mean(se_hist))), 4),
-                "coverage_80": round(covered / count, 4),
+                    b["covered"] += 1
+        cohorts: dict[str, dict] = {}
+        for cohort, b in buckets.items():
+            if not b["count"]:
+                continue
+            cohorts[cohort] = {
+                "n": b["count"],
+                "rmse_ridge": round(float(np.sqrt(np.mean(b["se_model"]))), 4),
+                "rmse_last_season": round(float(np.sqrt(np.mean(b["se_last"]))), 4),
+                "rmse_history_mean": round(float(np.sqrt(np.mean(b["se_hist"]))), 4),
+                "coverage_80": round(b["covered"] / b["count"], 4),
             }
+        if cohorts:
+            merged = {
+                "n": sum(c["n"] for c in cohorts.values()),
+                "rmse_ridge": round(float(np.sqrt(np.mean([x for b in buckets.values() for x in b["se_model"]]))), 4),
+                "rmse_last_season": round(float(np.sqrt(np.mean([x for b in buckets.values() for x in b["se_last"]]))), 4),
+                "rmse_history_mean": round(float(np.sqrt(np.mean([x for b in buckets.values() for x in b["se_hist"]]))), 4),
+                "coverage_80": round(sum(b["covered"] for b in buckets.values()) / sum(b["count"] for b in buckets.values()), 4),
+                "cohorts": cohorts,
+            }
+            report[family] = merged
     return report

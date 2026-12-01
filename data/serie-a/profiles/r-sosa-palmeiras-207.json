@@ -408,19 +408,19 @@
       "movel": 7.4
     },
     "hist": {
-      "driblador": {
-        "z": 0.27,
-        "pct": 65.3,
-        "grade": "B"
+      "finalizador": {
+        "z": 0.0,
+        "pct": 56.0,
+        "grade": "B-"
       },
-      "meia_ponta": {
-        "z": -0.27,
-        "pct": 39.0,
-        "grade": "C"
+      "alvo": {
+        "z": 0.55,
+        "pct": 82.9,
+        "grade": "B+"
       },
-      "ruptura": {
-        "z": 1.16,
-        "pct": 95.1,
+      "movel": {
+        "z": 1.33,
+        "pct": 96.7,
         "grade": "A"
       }
     }
@@ -2552,168 +2552,6 @@
       "sprinting_km_p90": 5
     }
   },
-  "cross_season": {
-    "seasons": [
-      {
-        "year": "2025",
-        "league": "serie-a",
-        "minutes": 1005,
-        "club": "Palmeiras"
-      }
-    ],
-    "metrics": {
-      "Passes Progressivos": {
-        "predicted": 3.9674,
-        "resid_sd": 0.8886,
-        "train_n90": 18.88
-      },
-      "Passes Progressivos::Eficiência": {
-        "predicted": 72.7906,
-        "resid_sd": 11.0039,
-        "train_n90": 18.88
-      },
-      "Passes para Terço Final": {
-        "predicted": 2.0677,
-        "resid_sd": 0.816,
-        "train_n90": 18.88
-      },
-      "Passes para Terço Final::Eficiência": {
-        "predicted": 68.2187,
-        "resid_sd": 12.0044,
-        "train_n90": 18.88
-      },
-      "Passes Longos": {
-        "predicted": 1.2404,
-        "resid_sd": 0.5671,
-        "train_n90": 18.88
-      },
-      "Passes Longos::Eficiência": {
-        "predicted": 56.2237,
-        "resid_sd": 19.2975,
-        "train_n90": 18.88
-      },
-      "Distribuição::Passes": {
-        "predicted": 25.0261,
-        "resid_sd": 3.6153,
-        "train_n90": 18.91
-      },
-      "Distribuição::Passes Recebidos": {
-        "predicted": 19.8646,
-        "resid_sd": 3.0082,
-        "train_n90": 18.91
-      },
-      "Passes Chave e Área::Assistências para remate": {
-        "predicted": 0.997,
-        "resid_sd": 0.303,
-        "train_n90": 18.91
-      },
-      "Passes Chave e Área::Passes para Área": {
-        "predicted": 1.2539,
-        "resid_sd": 0.304,
-        "train_n90": 18.91
-      },
-      "Cruzamentos::Cruzamentos": {
-        "predicted": 2.2166,
-        "resid_sd": 0.4439,
-        "train_n90": 18.94
-      },
-      "Cruzamentos::Eficiência": {
-        "predicted": 28.173,
-        "resid_sd": 17.4197,
-        "train_n90": 18.94
-      },
-      "Pré Assistências e xA::Pré Assistências": {
-        "predicted": 0.0471,
-        "resid_sd": 0.0544,
-        "train_n90": 18.91
-      },
-      "Pré Assistências e xA::xA": {
-        "predicted": 0.1083,
-        "resid_sd": 0.048,
-        "train_n90": 18.91
-      },
-      "Passes Criativos::Eficiência": {
-        "predicted": 54.8491,
-        "resid_sd": 15.8286,
-        "train_n90": 18.91
-      },
-      "Gols e xG::Gols": {
-        "predicted": 0.3033,
-        "resid_sd": 0.1459,
-        "train_n90": 18.92
-      },
-      "Gols e xG::xG": {
-        "predicted": 0.3205,
-        "resid_sd": 0.0994,
-        "train_n90": 18.92
-      },
-      "Finalizações::Finalizações": {
-        "predicted": 2.1672,
-        "resid_sd": 0.4619,
-        "train_n90": 18.89
-      },
-      "Finalizações::Finalizações certas": {
-        "predicted": 40.4884,
-        "resid_sd": 9.4818,
-        "train_n90": 18.94
-      },
-      "Finalizações::Eficiência": {
-        "predicted": 40.4884,
-        "resid_sd": 9.4818,
-        "train_n90": 18.94
-      },
-      "Disputas com Bola": {
-        "predicted": 5.3294,
-        "resid_sd": 1.3538,
-        "train_n90": 18.88
-      },
-      "Disputas com Bola::Eficiência": {
-        "predicted": 37.7231,
-        "resid_sd": 6.3692,
-        "train_n90": 18.88
-      },
-      "1v1 - Ofensivo": {
-        "predicted": 3.3502,
-        "resid_sd": 0.8529,
-        "train_n90": 18.91
-      },
-      "1v1 - Ofensivo::Eficiência": {
-        "predicted": 49.4125,
-        "resid_sd": 12.4818,
-        "train_n90": 18.91
-      },
-      "Progressão::Conduções Progressivas": {
-        "predicted": 1.8702,
-        "resid_sd": 0.407,
-        "train_n90": 18.98
-      },
-      "Progressão::Acelerações": {
-        "predicted": 0.5408,
-        "resid_sd": 0.2319,
-        "train_n90": 18.95
-      },
-      "Ações Terminais::Toques na Área": {
-        "predicted": 3.0021,
-        "resid_sd": 0.6546,
-        "train_n90": 18.94
-      },
-      "Ações Terminais::Ações Ofensivas": {
-        "predicted": 2.9576,
-        "resid_sd": 0.7063,
-        "train_n90": 18.94
-      },
-      "Verticalidade::% Toque na Área": {
-        "predicted": 18.5278,
-        "resid_sd": 9.025,
-        "train_n90": 18.94
-      },
-      "Verticalidade::Recepção de Passes Longos": {
-        "predicted": 2.1058,
-        "resid_sd": 0.4536,
-        "train_n90": 18.94
-      }
-    }
-  },
   "athlete_id": "ath-003422",
   "person_key": "name:r sosa|1999|0",
   "pass_distance_m": 15.66,
@@ -2728,6 +2566,148 @@
       "fouls_per90": 1.52,
       "yellow_per90": 0.2,
       "red_per90": 0.03
+    }
+  },
+  "cross_season": {
+    "seasons": [
+      {
+        "year": "2025",
+        "league": "serie-a",
+        "minutes": 1005,
+        "club": "Palmeiras"
+      }
+    ],
+    "metrics": {
+      "Passes Progressivos": {
+        "predicted": 3.6202,
+        "resid_sd": 1.029,
+        "train_n90": 20.77
+      },
+      "Passes Progressivos::Eficiência": {
+        "predicted": 73.8778,
+        "resid_sd": 11.2076,
+        "train_n90": 20.77
+      },
+      "Passes para Terço Final": {
+        "predicted": 1.9717,
+        "resid_sd": 0.9744,
+        "train_n90": 20.77
+      },
+      "Passes para Terço Final::Eficiência": {
+        "predicted": 69.7945,
+        "resid_sd": 11.886,
+        "train_n90": 20.77
+      },
+      "Passes Longos": {
+        "predicted": 1.1114,
+        "resid_sd": 0.6865,
+        "train_n90": 20.77
+      },
+      "Passes Longos::Eficiência": {
+        "predicted": 57.5601,
+        "resid_sd": 17.889,
+        "train_n90": 20.77
+      },
+      "Distribuição::Passes": {
+        "predicted": 24.0852,
+        "resid_sd": 4.3081,
+        "train_n90": 20.81
+      },
+      "Distribuição::Passes Recebidos": {
+        "predicted": 19.5645,
+        "resid_sd": 3.4552,
+        "train_n90": 20.81
+      },
+      "Cruzamentos::Cruzamentos": {
+        "predicted": 2.3322,
+        "resid_sd": 0.4248,
+        "train_n90": 20.79
+      },
+      "Cruzamentos::Eficiência": {
+        "predicted": 28.1831,
+        "resid_sd": 15.8255,
+        "train_n90": 20.79
+      },
+      "Pré Assistências e xA::Pré Assistências": {
+        "predicted": 0.0501,
+        "resid_sd": 0.0566,
+        "train_n90": 20.8
+      },
+      "Pré Assistências e xA::xA": {
+        "predicted": 0.1109,
+        "resid_sd": 0.0458,
+        "train_n90": 20.8
+      },
+      "Passes Criativos::Eficiência": {
+        "predicted": 54.0851,
+        "resid_sd": 13.8333,
+        "train_n90": 20.8
+      },
+      "Gols e xG::Gols": {
+        "predicted": 0.3151,
+        "resid_sd": 0.1487,
+        "train_n90": 20.85
+      },
+      "Gols e xG::xG": {
+        "predicted": 0.3251,
+        "resid_sd": 0.1041,
+        "train_n90": 20.85
+      },
+      "Finalizações::Finalizações": {
+        "predicted": 2.1678,
+        "resid_sd": 0.4881,
+        "train_n90": 20.78
+      },
+      "Finalizações::Finalizações certas": {
+        "predicted": 39.6542,
+        "resid_sd": 9.6994,
+        "train_n90": 20.85
+      },
+      "Finalizações::Eficiência": {
+        "predicted": 39.6542,
+        "resid_sd": 9.6994,
+        "train_n90": 20.85
+      },
+      "Disputas com Bola": {
+        "predicted": 5.438,
+        "resid_sd": 1.4281,
+        "train_n90": 20.77
+      },
+      "Disputas com Bola::Eficiência": {
+        "predicted": 37.7726,
+        "resid_sd": 6.3061,
+        "train_n90": 20.77
+      },
+      "1v1 - Ofensivo": {
+        "predicted": 3.3859,
+        "resid_sd": 0.8376,
+        "train_n90": 20.8
+      },
+      "1v1 - Ofensivo::Eficiência": {
+        "predicted": 49.2892,
+        "resid_sd": 11.9628,
+        "train_n90": 20.8
+      },
+      "Ações Terminais::Toques na Área": {
+        "predicted": 3.0243,
+        "resid_sd": 0.6643,
+        "train_n90": 20.85
+      },
+      "Ações Terminais::Ações Ofensivas": {
+        "predicted": 3.003,
+        "resid_sd": 0.6552,
+        "train_n90": 20.85
+      },
+      "Verticalidade::% Toque na Área": {
+        "predicted": 18.615,
+        "resid_sd": 9.2469,
+        "train_n90": 20.85
+      },
+      "Verticalidade::Recepção de Passes Longos": {
+        "predicted": 2.1662,
+        "resid_sd": 0.4257,
+        "train_n90": 20.85
+      }
     }
   }
 }

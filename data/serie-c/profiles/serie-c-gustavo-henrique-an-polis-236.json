@@ -2330,13 +2330,13 @@
       {
         "year": "2022",
         "league": "serie-c",
-        "minutes": 904,
+        "minutes": 1245,
         "club": "Botafogo SP"
       },
       {
         "year": "2023",
         "league": "serie-b",
-        "minutes": 2836,
+        "minutes": 3395,
         "club": "Sampaio Corrêa"
       },
       {
@@ -2354,55 +2354,76 @@
     ],
     "metrics": {
       "Passes Progressivos": {
-        "predicted": 6.5395,
-        "resid_sd": 0.8886,
-        "train_n90": 18.88
+        "predicted": 5.7335,
+        "resid_sd": 1.029,
+        "train_n90": 20.77
       },
       "Passes Progressivos::Eficiência": {
-        "predicted": 70.4949,
-        "resid_sd": 11.0039,
-        "train_n90": 18.88
+        "predicted": 68.6026,
+        "resid_sd": 11.2076,
+        "train_n90": 20.77
       },
       "Passes para Terço Final": {
-        "predicted": 4.2963,
-        "resid_sd": 0.816,
-        "train_n90": 18.88
+        "predicted": 4.7551,
+        "resid_sd": 0.9744,
+        "train_n90": 20.77
       },
       "Passes para Terço Final::Eficiência": {
-        "predicted": 65.5451,
-        "resid_sd": 12.0044,
-        "train_n90": 18.88
+        "predicted": 63.0032,
+        "resid_sd": 11.886,
+        "train_n90": 20.77
       },
       "Passes Longos": {
-        "predicted": 4.4817,
-        "resid_sd": 0.5671,
-        "train_n90": 18.88
+        "predicted": 3.4534,
+        "role_change_flag": true,
+        "resid_sd": 0.6865,
+        "train_n90": 20.77
       },
       "Passes Longos::Eficiência": {
-        "predicted": 49.2184,
-        "resid_sd": 19.2975,
-        "train_n90": 18.88
+        "predicted": 50.0265,
+        "resid_sd": 17.889,
+        "train_n90": 20.77
+      },
+      "Distribuição::Passes": {
+        "predicted": 33.8102,
+        "resid_sd": 4.3081,
+        "train_n90": 20.81
+      },
+      "Distribuição::Passes Recebidos": {
+        "predicted": 23.4541,
+        "resid_sd": 3.4552,
+        "train_n90": 20.81
       },
       "Gols e xG::Gols": {
-        "predicted": 0.2059,
-        "resid_sd": 0.1459,
-        "train_n90": 18.92
+        "predicted": 0.2485,
+        "resid_sd": 0.1487,
+        "train_n90": 20.85
       },
       "Gols e xG::xG": {
-        "predicted": 0.2024,
-        "resid_sd": 0.0994,
-        "train_n90": 18.92
+        "predicted": 0.2064,
+        "resid_sd": 0.1041,
+        "train_n90": 20.85
       },
       "Disputas com Bola": {
-        "predicted": 2.7514,
+        "predicted": 3.4093,
         "role_change_flag": true,
-        "resid_sd": 1.3538,
-        "train_n90": 18.88
+        "resid_sd": 1.4281,
+        "train_n90": 20.77
       },
       "Disputas com Bola::Eficiência": {
-        "predicted": 39.0334,
-        "resid_sd": 6.3692,
-        "train_n90": 18.88
+        "predicted": 37.4692,
+        "resid_sd": 6.3061,
+        "train_n90": 20.77
+      },
+      "Conduções Progressivas": {
+        "predicted": 0.6371,
+        "resid_sd": 0.4698,
+        "train_n90": 22.19
+      },
+      "Aéreo::Eficiência": {
+        "predicted": 36.5642,
+        "resid_sd": 10.2922,
+        "train_n90": 22.2
       }
     }
   }

@@ -1052,7 +1052,7 @@
       {
         "year": "2024",
         "league": "serie-b",
-        "minutes": 2143,
+        "minutes": 3250,
         "club": "Paysandu"
       },
       {
@@ -1064,109 +1064,130 @@
     ],
     "metrics": {
       "Duelos Defensivos": {
-        "predicted": 4.4703,
-        "resid_sd": 1.0043,
-        "train_n90": 22.44
+        "predicted": 4.512,
+        "resid_sd": 1.0191,
+        "train_n90": 25.03
       },
       "Duelos Defensivos::Eficiência": {
-        "predicted": 68.4022,
-        "resid_sd": 6.034,
-        "train_n90": 22.44
+        "predicted": 67.481,
+        "resid_sd": 5.7346,
+        "train_n90": 25.03
       },
       "Ações Defensivas e Recuperações::Rebatidas": {
-        "predicted": 4.3318,
-        "resid_sd": 1.5919,
-        "train_n90": 22.76
+        "predicted": 3.6856,
+        "resid_sd": 1.515,
+        "train_n90": 25.29
       },
       "Ações Defensivas e Recuperações::Interceptações": {
-        "predicted": 2.0114,
-        "resid_sd": 0.8952,
-        "train_n90": 22.76
+        "predicted": 2.1638,
+        "resid_sd": 0.9943,
+        "train_n90": 25.29
       },
       "Ações Defensivas e Recuperações::Chutes Bloqueados": {
-        "predicted": 0.6975,
-        "resid_sd": 0.2729,
-        "train_n90": 22.76
+        "predicted": 0.6633,
+        "resid_sd": 0.2418,
+        "train_n90": 25.29
       },
       "Ações Defensivas e Recuperações::Recuperações": {
-        "predicted": 6.6349,
-        "resid_sd": 1.9249,
-        "train_n90": 23.0
+        "predicted": 5.2533,
+        "resid_sd": 2.791,
+        "train_n90": 25.38
       },
       "Eficiência Defensiva::Erros Totais": {
-        "predicted": 0.0734,
-        "resid_sd": 0.0776,
-        "train_n90": 22.44
+        "predicted": 0.0768,
+        "resid_sd": 0.0989,
+        "train_n90": 25.03
+      },
+      "Eficiência Defensiva::Índice de Eficiência": {
+        "predicted": -0.7785,
+        "resid_sd": 0.6637,
+        "train_n90": 24.62
+      },
+      "Faltas por 90": {
+        "predicted": 1.0096,
+        "role_change_flag": true,
+        "resid_sd": 0.4255,
+        "train_n90": 27.23
       },
       "Passes Progressivos": {
-        "predicted": 8.4086,
-        "resid_sd": 1.4755,
-        "train_n90": 22.4
+        "predicted": 7.9084,
+        "resid_sd": 1.3675,
+        "train_n90": 25.03
       },
       "Passes Progressivos::Eficiência": {
-        "predicted": 72.8387,
-        "resid_sd": 6.5663,
-        "train_n90": 22.4
+        "predicted": 72.2777,
+        "resid_sd": 6.1714,
+        "train_n90": 25.03
       },
       "Passes para Terço Final": {
-        "predicted": 5.9024,
-        "resid_sd": 1.486,
-        "train_n90": 22.4
+        "predicted": 5.5248,
+        "resid_sd": 1.4127,
+        "train_n90": 25.03
       },
       "Passes para Terço Final::Eficiência": {
-        "predicted": 64.604,
-        "resid_sd": 7.9733,
-        "train_n90": 22.4
+        "predicted": 63.1284,
+        "resid_sd": 7.7808,
+        "train_n90": 25.03
       },
       "Passes Longos": {
-        "predicted": 5.4714,
-        "resid_sd": 1.2377,
-        "train_n90": 22.4
+        "predicted": 5.262,
+        "resid_sd": 1.1818,
+        "train_n90": 25.03
       },
       "Passes Longos::Eficiência": {
-        "predicted": 52.217,
-        "resid_sd": 7.0936,
-        "train_n90": 22.4
+        "predicted": 51.1316,
+        "resid_sd": 6.8403,
+        "train_n90": 25.03
+      },
+      "Distribuição::Passes": {
+        "predicted": 37.7791,
+        "resid_sd": 8.2276,
+        "train_n90": 27.19
+      },
+      "Distribuição::Passes Recebidos": {
+        "predicted": 24.1673,
+        "resid_sd": 7.2028,
+        "train_n90": 27.19
       },
       "Disputas com Bola": {
-        "predicted": 0.8644,
-        "resid_sd": 0.4927,
-        "train_n90": 22.4
+        "predicted": 0.9469,
+        "resid_sd": 0.4497,
+        "train_n90": 25.03
       },
       "Disputas com Bola::Eficiência": {
-        "predicted": 50.6352,
-        "resid_sd": 13.6618,
-        "train_n90": 22.4
+        "predicted": 49.9026,
+        "resid_sd": 13.7628,
+        "train_n90": 25.03
       },
       "Conduções Progressivas": {
-        "predicted": 0.9173,
-        "resid_sd": 0.4627,
-        "train_n90": 22.4
+        "predicted": 0.8066,
+        "resid_sd": 0.4428,
+        "train_n90": 25.03
       },
       "Gols e xG::Gols": {
-        "predicted": 0.0397,
-        "resid_sd": 0.0459,
-        "train_n90": 22.32
+        "predicted": 0.0416,
+        "resid_sd": 0.0478,
+        "train_n90": 25.07
       },
       "Gols e xG::xG": {
-        "predicted": 0.0483,
-        "resid_sd": 0.0314,
-        "train_n90": 22.32
+        "predicted": 0.0492,
+        "resid_sd": 0.0307,
+        "train_n90": 25.07
       },
       "Gols e xG::xA": {
-        "predicted": 0.01,
-        "resid_sd": 0.0118,
-        "train_n90": 22.3
+        "predicted": 0.0113,
+        "resid_sd": 0.0117,
+        "train_n90": 25.13
       },
       "Aéreo": {
-        "predicted": 4.6689,
-        "resid_sd": 0.8472,
-        "train_n90": 22.3
+        "predicted": 4.4192,
+        "resid_sd": 0.8766,
+        "train_n90": 25.12
       },
       "Aéreo::Eficiência": {
-        "predicted": 63.9069,
-        "resid_sd": 7.8311,
-        "train_n90": 22.3
+        "predicted": 63.5163,
+        "resid_sd": 7.4976,
+        "train_n90": 25.12
       }
     }
   }

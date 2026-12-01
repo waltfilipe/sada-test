@@ -1,37 +1,117 @@
 {
   "atacantes": {
-    "n": 2560,
-    "rmse_ridge": 0.8512,
-    "rmse_last_season": 1.1083,
-    "rmse_history_mean": 1.0182,
-    "coverage_80": 0.8438
+    "n": 4403,
+    "rmse_ridge": 0.8866,
+    "rmse_last_season": 1.1565,
+    "rmse_history_mean": 1.0638,
+    "coverage_80": 0.8415,
+    "cohorts": {
+      "thin": {
+        "n": 691,
+        "rmse_ridge": 0.9019,
+        "rmse_last_season": 1.1943,
+        "rmse_history_mean": 1.1943,
+        "coverage_80": 0.8408
+      },
+      "full": {
+        "n": 3712,
+        "rmse_ridge": 0.8837,
+        "rmse_last_season": 1.1493,
+        "rmse_history_mean": 1.0377,
+        "coverage_80": 0.8416
+      }
+    }
   },
   "extremos": {
-    "n": 4440,
-    "rmse_ridge": 0.8883,
-    "rmse_last_season": 1.1686,
-    "rmse_history_mean": 1.0795,
-    "coverage_80": 0.8133
+    "n": 8085,
+    "rmse_ridge": 0.9206,
+    "rmse_last_season": 1.2097,
+    "rmse_history_mean": 1.0941,
+    "coverage_80": 0.815,
+    "cohorts": {
+      "thin": {
+        "n": 1287,
+        "rmse_ridge": 0.8924,
+        "rmse_last_season": 1.3025,
+        "rmse_history_mean": 1.2775,
+        "coverage_80": 0.8291
+      },
+      "full": {
+        "n": 6798,
+        "rmse_ridge": 0.9259,
+        "rmse_last_season": 1.1913,
+        "rmse_history_mean": 1.0558,
+        "coverage_80": 0.8123
+      }
+    }
   },
   "laterais": {
-    "n": 4828,
-    "rmse_ridge": 1.0211,
-    "rmse_last_season": 1.275,
-    "rmse_history_mean": 1.1739,
-    "coverage_80": 0.808
+    "n": 8540,
+    "rmse_ridge": 0.9774,
+    "rmse_last_season": 1.2935,
+    "rmse_history_mean": 1.1508,
+    "coverage_80": 0.8219,
+    "cohorts": {
+      "thin": {
+        "n": 1079,
+        "rmse_ridge": 1.0126,
+        "rmse_last_season": 1.4239,
+        "rmse_history_mean": 1.4242,
+        "coverage_80": 0.8156
+      },
+      "full": {
+        "n": 7461,
+        "rmse_ridge": 0.9722,
+        "rmse_last_season": 1.2736,
+        "rmse_history_mean": 1.1057,
+        "coverage_80": 0.8228
+      }
+    }
   },
   "meio-campistas": {
-    "n": 4704,
-    "rmse_ridge": 0.9374,
-    "rmse_last_season": 1.2105,
-    "rmse_history_mean": 1.1136,
-    "coverage_80": 0.8072
+    "n": 8541,
+    "rmse_ridge": 0.9461,
+    "rmse_last_season": 1.2792,
+    "rmse_history_mean": 1.1639,
+    "coverage_80": 0.8202,
+    "cohorts": {
+      "thin": {
+        "n": 1648,
+        "rmse_ridge": 1.0114,
+        "rmse_last_season": 1.4407,
+        "rmse_history_mean": 1.4428,
+        "coverage_80": 0.7943
+      },
+      "full": {
+        "n": 6893,
+        "rmse_ridge": 0.9298,
+        "rmse_last_season": 1.2374,
+        "rmse_history_mean": 1.0867,
+        "coverage_80": 0.8263
+      }
+    }
   },
   "zagueiros": {
-    "n": 2760,
-    "rmse_ridge": 1.0152,
-    "rmse_last_season": 1.2891,
-    "rmse_history_mean": 1.1349,
-    "coverage_80": 0.796
+    "n": 4367,
+    "rmse_ridge": 0.9582,
+    "rmse_last_season": 1.257,
+    "rmse_history_mean": 1.1387,
+    "coverage_80": 0.7978,
+    "cohorts": {
+      "thin": {
+        "n": 728,
+        "rmse_ridge": 0.9911,
+        "rmse_last_season": 1.4928,
+        "rmse_history_mean": 1.4958,
+        "coverage_80": 0.7747
+      },
+      "full": {
+        "n": 3639,
+        "rmse_ridge": 0.9515,
+        "rmse_last_season": 1.2042,
+        "rmse_history_mean": 1.0529,
+        "coverage_80": 0.8024
+      }
+    }
   }
 }

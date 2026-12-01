@@ -780,6 +780,22 @@
     "point_count": 71,
     "image_url": null
   },
+  "athlete_id": "ath-000238",
+  "person_key": "name:ariel|1998|0",
+  "pass_distance_m": 15.31,
+  "discipline": {
+    "fouls_per90": 2.81,
+    "fouls_total": 4,
+    "yellow_per90": 0.7,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.69,
+      "yellow_per90": 0.25,
+      "red_per90": 0.03
+    }
+  },
   "cross_season": {
     "seasons": [
       {
@@ -803,135 +819,161 @@
     ],
     "metrics": {
       "Duelos Aéreos": {
-        "predicted": 3.7905,
+        "predicted": 3.6722,
         "role_change_flag": true,
-        "resid_sd": 0.7278,
-        "train_n90": 20.81
+        "resid_sd": 0.8289,
+        "train_n90": 23.12
       },
       "Duelos Aéreos::Eficiência": {
-        "predicted": 40.5568,
+        "predicted": 40.6342,
         "role_change_flag": true,
-        "resid_sd": 11.0794,
-        "train_n90": 20.81
+        "resid_sd": 10.2398,
+        "train_n90": 23.12
       },
       "Passes Progressivos": {
-        "predicted": 4.0743,
-        "resid_sd": 1.3159,
-        "train_n90": 20.79
+        "predicted": 4.2228,
+        "resid_sd": 1.2702,
+        "train_n90": 22.98
       },
       "Passes Progressivos::Eficiência": {
-        "predicted": 75.0782,
-        "resid_sd": 6.6616,
-        "train_n90": 20.79
+        "predicted": 75.3685,
+        "resid_sd": 6.4098,
+        "train_n90": 22.98
       },
       "Passes para Terço Final": {
-        "predicted": 3.9514,
-        "resid_sd": 1.5178,
-        "train_n90": 20.79
+        "predicted": 4.1569,
+        "resid_sd": 1.4812,
+        "train_n90": 22.98
       },
       "Passes para Terço Final::Eficiência": {
-        "predicted": 74.9538,
-        "resid_sd": 5.8074,
-        "train_n90": 20.79
+        "predicted": 72.9312,
+        "resid_sd": 5.8224,
+        "train_n90": 22.98
       },
       "Passes Longos": {
-        "predicted": 1.9207,
-        "resid_sd": 1.0039,
-        "train_n90": 20.79
+        "predicted": 1.9008,
+        "resid_sd": 0.9895,
+        "train_n90": 22.98
       },
       "Passes Longos::Eficiência": {
-        "predicted": 56.4498,
-        "resid_sd": 7.9502,
-        "train_n90": 20.79
+        "predicted": 55.9316,
+        "resid_sd": 8.0523,
+        "train_n90": 22.98
       },
       "Distribuição::Passes": {
-        "predicted": 28.0632,
-        "resid_sd": 6.4873,
-        "train_n90": 20.81
+        "predicted": 29.6297,
+        "resid_sd": 6.3865,
+        "train_n90": 22.98
       },
       "Distribuição::Passes Recebidos": {
-        "predicted": 19.8807,
-        "resid_sd": 5.6434,
-        "train_n90": 20.81
+        "predicted": 20.685,
+        "resid_sd": 5.5533,
+        "train_n90": 22.98
       },
       "Disputas com Bola": {
-        "predicted": 4.6751,
-        "resid_sd": 0.8977,
-        "train_n90": 20.79
+        "predicted": 4.6344,
+        "resid_sd": 0.9248,
+        "train_n90": 22.98
       },
       "Disputas com Bola::Eficiência": {
-        "predicted": 42.5163,
-        "resid_sd": 7.4526,
-        "train_n90": 20.79
+        "predicted": 42.0429,
+        "resid_sd": 7.3851,
+        "train_n90": 22.98
+      },
+      "Conduções Progressivas": {
+        "predicted": 0.2988,
+        "resid_sd": 0.3772,
+        "train_n90": 23.1
       },
       "1v1 - Ofensivo": {
-        "predicted": 1.1182,
-        "resid_sd": 0.57,
-        "train_n90": 20.81
+        "predicted": 1.3162,
+        "role_change_flag": true,
+        "resid_sd": 0.5772,
+        "train_n90": 22.99
       },
       "1v1 - Ofensivo::Eficiência": {
-        "predicted": 67.5453,
+        "predicted": 62.4619,
         "role_change_flag": true,
-        "resid_sd": 13.5533,
-        "train_n90": 20.81
+        "resid_sd": 13.1372,
+        "train_n90": 22.99
       },
       "Cruzamentos::Cruzamentos": {
-        "predicted": 0.7069,
-        "resid_sd": 0.4582,
-        "train_n90": 20.15
+        "predicted": 0.7788,
+        "resid_sd": 0.4415,
+        "train_n90": 23.4
       },
       "Cruzamentos::Eficiência": {
-        "predicted": 33.3978,
-        "resid_sd": 17.6132,
-        "train_n90": 20.15
+        "predicted": 34.1433,
+        "resid_sd": 23.4249,
+        "train_n90": 23.4
       },
-      "Passes Chave e Área::Assistências para remate": {
-        "predicted": 0.6097,
-        "resid_sd": 0.3265,
-        "train_n90": 20.81
+      "Passes Chave::Assistências para remate": {
+        "predicted": 0.8302,
+        "resid_sd": 0.4002,
+        "train_n90": 23.85
       },
-      "Passes Chave e Área::Passes para Área": {
-        "predicted": 0.5252,
-        "resid_sd": 0.3125,
-        "train_n90": 20.81
+      "Passes Chave::Passes para Área": {
+        "predicted": 0.5619,
+        "resid_sd": 0.4573,
+        "train_n90": 23.85
+      },
+      "Passes Chave::Passes Chave": {
+        "predicted": 0.1131,
+        "resid_sd": 0.1648,
+        "train_n90": 23.85
+      },
+      "Assistências::Pré Assistências": {
+        "predicted": 0.0441,
+        "resid_sd": 0.0937,
+        "train_n90": 23.85
+      },
+      "Assistências::xA": {
+        "predicted": 0.0443,
+        "resid_sd": 0.0493,
+        "train_n90": 23.85
+      },
+      "Assistências::Assistências": {
+        "predicted": 0.0115,
+        "resid_sd": 0.0705,
+        "train_n90": 23.85
       },
       "Pré Assistências e xA::Pré Assistências": {
-        "predicted": 0.0628,
-        "resid_sd": 0.0568,
-        "train_n90": 20.81
+        "predicted": 0.0301,
+        "resid_sd": 0.0531,
+        "train_n90": 22.99
       },
       "Pré Assistências e xA::xA": {
-        "predicted": 0.0496,
-        "resid_sd": 0.0372,
-        "train_n90": 20.81
+        "predicted": 0.0478,
+        "resid_sd": 0.0367,
+        "train_n90": 22.99
+      },
+      "Passes Criativos::Passes Criativos": {
+        "predicted": 0.9517,
+        "role_change_flag": true,
+        "resid_sd": 0.4733,
+        "train_n90": 23.99
+      },
+      "Passes Criativos::Passes Inteligentes": {
+        "predicted": 0.3628,
+        "resid_sd": 0.1979,
+        "train_n90": 23.99
+      },
+      "Passes Criativos::Passes em Profundidade": {
+        "predicted": 0.5191,
+        "resid_sd": 0.3395,
+        "train_n90": 23.99
       },
       "Passes Criativos::Eficiência": {
-        "predicted": 58.5348,
-        "resid_sd": 11.7008,
-        "train_n90": 20.81
+        "predicted": 56.6362,
+        "resid_sd": 10.4944,
+        "train_n90": 22.99
       },
       "Finalizações::Finalizações": {
-        "predicted": 0.9671,
+        "predicted": 0.916,
         "role_change_flag": true,
-        "resid_sd": 0.3792,
-        "train_n90": 20.78
+        "resid_sd": 0.3964,
+        "train_n90": 23.01
       }
-    }
-  },
-  "athlete_id": "ath-000238",
-  "person_key": "name:ariel|1998|0",
-  "pass_distance_m": 15.31,
-  "discipline": {
-    "fouls_per90": 2.81,
-    "fouls_total": 4,
-    "yellow_per90": 0.7,
-    "yellow_total": 1,
-    "red_per90": 0.0,
-    "red_total": 0,
-    "pool": {
-      "fouls_per90": 1.69,
-      "yellow_per90": 0.25,
-      "red_per90": 0.03
     }
   }
 }
