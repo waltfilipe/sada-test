@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { StatSectionSpec } from "@/lib/aspectStatSections";
+import { isSeasonTotal, statHint } from "@/lib/scatterPresets";
 
 function fold(value: string): string {
   return value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -38,6 +39,7 @@ export function MetricAxisPicker({
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [sectionFilter, setSectionFilter] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number; width: number } | null>(null);
@@ -56,8 +58,8 @@ export function MetricAxisPicker({
       const up = spaceBelow < 300 && rect.top > spaceBelow;
       setPos(
         up
-          ? { left: rect.left, bottom: window.innerHeight - rect.top + 6, width: Math.max(rect.width, 250) }
-          : { left: rect.left, top: rect.bottom + 6, width: Math.max(rect.width, 250) },
+          ? { left: rect.left, bottom: window.innerHeight - rect.top + 6, width: Math.max(rect.width, 360) }
+          : { left: rect.left, top: rect.bottom + 6, width: Math.max(rect.width, 360) },
       );
     };
     measure();
@@ -85,6 +87,7 @@ export function MetricAxisPicker({
     onChange(key);
     setOpen(false);
     setQuery("");
+    setSectionFilter(null);
   }
 
   // "+" soma a stat ao eixo sem fechar o painel.
@@ -99,16 +102,18 @@ export function MetricAxisPicker({
   }
 
   const q = fold(query.trim());
-  const matches = (metric: Metric) => !q || fold(metric.label).includes(q);
+  const matches = (metric: Metric) =>
+    !q || fold(metric.label).includes(q) || fold(statHint(metric.key) ?? "").includes(q);
 
-  const sections = (groups ?? [])
+  const allSections = (groups ?? [])
     .map((section) => ({
       title: section.title,
       options: metrics.filter((metric) => metric.section === section.title && matches(metric)),
     }))
     .filter((section) => section.options.length);
-  const sectioned = new Set(sections.flatMap((section) => section.options.map((option) => option.key)));
-  const extra = metrics.filter((metric) => !sectioned.has(metric.key) && matches(metric));
+  const sections = sectionFilter ? allSections.filter((section) => section.title === sectionFilter) : allSections;
+  const sectioned = new Set(allSections.flatMap((section) => section.options.map((option) => option.key)));
+  const extra = sectionFilter ? [] : metrics.filter((metric) => !sectioned.has(metric.key) && matches(metric));
   const hasAny = sections.length > 0 || extra.length > 0;
 
   const chips = selectedKeys.map((key) => ({ key, label: metricLabel(metrics, key) }));
@@ -121,8 +126,14 @@ export function MetricAxisPicker({
       <div key={metric.key} className={`axis-ms-option${isSelected ? " is-selected" : ""}`}>
         <button type="button" className="axis-ms-option-main" onClick={() => replaceWith(metric.key)} title={metric.label}>
           {isSelected ? <i className="fa-solid fa-check" aria-hidden="true" /> : null}
-          <span>{metric.label}</span>
-          {isOther ? <em className="axis-ms-other">no outro eixo</em> : null}
+          <span className="axis-ms-text">
+            <span className="axis-ms-name">
+              {metric.label}
+              {isSeasonTotal(metric.key) ? <em className="axis-ms-tag">total</em> : null}
+              {isOther ? <em className="axis-ms-other">no outro eixo</em> : null}
+            </span>
+            {statHint(metric.key) ? <span className="axis-ms-hint">{statHint(metric.key)}</span> : null}
+          </span>
         </button>
         {!isSelected ? (
           <button
@@ -198,6 +209,27 @@ export function MetricAxisPicker({
                 onChange={(event) => setQuery(event.target.value)}
                 autoFocus
               />
+              {allSections.length > 1 ? (
+                <div className="axis-ms-pills" role="group" aria-label="Filtrar por tipo de stat">
+                  <button
+                    type="button"
+                    className={`axis-ms-pill${sectionFilter == null ? " is-on" : ""}`}
+                    onClick={() => setSectionFilter(null)}
+                  >
+                    Todas
+                  </button>
+                  {allSections.map((section) => (
+                    <button
+                      key={section.title}
+                      type="button"
+                      className={`axis-ms-pill${sectionFilter === section.title ? " is-on" : ""}`}
+                      onClick={() => setSectionFilter(sectionFilter === section.title ? null : section.title)}
+                    >
+                      {section.title}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
               <div className="axis-ms-list">
                 {sections.map((section) => (
                   <div key={section.title} className="axis-multiselect-group">
@@ -213,7 +245,7 @@ export function MetricAxisPicker({
                 ) : null}
                 {!hasAny ? <p className="axis-ms-empty">Nenhuma stat para “{query}”.</p> : null}
               </div>
-              <p className="axis-multiselect-hint">Clique troca a stat · <strong>+</strong> soma no eixo</p>
+              <p className="axis-multiselect-hint">Clique na stat para usá-la no eixo · <strong>+</strong> soma duas stats no mesmo eixo</p>
             </div>,
             document.body,
           )

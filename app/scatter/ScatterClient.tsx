@@ -8,6 +8,7 @@ import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { MetricAxisPicker } from "@/components/scatter/MetricAxisPicker";
 import { ScatterSavedChartsBar } from "@/components/scatter/ScatterSavedChartsBar";
 import { ScatterPlot, type ScatterHighlight } from "@/components/scatter/ScatterPlot";
+import { ScatterPresetGallery } from "@/components/scatter/ScatterPresetGallery";
 import { PositionFamilyTabs } from "@/components/PositionFamilyTabs";
 import { useLeague } from "@/components/LeagueProvider";
 import { ScoutTopbar } from "@/components/ScoutTopbar";
@@ -25,6 +26,7 @@ import {
   writeSavedScatterCharts,
   type SavedScatterChart,
 } from "@/lib/scatterSavedCharts";
+import { availablePresets, sortPresetsForProfile, type ScatterPreset } from "@/lib/scatterPresets";
 import { playerInitials } from "@/lib/scoutTheme";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 
@@ -165,7 +167,7 @@ function ScatterSlotCard({ tone, ordinal, player, dossierHref, xShort, yShort, x
         </span>
         {outOfFilter ? (
           <span className="sc-card-values">
-            <span>Abaixo do filtro de minutos</span>
+            <span>Fora dos filtros atuais (minutos ou perfil)</span>
           </span>
         ) : (
           <span className="sc-card-values">
@@ -434,8 +436,10 @@ export function ScatterClient({
     return list.length ? list : positionMetrics(family);
   }, [poolPlayers, family]);
 
-  const defaultX = axisMetrics[0]?.key ?? "intervencoes";
-  const defaultY = axisMetrics[1]?.key ?? axisMetrics[0]?.key ?? "confrontos_of";
+  // Abre já no primeiro gráfico pronto da posição (ex.: dribles x xA nos extremos).
+  const firstPreset = availablePresets(family, new Set(axisMetrics.map((metric) => metric.key)))[0];
+  const defaultX = firstPreset?.x ?? axisMetrics[0]?.key ?? "intervencoes";
+  const defaultY = firstPreset?.y ?? axisMetrics[1]?.key ?? axisMetrics[0]?.key ?? "confrontos_of";
 
   const [idA, setIdA] = useState("");
   const [idB, setIdB] = useState("");
@@ -524,9 +528,25 @@ export function ScatterClient({
     setMinMinutes(Math.min(maxMinutes, Math.round((maxMinutes * 0.25) / 90) * 90));
   }, [maxMinutes, minMinutesTouched]);
 
+  const [profileFilter, setProfileFilter] = useState<string | null>(null);
+  const [presetsCollapsed, setPresetsCollapsed] = useState(false);
+  const [focusId, setFocusId] = useState<string | null>(null);
+
+  const profileOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const player of poolPlayers) {
+      if (!player.profile) continue;
+      counts.set(player.profile, (counts.get(player.profile) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+  }, [poolPlayers]);
+
   const visiblePlayers = useMemo(
-    () => poolPlayers.filter((player) => player.minutes >= minMinutes),
-    [poolPlayers, minMinutes],
+    () =>
+      poolPlayers.filter(
+        (player) => player.minutes >= minMinutes && (!profileFilter || player.profile === profileFilter),
+      ),
+    [poolPlayers, minMinutes, profileFilter],
   );
 
   const projectedCount = useMemo(
@@ -584,6 +604,43 @@ export function ScatterClient({
     const aboveBoth = rows.filter((row) => row.point.x >= avgX && row.point.y >= avgY);
     return { topX, topY, aboveBoth };
   }, [selected, points, avgX, avgY]);
+
+  const presets = useMemo(() => {
+    const valid = new Set(axisMetrics.map((metric) => metric.key));
+    return sortPresetsForProfile(availablePresets(family, valid), profileFilter);
+  }, [axisMetrics, family, profileFilter]);
+  const activePreset = presets.find((preset) => preset.x === xKey && preset.y === yKey) ?? null;
+
+  const applyPreset = (preset: ScatterPreset) => {
+    setXKey(preset.x);
+    setYKey(preset.y);
+  };
+
+  /** Líderes do gráfico: média do percentil nos dois eixos, só com o pool visível. */
+  const leaders = useMemo(() => {
+    if (points.length < 4) return [];
+    const rankOf = (values: number[]) => {
+      const sortedValues = [...values].sort((a, b) => a - b);
+      return (value: number) => {
+        let n = 0;
+        while (n < sortedValues.length && sortedValues[n]! <= value) n += 1;
+        return (n / sortedValues.length) * 100;
+      };
+    };
+    const rx = rankOf(points.map((point) => point.x));
+    const ry = rankOf(points.map((point) => point.y));
+    return points
+      .map((point) => ({ point, score: (rx(point.x) + ry(point.y)) / 2 }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6);
+  }, [points]);
+
+  const highlightLeader = (id: string) => {
+    if (slotIds.includes(id)) return;
+    if (!idA) setIdA(id);
+    else if (!idB) setIdB(id);
+    else setIdC(id);
+  };
 
   const swapAxes = () => {
     setXKey(yKey);
@@ -723,6 +780,7 @@ export function ScatterClient({
               {visiblePlayers.length} de {poolPlayers.length} atletas
             </span>
             {minMinutes > 0 ? <span className="sc-chip">Mín. {minMinutes} min</span> : null}
+            {profileFilter ? <span className="sc-chip is-profile">Perfil {profileFilter}</span> : null}
           </div>
         </div>
 
@@ -736,6 +794,19 @@ export function ScatterClient({
           pickedSeasons={[...pickedSeasons]}
           onSave={saveCurrentChart}
           onRemove={removeSavedChart}
+        />
+
+        <ScatterPresetGallery
+          presets={presets}
+          activeId={activePreset?.id ?? null}
+          profiles={profileOptions}
+          profile={profileFilter}
+          onProfile={setProfileFilter}
+          onPick={applyPreset}
+          xLabelOf={(key) => scatterAxisLabel(poolPlayers, key)}
+          yLabelOf={(key) => scatterAxisLabel(poolPlayers, key)}
+          collapsed={presetsCollapsed}
+          onToggle={() => setPresetsCollapsed((value) => !value)}
         />
 
         <div className="scatter-workspace">
@@ -794,6 +865,50 @@ export function ScatterClient({
                     ? `${quickRead.aboveBoth.map((row) => row.slot.player.name).join(" e ")} acima da média nos dois eixos.`
                     : "Nenhum selecionado acima da média nos dois eixos."}
                 </p>
+              </section>
+            ) : null}
+
+            {leaders.length ? (
+              <section className="sc-panel scatter-panel sc-leaders">
+                <header className="sc-panel-head">
+                  <div>
+                    <p className="sc-eyebrow">No canto de cima</p>
+                    <h2>Líderes deste gráfico</h2>
+                  </div>
+                </header>
+                <ol className="sc-leader-list">
+                  {leaders.map(({ point, score }, index) => {
+                    const picked = slotIds.includes(point.player_id);
+                    return (
+                      <li
+                        key={point.player_id}
+                        onMouseEnter={() => setFocusId(point.player_id)}
+                        onMouseLeave={() => setFocusId(null)}
+                      >
+                        <span className="sc-leader-rank">{index + 1}</span>
+                        <span className="sc-leader-body">
+                          <strong>{point.name}</strong>
+                          <small>
+                            {point.club} · {formatMetric(point.x)} | {formatMetric(point.y)}
+                          </small>
+                        </span>
+                        <span className="sc-leader-score tabular" title="Média do percentil nos dois eixos">
+                          {Math.round(score)}
+                        </span>
+                        <button
+                          type="button"
+                          className="sc-leader-add"
+                          disabled={picked}
+                          onClick={() => highlightLeader(point.player_id)}
+                          aria-label={picked ? `${point.name} já está em destaque` : `Destacar ${point.name}`}
+                          title={picked ? "Já em destaque" : "Destacar no gráfico"}
+                        >
+                          <i className={`fa-solid ${picked ? "fa-check" : "fa-plus"}`} aria-hidden />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
               </section>
             ) : null}
 
@@ -923,7 +1038,20 @@ export function ScatterClient({
                 onSwap={swapAxes}
               />
             </div>
+            <div className="sc-reading" aria-live="polite">
+              <span className="sc-reading-title">
+                <i className={`fa-solid ${activePreset?.icon ?? "fa-sliders"}`} aria-hidden />
+                {activePreset ? activePreset.title : "Gráfico personalizado"}
+              </span>
+              <span className="sc-reading-text">
+                {activePreset ? `${activePreset.question} ` : ""}
+                Quanto mais à <b>direita</b>, mais {shortLabel(xLabel)}; quanto mais <b>acima</b>, mais{" "}
+                {shortLabel(yLabel)}.
+              </span>
+            </div>
             <ScatterPlot
+              quadrantLabels={activePreset?.quads}
+              focusId={focusId}
               points={points}
               avgX={avgX}
               avgY={avgY}
@@ -934,8 +1062,10 @@ export function ScatterClient({
           </section>
         </div>
 
-        <section className="scatter-guide">
-          <h2>Como ler este gráfico</h2>
+        <details className="scatter-guide">
+          <summary>
+            <i className="fa-solid fa-circle-question" aria-hidden /> Primeira vez aqui? Como ler este gráfico
+          </summary>
           <p>
             Cada ponto é um atleta da posição. Os eixos usam o número por 90 minutos. Se a métrica tem
             aproveitamento, entra o que deu certo: duelos e disputas vencidos, dribles com sucesso, passes,
@@ -958,7 +1088,7 @@ export function ScatterClient({
               </Link>
             ))}
           </div>
-        </section>
+        </details>
       </main>
     </div>
   );

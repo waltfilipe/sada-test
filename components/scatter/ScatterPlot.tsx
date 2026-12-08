@@ -35,6 +35,10 @@ type Props = {
   interactive?: boolean;
   /** "print" renders a light palette for white PDF pages. */
   variant?: "screen" | "print";
+  /** Significado de cada canto (preset). Sem ele, usa rótulos genéricos. */
+  quadrantLabels?: { tr: string; tl: string; br: string; bl: string };
+  /** Atleta em foco (hover numa lista externa): ganha um anel pulsante. */
+  focusId?: string | null;
 };
 
 const PAD = { top: 24, right: 24, bottom: 60, left: 88 };
@@ -118,6 +122,8 @@ type Tip = {
   minutes?: number;
   left: number;
   top: number;
+  px: number;
+  py: number;
 };
 
 export function ScatterPlot({
@@ -131,6 +137,8 @@ export function ScatterPlot({
   instanceId = "main",
   interactive = true,
   variant = "screen",
+  quadrantLabels,
+  focusId = null,
 }: Props) {
   const light = variant === "print";
   const router = useRouter();
@@ -236,6 +244,8 @@ export function ScatterPlot({
       y: 0,
       left: event.clientX - boundsRect.left,
       top: event.clientY - boundsRect.top,
+      px: scaleX(point.x),
+      py: scaleY(point.y),
     });
   };
 
@@ -373,6 +383,9 @@ export function ScatterPlot({
       >
         <circle cx={cx} cy={cy} r={14} fill="transparent" />
         {highlighted && <circle cx={cx} cy={cy} r={size + 7} fill={fill} opacity={0.16} />}
+        {focusId === point.player_id && (
+          <circle cx={cx} cy={cy} r={size + 9} fill="none" stroke="var(--accent)" strokeWidth={2} className="scatter-focus-ring" />
+        )}
         {out && !highlighted ? (
           // Fora da escala p98: anel vazado na borda — não confundir com valor real.
           <circle
@@ -398,17 +411,17 @@ export function ScatterPlot({
 
   // Rótulos curtos nos cantos: o que o quadrante significa, não os eixos de novo.
   const quadrants = [
-    { x: plotRight - 12, y: plotTop + 20, anchor: "end" as const, lines: ["Forte nos dois"] },
-    { x: plotLeft + 12, y: plotTop + 20, anchor: "start" as const, lines: [`Só ${yShort}`] },
-    { x: plotRight - 12, y: plotBottom - 26, anchor: "end" as const, lines: [`Só ${xShort}`] },
-    { x: plotLeft + 12, y: plotBottom - 26, anchor: "start" as const, lines: ["Baixo nos dois"] },
+    { x: plotRight - 12, y: plotTop + 20, anchor: "end" as const, lines: [quadrantLabels?.tr ?? "Forte nos dois"], strong: true },
+    { x: plotLeft + 12, y: plotTop + 20, anchor: "start" as const, lines: [quadrantLabels?.tl ?? `Só ${yShort}`], strong: false },
+    { x: plotRight - 12, y: plotBottom - 26, anchor: "end" as const, lines: [quadrantLabels?.br ?? `Só ${xShort}`], strong: false },
+    { x: plotLeft + 12, y: plotBottom - 26, anchor: "start" as const, lines: [quadrantLabels?.bl ?? "Baixo nos dois"], strong: false },
   ];
 
   return (
     <div className={`scatter-plot-wrap${light ? " scatter-plot--light" : ""}`} ref={wrapRef}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="scatter-plot"
+        className={`scatter-plot${tip ? " is-hovering" : ""}${focusId ? " has-focus" : ""}`}
         role="img"
         aria-label={`Dispersão: ${xLabel} vs ${yLabel}`}
         data-x-label={xLabel}
@@ -455,7 +468,7 @@ export function ScatterPlot({
         <line x1={plotLeft} y1={avgLineY} x2={plotRight} y2={avgLineY} className="scatter-avg-line" />
 
         {plotRight - plotLeft >= 520 && quadrants.map((q) => (
-          <text key={q.lines.join("|")} x={q.x} y={q.y} textAnchor={q.anchor} className="scatter-quad" aria-hidden>
+          <text key={q.lines.join("|")} x={q.x} y={q.y} textAnchor={q.anchor} className={`scatter-quad${q.strong ? " is-strong" : ""}`} aria-hidden>
             {q.lines.map((line, index) => (
               <tspan key={line} x={q.x} dy={index ? 14 : 0}>
                 {line}
@@ -463,6 +476,13 @@ export function ScatterPlot({
             ))}
           </text>
         ))}
+
+        {tip ? (
+          <g className="scatter-guides" aria-hidden>
+            <line x1={tip.px} y1={tip.py} x2={tip.px} y2={plotBottom} />
+            <line x1={plotLeft} y1={tip.py} x2={tip.px} y2={tip.py} />
+          </g>
+        ) : null}
 
         {pool.map(renderPoint)}
         {marked.map(renderPoint)}
