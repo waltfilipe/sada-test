@@ -167,6 +167,10 @@ def main() -> None:
     rows = load_rows()
     athletes = json.loads((XS / "athletes.json").read_text(encoding="utf-8")).get("athletes") or {}
     people = json.loads((XS / "people.json").read_text(encoding="utf-8"))
+    # atletas só-estaduais entram nas mesmas checagens (físico, foto, nome)
+    est_people = XS / "est-people.json"
+    if est_people.exists():
+        people = {**people, **json.loads(est_people.read_text(encoding="utf-8"))}
 
     findings: dict[str, list[dict]] = defaultdict(list)
 

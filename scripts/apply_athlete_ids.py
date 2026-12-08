@@ -92,6 +92,9 @@ def patch_row(row: dict, league: str, season: str, resolve, person_of,
 def main() -> int:
     persons: dict = load_json(XS / "persons.json", {})
     people: dict = load_json(XS / "people.json", {})
+    # atletas só-estaduais (pessoas "tm:{id}" de build_athlete_registry):
+    # resolvem pelo tm da linha como qualquer âncora TM
+    people = {**people, **load_json(XS / "est-people.json", {})}
     athletes: dict = load_json(XS / "athletes.json", {}).get("athletes") or {}
     overrides = load_json(XS / "identity-overrides.json", {})
     row_athlete: dict = overrides.get("row_athlete") or {}

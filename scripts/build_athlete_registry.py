@@ -40,6 +40,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from engine.json_util import dumps_json  # noqa: E402
+from engine.est_identity import EST_PEOPLE, build_est_only_people  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -86,6 +87,13 @@ def main() -> int:
         )
     merge_people: dict = overrides.get("merge_people") or {}
     pin_athlete: dict = overrides.get("pin_athlete") or {}
+
+    # atletas só-estaduais (fora do grafo): pessoas "tm:{id}" a partir das
+    # linhas est-* com tm verificado. Ficam em est-people.json (não em
+    # people.json, que segue sendo só o grafo A/B/C) e ganham athlete_id aqui.
+    est_people, est_stats = build_est_only_people(people, overrides)
+    graph_keys = set(people)
+    people = {**people, **est_people}
 
     prev_payload = load_json(ATHLETES, {})
     prev: dict = (prev_payload or {}).get("athletes") or {}
@@ -205,11 +213,18 @@ def main() -> int:
         "athletes": dict(sorted(out.items())),
     }
     ATHLETES.write_text(dumps_json(payload), encoding="utf-8")
-    PEOPLE.write_text(dumps_json(people), encoding="utf-8")
+    PEOPLE.write_text(dumps_json({k: v for k, v in people.items() if k in graph_keys}), encoding="utf-8")
+    EST_PEOPLE.write_text(dumps_json({k: v for k, v in people.items() if k not in graph_keys}), encoding="utf-8")
 
     log(
         f"athletes.json: {payload['_meta']['active']} ativos "
         f"({mint - prev_meta_next} novos ids) + {retired} aposentados"
+    )
+    log(
+        f"est-people.json: {est_stats['pessoas']} atletas só-estaduais ({est_stats['linhas']} linhas); "
+        f"pulados: {est_stats['incoerentes']} tm com nascimento/altura incoerentes, "
+        f"{est_stats['dup_temporada']} tm repetido na mesma temporada, "
+        f"{est_stats['fisico_tm']} linhas com físico incompatível com o perfil TM"
     )
     for warning in warnings:
         log("  !", warning)

@@ -30,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from engine.transfermarkt import _club_match_score  # noqa: E402
+from engine.est_identity import promote_est_anchors  # noqa: E402
 
 DATA = ROOT / "data"
 LEAGUES = ("serie-a", "serie-b", "serie-c", "serie-d")
@@ -235,6 +236,12 @@ def main() -> int:
 
         rec["rows"].sort(key=lambda r: (r["season"], r["league"]))
         rec["clubs"].sort()
+
+    # pessoas sem tm no grafo, mas cujas linhas estaduais trazem um tm único
+    # e não disputado (elenco da competição no TM) → âncora promovida
+    promoted = promote_est_anchors(people, overrides, all_rows)
+    if promoted:
+        print(f"âncora tm promovida das linhas estaduais: {promoted} pessoas")
 
     OUT.write_text(json.dumps(people, ensure_ascii=False, indent=1), encoding="utf-8")
     CONFLICTS.write_text(json.dumps(conflicts, ensure_ascii=False, indent=1), encoding="utf-8")

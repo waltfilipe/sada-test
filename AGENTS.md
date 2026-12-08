@@ -16,10 +16,21 @@ Ordem da cadeia (rode nesta sequência após rebuilds de dados):
    altura disjuntas (>4cm) bloqueiam junção por clube e o merge de temporadas
    disjuntas. `pin_person` continua acima de qualquer trava (verdade humana).
 2. `python scripts/build_people.py` — consolida `people.json` (âncoras
-   Transfermarkt/SofaScore por pessoa).
+   Transfermarkt/SofaScore por pessoa). Pessoa sem tm no grafo cujas linhas
+   estaduais (ligadas a ela) trazem um único tm não disputado ganha esse tm
+   como âncora (`tm_source: "estadual"`, `engine/est_identity.py`) — bloqueado
+   se qualquer linha/foto já aponta outro tm ou o físico da linha diverge do
+   perfil TM (≥4cm / ≥3 anos, régua do `anchor-physique`).
 3. `python scripts/build_athlete_registry.py` — reanexa/emite `athlete_id`
    (estável por person_key, depois âncoras tm/ss) → `athletes.json`;
    warnings de âncoras conflitantes entram em `_meta.warnings` (fila de revisão).
+   Também cria os **atletas só-estaduais**: linhas est-* sem identidade com
+   tm verificado (backfill_tm_by_competition / by_club_history), agrupadas
+   por tm (nascimento ±1, altura ±4, físico compatível com o perfil TM, sem
+   tm repetido na mesma liga+temporada) → pessoas `tm:{id}` em
+   `est-people.json` (fora do `people.json`, que segue só o grafo A/B/C).
+   Se o atleta depois aparece numa série nacional com o mesmo tm, o
+   `athlete_id` é reanexado pela âncora tm (sem duplicar).
 3.5 `python scripts/reconcile_tm_anchors.py` — tm_id deve ser único:
    quando 2+ pessoas carregam o mesmo tm_id, o dono é decidido pelo cache
    de elencos (`data/transfermarkt-squads.json`): nascimento + clubes onde
