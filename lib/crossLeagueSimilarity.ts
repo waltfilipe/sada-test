@@ -3,10 +3,27 @@ import { statSectionsForFamily, type StatSectionTone } from "@/lib/aspectStatSec
 import type { LeagueId } from "@/lib/leagues";
 import type { AspectItem, PlayerProfile, PositionFamily } from "@/lib/types";
 
+/**
+ * "nivel": mesmos percentis (estilo + patamar dentro da própria liga).
+ * "estilo": mesmo desenho de jogo, independente do patamar — o vetor de cada
+ * atleta é centrado na própria média antes da distância (um volante médio e
+ * um de elite com a mesma distribuição de ações ficam próximos).
+ */
+export type SimilarityMode = "nivel" | "estilo";
+
 export type SimilarBlockScore = {
   title: string;
   tone: StatSectionTone;
   similarity: number;
+  /** Percentil médio do bloco — referência e candidato (0–100). */
+  sourcePct?: number | null;
+  candidatePct?: number | null;
+};
+
+export type SimilarDriver = {
+  label: string;
+  source: number;
+  candidate: number;
 };
 
 export type SimilarPlayerHit = {
@@ -16,10 +33,19 @@ export type SimilarPlayerHit = {
   profile: string;
   rating: number;
   league?: LeagueId;
+  season?: string;
+  family?: PositionFamily;
+  birth_year?: number | null;
+  minutes?: number;
+  competition?: string | null;
   photo?: string | null;
   /** Total similarity (0–100), same field as before for API consumers. */
   similarity: number;
+  /** Share (0–100) of the model's features the candidate actually has. */
+  coverage?: number;
   blocks: SimilarBlockScore[];
+  /** Métricas mais parecidas / mais diferentes (percentis crus). */
+  drivers?: { similar: SimilarDriver[]; different: SimilarDriver[] };
   debugInfo?: unknown;
 };
 
@@ -32,6 +58,10 @@ const NEUTRAL_PERCENTILE = 50;
 export const PASS_DISTANCE_LABEL = "Distância de Passe";
 const PASS_DISTANCE_BLOCK_TITLE = "Distância de passe";
 
+/** Opt-in: posicionamento médio a partir do heatmap SofaScore. */
+export const POSITION_LABEL = "Posicionamento";
+const POSITION_MIN_POINTS = 150;
+
 function normName(value: string): string {
   return value
     .normalize("NFD")
@@ -42,7 +72,8 @@ function normName(value: string): string {
 }
 
 function isSameAthlete(a: PlayerProfile, b: PlayerProfile): boolean {
-  if (a.player_id === b.player_id) return true;
+  if (a.athlete_id && b.athlete_id) return a.athlete_id === b.athlete_id;
+  if (a.player_id === b.player_id && a.club === b.club) return true;
   if (normName(a.name) !== normName(b.name)) return false;
   if (a.birth_year == null || b.birth_year == null) return true;
   return Math.abs(a.birth_year - b.birth_year) <= 1;
@@ -51,14 +82,6 @@ function isSameAthlete(a: PlayerProfile, b: PlayerProfile): boolean {
 const MIN_PROFILE_GROUP = 5;
 /** Extra weight (on top of 1) for a metric where the profile sits 25 percentiles away from the median. */
 const PROFILE_WEIGHT_SCALE = 1;
-
-function percentileInPool(value: number, pool: number[]): number {
-  if (!pool.length) return NEUTRAL_PERCENTILE;
-  const sorted = [...pool].sort((a, b) => a - b);
-  const idx = sorted.findIndex((v) => v >= value);
-  if (idx === -1) return 100;
-  return ((idx + 0.5) / sorted.length) * 100;
-}
 
 function parseDisplayNumber(raw?: string | null): number | null {
   if (!raw) return null;
@@ -80,15 +103,64 @@ function parseEffPct(item: AspectItem): number | null {
   return raw ? parseDisplayNumber(raw) : null;
 }
 
+/**
+ * Busca do aspecto tolerante a posição: um atleta comparado em OUTRA família
+ * carrega os rótulos da própria (extremos têm "Aéreo", meio-campistas
+ * "Duelos Aéreos"). Só aliases de mesma definição — sem isso a feature fica
+ * fora do modelo (nunca aproximada).
+ */
+const CROSS_FAMILY_ALIASES: Record<string, string[]> = {
+  "Duelos Aéreos": ["Aéreo"],
+};
+
+function lookupAspect(items: AspectItem[], label: string): AspectItem | undefined {
+  const hit = findAspect(items, label);
+  if (hit) return hit;
+  for (const alias of CROSS_FAMILY_ALIASES[label] ?? []) {
+    const aliased = findAspect(items, alias);
+    if (aliased) return aliased;
+  }
+  return undefined;
+}
+
+/** Posicionamento médio (heatmap): x = direção de ataque 0→100, y = largura. */
+function positionFeatures(player: PlayerProfile): { key: string; value: number }[] {
+  const points = player.heatmap?.points;
+  if (!points || points.length < POSITION_MIN_POINTS) return [];
+  let wSum = 0;
+  let x = 0;
+  let width = 0;
+  let finalThird = 0;
+  let inside = 0;
+  for (const p of points) {
+    const w = p.w ?? 1;
+    wSum += w;
+    x += w * p.x;
+    const off = Math.abs(p.y - 50);
+    width += w * off;
+    if (p.x >= 66.7) finalThird += w;
+    if (off <= 22) inside += w;
+  }
+  if (!wSum) return [];
+  return [
+    { key: "avanço médio", value: x / wSum },
+    { key: "terço final %", value: (100 * finalThird) / wSum },
+    { key: "por dentro %", value: (100 * inside) / wSum },
+    { key: "abertura", value: width / wSum },
+  ];
+}
+
 /** Successful actions per 90 (certos / vencidos) from dossier cards. */
 function certosFeaturesForLabel(
   player: PlayerProfile,
   label: string,
+  items?: AspectItem[],
 ): { key: string; value: number }[] {
   if (label === PASS_DISTANCE_LABEL) {
     return player.pass_distance_m != null ? [{ key: "m/passe", value: player.pass_distance_m }] : [];
   }
-  const item = findAspect(flattenAspects(player), label);
+  if (label === POSITION_LABEL) return positionFeatures(player);
+  const item = lookupAspect(items ?? flattenAspects(player), label);
   if (!item) return [];
 
   const subSkip = new Set(["Erros Totais", "Eficiência Defensiva", "Eficiência", "Eficiência de finalização"]);
@@ -154,101 +226,89 @@ function certosFeaturesForLabel(
   return [];
 }
 
-type BlockModel = {
-  blocks: { title: string; tone: StatSectionTone; featureIds: string[] }[];
-  featureIds: string[];
-};
-
-function buildCertosModel(
-  family: PositionFamily,
-  pool: PlayerProfile[],
-  metricLabels?: ReadonlySet<string>,
-): BlockModel {
-  const sections = statSectionsForFamily(family);
-  const blocks: BlockModel["blocks"] = [];
-  const featureIds: string[] = [];
-
-  if (metricLabels) {
-    // Seleção manual: um bloco por stat, com o próprio nome — o usuário quer
-    // a % daquele stat, não uma média do bloco inteiro.
-    for (const section of sections) {
-      for (const label of section.labels) {
-        if (label === "Eficiência Defensiva") continue;
-        if (!metricLabels.has(label)) continue;
-        const collected = new Set<string>();
-        for (const player of pool) {
-          for (const f of certosFeaturesForLabel(player, label)) {
-            collected.add(`${label} · ${f.key}`);
-          }
-        }
-        if (!collected.size) continue;
-        const ids = [...collected].sort();
-        blocks.push({ title: label, tone: section.tone, featureIds: ids });
-        featureIds.push(...ids);
-      }
-    }
-  } else {
-    for (const section of sections) {
-      const collected = new Set<string>();
-      for (const label of section.labels) {
-        if (label === "Eficiência Defensiva") continue;
-        for (const player of pool) {
-          for (const f of certosFeaturesForLabel(player, label)) {
-            collected.add(`${label} · ${f.key}`);
-          }
-        }
-      }
-      if (!collected.size) continue;
-      const ids = [...collected].sort();
-      blocks.push({ title: section.title, tone: section.tone, featureIds: ids });
-      featureIds.push(...ids);
-    }
-  }
-
-  if (metricLabels?.has(PASS_DISTANCE_LABEL)) {
-    const passFeatures = new Set<string>();
-    for (const player of pool) {
-      for (const f of certosFeaturesForLabel(player, PASS_DISTANCE_LABEL)) {
-        passFeatures.add(`${PASS_DISTANCE_LABEL} · ${f.key}`);
-      }
-    }
-    if (passFeatures.size) {
-      const ids = [...passFeatures].sort();
-      blocks.push({ title: PASS_DISTANCE_BLOCK_TITLE, tone: "passes", featureIds: ids });
-      featureIds.push(...ids);
-    }
-  }
-  return { blocks, featureIds: [...new Set(featureIds)] };
-}
-
-function rawCertos(player: PlayerProfile, featureId: string): number | null {
+/** Rótulo legível de uma feature ("Duelos Defensivos · eficiência"). */
+export function featureDisplayLabel(featureId: string): string {
   const sep = featureId.indexOf(" · ");
   const label = featureId.slice(0, sep);
-  const subKey = featureId.slice(sep + 3);
-  for (const f of certosFeaturesForLabel(player, label)) {
-    if (`${label} · ${f.key}` === featureId) return f.value;
+  const key = featureId.slice(sep + 3);
+  if (key === "certos/90" || key === "volume/90" || key === label) return label;
+  return `${label} · ${key}`;
+}
+
+type ModelBlock = { title: string; tone: StatSectionTone; featureIds: string[] };
+
+/** Rótulos do modelo, agrupados por bloco do dossiê da família alvo. */
+function modelLabels(
+  family: PositionFamily,
+  metricLabels?: ReadonlySet<string>,
+): { title: string; tone: StatSectionTone; labels: string[] }[] {
+  const out: { title: string; tone: StatSectionTone; labels: string[] }[] = [];
+  for (const section of statSectionsForFamily(family)) {
+    const labels = section.labels.filter(
+      (label) => label !== "Eficiência Defensiva" && (!metricLabels || metricLabels.has(label)),
+    );
+    if (!labels.length) continue;
+    if (metricLabels) {
+      // Seleção manual: um bloco por stat, com o próprio nome.
+      for (const label of labels) out.push({ title: label, tone: section.tone, labels: [label] });
+    } else {
+      out.push({ title: section.title, tone: section.tone, labels });
+    }
   }
-  void subKey;
-  return null;
+  if (metricLabels?.has(PASS_DISTANCE_LABEL)) {
+    out.push({ title: PASS_DISTANCE_BLOCK_TITLE, tone: "passes", labels: [PASS_DISTANCE_LABEL] });
+  }
+  if (metricLabels?.has(POSITION_LABEL)) {
+    out.push({ title: POSITION_LABEL, tone: "ofensividade", labels: [POSITION_LABEL] });
+  }
+  return out;
+}
+
+/** Raw feature values per player, keyed by feature id ("label · key"). */
+function rawFeatures(player: PlayerProfile, labels: string[]): Map<string, number> {
+  const items = flattenAspects(player);
+  const out = new Map<string, number>();
+  for (const label of labels) {
+    for (const f of certosFeaturesForLabel(player, label, items)) out.set(`${label} · ${f.key}`, f.value);
+  }
+  return out;
+}
+
+/** Sorted per-feature value arrays of a pool — percentiles by binary search. */
+function poolIndex(raws: Map<string, number>[], featureIds: string[]): Float64Array[] {
+  return featureIds.map((fid) => {
+    const values: number[] = [];
+    for (const r of raws) {
+      const v = r.get(fid);
+      if (v != null) values.push(v);
+    }
+    return Float64Array.from(values).sort();
+  });
+}
+
+function percentileSorted(value: number, sorted: Float64Array): number {
+  if (!sorted.length) return NEUTRAL_PERCENTILE;
+  let lo = 0;
+  let hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (sorted[mid]! < value) lo = mid + 1;
+    else hi = mid;
+  }
+  if (lo === sorted.length) return 100;
+  return ((lo + 0.5) / sorted.length) * 100;
 }
 
 type FeatureRow = { vec: number[]; mask: boolean[] };
 
-function featureVector(
-  player: PlayerProfile,
-  pool: PlayerProfile[],
-  featureIds: string[],
-): FeatureRow {
+function featureVector(raw: Map<string, number>, index: Float64Array[], featureIds: string[]): FeatureRow {
   const vec = new Array<number>(featureIds.length);
   const mask = new Array<boolean>(featureIds.length);
   for (let i = 0; i < featureIds.length; i++) {
-    const fid = featureIds[i]!;
-    const values = pool
-      .map((p) => rawCertos(p, fid))
-      .filter((value): value is number => value != null);
-    const raw = rawCertos(player, fid);
-    if (raw != null && values.length >= 3) {
-      vec[i] = Math.max(0, Math.min(1, percentileInPool(raw, values) / 100));
+    const v = raw.get(featureIds[i]!);
+    const sorted = index[i]!;
+    if (v != null && sorted.length >= 3) {
+      vec[i] = Math.max(0, Math.min(1, percentileSorted(v, sorted) / 100));
       mask[i] = true;
     } else {
       vec[i] = NEUTRAL_PERCENTILE / 100;
@@ -273,6 +333,13 @@ function shrinkFactor(minutes: number): number {
 function shrinkVector(vec: number[], minutes: number): number[] {
   const s = shrinkFactor(minutes);
   return vec.map((v) => 0.5 + (v - 0.5) * s);
+}
+
+/** Modo estilo: remove o patamar (média do próprio vetor). */
+function centerVector(vec: number[]): number[] {
+  if (!vec.length) return vec;
+  const mean = vec.reduce((a, b) => a + b, 0) / vec.length;
+  return vec.map((v) => v - mean + 0.5);
 }
 
 /**
@@ -300,7 +367,7 @@ function sampleCovariance(rows: number[][], indices: number[]): Matrix {
   const d = indices.length;
   const n = rows.length;
   const mean = new Array<number>(d).fill(0);
-  for (const r of rows) for (let i = 0; i < d; i++) mean[i] += r[indices[i]!];
+  for (const r of rows) for (let i = 0; i < d; i++) mean[i] += r[indices[i]!]!;
   for (let i = 0; i < d; i++) mean[i] /= n;
   const cov: Matrix = Array.from({ length: d }, () => new Array<number>(d).fill(0));
   for (const r of rows) {
@@ -362,19 +429,15 @@ function whitenedDistance2(
   inv: Matrix | null,
   indices: number[],
   diagVar: number[],
-  unc2?: number[],
-  srcMask?: boolean[],
-  candMask?: boolean[],
+  unc2: number[],
 ): number {
   const wDiff = indices.map((i) => weights[i]! * (a[i]! - b[i]!));
-  let s: number;
+  let s = 0;
   if (!inv) {
-    s = 0;
     for (let k = 0; k < indices.length; k++) {
       s += (wDiff[k]! * wDiff[k]!) / Math.max(diagVar[k]!, 1e-4);
     }
   } else {
-    s = 0;
     for (let i = 0; i < indices.length; i++) {
       for (let j = 0; j < indices.length; j++) {
         s += wDiff[i]! * inv[i]![j]! * wDiff[j]!;
@@ -383,13 +446,10 @@ function whitenedDistance2(
     s = Math.max(0, s);
   }
   // tr(Σ⁻¹ · Σ_unc): distância esperada sob a incerteza da amostra encolhida.
-  if (unc2) {
-    for (let k = 0; k < indices.length; k++) {
-      const fid = indices[k]!;
-      if (!srcMask?.[fid] && !candMask?.[fid]) continue;
-      const u2 = weights[fid]! * weights[fid]! * unc2[fid]!;
-      s += inv ? u2 * inv[k]![k]! : u2 / Math.max(diagVar[k]!, 1e-4);
-    }
+  for (let k = 0; k < indices.length; k++) {
+    const fid = indices[k]!;
+    const u2 = weights[fid]! * weights[fid]! * unc2[fid]!;
+    s += inv ? u2 * inv[k]![k]! : u2 / Math.max(diagVar[k]!, 1e-4);
   }
   return s;
 }
@@ -397,7 +457,8 @@ function whitenedDistance2(
 /**
  * Gaussian kernel on the whitened distance: for a random pair the expected
  * squared distance is ~2·nFeatures, so bandwidth 2·nf maps a median pair to
- * ~37 and close stylistic matches to 80+.
+ * ~37 and close stylistic matches to 80+. Weights are normalized to mean
+ * w² = 1, so the bandwidth holds whatever the profile weighting.
  */
 function distanceToSimilarity(d2: number, nFeatures: number): number {
   if (!nFeatures) return 0;
@@ -407,28 +468,45 @@ function distanceToSimilarity(d2: number, nFeatures: number): number {
 /**
  * Metrics that define the reference profile weigh more: for players of the same profile
  * in the pool, how far their average percentile sits from the median (50).
+ * Only applies when the reference is compared inside its own position family.
  */
-function profileWeights(source: PlayerProfile, vectors: Map<string, number[]>, pool: PlayerProfile[], size: number): number[] {
-  const group = pool.filter((p) => p.profile && p.profile === source.profile && p.player_id !== source.player_id);
-  if (group.length < MIN_PROFILE_GROUP) return Array(size).fill(1);
-  return Array.from({ length: size }, (_, i) => {
-    const mean = group.reduce((sum, p) => sum + (vectors.get(p.player_id)?.[i] ?? 0.5), 0) / group.length;
-    return 1 + (PROFILE_WEIGHT_SCALE * Math.abs(mean - 0.5)) / 0.25;
-  });
+function profileWeights(
+  source: PlayerProfile,
+  vectors: Map<PlayerProfile, number[]>,
+  pool: PlayerProfile[],
+  size: number,
+): number[] {
+  const group = source.profile
+    ? pool.filter((p) => p.profile === source.profile && !isSameAthlete(p, source))
+    : [];
+  const raw =
+    group.length < MIN_PROFILE_GROUP
+      ? Array<number>(size).fill(1)
+      : Array.from({ length: size }, (_, i) => {
+          const mean = group.reduce((sum, p) => sum + (vectors.get(p)?.[i] ?? 0.5), 0) / group.length;
+          return 1 + (PROFILE_WEIGHT_SCALE * Math.abs(mean - 0.5)) / 0.25;
+        });
+  const meanSq = raw.reduce((s, w) => s + w * w, 0) / (raw.length || 1);
+  const k = meanSq > 0 ? 1 / Math.sqrt(meanSq) : 1;
+  return raw.map((w) => w * k);
 }
 
 function round1(n: number) {
   return Math.round(n * 10) / 10;
 }
 
+function mean(values: number[]): number | null {
+  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+}
+
 /**
  * Similarity from **successful actions per 90** (certos / vencidos) as percentiles in the
- * target pool, grouped by dossier stat blocks. Distances use a whitened (Mahalanobis)
- * metric over the pool covariance so correlated metrics don't double-count; vectors are
- * shrunk toward the median by minutes played and the distance adds the posterior
- * variance of that shrinkage (tr Σ⁻¹Σ_unc), so thin samples can't fake agreement —
- * the score is a Gaussian kernel on the squared distance (profile-defining metrics
- * weigh more, coverage-scaled).
+ * athlete's own league pool, grouped by dossier stat blocks of the target position family.
+ * Distances use a whitened (Mahalanobis) metric over the pool covariance so correlated
+ * metrics don't double-count; vectors are shrunk toward the median by minutes played and
+ * the distance adds the posterior variance of that shrinkage (tr Σ⁻¹Σ_unc), so thin
+ * samples can't fake agreement. Features the reference lacks are dropped from the model;
+ * features a candidate lacks carry no evidence and discount the score by coverage.
  */
 export function rankCrossLeagueSimilarity(
   source: PlayerProfile,
@@ -437,10 +515,13 @@ export function rankCrossLeagueSimilarity(
     limit?: number;
     minMinutes?: number;
     leagueOf?: (p: PlayerProfile) => LeagueId | undefined;
-    /** Pool da liga do atleta de referência — percentis do source são
-     *  calculados no próprio contexto dele (mesma régua do dossiê), não na
-     *  pool alvo; sem isso, ligas com níveis diferentes fabricam concordância. */
+    seasonOf?: (p: PlayerProfile) => string | undefined;
+    /** Pool de percentis do atleta de referência (liga/temporada dele, família alvo) —
+     *  mesma régua do dossiê; sem isso, ligas com níveis diferentes fabricam concordância. */
     sourcePool?: PlayerProfile[];
+    /** Família alvo (padrão: a do atleta). Permite "comparar como" outra posição. */
+    family?: PositionFamily;
+    mode?: SimilarityMode;
     debug?: boolean;
     /** Restrict the distance model to these dossier aspect labels (e.g. "Duelos Defensivos"). */
     metricLabels?: string[];
@@ -449,47 +530,82 @@ export function rankCrossLeagueSimilarity(
   const limit = options.limit ?? 5;
   const minMinutes = options.minMinutes ?? 300;
   const debug = options.debug === true;
-  const family = source.position_family;
+  const mode: SimilarityMode = options.mode ?? "nivel";
+  const family = options.family ?? source.position_family;
+  const crossFamily = family !== source.position_family;
 
-  const sameFamily = targetPool.filter(
-    (p) => p.position_family === family && p.minutes >= minMinutes,
-  );
-  if (!sameFamily.length) return [];
+  const candidates = targetPool.filter((p) => p.position_family === family && p.minutes >= minMinutes);
+  if (!candidates.length) return [];
 
   const metricFilter = options.metricLabels?.length ? new Set(options.metricLabels) : undefined;
-  const { blocks, featureIds } = buildCertosModel(family, sameFamily, metricFilter);
+  const labelBlocks = modelLabels(family, metricFilter);
+  const allLabels = [...new Set(labelBlocks.flatMap((b) => b.labels))];
+
+  // Valores crus uma vez por atleta.
+  const rawByPlayer = new Map<PlayerProfile, Map<string, number>>();
+  for (const p of candidates) rawByPlayer.set(p, rawFeatures(p, allLabels));
+  const sourceRawMap = rawFeatures(source, allLabels);
+  const sourcePool = (options.sourcePool?.length ? options.sourcePool : candidates).filter(
+    (p) => p.position_family === family,
+  );
+  const sourcePoolRaw = sourcePool.map((p) => rawByPlayer.get(p) ?? rawFeatures(p, allLabels));
+
+  // Features: as da família alvo que a referência tem (fora do modelo o resto).
+  const candidateIds = new Set<string>();
+  for (const r of rawByPlayer.values()) for (const k of r.keys()) candidateIds.add(k);
+  const blocks: ModelBlock[] = [];
+  const featureIds: string[] = [];
+  for (const block of labelBlocks) {
+    const ids = [...candidateIds]
+      .filter((fid) => block.labels.some((label) => fid.startsWith(`${label} · `)) && sourceRawMap.has(fid))
+      .sort();
+    const fresh = ids.filter((fid) => !featureIds.includes(fid));
+    if (!fresh.length) continue;
+    blocks.push({ title: block.title, tone: block.tone, featureIds: fresh });
+    featureIds.push(...fresh);
+  }
   if (!featureIds.length) return [];
 
   const allIdx = featureIds.map((_, i) => i);
   const blockRanges = blocks.map((block) => ({
     title: block.title,
     tone: block.tone,
-    indices: block.featureIds
-      .map((id) => featureIds.indexOf(id))
-      .filter((index) => index >= 0),
+    indices: block.featureIds.map((id) => featureIds.indexOf(id)).filter((index) => index >= 0),
   }));
 
-  // Percentis na liga de origem de cada atleta — a régua que o dossiê mostra.
-  // Candidatos agrupados por liga (pool único ⇒ uma liga só).
-  const poolByLeague = new Map<LeagueId | undefined, PlayerProfile[]>();
-  for (const p of sameFamily) {
-    const lg = options.leagueOf?.(p);
-    const arr = poolByLeague.get(lg) ?? [];
+  // Percentis na liga+temporada de cada candidato — a régua do dossiê.
+  const poolKey = (p: PlayerProfile) => `${options.leagueOf?.(p) ?? ""}|${options.seasonOf?.(p) ?? ""}`;
+  const pools = new Map<string, PlayerProfile[]>();
+  for (const p of candidates) {
+    const key = poolKey(p);
+    const arr = pools.get(key) ?? [];
     arr.push(p);
-    poolByLeague.set(lg, arr);
+    pools.set(key, arr);
   }
-  const ownPool = (p: PlayerProfile): PlayerProfile[] =>
-    poolByLeague.get(options.leagueOf?.(p)) ?? sameFamily;
-  const sourcePool = options.sourcePool?.length ? options.sourcePool : sameFamily;
+  const indexByPool = new Map<string, Float64Array[]>();
+  for (const [key, members] of pools) {
+    indexByPool.set(key, poolIndex(members.map((p) => rawByPlayer.get(p)!), featureIds));
+  }
 
-  const sourceRaw = featureVector(source, sourcePool, featureIds);
-  const sourceVec = shrinkVector(sourceRaw.vec, source.minutes);
-  const rawRows = new Map(sameFamily.map((p) => [p.player_id, featureVector(p, ownPool(p), featureIds)]));
-  const vectors = new Map(
-    sameFamily.map((p) => [p.player_id, shrinkVector(rawRows.get(p.player_id)!.vec, p.minutes)]),
-  );
-  const vecMapForWeights = new Map(sameFamily.map((p) => [p.player_id, vectors.get(p.player_id)!]));
-  const weights = profileWeights(source, vecMapForWeights, sameFamily, featureIds.length);
+  const sourceRaw = featureVector(sourceRawMap, poolIndex(sourcePoolRaw, featureIds), featureIds);
+  const rawRows = new Map<PlayerProfile, FeatureRow>();
+  for (const p of candidates) {
+    rawRows.set(p, featureVector(rawByPlayer.get(p)!, indexByPool.get(poolKey(p))!, featureIds));
+  }
+
+  const shrunk = new Map<PlayerProfile, number[]>();
+  for (const p of candidates) shrunk.set(p, shrinkVector(rawRows.get(p)!.vec, p.minutes));
+  const sourceShrunk = shrinkVector(sourceRaw.vec, source.minutes);
+
+  // Pesos do perfil só fazem sentido na própria família (perfis são por família).
+  const weights = crossFamily
+    ? Array<number>(featureIds.length).fill(1)
+    : profileWeights(source, shrunk, candidates, featureIds.length);
+
+  const project = mode === "estilo" ? centerVector : (v: number[]) => v;
+  const vectors = new Map<PlayerProfile, number[]>();
+  for (const p of candidates) vectors.set(p, project(shrunk.get(p)!));
+  const sourceVec = project(sourceShrunk);
 
   const allRows = [...vectors.values()];
   const globalCov = sampleCovariance(allRows, allIdx);
@@ -504,43 +620,40 @@ export function rankCrossLeagueSimilarity(
 
   const scored: SimilarPlayerHit[] = [];
 
-  for (const candidate of sameFamily) {
+  for (const candidate of candidates) {
     if (isSameAthlete(candidate, source)) continue;
 
-    const candVec = vectors.get(candidate.player_id)!;
-    const candMask = rawRows.get(candidate.player_id)!.mask;
-    const covered = allIdx.filter((i) => sourceRaw.mask[i] || candMask[i]);
+    const candRow = rawRows.get(candidate)!;
+    const candMask = candRow.mask;
+    // Feature ausente no candidato: sem evidência — iguala à referência e o
+    // score é descontado pela cobertura (nunca compara contra um 50 inventado).
+    const candVec = vectors.get(candidate)!.map((v, i) => (candMask[i] ? v : sourceVec[i]!));
+    const coveredCount = allIdx.filter((i) => candMask[i]).length;
+    if (!coveredCount) continue;
+    const coverage = coveredCount / allIdx.length;
     const candUnc = uncertaintyVec(candidate.minutes, sigma);
-    const unc2 = allIdx.map((i) => srcUnc[i]! * srcUnc[i]! + candUnc[i]! * candUnc[i]!);
-    const totalD2 = whitenedDistance2(
-      sourceVec,
-      candVec,
-      weights,
-      globalInv,
-      allIdx,
-      globalDiag,
-      unc2,
-      sourceRaw.mask,
-      candMask,
-    );
-    const total = distanceToSimilarity(totalD2, Math.max(1, covered.length));
+    const unc2 = allIdx.map((i) => (candMask[i] ? srcUnc[i]! * srcUnc[i]! + candUnc[i]! * candUnc[i]! : 0));
+
+    const totalD2 = whitenedDistance2(sourceVec, candVec, weights, globalInv, allIdx, globalDiag, unc2);
+    const total = distanceToSimilarity(totalD2, allIdx.length) * Math.sqrt(coverage);
 
     const blockScores: SimilarBlockScore[] = blockRanges.map(({ title, tone, indices }, bi) => {
-      const blockCovered = indices.filter((i) => sourceRaw.mask[i] || candMask[i]);
-      if (!indices.length || !blockCovered.length) return { title, tone, similarity: NEUTRAL_PERCENTILE };
+      const blockCovered = indices.filter((i) => candMask[i]);
+      const sourcePct = mean(indices.map((i) => sourceRaw.vec[i]! * 100));
+      const candidatePct = mean(blockCovered.map((i) => candRow.vec[i]! * 100));
+      if (!blockCovered.length) {
+        return { title, tone, similarity: NEUTRAL_PERCENTILE, sourcePct, candidatePct: null };
+      }
       const blockDiag = indices.map((i) => globalCov[i]![i]!);
-      const d2 = whitenedDistance2(
-        sourceVec,
-        candVec,
-        weights,
-        blockInv[bi]!,
-        indices,
-        blockDiag,
-        unc2,
-        sourceRaw.mask,
-        candMask,
-      );
-      return { title, tone, similarity: round1(distanceToSimilarity(d2, blockCovered.length)) };
+      const d2 = whitenedDistance2(sourceVec, candVec, weights, blockInv[bi]!, indices, blockDiag, unc2);
+      const sim = distanceToSimilarity(d2, indices.length) * Math.sqrt(blockCovered.length / indices.length);
+      return {
+        title,
+        tone,
+        similarity: round1(sim),
+        sourcePct: sourcePct == null ? null : Math.round(sourcePct),
+        candidatePct: candidatePct == null ? null : Math.round(candidatePct),
+      };
     });
 
     scored.push({
@@ -550,27 +663,47 @@ export function rankCrossLeagueSimilarity(
       profile: candidate.profile,
       rating: candidate.rating,
       league: options.leagueOf?.(candidate),
+      season: options.seasonOf?.(candidate),
+      family,
+      birth_year: candidate.birth_year,
+      minutes: candidate.minutes,
+      competition: candidate.competition ?? null,
       similarity: round1(total),
+      coverage: Math.round(coverage * 100),
       blocks: blockScores,
       debugInfo: debug
-        ? {
-            featureIds,
-            sourceVec,
-            sourceMask: sourceRaw.mask,
-            candVec,
-            candMask,
-            weights,
-            covered,
-            totalD2,
-            blockDiag: blockRanges.map(({ indices }) => indices.map((i) => globalCov[i]![i]!)),
-            raws: Object.fromEntries(
-              featureIds.map((fid) => [fid, { s: rawCertos(source, fid), c: rawCertos(candidate, fid) }]),
-            ),
-          }
+        ? { featureIds, sourceVec, sourceMask: sourceRaw.mask, candVec, candMask, weights, totalD2 }
         : undefined,
     });
   }
 
   scored.sort((a, b) => b.similarity - a.similarity || b.rating - a.rating);
-  return scored.slice(0, limit);
+  const top = scored.slice(0, limit);
+
+  // Drivers só para o top — percentis crus (o que o dossiê mostra).
+  const byId = new Map(candidates.map((p) => [`${options.leagueOf?.(p) ?? ""}|${options.seasonOf?.(p) ?? ""}|${p.player_id}`, p]));
+  for (const hit of top) {
+    const cand = byId.get(`${hit.league ?? ""}|${hit.season ?? ""}|${hit.player_id}`);
+    if (!cand) continue;
+    const row = rawRows.get(cand)!;
+    const rows = allIdx
+      .filter((i) => row.mask[i])
+      .map((i) => ({
+        label: featureDisplayLabel(featureIds[i]!),
+        source: Math.round(sourceRaw.vec[i]! * 100),
+        candidate: Math.round(row.vec[i]! * 100),
+      }));
+    const delta = (d: SimilarDriver) => Math.abs(d.source - d.candidate);
+    // Parecidas: diferença pequena em métricas que marcam o atleta (longe da mediana).
+    const similar = [...rows]
+      .sort((a, b) => delta(a) - 0.25 * Math.abs(a.source - 50) - (delta(b) - 0.25 * Math.abs(b.source - 50)))
+      .slice(0, 3);
+    const taken = new Set(similar.map((d) => d.label));
+    const different = [...rows]
+      .filter((d) => !taken.has(d.label) && delta(d) >= 15)
+      .sort((a, b) => delta(b) - delta(a))
+      .slice(0, 3);
+    hit.drivers = { similar, different };
+  }
+  return top;
 }

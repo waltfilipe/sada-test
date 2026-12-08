@@ -234,7 +234,7 @@ function similarPayload(url: URL) {
   if (!fromLeague || !toLeague || !playerId) {
     return NextResponse.json({ error: "missing_params" }, { status: 400 });
   }
-  if (!isLeagueId(fromLeague) || (toLeague !== "estaduais" && !isLeagueId(toLeague))) {
+  if (!isLeagueId(fromLeague) || !toLeague.split(",").every((t) => t === "estaduais" || isLeagueId(t))) {
     return NextResponse.json({ error: "invalid_league" }, { status: 400 });
   }
 
@@ -244,13 +244,44 @@ function similarPayload(url: URL) {
   }
 
   const positionFamily = family ?? source.position_family;
-  const targets: LeagueId[] = toLeague === "estaduais" ? [...ESTADUAIS_LEAGUE_IDS] : [toLeague as LeagueId];
+  // `to`: lista separada por vírgula; "estaduais" expande para todos os campeonatos.
+  const targets = [
+    ...new Set(
+      toLeague
+        .split(",")
+        .flatMap((token) => (token === "estaduais" ? [...ESTADUAIS_LEAGUE_IDS] : [token]))
+        .filter(isLeagueId),
+    ),
+  ] as LeagueId[];
+  const targetSeasons = [
+    ...new Set(
+      (url.searchParams.get("targetSeason") ?? CURRENT_SEASON)
+        .split(",")
+        .map((value) => parseSeasonParam(value.trim())),
+    ),
+  ];
+  const minMinutes = Number(url.searchParams.get("minMinutes") ?? "300");
+  const ageMin = Number(url.searchParams.get("ageMin") ?? "");
+  const ageMax = Number(url.searchParams.get("ageMax") ?? "");
   const leagueByPlayer = new Map<PlayerProfile, LeagueId>();
+  const seasonByPlayer = new Map<PlayerProfile, string>();
   const targetPool: PlayerProfile[] = [];
   for (const league of targets) {
-    for (const pooled of getFamilyPlayers(positionFamily, league)) {
-      leagueByPlayer.set(pooled, league);
-      targetPool.push(pooled);
+    for (const targetSeason of targetSeasons) {
+      let pooled: PlayerProfile[];
+      try {
+        pooled = getFamilyPlayers(positionFamily, league, targetSeason);
+      } catch {
+        continue; // liga sem a temporada publicada
+      }
+      for (const player of pooled) {
+        const age = player.birth_year != null ? Number(targetSeason) - player.birth_year : null;
+        if (Number.isFinite(ageMin) && ageMin > 0 && (age == null || age < ageMin)) continue;
+        if (Number.isFinite(ageMax) && ageMax > 0 && (age == null || age > ageMax)) continue;
+        leagueByPlayer.set(player, league);
+        seasonByPlayer.set(player, targetSeason);
+        targetPool.push(player);
+      }
     }
   }
   const limit = limitRaw ? Math.min(20, Math.max(1, Number(limitRaw))) : 5;
@@ -259,24 +290,43 @@ function similarPayload(url: URL) {
     ?.split("|")
     .map((value) => value.trim())
     .filter(Boolean);
+  const modeParam = url.searchParams.get("mode");
+  let sourcePool: PlayerProfile[] = [];
+  try {
+    sourcePool = getFamilyPlayers(positionFamily, fromLeague, parseSeasonParam(season));
+  } catch {
+    sourcePool = [];
+  }
   const matches = rankCrossLeagueSimilarity(source, targetPool, {
     limit,
+    minMinutes: Number.isFinite(minMinutes) ? minMinutes : 300,
+    family: positionFamily,
+    mode: modeParam === "estilo" ? "estilo" : "nivel",
     leagueOf: (p) => leagueByPlayer.get(p),
-    sourcePool: getFamilyPlayers(positionFamily, fromLeague, parseSeasonParam(season)),
+    seasonOf: (p) => seasonByPlayer.get(p),
+    sourcePool,
     debug: url.searchParams.get("debug") === "1",
     metricLabels: metricLabels?.length ? metricLabels : undefined,
-  }).map((hit) => ({
-    ...hit,
-    photo:
-      getPlayerProfile(hit.player_id, hit.league ?? (toLeague === "estaduais" ? undefined : toLeague))
-        ?.transfermarkt?.photo ?? null,
-  }));
+  }).map((hit) => {
+    const pooled = targetPool.find(
+      (p) => p.player_id === hit.player_id && leagueByPlayer.get(p) === hit.league && seasonByPlayer.get(p) === hit.season,
+    );
+    return {
+      ...hit,
+      photo:
+        pooled?.transfermarkt?.photo ??
+        getPlayerProfile(hit.player_id, hit.league, hit.season)?.transfermarkt?.photo ??
+        null,
+    };
+  });
 
   return NextResponse.json({
     from: fromLeague,
-    to: toLeague,
+    to: targets,
+    seasons: targetSeasons,
     player_id: playerId,
     family: positionFamily,
+    pool_size: targetPool.length,
     matches,
   });
 }

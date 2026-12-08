@@ -5,22 +5,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   PASS_DISTANCE_LABEL,
-  rankCrossLeagueSimilarity,
+  POSITION_LABEL,
+  type SimilarityMode,
   type SimilarPlayerHit,
 } from "@/lib/crossLeagueSimilarity";
 import { BRASILEIRAO_LEAGUES, LEAGUES, leaguePath, type LeagueId } from "@/lib/leagues";
 import { ESTADUAIS_LEAGUE_IDS } from "@/lib/estaduaisHub";
-import { CURRENT_SEASON } from "@/lib/seasons";
-import { useLeague } from "@/components/LeagueProvider";
+import { BRASILEIRAO_SEASONS, CURRENT_SEASON, withSeasonQuery } from "@/lib/seasons";
+import { POSITION_FAMILIES } from "@/lib/positions";
 import { statSectionsForFamily } from "@/lib/aspectStatSections";
 import { playerInitials } from "@/lib/scoutTheme";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
+import type { AthleteSeasonRow } from "@/lib/athleteRows.server";
 import { ClubLogo } from "@/components/ClubLogo";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
-
-type Step = "config" | "loading" | "results" | "error";
-
-type SimilarTarget = LeagueId | "estaduais";
 
 type Props = {
   player: PlayerProfile;
@@ -28,88 +26,182 @@ type Props = {
   currentLeagueId: LeagueId;
   sourceLeague: LeagueId;
   sourceSeason: string;
-  players: PlayerProfile[];
+  /** Mantido por compatibilidade — o cálculo agora roda sempre na API. */
+  players?: PlayerProfile[];
   onClose: () => void;
 };
 
-function withPhotos(hits: SimilarPlayerHit[], pool: PlayerProfile[]): SimilarPlayerHit[] {
-  const byId = new Map(pool.map((p) => [p.player_id, p]));
-  return hits.map((hit) => ({
-    ...hit,
-    photo: byId.get(hit.player_id)?.transfermarkt?.photo ?? hit.photo ?? null,
-  }));
+type Reference = {
+  league: LeagueId;
+  season: string;
+  player_id: string;
+  family: PositionFamily;
+  club: string;
+  minutes: number;
+  competition?: string | null;
+};
+
+const ESTADUAIS_TOKEN = "estaduais";
+const MINUTE_OPTIONS = [300, 600, 900, 1500];
+const RESULT_LIMIT = 12;
+
+function leagueName(id: string | undefined): string {
+  if (!id) return "";
+  return LEAGUES.find((l) => l.id === id)?.name ?? id;
 }
 
-function SimilarResultsList({
-  matches,
-  target,
-  family,
+function familyLabel(family: PositionFamily): string {
+  return POSITION_FAMILIES.find((f) => f.key === family)?.label ?? family;
+}
+
+function scoreTone(value: number): string {
+  if (value >= 75) return "is-high";
+  if (value >= 55) return "is-mid";
+  return "is-low";
+}
+
+function ChipToggle({
+  on,
+  onClick,
+  children,
+  title,
+}: {
+  on: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+  title?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={`sim2-chip${on ? " is-on" : ""}`}
+      aria-pressed={on}
+      onClick={onClick}
+      title={title}
+    >
+      {children}
+    </button>
+  );
+}
+
+function HitDetail({
+  hit,
+  reference,
   onClose,
 }: {
-  matches: SimilarPlayerHit[];
-  target: SimilarTarget;
-  family: PositionFamily;
+  hit: SimilarPlayerHit;
+  reference: { name: string; label: string };
   onClose: () => void;
 }) {
-  if (!matches.length) {
-    return <p className="similar-cross-hint">Nenhum atleta com minutos suficientes nessa posição.</p>;
-  }
+  const family = hit.family ?? "zagueiros";
+  const href = hit.league
+    ? leaguePath(
+        hit.league,
+        withSeasonQuery(`/posicao/${family}?atleta=${encodeURIComponent(hit.player_id)}`, hit.season ?? CURRENT_SEASON),
+      )
+    : null;
   return (
-    <ul className="similar-results-list">
-      {matches.map((hit, index) => (
-        <li key={`${hit.league}:${hit.player_id}`}>
-          <Link
-            href={leaguePath(
-              hit.league ?? (target === "estaduais" ? ESTADUAIS_LEAGUE_IDS[0] : target),
-              `/posicao/${family}?atleta=${encodeURIComponent(hit.player_id)}`,
-            )}
-            className="similar-result-card"
-            onClick={onClose}
-          >
-            <div className="similar-result-top">
-              <span className="similar-result-rank">{index + 1}</span>
-              <div className="similar-result-identity">
-                <span className="similar-result-photo">
-                  <PlayerPhoto
-                    src={hit.photo}
-                    alt=""
-                    fallback={
-                      <span className="similar-result-photo similar-cross-photo-fallback">
-                        {playerInitials(hit.name)}
-                      </span>
-                    }
-                  />
-                </span>
-                <div className="similar-result-headline">
-                  <span className="similar-result-name">{hit.name}</span>
-                  <span className="similar-result-meta">
-                    <ClubLogo club={hit.club} size={14} />
-                    {hit.club} · {hit.profile}
-                  </span>
-                </div>
-              </div>
-              <span className="similar-result-total tabular">
-                <span className="similar-result-total-label">Total</span>
-                {hit.similarity}%
-              </span>
+    <div className="sim2-detail">
+      <div className="sim2-detail-head">
+        <span className="sim2-detail-photo">
+          <PlayerPhoto
+            src={hit.photo}
+            alt=""
+            fallback={<span className="sim2-photo-fallback">{playerInitials(hit.name)}</span>}
+          />
+        </span>
+        <div className="sim2-detail-id">
+          <strong>{hit.name}</strong>
+          <span>
+            <ClubLogo club={hit.club} size={14} /> {hit.club} · {leagueName(hit.league)} {hit.season}
+          </span>
+          <span>
+            {hit.profile}
+            {hit.birth_year ? ` · ${Number(hit.season ?? CURRENT_SEASON) - hit.birth_year} anos` : ""}
+            {hit.minutes ? ` · ${hit.minutes} min` : ""}
+          </span>
+        </div>
+        <span className={`sim2-score ${scoreTone(hit.similarity)}`}>
+          {hit.similarity}%<small>similar</small>
+        </span>
+      </div>
+
+      <div className="sim2-legend">
+        <span className="sim2-dot is-ref" /> {reference.name} <small>({reference.label})</small>
+        <span className="sim2-dot is-cand" /> {hit.name}
+      </div>
+
+      <div className="sim2-blocks">
+        {hit.blocks.map((block) => (
+          <div key={block.title} className={`sim2-block tone-${block.tone}`}>
+            <div className="sim2-block-top">
+              <span>{block.title}</span>
+              <span className={`sim2-block-sim ${scoreTone(block.similarity)}`}>{block.similarity}%</span>
             </div>
-            {hit.blocks.length ? (
-              <div className="similar-result-blocks">
-                {hit.blocks.map((block) => (
-                  <div key={block.title} className={`similar-result-block tone-${block.tone}`}>
-                    <span className="similar-result-block-title">{block.title}</span>
-                    <span className="similar-result-block-pct tabular">{block.similarity}%</span>
-                    <span className="similar-result-block-bar" aria-hidden="true">
-                      <span style={{ width: `${Math.min(100, block.similarity)}%` }} />
+            <div className="sim2-bar" title={`Percentil médio: referência ${block.sourcePct ?? "–"}`}>
+              <span className="is-ref" style={{ width: `${block.sourcePct ?? 0}%` }} />
+            </div>
+            <div className="sim2-bar" title={`Percentil médio: candidato ${block.candidatePct ?? "–"}`}>
+              <span className="is-cand" style={{ width: `${block.candidatePct ?? 0}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {hit.drivers ? (
+        <div className="sim2-drivers">
+          <div>
+            <h5>
+              <i className="fa-solid fa-equals" aria-hidden /> Mais parecidos
+            </h5>
+            <ul>
+              {hit.drivers.similar.map((d) => (
+                <li key={d.label}>
+                  <span>{d.label}</span>
+                  <span className="tabular">
+                    p{d.source} · p{d.candidate}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h5>
+              <i className="fa-solid fa-not-equal" aria-hidden /> Maiores diferenças
+            </h5>
+            {hit.drivers.different.length ? (
+              <ul>
+                {hit.drivers.different.map((d) => (
+                  <li key={d.label}>
+                    <span>{d.label}</span>
+                    <span className="tabular">
+                      p{d.source} · p{d.candidate}
+                      <b className={d.candidate > d.source ? "is-up" : "is-down"}>
+                        {d.candidate > d.source ? "▲" : "▼"}
+                      </b>
                     </span>
-                  </div>
+                  </li>
                 ))}
-              </div>
-            ) : null}
-          </Link>
-        </li>
-      ))}
-    </ul>
+              </ul>
+            ) : (
+              <p className="sim2-muted">Nenhuma diferença acima de 15 percentis.</p>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {hit.coverage != null && hit.coverage < 100 ? (
+        <p className="sim2-muted">
+          Cobertura {hit.coverage}% — parte dos stats não existe para este atleta; a nota foi descontada.
+        </p>
+      ) : null}
+
+      {href ? (
+        <Link href={href} className="btn btn-ghost btn-sm sim2-open" onClick={onClose}>
+          Abrir ficha <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden />
+        </Link>
+      ) : null}
+    </div>
   );
 }
 
@@ -119,116 +211,171 @@ export function SimilarCrossLeagueModal({
   currentLeagueId,
   sourceLeague,
   sourceSeason,
-  players,
   onClose,
 }: Props) {
-  const { isCurrentSeason } = useLeague();
   const [mounted, setMounted] = useState(false);
-  const [step, setStep] = useState<Step>("config");
-  const [targetLeague, setTargetLeague] = useState<SimilarTarget | null>(null);
-  const [matches, setMatches] = useState<SimilarPlayerHit[]>([]);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const referencePhoto = player.transfermarkt?.photo;
-  const positionSections = useMemo(() => statSectionsForFamily(family), [family]);
-  // "Eficiência Defensiva" never enters the distance model (z-score, not per-90 volume).
+  // ---- Referência (linha do atleta: liga + temporada) -----------------------
+  const initialRef: Reference = useMemo(
+    () => ({
+      league: sourceLeague,
+      season: sourceSeason,
+      player_id: player.player_id,
+      family,
+      club: player.club,
+      minutes: player.minutes,
+      competition: player.competition ?? null,
+    }),
+    [sourceLeague, sourceSeason, player, family],
+  );
+  const [refRows, setRefRows] = useState<Reference[]>([initialRef]);
+  const [refKey, setRefKey] = useState(`${initialRef.league}|${initialRef.season}|${initialRef.player_id}`);
+  const reference = refRows.find((r) => `${r.league}|${r.season}|${r.player_id}` === refKey) ?? initialRef;
+
+  useEffect(() => {
+    const qs = new URLSearchParams();
+    if (player.athlete_id) qs.set("athlete_id", player.athlete_id);
+    else if (player.person_key) qs.set("person_key", player.person_key);
+    else {
+      qs.set("league", sourceLeague);
+      qs.set("season", sourceSeason);
+      qs.set("player_id", player.player_id);
+    }
+    let cancelled = false;
+    fetch(`/api/athlete-rows?${qs}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { rows?: AthleteSeasonRow[] } | null) => {
+        if (cancelled || !data?.rows?.length) return;
+        const seen = new Set<string>();
+        const rows: Reference[] = [initialRef];
+        seen.add(`${initialRef.league}|${initialRef.season}|${initialRef.player_id}`);
+        for (const row of data.rows) {
+          const key = `${row.league}|${row.season}|${row.player_id}`;
+          if (seen.has(key) || !row.family || row.minutes <= 0) continue;
+          seen.add(key);
+          rows.push({
+            league: row.league as LeagueId,
+            season: row.season,
+            player_id: row.player_id,
+            family: row.family,
+            club: row.club,
+            minutes: row.minutes,
+            competition: row.competition,
+          });
+        }
+        rows.sort((a, b) => b.season.localeCompare(a.season) || b.minutes - a.minutes);
+        setRefRows(rows);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [player.athlete_id, player.person_key, player.player_id, sourceLeague, sourceSeason, initialRef]);
+
+  // ---- Configuração -----------------------------------------------------------
+  const [targetFamily, setTargetFamily] = useState<PositionFamily>(family);
+  const [mode, setMode] = useState<SimilarityMode>("nivel");
+  const isEstadualSource = (ESTADUAIS_LEAGUE_IDS as readonly string[]).includes(currentLeagueId);
+  const [targets, setTargets] = useState<ReadonlySet<string>>(
+    () => new Set([isEstadualSource ? ESTADUAIS_TOKEN : currentLeagueId]),
+  );
+  const [seasons, setSeasons] = useState<ReadonlySet<string>>(() => new Set([CURRENT_SEASON]));
+  const [minMinutes, setMinMinutes] = useState(600);
+  const [ageMin, setAgeMin] = useState("");
+  const [ageMax, setAgeMax] = useState("");
+  const [usePassDistance, setUsePassDistance] = useState(false);
+  const [usePosition, setUsePosition] = useState(false);
+
+  const positionSections = useMemo(() => statSectionsForFamily(targetFamily), [targetFamily]);
   const allMetricLabels = useMemo(
-    () => positionSections.flatMap((section) => section.labels).filter((label) => label !== "Eficiência Defensiva"),
+    () => positionSections.flatMap((s) => s.labels).filter((label) => label !== "Eficiência Defensiva"),
     [positionSections],
   );
   const [pickedMetrics, setPickedMetrics] = useState<ReadonlySet<string>>(() => new Set(allMetricLabels));
-  /** Opt-in: comprimento médio de passes entra como bloco extra no modelo. */
-  const [usePassDistance, setUsePassDistance] = useState(false);
-  const allPicked = pickedMetrics.size === allMetricLabels.length;
-  const toggleMetric = useCallback(
-    (label: string) => {
-      setPickedMetrics((prev) => {
-        const next = new Set(prev);
-        if (next.has(label)) next.delete(label);
-        else next.add(label);
-        return next;
-      });
-    },
-    [setPickedMetrics],
-  );
-  const toggleAllMetrics = useCallback(() => {
-    setPickedMetrics((prev) => (prev.size === allMetricLabels.length ? new Set() : new Set(allMetricLabels)));
+  useEffect(() => {
+    setPickedMetrics(new Set(allMetricLabels));
   }, [allMetricLabels]);
-  const leagueOptions = useMemo(() => {
-    const isEstadual = (ESTADUAIS_LEAGUE_IDS as readonly string[]).includes(currentLeagueId);
-    const options = [
-      ...BRASILEIRAO_LEAGUES.map((league) => ({
-        key: league.id as SimilarTarget,
-        brand: league.brand,
-        name: league.name,
-        season: league.season,
-        isCurrent: league.id === currentLeagueId,
-      })),
-      {
-        key: "estaduais" as SimilarTarget,
-        brand: "E",
-        name: "Estaduais",
-        season: "2026",
-        isCurrent: isEstadual,
-      },
-    ];
-    return [...options.filter((option) => option.isCurrent), ...options.filter((option) => !option.isCurrent)];
-  }, [currentLeagueId]);
+  const allPicked = pickedMetrics.size === allMetricLabels.length;
 
-  const fetchSimilar = useCallback(
-    async (to: SimilarTarget, metricLabels?: string[]) => {
-      setStep("loading");
-      setErrorMessage(null);
-      try {
-        const params = new URLSearchParams({
-          from: sourceLeague,
-          to,
-          playerId: player.player_id,
-          family,
-          limit: "5",
-        });
-        if (sourceSeason !== CURRENT_SEASON) params.set("season", sourceSeason);
-        if (metricLabels?.length) params.set("metrics", metricLabels.join("|"));
-        const res = await fetch(`/api/similar?${params.toString()}`);
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error ?? "request_failed");
-        }
-        setMatches(data.matches ?? []);
-        setStep("results");
-      } catch {
-        setErrorMessage("Não foi possível calcular similares. Tente de novo.");
-        setStep("error");
-      }
-    },
-    [sourceLeague, sourceSeason, family, player.player_id],
-  );
+  const toggleIn = (set: ReadonlySet<string>, value: string): Set<string> => {
+    const next = new Set(set);
+    if (next.has(value)) next.delete(value);
+    else next.add(value);
+    return next;
+  };
 
-  const computeSimilar = useCallback(
-    (to: SimilarTarget) => {
-      const metricLabels =
-        pickedMetrics.size === allMetricLabels.length && !usePassDistance
-          ? undefined
-          : [...pickedMetrics, ...(usePassDistance ? [PASS_DISTANCE_LABEL] : [])];
-      if (to === currentLeagueId && sourceSeason === CURRENT_SEASON && isCurrentSeason) {
-        setMatches(
-          withPhotos(
-            rankCrossLeagueSimilarity(player, players, { limit: 5, metricLabels }).map((hit) => ({
-              ...hit,
-              league: currentLeagueId,
-            })),
-            players,
-          ),
-        );
-        setStep("results");
-        return;
-      }
-      void fetchSimilar(to, metricLabels);
-    },
-    [currentLeagueId, sourceSeason, isCurrentSeason, fetchSimilar, player, players, pickedMetrics, allMetricLabels.length, usePassDistance],
-  );
+  // ---- Busca ----------------------------------------------------------------
+  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [matches, setMatches] = useState<SimilarPlayerHit[]>([]);
+  const [poolSize, setPoolSize] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [lastQuery, setLastQuery] = useState<string>("");
+
+  const runSearch = useCallback(async () => {
+    if (!targets.size || !seasons.size || !pickedMetrics.size) return;
+    setStatus("loading");
+    const metricLabels =
+      allPicked && !usePassDistance && !usePosition
+        ? undefined
+        : [...pickedMetrics, ...(usePassDistance ? [PASS_DISTANCE_LABEL] : []), ...(usePosition ? [POSITION_LABEL] : [])];
+    const params = new URLSearchParams({
+      from: reference.league,
+      to: [...targets].join(","),
+      playerId: reference.player_id,
+      family: targetFamily,
+      limit: String(RESULT_LIMIT),
+      mode,
+      targetSeason: [...seasons].join(","),
+      minMinutes: String(minMinutes),
+    });
+    if (reference.season !== CURRENT_SEASON) params.set("season", reference.season);
+    if (ageMin) params.set("ageMin", ageMin);
+    if (ageMax) params.set("ageMax", ageMax);
+    if (metricLabels?.length) params.set("metrics", metricLabels.join("|"));
+    try {
+      const res = await fetch(`/api/similar?${params.toString()}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "request_failed");
+      const hits: SimilarPlayerHit[] = data.matches ?? [];
+      setMatches(hits);
+      setPoolSize(data.pool_size ?? 0);
+      setSelected(hits[0] ? `${hits[0].league}|${hits[0].season}|${hits[0].player_id}` : null);
+      const where = [...targets]
+        .map((t) => (t === ESTADUAIS_TOKEN ? "Estaduais" : leagueName(t)))
+        .join(", ");
+      setLastQuery(
+        `${familyLabel(targetFamily)} · ${where} · ${[...seasons].sort().join(", ")} · ${
+          mode === "estilo" ? "estilo" : "estilo + nível"
+        }`,
+      );
+      setStatus("done");
+    } catch {
+      setStatus("error");
+    }
+  }, [
+    targets,
+    seasons,
+    pickedMetrics,
+    allPicked,
+    usePassDistance,
+    usePosition,
+    reference,
+    targetFamily,
+    mode,
+    minMinutes,
+    ageMin,
+    ageMax,
+  ]);
+
+  // Primeira busca automática com os padrões.
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (!mounted || autoRan.current) return;
+    autoRan.current = true;
+    void runSearch();
+  }, [mounted, runSearch]);
 
   useEffect(() => {
     setMounted(true);
@@ -246,10 +393,14 @@ export function SimilarCrossLeagueModal({
 
   if (!mounted) return null;
 
+  const selectedHit = matches.find((m) => `${m.league}|${m.season}|${m.player_id}` === selected) ?? null;
+  const crossFamily = targetFamily !== reference.family;
+  const refLabel = `${leagueName(reference.league)} ${reference.season}`;
+
   return createPortal(
     <div className="stat-window-backdrop" onClick={onClose}>
       <div
-        className="stat-window similar-cross-modal"
+        className="stat-window sim2-modal"
         role="dialog"
         aria-modal="true"
         aria-label={`Atletas similares a ${player.name}`}
@@ -262,162 +413,293 @@ export function SimilarCrossLeagueModal({
           </button>
         </header>
 
-        <div className="stat-window-body">
-          <div className="similar-cross-ref">
-            <span className="similar-cross-ref-photo">
-              <PlayerPhoto
-                src={referencePhoto}
-                alt=""
-                fallback={
-                  <span className="similar-cross-ref-photo similar-cross-photo-fallback">
-                    {playerInitials(player.name)}
-                  </span>
-                }
-              />
-            </span>
-            <div className="similar-cross-ref-copy">
-              <p className="similar-cross-ref-name">{player.name}</p>
-              <p className="similar-cross-ref-meta">
-                {player.club} · {player.profile}
-              </p>
-              <p className="similar-cross-intro-note">
-                100% = mesmos percentis de ações certas por 90 · métricas do perfil pesam mais ·{" "}
-                {allPicked
-                  ? `total e por bloco (${positionSections.map((s) => s.title).join(" · ")})`
-                  : "total e por stat selecionado"}
-              </p>
-            </div>
-          </div>
+        <div className="sim2-layout">
+          {/* ---------------- Configuração ---------------- */}
+          <aside className="sim2-config">
+            <section className="sim2-ref">
+              <span className="sim2-ref-photo">
+                <PlayerPhoto
+                  src={player.transfermarkt?.photo}
+                  alt=""
+                  fallback={<span className="sim2-photo-fallback">{playerInitials(player.name)}</span>}
+                />
+              </span>
+              <div>
+                <strong>{player.name}</strong>
+                <span>
+                  {reference.club} · {familyLabel(reference.family)}
+                </span>
+              </div>
+            </section>
 
-          {step === "config" ? (
-            <div className="similar-league-pick">
-              <p className="similar-cross-hint">Em qual competição buscar atletas parecidos?</p>
-              {sourceSeason !== CURRENT_SEASON ? (
-                <p className="similar-cross-hint">{`Ficha ${sourceSeason} comparada com atletas de ${CURRENT_SEASON}.`}</p>
-              ) : null}
-              <div className="similar-league-buttons">
-                {leagueOptions.map((league) => (
-                  <button
-                    key={league.key}
-                    type="button"
-                    className={`btn similar-league-btn${league.isCurrent ? " is-current" : ""}${
-                      targetLeague === league.key ? " is-selected" : ""
-                    }`}
-                    onClick={() => setTargetLeague(league.key)}
-                  >
-                    <span className="similar-league-brand">{league.brand}</span>
-                    <span>
-                      {league.name}
-                      <span className="similar-league-season">
-                        {league.isCurrent ? `Competição atual · ${league.season}` : league.season}
-                      </span>
-                    </span>
-                  </button>
+            <label className="sim2-field">
+              <span className="sim2-label">Temporada de referência</span>
+              <select
+                value={refKey}
+                onChange={(e) => {
+                  setRefKey(e.target.value);
+                  const row = refRows.find((r) => `${r.league}|${r.season}|${r.player_id}` === e.target.value);
+                  if (row) setTargetFamily(row.family);
+                }}
+              >
+                {refRows.map((row) => (
+                  <option key={`${row.league}|${row.season}|${row.player_id}`} value={`${row.league}|${row.season}|${row.player_id}`}>
+                    {row.season} · {row.competition ?? leagueName(row.league)} · {row.club} ({row.minutes} min)
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="sim2-field">
+              <span className="sim2-label">Comparar como</span>
+              <div className="sim2-chips">
+                {POSITION_FAMILIES.map((f) => (
+                  <ChipToggle key={f.key} on={targetFamily === f.key} onClick={() => setTargetFamily(f.key)}>
+                    {f.label}
+                    {f.key === reference.family ? <small> · posição dele</small> : null}
+                  </ChipToggle>
                 ))}
               </div>
-
-              <div className="similar-metrics">
-                <div className="similar-metrics-head">
-                  <p className="similar-cross-hint">Quais stats entram no cálculo?</p>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={toggleAllMetrics}>
-                    {allPicked ? "Limpar seleção" : "Todos os stats"}
-                  </button>
-                </div>
-                <div className="similar-metric-groups">
-                  {positionSections.map((section) => {
-                    const labels = section.labels.filter((label) => label !== "Eficiência Defensiva");
-                    if (!labels.length) return null;
-                    return (
-                      <div key={section.title} className={`similar-metric-group tone-${section.tone}`}>
-                        <span className="similar-metric-group-title">{section.title}</span>
-                        <div className="similar-metric-chips">
-                          {labels.map((label) => (
-                            <button
-                              key={label}
-                              type="button"
-                              className={`similar-metric-chip${pickedMetrics.has(label) ? " is-on" : ""}`}
-                              aria-pressed={pickedMetrics.has(label)}
-                              onClick={() => toggleMetric(label)}
-                            >
-                              <i className={`fa-solid ${pickedMetrics.has(label) ? "fa-square-check" : "fa-square"}`} aria-hidden />
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="similar-metric-extra">
-                  <button
-                    type="button"
-                    className={`similar-metric-chip${usePassDistance ? " is-on" : ""}`}
-                    aria-pressed={usePassDistance}
-                    onClick={() => setUsePassDistance((value) => !value)}
-                  >
-                    <i
-                      className={`fa-solid ${usePassDistance ? "fa-square-check" : "fa-square"}`}
-                      aria-hidden
-                    />
-                    Distância de passe
-                  </button>
-                  <span className="similar-metric-extra-hint">
-                    opcional · compara o comprimento médio dos passes (m)
-                  </span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="btn btn-primary similar-calc-btn"
-                disabled={!targetLeague || pickedMetrics.size === 0}
-                onClick={() => targetLeague && computeSimilar(targetLeague)}
-              >
-                {allPicked ? "Calcular com todos os stats" : `Calcular com ${pickedMetrics.size} stats`}
-                {usePassDistance ? " + dist. passe" : ""}
-                <i className="fa-solid fa-circle-chevron-right" aria-hidden />
-              </button>
+              {crossFamily ? (
+                <p className="sim2-hint">
+                  Comparação cruzada: entram só os stats de {familyLabel(targetFamily)} que o atleta também tem,
+                  com percentis contra {familyLabel(targetFamily).toLowerCase()} da liga dele.
+                </p>
+              ) : null}
             </div>
-          ) : null}
 
-          {step === "loading" ? (
-            <p className="similar-cross-hint" aria-live="polite">
-              Calculando top 5 em{" "}
-              {targetLeague === "estaduais"
-                ? "Estaduais"
-                : LEAGUES.find((l) => l.id === targetLeague)?.name ?? "…"}
-              …
-            </p>
-          ) : null}
-
-          {step === "error" ? (
-            <div className="similar-cross-error">
-              <p>{errorMessage}</p>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStep("config")}>
-                Voltar
-              </button>
-            </div>
-          ) : null}
-
-          {step === "results" && targetLeague ? (
-            <>
-              <div className="similar-results-head">
-                <span>
-                  Top 5 ·{" "}
-                  {targetLeague === "estaduais"
-                    ? "Estaduais"
-                    : LEAGUES.find((l) => l.id === targetLeague)?.name}
-                  {" · "}
-                  {allPicked ? "todos os stats" : `${pickedMetrics.size} stats`}
-                  {usePassDistance ? " + dist. passe" : ""}
-                </span>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStep("config")}>
-                  Ajustar busca
+            <div className="sim2-field">
+              <span className="sim2-label">O que é "parecido"</span>
+              <div className="sim2-segment">
+                <button type="button" className={mode === "nivel" ? "is-on" : ""} onClick={() => setMode("nivel")}>
+                  Estilo + nível
+                </button>
+                <button type="button" className={mode === "estilo" ? "is-on" : ""} onClick={() => setMode("estilo")}>
+                  Só estilo
                 </button>
               </div>
-              <SimilarResultsList matches={matches} target={targetLeague} family={family} onClose={onClose} />
-            </>
-          ) : null}
+              <p className="sim2-hint">
+                {mode === "nivel"
+                  ? "Mesmos percentis: joga do mesmo jeito e no mesmo patamar dentro da própria liga."
+                  : "Mesmo desenho de jogo, ignorando o patamar — acha versões mais fracas ou mais fortes do mesmo perfil."}
+              </p>
+            </div>
+
+            <div className="sim2-field">
+              <span className="sim2-label">Onde buscar</span>
+              <div className="sim2-chips">
+                {BRASILEIRAO_LEAGUES.map((league) => (
+                  <ChipToggle
+                    key={league.id}
+                    on={targets.has(league.id)}
+                    onClick={() => setTargets((prev) => toggleIn(prev, league.id))}
+                  >
+                    {league.name}
+                  </ChipToggle>
+                ))}
+                <ChipToggle
+                  on={targets.has(ESTADUAIS_TOKEN)}
+                  onClick={() => setTargets((prev) => toggleIn(prev, ESTADUAIS_TOKEN))}
+                >
+                  Todos os estaduais
+                </ChipToggle>
+              </div>
+              <details className="sim2-details">
+                <summary>Estaduais um a um</summary>
+                <div className="sim2-chips">
+                  {ESTADUAIS_LEAGUE_IDS.map((id) => (
+                    <ChipToggle
+                      key={id}
+                      on={targets.has(id) || targets.has(ESTADUAIS_TOKEN)}
+                      onClick={() =>
+                        setTargets((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(ESTADUAIS_TOKEN)) {
+                            next.delete(ESTADUAIS_TOKEN);
+                            for (const other of ESTADUAIS_LEAGUE_IDS) if (other !== id) next.add(other);
+                            return next;
+                          }
+                          return toggleIn(prev, id);
+                        })
+                      }
+                    >
+                      {leagueName(id)}
+                    </ChipToggle>
+                  ))}
+                </div>
+              </details>
+            </div>
+
+            <div className="sim2-field">
+              <span className="sim2-label">Temporadas</span>
+              <div className="sim2-chips">
+                {[...BRASILEIRAO_SEASONS].reverse().map((year) => (
+                  <ChipToggle key={year} on={seasons.has(year)} onClick={() => setSeasons((prev) => toggleIn(prev, year))}>
+                    {year}
+                  </ChipToggle>
+                ))}
+              </div>
+            </div>
+
+            <div className="sim2-field sim2-filters">
+              <label>
+                <span className="sim2-label">Minutos mín.</span>
+                <select value={minMinutes} onChange={(e) => setMinMinutes(Number(e.target.value))}>
+                  {MINUTE_OPTIONS.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className="sim2-label">Idade de</span>
+                <input
+                  type="number"
+                  min={15}
+                  max={45}
+                  value={ageMin}
+                  placeholder="–"
+                  onChange={(e) => setAgeMin(e.target.value)}
+                />
+              </label>
+              <label>
+                <span className="sim2-label">até</span>
+                <input
+                  type="number"
+                  min={15}
+                  max={45}
+                  value={ageMax}
+                  placeholder="–"
+                  onChange={(e) => setAgeMax(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <details className="sim2-details sim2-field">
+              <summary>
+                Stats no cálculo{" "}
+                <small>
+                  ({allPicked ? "todos" : pickedMetrics.size}
+                  {usePassDistance ? " + dist. passe" : ""}
+                  {usePosition ? " + posicionamento" : ""})
+                </small>
+              </summary>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setPickedMetrics(allPicked ? new Set() : new Set(allMetricLabels))}
+              >
+                {allPicked ? "Limpar seleção" : "Todos os stats"}
+              </button>
+              {positionSections.map((section) => {
+                const labels = section.labels.filter((label) => label !== "Eficiência Defensiva");
+                if (!labels.length) return null;
+                return (
+                  <div key={section.title} className={`sim2-metric-group tone-${section.tone}`}>
+                    <span>{section.title}</span>
+                    <div className="sim2-chips">
+                      {labels.map((label) => (
+                        <ChipToggle
+                          key={label}
+                          on={pickedMetrics.has(label)}
+                          onClick={() => setPickedMetrics((prev) => toggleIn(prev, label))}
+                        >
+                          {label}
+                        </ChipToggle>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+              <div className="sim2-metric-group">
+                <span>Extras</span>
+                <div className="sim2-chips">
+                  <ChipToggle on={usePassDistance} onClick={() => setUsePassDistance((v) => !v)}>
+                    Distância de passe
+                  </ChipToggle>
+                  <ChipToggle
+                    on={usePosition}
+                    onClick={() => setUsePosition((v) => !v)}
+                    title="Avanço médio, % no terço final, % por dentro e abertura (heatmap SofaScore). Só atletas com heatmap."
+                  >
+                    Posicionamento (heatmap)
+                  </ChipToggle>
+                </div>
+              </div>
+            </details>
+
+            <button
+              type="button"
+              className="btn btn-primary sim2-run"
+              disabled={!targets.size || !seasons.size || !pickedMetrics.size || status === "loading"}
+              onClick={() => void runSearch()}
+            >
+              {status === "loading" ? "Calculando…" : "Buscar similares"}
+              <i className="fa-solid fa-magnifying-glass" aria-hidden />
+            </button>
+          </aside>
+
+          {/* ---------------- Resultados ---------------- */}
+          <section className="sim2-results">
+            <div className="sim2-results-head">
+              <span>{lastQuery || "Resultados"}</span>
+              {status === "done" ? <small>{poolSize} atletas no pool</small> : null}
+            </div>
+
+            {status === "loading" ? <p className="sim2-muted">Calculando…</p> : null}
+            {status === "error" ? (
+              <p className="sim2-muted">Não foi possível calcular similares. Tente de novo.</p>
+            ) : null}
+            {status === "done" && !matches.length ? (
+              <p className="sim2-muted">
+                Nenhum atleta encontrado — confira se as competições têm as temporadas escolhidas e o filtro de minutos.
+              </p>
+            ) : null}
+
+            {matches.length && status !== "loading" ? (
+              <div className="sim2-split">
+                <ol className="sim2-list">
+                  {matches.map((hit, index) => {
+                    const key = `${hit.league}|${hit.season}|${hit.player_id}`;
+                    return (
+                      <li key={key}>
+                        <button
+                          type="button"
+                          className={`sim2-row${selected === key ? " is-selected" : ""}`}
+                          onClick={() => setSelected(key)}
+                        >
+                          <span className="sim2-rank">{index + 1}</span>
+                          <span className="sim2-row-photo">
+                            <PlayerPhoto
+                              src={hit.photo}
+                              alt=""
+                              fallback={<span className="sim2-photo-fallback">{playerInitials(hit.name)}</span>}
+                            />
+                          </span>
+                          <span className="sim2-row-id">
+                            <strong>{hit.name}</strong>
+                            <span>
+                              {hit.club} · {hit.competition ?? leagueName(hit.league)} {hit.season}
+                            </span>
+                            <span>
+                              {hit.profile}
+                              {hit.birth_year ? ` · ${Number(hit.season ?? CURRENT_SEASON) - hit.birth_year}a` : ""}
+                              {hit.minutes ? ` · ${hit.minutes}'` : ""}
+                            </span>
+                          </span>
+                          <span className={`sim2-row-score ${scoreTone(hit.similarity)}`}>{hit.similarity}%</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+                {selectedHit ? (
+                  <HitDetail hit={selectedHit} reference={{ name: player.name, label: refLabel }} onClose={onClose} />
+                ) : null}
+              </div>
+            ) : null}
+          </section>
         </div>
       </div>
     </div>,
