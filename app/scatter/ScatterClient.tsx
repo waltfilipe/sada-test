@@ -9,6 +9,7 @@ import { MetricAxisPicker } from "@/components/scatter/MetricAxisPicker";
 import { ScatterSavedChartsBar } from "@/components/scatter/ScatterSavedChartsBar";
 import { ScatterPlot, type ScatterHighlight } from "@/components/scatter/ScatterPlot";
 import { ScatterPresetGallery } from "@/components/scatter/ScatterPresetGallery";
+import { ScatterQuadrants, ScatterRanking } from "@/components/scatter/ScatterAltViews";
 import { PositionFamilyTabs } from "@/components/PositionFamilyTabs";
 import { useLeague } from "@/components/LeagueProvider";
 import { ScoutTopbar } from "@/components/ScoutTopbar";
@@ -80,12 +81,14 @@ type SlotCardProps = {
   outOfFilter?: boolean;
   avgX: number;
   avgY: number;
+  xPct?: number;
+  yPct?: number;
   options: PlayerProfile[];
   onPick: (id: string) => void;
   onClear: () => void;
 };
 
-function ScatterSlotCard({ tone, ordinal, player, dossierHref, xShort, yShort, xVal, yVal, outOfFilter, avgX, avgY, options, onPick, onClear }: SlotCardProps) {
+function ScatterSlotCard({ tone, ordinal, player, dossierHref, xShort, yShort, xVal, yVal, outOfFilter, avgX, avgY, xPct, yPct, options, onPick, onClear }: SlotCardProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const results = useMemo(() => {
@@ -139,58 +142,69 @@ function ScatterSlotCard({ tone, ordinal, player, dossierHref, xShort, yShort, x
     );
   }
 
+  const photo = player.transfermarkt?.photo ? (
+    <PlayerPhoto src={player.transfermarkt.photo} alt="" />
+  ) : (
+    <span className="sc-card-initials">{playerInitials(player.name)}</span>
+  );
+
+  const statRow = (axis: "X" | "Y", label: string, value: number | undefined, avg: number, pct: number | undefined) => (
+    <div className="sc-pcard-stat">
+      <dt>
+        <span className="sc-pcard-axis">{axis}</span>
+        {label}
+      </dt>
+      <dd>
+        <strong className="tabular">{value != null ? formatMetric(value) : "—"}</strong>
+        {value != null ? (
+          <em className={value >= avg ? "is-up" : "is-down"} title="Diferença para a média do grupo">
+            {deltaText(value, avg)} vs média
+          </em>
+        ) : null}
+      </dd>
+      {pct != null ? (
+        <div className="sc-pcard-pct" title={`Melhor que ${pct}% do grupo`}>
+          <span className="sc-pcard-pct-track">
+            <span style={{ width: `${pct}%` }} />
+          </span>
+          <small>melhor que {pct}%</small>
+        </div>
+      ) : null}
+    </div>
+  );
+
   return (
-    <div className={`sc-card side-${tone}`}>
-      <ShapeMark tone={tone} />
-      {dossierHref ? (
-        <Link href={dossierHref} className="sc-card-photo" aria-label={`Abrir dossiê de ${player.name}`}>
-          {player.transfermarkt?.photo ? (
-            <PlayerPhoto src={player.transfermarkt.photo} alt="" />
-          ) : (
-            <span className="sc-card-initials">{playerInitials(player.name)}</span>
-          )}
-        </Link>
-      ) : (
-        <span className="sc-card-photo">
-          {player.transfermarkt?.photo ? (
-            <PlayerPhoto src={player.transfermarkt.photo} alt="" />
-          ) : (
-            <span className="sc-card-initials">{playerInitials(player.name)}</span>
-          )}
-        </span>
-      )}
-      <div className="sc-card-body">
-        <strong>{player.name}</strong>
-        <span className="sc-card-meta">
-          <ClubLogo club={player.display_club ?? player.club} size={13} />
-          {player.display_club ?? player.club} · {player.position}
-        </span>
-        {outOfFilter ? (
-          <span className="sc-card-values">
-            <span>Fora dos filtros atuais (minutos ou perfil)</span>
-          </span>
+    <div className={`sc-pcard side-${tone}`}>
+      <div className="sc-pcard-top">
+        {dossierHref ? (
+          <Link href={dossierHref} className="sc-pcard-photo" aria-label={`Abrir dossiê de ${player.name}`}>
+            {photo}
+          </Link>
         ) : (
-          <span className="sc-card-values">
-            <span className="sc-card-value">
-              <b>{xVal != null ? formatMetric(xVal) : "—"}</b>
-              <small>{xShort}</small>
-              <em className={xVal != null ? (xVal >= avgX ? "is-up" : "is-down") : undefined} title="vs média do pool">
-                {xVal != null ? deltaText(xVal, avgX) : ""}
-              </em>
-            </span>
-            <span className="sc-card-value">
-              <b>{yVal != null ? formatMetric(yVal) : "—"}</b>
-              <small>{yShort}</small>
-              <em className={yVal != null ? (yVal >= avgY ? "is-up" : "is-down") : undefined} title="vs média do pool">
-                {yVal != null ? deltaText(yVal, avgY) : ""}
-              </em>
-            </span>
-          </span>
+          <span className="sc-pcard-photo">{photo}</span>
         )}
+        <div className="sc-pcard-id">
+          <strong>
+            <ShapeMark tone={tone} />
+            {player.name}
+          </strong>
+          <span>
+            <ClubLogo club={player.display_club ?? player.club} size={14} />
+            {player.display_club ?? player.club} · {player.position}
+          </span>
+        </div>
+        <button type="button" className="sc-pcard-remove" onClick={onClear} aria-label={`Remover ${player.name}`}>
+          <i className="fa-solid fa-xmark" aria-hidden />
+        </button>
       </div>
-      <button type="button" className="sc-card-remove" onClick={onClear} aria-label={`Remover ${player.name}`}>
-        <i className="fa-solid fa-xmark" aria-hidden />
-      </button>
+      {outOfFilter ? (
+        <p className="sc-pcard-out">Fora dos filtros atuais (minutos ou perfil).</p>
+      ) : (
+        <dl className="sc-pcard-stats">
+          {statRow("X", xShort, xVal, avgX, xPct)}
+          {statRow("Y", yShort, yVal, avgY, yPct)}
+        </dl>
+      )}
     </div>
   );
 }
@@ -529,7 +543,7 @@ export function ScatterClient({
   }, [maxMinutes, minMinutesTouched]);
 
   const [profileFilter, setProfileFilter] = useState<string | null>(null);
-  const [presetsCollapsed, setPresetsCollapsed] = useState(false);
+  const [view, setView] = useState<"scatter" | "ranking" | "quads">("scatter");
   const [focusId, setFocusId] = useState<string | null>(null);
 
   const profileOptions = useMemo(() => {
@@ -594,16 +608,6 @@ export function ScatterClient({
   const yLabel = scatterAxisLabel(poolPlayers, yKey);
   const highlights = selected.map((slot) => ({ id: slot.id, tone: slot.tone }));
 
-  const quickRead = useMemo(() => {
-    const rows = selected
-      .map((slot) => ({ slot, point: points.find((p) => p.player_id === slot.id) }))
-      .filter((row): row is { slot: (typeof selected)[number]; point: (typeof points)[number] } => Boolean(row.point));
-    if (!rows.length) return null;
-    const topX = rows.reduce((best, row) => (row.point.x > best.point.x ? row : best));
-    const topY = rows.reduce((best, row) => (row.point.y > best.point.y ? row : best));
-    const aboveBoth = rows.filter((row) => row.point.x >= avgX && row.point.y >= avgY);
-    return { topX, topY, aboveBoth };
-  }, [selected, points, avgX, avgY]);
 
   const presets = useMemo(() => {
     const valid = new Set(axisMetrics.map((metric) => metric.key));
@@ -633,6 +637,18 @@ export function ScatterClient({
       .map((point) => ({ point, score: (rx(point.x) + ry(point.y)) / 2 }))
       .sort((a, b) => b.score - a.score)
       .slice(0, 6);
+  }, [points]);
+
+  const pctOf = useMemo(() => {
+    const make = (values: number[]) => {
+      const sortedValues = [...values].sort((a, b) => a - b);
+      return (value: number) => {
+        let n = 0;
+        while (n < sortedValues.length && sortedValues[n]! <= value) n += 1;
+        return Math.round((n / (sortedValues.length || 1)) * 100);
+      };
+    };
+    return { x: make(points.map((point) => point.x)), y: make(points.map((point) => point.y)) };
   }, [points]);
 
   const highlightLeader = (id: string) => {
@@ -803,10 +819,6 @@ export function ScatterClient({
           profile={profileFilter}
           onProfile={setProfileFilter}
           onPick={applyPreset}
-          xLabelOf={(key) => scatterAxisLabel(poolPlayers, key)}
-          yLabelOf={(key) => scatterAxisLabel(poolPlayers, key)}
-          collapsed={presetsCollapsed}
-          onToggle={() => setPresetsCollapsed((value) => !value)}
         />
 
         <div className="scatter-workspace">
@@ -838,6 +850,8 @@ export function ScatterClient({
                       outOfFilter={Boolean(player && !point)}
                       avgX={avgX}
                       avgY={avgY}
+                      xPct={point ? pctOf.x(point.x) : undefined}
+                      yPct={point ? pctOf.y(point.y) : undefined}
                       options={optionsFor(id)}
                       onPick={setId}
                       onClear={() => setId("")}
@@ -847,26 +861,6 @@ export function ScatterClient({
               </div>
             </section>
 
-            {quickRead ? (
-              <section className="sc-panel scatter-panel scatter-read">
-                <header className="sc-panel-head">
-                  <div>
-                    <p className="sc-eyebrow">Leitura rápida</p>
-                  </div>
-                </header>
-                <p>
-                  <b>{quickRead.topX.slot.player.name}</b> lidera {shortLabel(xLabel)} (
-                  {formatMetric(quickRead.topX.point.x)}) e <b>{quickRead.topY.slot.player.name}</b>{" "}
-                  lidera {shortLabel(yLabel)} ({formatMetric(quickRead.topY.point.y)}) entre os
-                  selecionados.
-                </p>
-                <p>
-                  {quickRead.aboveBoth.length
-                    ? `${quickRead.aboveBoth.map((row) => row.slot.player.name).join(" e ")} acima da média nos dois eixos.`
-                    : "Nenhum selecionado acima da média nos dois eixos."}
-                </p>
-              </section>
-            ) : null}
 
             {leaders.length ? (
               <section className="sc-panel scatter-panel sc-leaders">
@@ -1006,6 +1000,27 @@ export function ScatterClient({
 
           <section className="scatter-map" aria-label="Mapa de dispersão">
             <div className="scatter-axisbar">
+              <div className="sc-seg sc-view-seg" role="tablist" aria-label="Tipo de visualização">
+                {(
+                  [
+                    ["scatter", "fa-braille", "Dispersão"],
+                    ["ranking", "fa-bars-staggered", "Ranking"],
+                    ["quads", "fa-table-cells-large", "Quadrantes"],
+                  ] as const
+                ).map(([key, icon, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={view === key}
+                    className={view === key ? "is-on" : ""}
+                    onClick={() => setView(key)}
+                  >
+                    <i className={`fa-solid ${icon}`} aria-hidden /> {label}
+                  </button>
+                ))}
+              </div>
+              <span className="scatter-axisbar-spacer" />
               <span className="scatter-axisbar-tag">X</span>
               <MetricAxisPicker
                 bare
@@ -1039,26 +1054,56 @@ export function ScatterClient({
               />
             </div>
             <div className="sc-reading" aria-live="polite">
-              <span className="sc-reading-title">
-                <i className={`fa-solid ${activePreset?.icon ?? "fa-sliders"}`} aria-hidden />
-                {activePreset ? activePreset.title : "Gráfico personalizado"}
-              </span>
-              <span className="sc-reading-text">
-                {activePreset ? `${activePreset.question} ` : ""}
-                Quanto mais à <b>direita</b>, mais {shortLabel(xLabel)}; quanto mais <b>acima</b>, mais{" "}
-                {shortLabel(yLabel)}.
-              </span>
+              {activePreset ? (
+                <>
+                  <span className="sc-reading-title">
+                    <i className={`fa-solid ${activePreset.icon}`} aria-hidden />
+                    {activePreset.title}
+                  </span>
+                  <span className="sc-reading-text">{activePreset.question}</span>
+                </>
+              ) : (
+                <span className="sc-reading-text">
+                  <b>→</b> mais {shortLabel(xLabel)} <span className="sc-reading-sep">·</span> <b>↑</b> mais{" "}
+                  {shortLabel(yLabel)}
+                </span>
+              )}
             </div>
-            <ScatterPlot
-              quadrantLabels={activePreset?.quads}
-              focusId={focusId}
-              points={points}
-              avgX={avgX}
-              avgY={avgY}
-              highlights={highlights}
-              xLabel={xLabel}
-              yLabel={yLabel}
-            />
+            {view === "scatter" ? (
+              <ScatterPlot
+                quadrantLabels={activePreset?.quads}
+                focusId={focusId}
+                labelIds={leaders.slice(0, 5).map((row) => row.point.player_id)}
+                points={points}
+                avgX={avgX}
+                avgY={avgY}
+                highlights={highlights}
+                xLabel={xLabel}
+                yLabel={yLabel}
+              />
+            ) : view === "ranking" ? (
+              <ScatterRanking
+                points={points}
+                avgX={avgX}
+                avgY={avgY}
+                highlights={highlights}
+                xLabel={xLabel}
+                yLabel={yLabel}
+                quads={activePreset?.quads}
+                onHighlight={highlightLeader}
+              />
+            ) : (
+              <ScatterQuadrants
+                points={points}
+                avgX={avgX}
+                avgY={avgY}
+                highlights={highlights}
+                xLabel={xLabel}
+                yLabel={yLabel}
+                quads={activePreset?.quads}
+                onHighlight={highlightLeader}
+              />
+            )}
           </section>
         </div>
 

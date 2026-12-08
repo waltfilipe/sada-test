@@ -39,6 +39,8 @@ type Props = {
   quadrantLabels?: { tr: string; tl: string; br: string; bl: string };
   /** Atleta em foco (hover numa lista externa): ganha um anel pulsante. */
   focusId?: string | null;
+  /** Atletas do pool que ganham rótulo discreto (ex.: líderes do gráfico). */
+  labelIds?: string[];
 };
 
 const PAD = { top: 24, right: 24, bottom: 60, left: 88 };
@@ -139,6 +141,7 @@ export function ScatterPlot({
   variant = "screen",
   quadrantLabels,
   focusId = null,
+  labelIds,
 }: Props) {
   const light = variant === "print";
   const router = useRouter();
@@ -308,6 +311,23 @@ export function ScatterPlot({
     const opacity = highlighted ? 1 : out ? 0.25 : quietPool ? (light ? 0.55 : 0.42) : 0.85;
 
     let label = null as React.ReactNode;
+    if (!tone && labelIds?.includes(point.player_id)) {
+      const text = point.name;
+      const estW = text.length * 6.2;
+      const right = cx + size + 6 + estW <= plotRight - 4;
+      const lx = right ? cx + size + 6 : cx - size - 6;
+      const rect = right
+        ? { x1: lx, y1: cy - 9, x2: lx + estW, y2: cy + 4 }
+        : { x1: lx - estW, y1: cy - 9, x2: lx, y2: cy + 4 };
+      if (!overlaps(rect)) {
+        labelRects.push(rect);
+        label = (
+          <text x={lx} y={cy + 3.5} textAnchor={right ? "start" : "end"} className="scatter-pool-label">
+            {text}
+          </text>
+        );
+      }
+    }
     if (tone) {
       const text = point.label;
       const estW = Math.max(text.length * 7.2, 46);
@@ -484,8 +504,17 @@ export function ScatterPlot({
           </g>
         ) : null}
 
-        {pool.map(renderPoint)}
-        {marked.map(renderPoint)}
+        {(() => {
+          // Rótulos dos destacados têm prioridade na disputa por espaço.
+          const markedNodes = marked.map(renderPoint);
+          const poolNodes = pool.map(renderPoint);
+          return (
+            <>
+              {poolNodes}
+              {markedNodes}
+            </>
+          );
+        })()}
 
         {xTicks.ticks.map((value) => (
           <text key={`tx-${value}`} x={scaleX(value)} y={plotBottom + 22} textAnchor="middle" className="scatter-tick">

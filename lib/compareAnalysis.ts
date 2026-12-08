@@ -17,6 +17,9 @@ export type CompareEntry = {
   short: string;
   side: CompareSideKey;
   rating: number;
+  club: string;
+  photo: string | null;
+  age: number | null;
 };
 
 export type CompareAttribute = {
@@ -52,7 +55,25 @@ export type CompareAnalysis = {
   ratingGap: number;
   /** Overall leader combining attributes, sections and rating. */
   overallLeader: number | null;
-  paragraphs: string[];
+  story: CompareStory;
+};
+
+export type CompareStrength = {
+  index: number;
+  /** Blocos que o atleta lidera ("o jogo aéreo"). */
+  sections: string[];
+  /** Maiores vantagens por atributo. */
+  items: { label: string; margin: number; tone: string }[];
+};
+
+export type CompareStory = {
+  /** Frase-título do confronto. */
+  verdict: string;
+  /** Complemento do veredito (nota geral). */
+  rating: string | null;
+  strengths: CompareStrength[];
+  attention: string | null;
+  notes: string[];
 };
 
 const SIDES: CompareSideKey[] = ["a", "b", "c"];
@@ -83,21 +104,6 @@ function lower(label: string): string {
     .join(" ");
 }
 
-function sectionPhrase(title: string): string {
-  const map: Record<string, string> = {
-    Defensivos: "o lado defensivo",
-    Aéreo: "o jogo aéreo",
-    "Duelos Aéreos": "o jogo aéreo",
-    Passes: "a qualidade de passe",
-    "Dribles e Condução": "a condução e o drible",
-    "Condução e Drible": "a condução e o drible",
-    "Passes Finais": "o passe final",
-    Ofensividade: "a ofensividade",
-    Finalização: "a finalização",
-  };
-  return map[title] ?? lower(title);
-}
-
 function rank(scores: (number | null)[], tieGap: number): { leader: number | null; margin: number } {
   const ranked = scores
     .map((score, index) => ({ score, index }))
@@ -122,6 +128,9 @@ export function buildCompareAnalysis(players: PlayerProfile[], family: PositionF
     short: shortName(player.name),
     side: SIDES[index]!,
     rating: positionRating(player),
+    club: player.display_club ?? player.club,
+    photo: player.transfermarkt?.photo ?? null,
+    age: player.birth_year ? new Date().getFullYear() - player.birth_year : null,
   }));
 
   const sections: CompareSection[] = [];
@@ -179,9 +188,9 @@ export function buildCompareAnalysis(players: PlayerProfile[], family: PositionF
     ratingLeader: ratingRank.leader,
     ratingGap: ratingRank.margin,
     overallLeader,
-    paragraphs: [],
+    story: { verdict: "", rating: null, strengths: [], attention: null, notes: [] },
   };
-  analysis.paragraphs = buildParagraphs(cast, analysis);
+  analysis.story = buildStory(cast, analysis);
   return analysis;
 }
 
@@ -189,83 +198,58 @@ function pluralAttr(n: number): string {
   return n === 1 ? "atributo" : "atributos";
 }
 
-function buildParagraphs(cast: PlayerProfile[], a: CompareAnalysis): string[] {
-  if (cast.length < 2 || !a.attributeTotal) return [];
-  const names = cast.map((player) => givenName(player.name));
-  const out: string[] = [];
+function fmt(value: number): string {
+  return value.toFixed(1).replace(".", ",");
+}
 
-  // 1 — Verdict
-  const order = a.attributeWins
-    .map((wins, index) => ({ wins, index }))
-    .sort((x, y) => y.wins - x.wins);
-  const tally = joinPt(order.map(({ wins, index }) => `${names[index]} ${wins}`));
-  const tiesText = a.attributeTies
-    ? `, com ${a.attributeTies} ${a.attributeTies === 1 ? "empate" : "empates"}`
-    : "";
+function buildStory(cast: PlayerProfile[], a: CompareAnalysis): CompareStory {
+  const story: CompareStory = { verdict: "", rating: null, strengths: [], attention: null, notes: [] };
+  if (cast.length < 2 || !a.attributeTotal) return story;
+  const names = cast.map((player) => givenName(player.name));
+
+  // Veredito
+  const order = a.attributeWins.map((wins, index) => ({ wins, index })).sort((x, y) => y.wins - x.wins);
   if (a.overallLeader != null) {
     const lead = a.overallLeader;
     const wins = a.attributeWins[lead]!;
     const second = order.find((o) => o.index !== lead)!;
     const dominance =
       wins - second.wins >= Math.ceil(a.attributeTotal * 0.4)
-        ? "domina a comparação"
+        ? "domina o confronto"
         : wins - second.wins >= 2
-          ? "leva vantagem na comparação"
-          : "tem uma leve vantagem";
-    const sectionText = a.sectionWins[lead]
-      ? ` e lidera ${a.sectionWins[lead]} dos ${a.sections.length} blocos`
-      : "";
-    out.push(
-      `${names[lead]} ${dominance}: vence em ${wins} de ${a.attributeTotal} ${pluralAttr(a.attributeTotal)}${sectionText} (${tally}${tiesText}).`,
-    );
+          ? "leva vantagem"
+          : "tem leve vantagem";
+    story.verdict = `${names[lead]} ${dominance}: vence ${wins} de ${a.attributeTotal} ${pluralAttr(a.attributeTotal)}.`;
   } else {
-    out.push(
-      `A comparação é equilibrada: nenhum dos atletas se impõe nos ${a.attributeTotal} atributos analisados (${tally}${tiesText}).`,
-    );
+    story.verdict = `Confronto equilibrado: ninguém se impõe nos ${a.attributeTotal} atributos.`;
   }
 
-  // 2 — Rating
+  // Nota geral
   if (a.ratingLeader != null && a.ratingGap >= 0.15) {
     const lead = a.entries[a.ratingLeader]!;
-    const others = a.entries.filter((_, i) => i !== a.ratingLeader);
-    const best = Math.max(...others.map((entry) => entry.rating));
+    const best = Math.max(...a.entries.filter((_, i) => i !== a.ratingLeader).map((entry) => entry.rating));
     const consistent = a.ratingLeader === a.overallLeader;
-    out.push(
-      `Na avaliação geral da posição, ${givenName(lead.name)} marca ${lead.rating.toFixed(1).replace(".", ",")} contra ${best
-        .toFixed(1)
-        .replace(".", ",")}${
-        consistent
-          ? ", o que confirma o que aparece nos atributos."
-          : a.overallLeader != null
-            ? `, mas ${names[a.overallLeader]} compensa vencendo mais atributos individuais.`
-            : "."
-      }`,
-    );
+    story.rating = `Na nota da posição, ${givenName(lead.name)} tem ${fmt(lead.rating)} contra ${fmt(best)}${
+      consistent
+        ? ", o que confirma o placar."
+        : a.overallLeader != null
+          ? `, mas ${names[a.overallLeader]} vence mais atributos individuais.`
+          : "."
+    }`;
   }
 
-  // 3 — Strengths per player
+  // Pontos fortes
   for (let i = 0; i < cast.length; i += 1) {
-    const mine = a.attributes
-      .filter((attr) => attr.leader === i)
-      .sort((x, y) => y.margin - x.margin);
+    const mine = a.attributes.filter((attr) => attr.leader === i).sort((x, y) => y.margin - x.margin);
     const sectionsLed = a.sections.filter((section) => section.leader === i).sort((x, y) => y.margin - x.margin);
-    if (!mine.length && !sectionsLed.length) continue;
-
-    const parts: string[] = [];
-    if (sectionsLed.length) {
-      parts.push(`lidera ${joinPt(sectionsLed.slice(0, 3).map((section) => sectionPhrase(section.title)))}`);
-    }
-    if (mine.length) {
-      const top = mine.slice(0, 3);
-      const strong = top[0]!;
-      const rest = top.slice(1).map((attr) => lower(attr.label));
-      const base = `sua maior vantagem está em ${lower(strong.label)} (${intensity(strong.margin)}, +${Math.round(strong.margin)} pts)`;
-      parts.push(rest.length ? `${base}, seguido de ${joinPt(rest)}` : base);
-    }
-    out.push(`${names[i]}: ${parts.join("; ")}.`);
+    story.strengths.push({
+      index: i,
+      sections: sectionsLed.map((section) => section.title),
+      items: mine.slice(0, 3).map((attr) => ({ label: attr.label, margin: attr.margin, tone: intensity(attr.margin) })),
+    });
   }
 
-  // 4 — Weak spots of the overall leader
+  // Ponto de atenção do líder
   if (a.overallLeader != null) {
     const lead = a.overallLeader;
     const gaps = a.attributes
@@ -273,42 +257,32 @@ function buildParagraphs(cast: PlayerProfile[], a: CompareAnalysis): string[] {
       .sort((x, y) => y.margin - x.margin);
     if (gaps.length && gaps[0]!.margin >= CLEAR_GAP) {
       const worst = gaps[0]!;
-      out.push(
-        `Ponto de atenção: mesmo na frente, ${names[lead]} perde em ${lower(worst.label)} para ${names[worst.leader!]} ${intensity(worst.margin)}.`,
-      );
+      story.attention = `Mesmo na frente, ${names[lead]} perde ${intensity(worst.margin)} em ${lower(worst.label)} para ${names[worst.leader!]}.`;
     }
   }
 
-  // 5 — Context
-  const year = new Date().getFullYear();
-  const ages = cast.map((player) => (player.birth_year ? year - player.birth_year : null));
-  const context: string[] = [];
+  // Contexto
+  const ages = a.entries.map((entry) => entry.age);
   if (ages.every((age) => age != null)) {
-    const min = Math.min(...(ages as number[]));
-    const max = Math.max(...(ages as number[]));
-    if (max - min >= 2) {
-      const youngest = (ages as number[]).indexOf(min);
-      context.push(`${names[youngest]} é o mais novo (${min} anos, contra ${max})`);
-    }
+    const list = ages as number[];
+    const min = Math.min(...list);
+    const max = Math.max(...list);
+    if (max - min >= 2) story.notes.push(`${names[list.indexOf(min)]} é o mais novo (${min} anos, contra ${max}).`);
   }
   const minutes = cast.map((player) => player.minutes);
   const maxMin = Math.max(...minutes);
   const minMin = Math.min(...minutes);
   if (maxMin > 0 && minMin / maxMin < 0.7) {
-    const lowIdx = minutes.indexOf(minMin);
-    context.push(`${names[lowIdx]} tem amostra menor (${minMin.toLocaleString("pt-BR")} min contra ${maxMin.toLocaleString("pt-BR")}), o que pede cautela nos números`);
-  }
-  if (context.length) out.push(`${context.join("; ")}.`);
-
-  // 6 — Profile
-  const profiles = cast.map((player) => player.profile);
-  if (new Set(profiles).size === 1) {
-    out.push(`Os atletas têm o mesmo perfil (${profiles[0]}), então a diferença está na execução, não no estilo.`);
-  } else {
-    out.push(
-      `Os estilos são diferentes: ${joinPt(cast.map((player, i) => `${names[i]} é ${player.profile}`))}. Vale pesar o que o seu modelo de jogo pede.`,
+    story.notes.push(
+      `${names[minutes.indexOf(minMin)]} tem amostra menor (${minMin.toLocaleString("pt-BR")} min contra ${maxMin.toLocaleString("pt-BR")}): leia os números com cautela.`,
     );
   }
+  const profiles = cast.map((player) => player.profile);
+  story.notes.push(
+    new Set(profiles).size === 1
+      ? `Mesmo perfil (${profiles[0]}): a diferença está na execução, não no estilo.`
+      : `Estilos diferentes: ${joinPt(cast.map((player, i) => `${names[i]} é ${player.profile}`))}.`,
+  );
 
-  return out;
+  return story;
 }
