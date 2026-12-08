@@ -9,7 +9,7 @@ import { PositionFamilyTabs } from "@/components/PositionFamilyTabs";
 import { useLeague } from "@/components/LeagueProvider";
 import { ScoutTopbar } from "@/components/ScoutTopbar";
 import { useSeasonRoster } from "@/hooks/useSeasonRoster";
-import { compareSummary } from "@/lib/compareNarrative";
+import { CompareScoreboard } from "@/components/compare/CompareScoreboard";
 import { familyBySlug } from "@/lib/positions";
 import { resolveSeasonPlayerId } from "@/lib/seasonRosterMatch";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
@@ -296,10 +296,10 @@ export function CompararClient({
           ) : null}
         </div>
 
-        <section className="compare-brief player-card">
-          <h2 className="section-label">Resumo</h2>
-          <p>{compareSummary(triple && playerC ? [playerA, playerB, playerC] : [playerA, playerB], family)}</p>
-        </section>
+        <CompareScoreboard
+          players={triple && playerC ? [playerA, playerB, playerC] : [playerA, playerB]}
+          family={family}
+        />
 
         {openSection ? (
           <StatWindow title={openSection} onClose={() => setOpenSection(null)}>

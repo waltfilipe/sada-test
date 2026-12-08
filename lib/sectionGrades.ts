@@ -221,6 +221,22 @@ export function playerSectionScore(
   return playerSectionAxisScore(player, family, sectionTitle, "geral");
 }
 
+/** Per-block (attribute) composite scores inside a section — used by the comparison page. */
+export function playerBlockScores(
+  player: PlayerProfile,
+  family: PositionFamily,
+  sectionTitle: string,
+): { label: string; score: number }[] {
+  const labels = SECTION_BLOCK_LABELS[family]?.[sectionTitle] ?? [];
+  const all = flattenAspects(player);
+  const out: { label: string; score: number }[] = [];
+  for (const label of labels) {
+    const score = blockScore(findAspect(all, label));
+    if (score != null) out.push({ label, score });
+  }
+  return out;
+}
+
 function axisScoresForSection(
   players: PlayerProfile[],
   family: PositionFamily,
