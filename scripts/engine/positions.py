@@ -1430,7 +1430,57 @@ def attach_aspect_percentiles(pool: pd.DataFrame) -> pd.DataFrame:
     mappings["passes_criativos_combined_vol"] = percentile_rank(passes_criativos_comb, ascending=True)
     for key, series in mappings.items():
         out[f"_asp_{key}"] = series
+
+    # Percentis de EXIBIÇÃO das sub-métricas SofaScore, só entre quem tem dado.
+    # Os _asp_* acima seguem alimentando os ratings como antes; aqui linhas sem
+    # fonte (temporada sem CSV, atleta não casado) ficam NaN e somem do aspecto.
+    clear_ok, inter_ok = _ss_availability(out)
+    out["_ss_clear_ok"] = clear_ok.astype(float)
+    out["_ss_inter_ok"] = inter_ok.astype(float)
+    out["_disp_inter_vol"] = percentile_rank(_ss_inter_col(out).where(inter_ok), ascending=True)
+    # Sem coluna SS de bloqueios, o equivalente Wyscout (o valor exibido já usa).
+    block_src = (block_vol if "outfielder_block_p90" in out.columns
+                 else _feat_col(out, "Remates intercetados/90").astype(float))
+    out["_disp_block_vol"] = percentile_rank(block_src.where(inter_ok), ascending=True)
+    out["_disp_cortes_vol"] = percentile_rank(_ss_clearance_col(out).where(clear_ok), ascending=True)
+    out["_disp_recovery_vol"] = percentile_rank(recovery_vol.where(clear_ok), ascending=True)
     return out
+
+
+def _ss_availability(pool: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """(rebatidas/recuperações têm fonte, interceptações/bloqueios têm fonte).
+
+    - ``ss_def_matched`` (attach_sofascore_metrics): 1 = linha casou com o CSV.
+    - ``ss_def_wy``: temporada sem CSV cujas interceptações/bloqueios vieram do
+      Wyscout (equivalentes reais). Rebatidas não têm equivalente: o
+      "Cortes/90" do Wyscout é corte de carrinho, não rebatida.
+    - Pool que nunca passou pelo attach: SS vale se a coluna existe; sem ela,
+      interceptações/bloqueios usam o fallback Wyscout e rebatidas ficam sem dado.
+    """
+    idx = pool.index
+    if "ss_def_matched" in pool.columns:
+        matched = pd.to_numeric(pool["ss_def_matched"], errors="coerce").fillna(0) > 0
+    else:
+        matched = pd.Series("total_clearance_p90" in pool.columns, index=idx)
+    if "ss_def_wy" in pool.columns:
+        wy = pd.to_numeric(pool["ss_def_wy"], errors="coerce").fillna(0) > 0
+    else:
+        wy = pd.Series("interception_won_p90" not in pool.columns, index=idx)
+    return matched, matched | wy
+
+
+def _sub_ok(row: pd.Series, key: str) -> bool:
+    value = row.get(key)
+    if value is None or (isinstance(value, float) and np.isnan(value)):
+        return True  # payload antigo, sem a marca: comportamento anterior
+    return float(value) > 0
+
+
+def _disp_pct(row: pd.Series, key: str) -> float:
+    value = row.get(f"_disp_{key}")
+    if value is None or pd.isna(value):
+        value = row.get(f"_asp_{key}", 0)
+    return round(float(value or 0), 1)
 
 
 def _accuracy_badge(eff_pct: Any) -> str | None:
@@ -1598,22 +1648,30 @@ def _def_actions_group_aspect(
     blocks: float,
     recovery: float | None = None,
 ) -> dict[str, Any]:
-    inter_pct = round(float(row.get("_asp_inter_vol", 0) or 0), 1)
-    cortes_pct = round(float(row.get("_asp_cortes_vol", 0) or 0), 1)
-    block_pct = round(float(row.get("_asp_block_vol", 0) or 0), 1)
-    subs = [
-        _sub_metric("Rebatidas", percentile=cortes_pct, display_value=_fmt_num(cortes)),
-        _sub_metric("Interceptações", percentile=inter_pct, display_value=_fmt_num(inter)),
-        _sub_metric("Chutes Bloqueados", percentile=block_pct, display_value=_fmt_num(blocks)),
+    clear_ok = _sub_ok(row, "_ss_clear_ok")
+    inter_ok = _sub_ok(row, "_ss_inter_ok")
+    # Sub-métrica sem fonte (ex.: rebatidas numa temporada sem CSV SofaScore)
+    # não é exibida nem entra na média do grupo — zero de preenchimento não é dado.
+    candidates = [
+        ("Rebatidas", "cortes_vol", cortes, clear_ok),
+        ("Interceptações", "inter_vol", inter, inter_ok),
+        ("Chutes Bloqueados", "block_vol", blocks, inter_ok),
     ]
-    pcts = [inter_pct, cortes_pct, block_pct]
     if recovery is not None:
-        recovery_pct = round(float(row.get("_asp_recovery_vol", 0) or 0), 1)
-        subs.append(
-            _sub_metric("Recuperações", percentile=recovery_pct, display_value=_fmt_num(recovery))
-        )
-        pcts.append(recovery_pct)
-    header_pct = round(sum(pcts) / len(pcts), 1)
+        candidates.append(("Recuperações", "recovery_vol", recovery, clear_ok))
+    subs = []
+    pcts = []
+    for label, key, value, ok in candidates:
+        if not ok:
+            continue
+        pct = _disp_pct(row, key)
+        subs.append(_sub_metric(label, percentile=pct, display_value=_fmt_num(value)))
+        pcts.append(pct)
+    if pcts:
+        header_pct = round(sum(pcts) / len(pcts), 1)
+    else:  # atleta sem nenhuma fonte defensiva: mantém a média legada do grupo
+        legacy = [float(row.get(f"_asp_{k}", 0) or 0) for _, k, _, _ in candidates]
+        header_pct = round(sum(legacy) / len(legacy), 1)
     return {
         "label": "Ações Defensivas e Recuperações" if recovery is not None else "Ações Defensivas",
         "kind": "metric_group",
@@ -1897,11 +1955,11 @@ def _build_ex_aspects(row: pd.Series) -> dict[str, list[dict[str, Any]]]:
             [
                 _metric_aspect(
                     "Recuperações",
-                    percentile=row.get("_asp_recovery_vol", 0),
+                    percentile=_disp_pct(row, "recovery_vol"),
                     display_value=_fmt_per90(float(row["ball_recovery_p90"])),
                 )
             ]
-            if pd.notna(row.get("ball_recovery_p90"))
+            if pd.notna(row.get("ball_recovery_p90")) and _sub_ok(row, "_ss_clear_ok")
             else []
         ),
     ]

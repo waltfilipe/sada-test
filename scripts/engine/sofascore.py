@@ -180,9 +180,19 @@ def attach_sofascore_metrics(df: pd.DataFrame, path: Path | None = None, require
     out["error_lead_to_a_goal_p90"] = 0.0
     out["ss_def_error_total"] = 0
     out["ss_def_error_p90"] = 0.0
+    # 1 = linha casou com o CSV defensivo. 0 = as colunas SS acima são
+    # preenchimento (sem dado), não zero real — o aspecto esconde a sub-métrica.
+    out["ss_def_matched"] = 0.0
 
     if not csv_path.exists():
         print(f"  SofaScore CSV ausente ({csv_path.name}) — usando só Wyscout para defesa.")
+        # Interceptações/bloqueios têm equivalente Wyscout; rebatidas e
+        # recuperações ficam sem dado (ss_def_matched=0).
+        out["ss_def_wy"] = 1.0
+        for ss_col, wy_col in (("interception_won_p90", "Interseções/90"),
+                               ("outfielder_block_p90", "Remates intercetados/90")):
+            if wy_col in out.columns:
+                out[ss_col] = pd.to_numeric(out[wy_col], errors="coerce").fillna(0.0)
         return out
 
     ss = aggregate_sofascore(csv_path)
@@ -196,6 +206,7 @@ def attach_sofascore_metrics(df: pd.DataFrame, path: Path | None = None, require
     err_goal_p90: list[float] = []
     err_combined_total: list[int] = []
     err_combined_p90: list[float] = []
+    matched: list[float] = []
 
     for _, row in out.iterrows():
         if championship and str(row.get("Campeonato") or "").strip() != championship:
@@ -213,7 +224,9 @@ def attach_sofascore_metrics(df: pd.DataFrame, path: Path | None = None, require
             err_goal_p90.append(0.0)
             err_combined_total.append(0)
             err_combined_p90.append(0.0)
+            matched.append(0.0)
             continue
+        matched.append(1.0)
         inter_vals.append(float(hit["interception_won_p90"]))
         clearance_vals.append(float(hit["total_clearance_p90"]))
         block_vals.append(float(hit["outfielder_block_p90"]))
@@ -239,6 +252,7 @@ def attach_sofascore_metrics(df: pd.DataFrame, path: Path | None = None, require
     out["error_lead_to_a_goal_p90"] = err_goal_p90
     out["ss_def_error_total"] = err_combined_total
     out["ss_def_error_p90"] = err_combined_p90
+    out["ss_def_matched"] = matched
 
     # Engine fields usados em ratings e aspectos passam a refletir o SS.
     out["Interseções"] = out["interception_won_p90"]

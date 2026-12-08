@@ -185,7 +185,7 @@ def patch_league(league_id: str) -> None:
 
 def championship_aspects(slug: str, level: str, file_base: str, history: bool) -> dict[str, dict[str, list[dict]]]:
     """player_id -> aspects, espelhando build_est_championships.build_championship."""
-    from build_est_championships import DEFENSIVE_CSV, sources_for
+    from build_est_championships import attach_defensive, sources_for
 
     league = f"est-{slug}"
     years = sources_for(slug, file_base, history)
@@ -193,12 +193,7 @@ def championship_aspects(slug: str, level: str, file_base: str, history: bool) -
     for year, xlsx in sorted(years.items()):
         df = load_players_dataframe(level, xlsx_override=[xlsx], prefer_period_club=True)
         df = attach_base_measures(df)
-        csv = DEFENSIVE_CSV.get((slug, year))
-        if csv and csv.exists():
-            df = attach_sofascore_metrics(df, path=csv, require_club=True, championship=slug)
-            ss_cols = [c for c in df.columns if str(c).startswith("ss_")]
-            if ss_cols:
-                df[ss_cols] = df[ss_cols].fillna(0)
+        df = attach_defensive(df, slug, year)
         df["Temporada"] = year
         df["player_id"] = [f"{league}-{s.removeprefix(level + '-')}-{year}" for s in df["player_id"].astype(str)]
         frames.append(df[df["Posição"] != "Goleiro"].copy())

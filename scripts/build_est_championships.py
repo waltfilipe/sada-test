@@ -97,8 +97,53 @@ DEFENSIVE_CSV: dict[tuple[str, str], Path] = {
 }
 
 
+# Abaixo disso o CSV defensivo não cobre o campeonato daquele ano.
+MIN_SS_MATCH_RATE = 0.2
+
+
 def log(msg: str) -> None:
     print(msg, flush=True)
+
+
+def attach_defensive(df: pd.DataFrame, slug: str, year: str) -> pd.DataFrame:
+    """Defensivo SofaScore da temporada, com marca de fonte por linha.
+
+    Temporada sem CSV: sem a marca, o concat multi-ano zera as colunas SS
+    (fillna(0)) e o ano inteiro fica com 0 rebatidas e o mesmo percentil.
+    Interceptações e chutes bloqueados têm equivalente real no Wyscout;
+    rebatidas e recuperações não — ficam sem dado (ss_def_matched=0) e o
+    aspecto esconde a sub-métrica. Usado também por apply_restructured_aspects.
+    """
+    csv = DEFENSIVE_CSV.get((slug, year))
+    if csv and csv.exists():
+        attached = attach_sofascore_metrics(df, path=csv, require_club=True, championship=slug)
+        rate = float(pd.to_numeric(attached["ss_def_matched"], errors="coerce").fillna(0).mean() or 0)
+        # CSV mapeado mas sem o campeonato dentro (BRE26NV2/NV3 não têm Baiano,
+        # Cearense, Goiano, Pernambucano): na prática é temporada sem fonte.
+        if rate >= MIN_SS_MATCH_RATE:
+            ss_cols = [c for c in attached.columns if str(c).startswith("ss_")]
+            if ss_cols:
+                attached[ss_cols] = attached[ss_cols].fillna(0)
+            attached["ss_def_wy"] = 0.0
+            return attached
+        log(f"  {slug}/{year}: só {rate:.0%} casou com {csv.name} — tratado como sem SofaScore")
+    df = df.copy()
+    df["ss_def_matched"] = 0.0
+    df["ss_def_wy"] = 1.0
+    if not any(path.exists() for (s, _), path in DEFENSIVE_CSV.items() if s == slug):
+        # Campeonato sem nenhum CSV: o pool não tem colunas SS e o motor já usa
+        # o fallback Wyscout para interceptações/bloqueios; só marcamos a fonte.
+        return df
+    # Pool que mistura anos com e sem SofaScore: as colunas SS existem no pool e
+    # o concat as zeraria. Interceptações/bloqueios recebem o equivalente
+    # Wyscout; rebatidas/recuperações ficam 0 marcadas como sem dado.
+    for ss_col, wy_col in (("interception_won_p90", "Interseções/90"),
+                           ("outfielder_block_p90", "Remates intercetados/90")):
+        df[ss_col] = (pd.to_numeric(df[wy_col], errors="coerce").fillna(0.0)
+                      if wy_col in df.columns else 0.0)
+    for ss_col in ("total_clearance_p90", "ball_recovery_p90"):
+        df[ss_col] = 0.0
+    return df
 
 
 def sources_for(slug: str, file_base: str, history: bool) -> dict[str, Path]:
@@ -209,12 +254,7 @@ def build_championship(slug: str, label: str, level: str, file_base: str, histor
     for year, xlsx in sorted(years.items()):
         df = load_players_dataframe(level, xlsx_override=[xlsx], prefer_period_club=True)
         df = attach_base_measures(df)
-        csv = DEFENSIVE_CSV.get((slug, year))
-        if csv and csv.exists():
-            df = attach_sofascore_metrics(df, path=csv, require_club=True, championship=slug)
-            ss_cols = [c for c in df.columns if str(c).startswith("ss_")]
-            if ss_cols:
-                df[ss_cols] = df[ss_cols].fillna(0)
+        df = attach_defensive(df, slug, year)
         df["Temporada"] = year
         df["player_id"] = [f"{league}-{s.removeprefix(level + '-')}-{year}" for s in df["player_id"].astype(str)]
         frames.append(df[df["Posição"] != "Goleiro"].copy())

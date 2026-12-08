@@ -620,7 +620,7 @@ export function ScatterClient({
     setYKey(preset.y);
   };
 
-  /** Líderes do gráfico: média do percentil nos dois eixos, só com o pool visível. */
+  /** Melhores na média do percentil dos dois eixos: os 5 primeiros ganham rótulo no gráfico. */
   const leaders = useMemo(() => {
     if (points.length < 4) return [];
     const rankOf = (values: number[]) => {
@@ -946,51 +946,6 @@ export function ScatterClient({
                 })}
               </div>
             </section>
-
-
-            {leaders.length ? (
-              <section className="sc-panel scatter-panel sc-leaders">
-                <header className="sc-panel-head">
-                  <div>
-                    <p className="sc-eyebrow">No canto de cima</p>
-                    <h2>Líderes deste gráfico</h2>
-                  </div>
-                </header>
-                <ol className="sc-leader-list">
-                  {leaders.map(({ point, score }, index) => {
-                    const picked = slotIds.includes(point.player_id);
-                    return (
-                      <li
-                        key={point.player_id}
-                        onMouseEnter={() => setFocusId(point.player_id)}
-                        onMouseLeave={() => setFocusId(null)}
-                      >
-                        <span className="sc-leader-rank">{index + 1}</span>
-                        <span className="sc-leader-body">
-                          <strong>{point.name}</strong>
-                          <small>
-                            {point.club} · {formatMetric(point.x)} | {formatMetric(point.y)}
-                          </small>
-                        </span>
-                        <span className="sc-leader-score tabular" title="Média do percentil nos dois eixos">
-                          {Math.round(score)}
-                        </span>
-                        <button
-                          type="button"
-                          className="sc-leader-add"
-                          disabled={picked}
-                          onClick={() => highlightLeader(point.player_id)}
-                          aria-label={picked ? `${point.name} já está em destaque` : `Destacar ${point.name}`}
-                          title={picked ? "Já em destaque" : "Destacar no gráfico"}
-                        >
-                          <i className={`fa-solid ${picked ? "fa-check" : "fa-plus"}`} aria-hidden />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </section>
-            ) : null}
 
             <details className="sc-panel scatter-panel scatter-axis-panel" open>
               <summary className="sc-panel-head">
