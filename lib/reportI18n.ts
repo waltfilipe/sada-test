@@ -279,7 +279,7 @@ export const REPORT_COPY = {
 
 const EN_SECTIONS: Record<string, string> = {
   Defensivos: "Defending",
-  "Erros e Faltas": "Errors & Fouls",
+  "Disciplina e Erros": "Discipline & Errors",
   Aéreo: "Aerial",
   Passes: "Passing",
   "Dribles e Condução": "Dribbling & Carrying",
@@ -328,6 +328,7 @@ const EN_LABELS: Record<string, string> = {
   Assistências: "Assists",
   Disciplina: "Discipline",
   "Faltas por 90": "Fouls per 90",
+  "Faltas/90": "Fouls/90",
 
   // Sub-metrics
   "% Toque na Área": "% Touches in Box",

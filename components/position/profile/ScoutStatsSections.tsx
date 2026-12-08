@@ -6,7 +6,7 @@ import { MetricGradientBar } from "@/components/ui/MetricGradientBar";
 import { findAspect, flattenAspects, visibleSubMetrics } from "@/lib/aspectLookup";
 import { statSectionsForFamily, type StatSectionTone } from "@/lib/aspectStatSections";
 import { isProjectionEligible, realisticProjection } from "@/lib/minuteProjection";
-import { statRowLabel } from "@/lib/seasonTotals";
+import { aspectDisplayLabel, statRowLabel } from "@/lib/seasonTotals";
 import { STAT_TOOLTIPS } from "@/lib/statTooltips";
 import { earnedStatBadges, statBadgeForMetric } from "@/lib/statBadges";
 import type { AspectItem, AspectSubMetric, PlayerProfile, PositionFamily } from "@/lib/types";
@@ -93,7 +93,7 @@ function StatAspectBlock({
   const hasSubMetrics =
     (item.kind === "def_efficiency_group" || item.kind === "metric_group") &&
     Boolean(visibleSubs.length);
-  const title = groupTitle ?? item.label;
+  const title = groupTitle ?? aspectDisplayLabel(item.label);
   const badge = statBadgeForMetric(item, title);
   const hasBadge = Boolean(badge);
 

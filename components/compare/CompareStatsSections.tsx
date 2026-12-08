@@ -8,7 +8,7 @@ import {
 import { MetricGradientBar } from "@/components/ui/MetricGradientBar";
 import { findAspect, flattenAspects, visibleSubMetrics } from "@/lib/aspectLookup";
 import { statSectionsForFamily, type StatSectionTone } from "@/lib/aspectStatSections";
-import { statRowLabel } from "@/lib/seasonTotals";
+import { aspectDisplayLabel, statRowLabel } from "@/lib/seasonTotals";
 import { earnedStatBadges, statBadgeForMetric } from "@/lib/statBadges";
 import type { StatMetricBadge } from "@/lib/statBadges";
 import type { AspectItem, AspectSubMetric, PlayerProfile, PositionFamily } from "@/lib/types";
@@ -89,7 +89,7 @@ function CompareAspectBlock({
   const item = itemA ?? itemB;
   if (!item) return null;
 
-  const title = groupTitle ?? item.label;
+  const title = groupTitle ?? aspectDisplayLabel(item.label);
   const hasSubMetrics =
     (item.kind === "def_efficiency_group" || item.kind === "metric_group") &&
     Boolean(itemA?.sub_metrics?.length || itemB?.sub_metrics?.length);

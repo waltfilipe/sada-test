@@ -15,7 +15,7 @@ function joinPt(items: string[]): string {
 function sectionPhrase(title: string): string {
   const map: Record<string, string> = {
     Defensivos: "defesa",
-    "Erros e Faltas": "acerto e disciplina",
+    "Disciplina e Erros": "acerto e disciplina",
     Aéreo: "jogo aéreo",
     "Duelos Aéreos": "jogo aéreo",
     Passes: "passe",

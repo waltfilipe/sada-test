@@ -23,7 +23,7 @@ const ZAG_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
   },
   {
-    title: "Erros e Faltas",
+    title: "Disciplina e Erros",
     tone: "eficiencia",
     labels: ["Eficiência Defensiva", "Faltas por 90"],
   },
@@ -51,7 +51,7 @@ const LAT_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
   },
   {
-    title: "Erros e Faltas",
+    title: "Disciplina e Erros",
     tone: "eficiencia",
     labels: ["Eficiência Defensiva", "Faltas por 90"],
   },
@@ -94,7 +94,7 @@ const MC_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
   },
   {
-    title: "Erros e Faltas",
+    title: "Disciplina e Erros",
     tone: "eficiencia",
     labels: ["Eficiência Defensiva", "Faltas por 90"],
   },

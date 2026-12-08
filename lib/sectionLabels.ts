@@ -2,7 +2,7 @@
 export function sectionShortLabel(title: string): string {
   const map: Record<string, string> = {
     Defensivos: "Defensivo",
-    "Erros e Faltas": "Erros e Faltas",
+    "Disciplina e Erros": "Disciplina e Erros",
     Aéreo: "Aéreo",
     Passes: "Passe",
     "Dribles e Condução": "Condução",
