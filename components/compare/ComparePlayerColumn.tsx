@@ -278,12 +278,17 @@ export function ComparePlayerColumn({
       </header>
 
       <div className="compare-col-stack">
-        <div className="compare-col-profile">
-          <ProfileRadarCard player={player} family={family} players={pool} />
-        </div>
+        <div className="compare-col-radars">
+          <div className="compare-col-profile">
+            <ProfileRadarCard player={player} family={family} players={pool} compact />
+          </div>
 
-        <div className="player-card compare-col-radar">
-          <StatProfileRadarCard player={player} bare />
+          <div className="player-card compare-col-radar">
+            <div className="profile-card-head">
+              <span className="section-label">Atributos</span>
+            </div>
+            <StatProfileRadarCard player={player} bare />
+          </div>
         </div>
 
         <div className="player-card compare-col-stats">

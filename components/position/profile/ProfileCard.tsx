@@ -224,7 +224,12 @@ export function ProfileCard({ player, family, players }: Props) {
 }
 
 /** Radar of the position profiles: each axis is the player's percentile in that archetype ranking. */
-export function ProfileRadarCard({ player, family, players }: Props) {
+export function ProfileRadarCard({
+  player,
+  family,
+  players,
+  compact = false,
+}: Props & { compact?: boolean }) {
   const shareRows = useMemo(() => sortedProfileShareRows(player), [player]);
   const activeKeys = useMemo(() => activeProfileKeys(player, shareRows), [player, shareRows]);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -261,6 +266,47 @@ export function ProfileRadarCard({ player, family, players }: Props) {
     color: row.accent,
     display: `${row.score}%`,
   }));
+
+  if (compact) {
+    // Versão enxuta (comparar): radar + os perfis com afinidade, sem ranking nem nota por linha.
+    const main = rows.find((row) => row.main) ?? rows[0]!;
+    return (
+      <div className="player-card profile-perfil-card stat-radar-card profile-radar-card is-compact">
+        <div className="profile-card-head">
+          <span className="section-label">Perfil</span>
+          {main.grade ? (
+            <span
+              className="profile-perfil-grade tabular"
+              style={tierVars(gradeTier(main.grade))}
+              title={`Nota como ${main.label}`}
+            >
+              {main.grade}
+            </span>
+          ) : null}
+        </div>
+        <div className="stat-radar-figure">
+          <SectionRadar scores={scores} variant="screen" shape="sectors" activeTitle={hovered} onHoverTitle={setHovered} />
+        </div>
+        <ul className="profile-radar-mini">
+          {rows
+            .filter((row) => row.score >= 5 || row.main)
+            .map((row) => (
+              <li
+                key={row.key}
+                className={`${row.main ? "is-main" : ""}${hovered === row.label ? " is-hover" : ""}`}
+                style={{ "--profile-accent": row.accent } as React.CSSProperties}
+                onMouseEnter={() => setHovered(row.label)}
+                onMouseLeave={() => setHovered(null)}
+              >
+                <i aria-hidden="true" />
+                <span>{row.label}</span>
+                <b className="tabular">{row.score}%</b>
+              </li>
+            ))}
+        </ul>
+      </div>
+    );
+  }
 
   return (
     <div className="player-card profile-perfil-card stat-radar-card profile-radar-card">

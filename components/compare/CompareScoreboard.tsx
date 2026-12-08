@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { buildCompareAnalysis, type CompareEntry, type CompareSection } from "@/lib/compareAnalysis";
+import { familySectionStats, type FamilyStat } from "@/lib/scatterAxis";
 import { formatRating, playerInitials } from "@/lib/scoutTheme";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 
@@ -13,6 +14,108 @@ type Props = {
 
 function pct(score: number | null | undefined): number {
   return Math.max(0, Math.min(100, score ?? 0));
+}
+
+/** Stats em que menos é melhor. */
+const LOWER_IS_BETTER = new Set(["Erros Totais", "Faltas por 90"]);
+
+function formatStat(stat: FamilyStat | undefined): string {
+  if (!stat || stat.value == null) return "—";
+  const v = stat.value;
+  if (stat.kind === "efficiency") return `${Math.round(v)}%`;
+  if (stat.kind === "score") return `${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`;
+  if (stat.kind === "total") {
+    return Number.isInteger(v) ? String(v) : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  const digits = Math.abs(v) >= 1 ? 1 : 2;
+  return v.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+function cleanLabel(label: string): string {
+  return label.replace(/\/90$/, "");
+}
+
+type StatRow = { key: string; label: string; stats: (FamilyStat | undefined)[]; leader: number | null; widths: number[] };
+
+/** Todos os stats da posição, agrupados pelo bloco, com o vencedor de cada linha. */
+function useStatRows(players: PlayerProfile[], family: PositionFamily): Map<string, StatRow[]> {
+  return useMemo(() => {
+    const perPlayer = players.map((player) => familySectionStats(player, family));
+    const bySection = new Map<string, StatRow[]>();
+    const seen = new Set<string>();
+    for (const list of perPlayer) {
+      for (const stat of list) {
+        const id = `${stat.section}|${stat.key}`;
+        // Chaves diferentes podem ter o mesmo rótulo (ex.: "Distribuição" e o sub "Passes").
+        const labelId = `${stat.section}|${cleanLabel(stat.label).toLowerCase()}`;
+        if (seen.has(id) || seen.has(labelId)) continue;
+        seen.add(id);
+        seen.add(labelId);
+        const stats = perPlayer.map((rows) => rows.find((row) => row.key === stat.key && row.section === stat.section));
+        const values = stats.map((item) => item?.value ?? null);
+        const present = values.filter((v): v is number => v != null);
+        const lower = LOWER_IS_BETTER.has(stat.key);
+        let leader: number | null = null;
+        if (present.length >= 2) {
+          const best = lower ? Math.min(...present) : Math.max(...present);
+          const winners = values.filter((v) => v === best).length;
+          if (winners === 1) leader = values.indexOf(best);
+        }
+        const max = Math.max(...present.map((v) => Math.abs(v)), 0) || 1;
+        const widths = values.map((v) => (v == null ? 0 : (Math.abs(v) / max) * 100));
+        const row: StatRow = { key: stat.key, label: cleanLabel(stat.label), stats, leader, widths };
+        const bucket = bySection.get(stat.section) ?? [];
+        bucket.push(row);
+        bySection.set(stat.section, bucket);
+      }
+    }
+    return bySection;
+  }, [players, family]);
+}
+
+/** Linha de stat com valor real: barras relativas ao maior dos atletas na linha. */
+function StatMirrorRow({ row, entries }: { row: StatRow; entries: CompareEntry[] }) {
+  const [a, b] = row.stats;
+  return (
+    <div className="cmp-mirror is-stat">
+      <span className={`cmp-mirror-val side-a${row.leader === 0 ? " is-win" : ""}`}>{formatStat(a)}</span>
+      <span className="cmp-mirror-track is-left">
+        <span className={`cmp-mirror-fill side-a${row.leader === 0 ? " is-win" : ""}`} style={{ width: `${row.widths[0]}%` }} />
+      </span>
+      <span className="cmp-mirror-label">
+        {row.label}
+        {LOWER_IS_BETTER.has(row.key) ? <em className="cmp-mirror-tie">menos é melhor</em> : null}
+      </span>
+      <span className="cmp-mirror-track is-right">
+        <span className={`cmp-mirror-fill side-b${row.leader === 1 ? " is-win" : ""}`} style={{ width: `${row.widths[1]}%` }} />
+      </span>
+      <span className={`cmp-mirror-val side-b${row.leader === 1 ? " is-win" : ""}`}>{formatStat(b)}</span>
+      <span className="sr-only">
+        {entries[0]?.short} {formatStat(a)}, {entries[1]?.short} {formatStat(b)}
+      </span>
+    </div>
+  );
+}
+
+function StatTripleRow({ row, entries }: { row: StatRow; entries: CompareEntry[] }) {
+  return (
+    <div className="cmp-triple is-stat">
+      <span className="cmp-triple-label">
+        {row.label}
+        {LOWER_IS_BETTER.has(row.key) ? <em className="cmp-mirror-tie">menos é melhor</em> : null}
+      </span>
+      <span className="cmp-triple-bars">
+        {entries.map((entry, index) => (
+          <span key={entry.id} className={`cmp-triple-bar side-${entry.side}${row.leader === index ? " is-win" : ""}`}>
+            <span className="cmp-triple-track">
+              <span className="cmp-mirror-fill" style={{ width: `${row.widths[index]}%` }} />
+            </span>
+            <b>{formatStat(row.stats[index])}</b>
+          </span>
+        ))}
+      </span>
+    </div>
+  );
 }
 
 function Avatar({ entry }: { entry: CompareEntry }) {
@@ -108,6 +211,8 @@ export function CompareScoreboard({ players, family }: Props) {
   const analysis = useMemo(() => buildCompareAnalysis(players, family), [players, family]);
   const { entries, sections, attributeWins, attributeTies, attributeTotal, story } = analysis;
   const [onlyGaps, setOnlyGaps] = useState(false);
+  const [mode, setMode] = useState<"stats" | "attrs">("stats");
+  const statRows = useStatRows(players.filter(Boolean).slice(0, 3), family);
   const duo = entries.length === 2;
 
   if (!attributeTotal) {
@@ -229,16 +334,30 @@ export function CompareScoreboard({ players, family }: Props) {
       {/* ── Atributo a atributo ────────────────────────────── */}
       <div className="cmp-detail">
         <header className="cmp-detail-head">
-          <h3>Atributo a atributo</h3>
-          <span className="cmp-detail-legend">Percentil na posição (0–100) · cor cheia = quem vence</span>
-          <button
-            type="button"
-            className={`cmp-detail-toggle${onlyGaps ? " is-on" : ""}`}
-            aria-pressed={onlyGaps}
-            onClick={() => setOnlyGaps((value) => !value)}
-          >
-            {onlyGaps ? "Mostrar todos" : "Só diferenças grandes"}
-          </button>
+          <h3>Comparação completa</h3>
+          <span className="cmp-detail-legend">
+            {mode === "stats"
+              ? "Valores reais (por 90 min, % ou total da temporada) · cor cheia = quem vence"
+              : "Percentil na posição (0–100) · cor cheia = quem vence"}
+          </span>
+          <div className="cmp-seg" role="group" aria-label="O que comparar">
+            <button type="button" className={mode === "stats" ? "is-on" : ""} onClick={() => setMode("stats")}>
+              Todos os stats
+            </button>
+            <button type="button" className={mode === "attrs" ? "is-on" : ""} onClick={() => setMode("attrs")}>
+              Atributos (percentil)
+            </button>
+          </div>
+          {mode === "attrs" ? (
+            <button
+              type="button"
+              className={`cmp-detail-toggle${onlyGaps ? " is-on" : ""}`}
+              aria-pressed={onlyGaps}
+              onClick={() => setOnlyGaps((value) => !value)}
+            >
+              {onlyGaps ? "Mostrar todos" : "Só diferenças grandes"}
+            </button>
+          ) : null}
         </header>
 
         {duo ? (
@@ -258,29 +377,40 @@ export function CompareScoreboard({ players, family }: Props) {
 
         {sections.map((section) => {
           const attrs = visibleAttrs(section);
-          if (onlyGaps && !attrs.length) return null;
+          const stats = statRows.get(section.title) ?? [];
+          if (mode === "attrs" && onlyGaps && !attrs.length) return null;
+          if (mode === "stats" && !stats.length) return null;
           return (
             <div key={section.title} className="cmp-group">
-              {duo ? (
-                <MirrorRow
-                  label={section.title}
-                  scores={section.scores}
-                  leader={section.leader}
-                  entries={entries}
-                  strong
-                  tally={section.wins}
-                />
-              ) : (
-                <TripleRow label={section.title} scores={section.scores} leader={section.leader} entries={entries} strong />
-              )}
-              {/* Bloco de um atributo só: a linha do bloco já mostra tudo. */}
-              {(section.attributes.length > 1 ? attrs : []).map((attr) =>
-                duo ? (
-                  <MirrorRow key={attr.label} label={attr.label} scores={attr.scores} leader={attr.leader} entries={entries} />
+              <div className="cmp-band">
+                {duo ? (
+                  <MirrorRow
+                    label={section.title}
+                    scores={section.scores}
+                    leader={section.leader}
+                    entries={entries}
+                    strong
+                    tally={section.wins}
+                  />
                 ) : (
-                  <TripleRow key={attr.label} label={attr.label} scores={attr.scores} leader={attr.leader} entries={entries} />
-                ),
-              )}
+                  <TripleRow label={section.title} scores={section.scores} leader={section.leader} entries={entries} strong />
+                )}
+              </div>
+              {mode === "stats"
+                ? stats.map((row) =>
+                    duo ? (
+                      <StatMirrorRow key={row.key} row={row} entries={entries} />
+                    ) : (
+                      <StatTripleRow key={row.key} row={row} entries={entries} />
+                    ),
+                  )
+                : (section.attributes.length > 1 ? attrs : []).map((attr) =>
+                    duo ? (
+                      <MirrorRow key={attr.label} label={attr.label} scores={attr.scores} leader={attr.leader} entries={entries} />
+                    ) : (
+                      <TripleRow key={attr.label} label={attr.label} scores={attr.scores} leader={attr.leader} entries={entries} />
+                    ),
+                  )}
             </div>
           );
         })}

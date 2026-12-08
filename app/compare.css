@@ -2850,3 +2850,292 @@
     gap: 0.4rem;
   }
 }
+
+/* ── Faixa de bloco e stats lado a lado ──────────────────────────────────── */
+
+.cmp-group {
+  padding: 0.55rem 0 0.4rem;
+}
+
+.cmp-group + .cmp-group {
+  border-top: 0;
+}
+
+.cmp-band {
+  margin-bottom: 0.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: linear-gradient(90deg, rgba(52, 211, 153, 0.06), rgba(255, 255, 255, 0.035) 50%, rgba(167, 139, 250, 0.06));
+}
+
+.cmp-band .cmp-mirror,
+.cmp-band .cmp-triple {
+  padding: 0.55rem 0.6rem;
+}
+
+.cmp-band .cmp-mirror:hover {
+  background: transparent;
+}
+
+.cmp-band .cmp-mirror-label,
+.cmp-band .cmp-triple-label {
+  font-size: 0.92rem !important;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text) !important;
+}
+
+.cmp-band .cmp-mirror-tally {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.cmp-band .cmp-mirror-val {
+  font-size: 1rem;
+}
+
+.cmp-mirror.is-stat .cmp-mirror-val {
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.cmp-mirror.is-stat {
+  grid-template-columns: 3.4rem minmax(0, 1fr) minmax(10rem, 16rem) minmax(0, 1fr) 3.4rem;
+}
+
+.cmp-board .cmp-mirror {
+  grid-template-columns: 3.4rem minmax(0, 1fr) minmax(10rem, 16rem) minmax(0, 1fr) 3.4rem;
+}
+
+.cmp-triple.is-stat .cmp-triple-bar {
+  grid-template-columns: minmax(0, 1fr) 3rem;
+}
+
+.cmp-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.cmp-seg button {
+  padding: 0.32rem 0.75rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.cmp-seg button.is-on {
+  color: var(--text);
+  background: rgba(27, 231, 255, 0.16);
+}
+
+/* ── Card de apresentação do atleta ──────────────────────────────────────── */
+
+.compare-identity-card {
+  gap: 0.85rem;
+  padding: 0.95rem 1.05rem 1.05rem;
+  background:
+    radial-gradient(420px 140px at 0% 0%, color-mix(in srgb, var(--id-tone, #1be7ff) 12%, transparent), transparent 70%),
+    rgba(13, 27, 42, 0.55);
+}
+
+.compare-identity-card.side-a { --id-tone: var(--side-a); }
+.compare-identity-card.side-b { --id-tone: var(--side-b); }
+.compare-identity-card.side-c { --id-tone: var(--side-c); }
+
+.compare-identity-card .compare-col-picker {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.compare-identity-card .compare-col-picker > span {
+  font-size: 0.72rem;
+}
+
+.compare-identity-card .compare-head-top {
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.compare-identity-card .compare-col-photo {
+  width: 104px;
+  height: 116px;
+  border-radius: 16px;
+  border: 2px solid color-mix(in srgb, var(--id-tone) 55%, transparent);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--id-tone) 22%, #0d1b2a), #0d1b2a 75%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.compare-identity-card .compare-col-photo-fallback {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--id-tone);
+}
+
+.compare-identity-card .compare-col-side {
+  gap: 0.7rem;
+}
+
+.compare-identity-card .compare-col-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.compare-identity-card .compare-col-club {
+  font-size: 0.86rem;
+  color: var(--text-2);
+}
+
+.compare-identity-card .compare-col-actions .btn {
+  min-height: 2rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+.compare-identity-card .compare-head-bottom {
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.compare-identity-card .compare-col-pitch {
+  width: 200px;
+}
+
+.compare-identity-card .compare-col-pitch .heatmap-compact .heatmap-pitch-wrap,
+.compare-identity-card .compare-col-pitch .heatmap-compact-empty,
+.compare-identity-card .compare-col-pitch .heatmap-compact .heatmap-img {
+  width: 200px;
+  height: 128px;
+  border-radius: 10px;
+}
+
+.compare-identity-card .compare-fact-grid {
+  gap: 0.75rem 0.5rem;
+}
+
+.compare-identity-card .compare-fact-grid > div {
+  gap: 0.15rem;
+  padding: 0 0 0 0.65rem;
+  border: 0;
+  border-left: 2px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.compare-identity-card .compare-fact-grid dt {
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.compare-identity-card .compare-fact-grid dd {
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.compare-identity-card .compare-fact-grid dd em {
+  font-size: 0.72rem;
+}
+
+/* ── Radares lado a lado ─────────────────────────────────────────────────── */
+
+.compare-col-radars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.compare-player-columns.is-triple .compare-col-radars {
+  grid-template-columns: 1fr;
+}
+
+.compare-col-radars > * {
+  min-width: 0;
+}
+
+.compare-col-radars .player-card,
+.compare-col-radars .compare-col-profile > .player-card {
+  height: 100%;
+  margin: 0;
+}
+
+.compare-col-radar {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+}
+
+.compare-col-radar .stat-radar-hint {
+  display: none;
+}
+
+.compare-col-radars .stat-radar-figure {
+  max-width: 260px;
+  margin: 0 auto;
+}
+
+.profile-radar-card.is-compact .profile-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.profile-radar-mini {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 0.8rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-radar-mini li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  color: var(--text-3);
+  cursor: default;
+}
+
+.profile-radar-mini li i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--profile-accent);
+}
+
+.profile-radar-mini li b {
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.profile-radar-mini li.is-main span,
+.profile-radar-mini li.is-main b,
+.profile-radar-mini li.is-hover span {
+  color: var(--text);
+}
+
+@media (max-width: 1100px) {
+  .compare-col-radars {
+    grid-template-columns: 1fr;
+  }
+
+  .compare-identity-card .compare-head-bottom {
+    grid-template-columns: 1fr;
+  }
+}
