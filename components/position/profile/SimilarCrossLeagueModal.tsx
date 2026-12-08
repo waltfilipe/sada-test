@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import {
   PASS_DISTANCE_LABEL,
   POSITION_LABEL,
+  type SimilarDriver,
   type SimilarityMode,
   type SimilarPlayerHit,
 } from "@/lib/crossLeagueSimilarity";
@@ -44,6 +45,20 @@ type Reference = {
 const ESTADUAIS_TOKEN = "estaduais";
 const MINUTE_OPTIONS = [300, 600, 900, 1500];
 const RESULT_LIMIT = 12;
+const CAREER_KEY = "career";
+
+function hitKey(hit: SimilarPlayerHit): string {
+  return hit.unit_key ?? `${hit.league}|${hit.season}|${hit.player_id}`;
+}
+
+/** "2023–2026 · 3 temp. · Série A, Série B" para candidatos agregados. */
+function careerSpan(hit: SimilarPlayerHit): string | null {
+  if (!hit.career) return null;
+  const seasons = hit.career.seasons;
+  const span = seasons.length > 1 ? `${seasons[0]}–${seasons[seasons.length - 1]}` : seasons[0] ?? "";
+  const leagues = hit.career.leagues.map((l) => leagueName(l)).join(", ");
+  return `${span} · ${hit.career.rows} temp. · ${leagues}`;
+}
 
 function leagueName(id: string | undefined): string {
   if (!id) return "";
@@ -84,6 +99,46 @@ function ChipToggle({
   );
 }
 
+/** Haltere em escala de percentil: ponto da referência, do candidato e a distância. */
+function DriverRow({ driver, kind }: { driver: SimilarDriver; kind: "similar" | "different" }) {
+  const [main, ...rest] = driver.label.split(" · ");
+  const sub = rest.join(" · ");
+  const lo = Math.min(driver.source, driver.candidate);
+  const hi = Math.max(driver.source, driver.candidate);
+  const delta = driver.candidate - driver.source;
+  const badge =
+    kind === "similar"
+      ? { text: Math.abs(delta) <= 2 ? "≈" : `Δ ${Math.abs(delta)}`, cls: "is-match" }
+      : { text: `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)}`, cls: delta > 0 ? "is-up" : "is-down" };
+  return (
+    <li className="sim2-drv">
+      <div className="sim2-drv-top">
+        <span className="sim2-drv-label">
+          {main}
+          {sub ? <small>{sub}</small> : null}
+        </span>
+        <span className={`sim2-drv-badge ${badge.cls}`}>{badge.text}</span>
+      </div>
+      <div className="sim2-drv-row">
+        <div
+          className="sim2-drv-track"
+          role="img"
+          aria-label={`${driver.label}: referência p${driver.source}, candidato p${driver.candidate}`}
+        >
+          <span className="sim2-drv-mid" />
+          <span className={`sim2-drv-span is-${kind}`} style={{ left: `${lo}%`, width: `${Math.max(hi - lo, 0)}%` }} />
+          <span className="sim2-drv-dot is-ref" style={{ left: `${driver.source}%` }} />
+          <span className="sim2-drv-dot is-cand" style={{ left: `${driver.candidate}%` }} />
+        </div>
+        <span className="sim2-drv-vals tabular">
+          <b className="is-ref">{driver.source}</b>
+          <b className="is-cand">{driver.candidate}</b>
+        </span>
+      </div>
+    </li>
+  );
+}
+
 function HitDetail({
   hit,
   reference,
@@ -115,6 +170,7 @@ function HitDetail({
           <span>
             <ClubLogo club={hit.club} size={14} /> {hit.club} · {leagueName(hit.league)} {hit.season}
           </span>
+          {careerSpan(hit) ? <span>Carreira no filtro: {careerSpan(hit)}</span> : null}
           <span>
             {hit.profile}
             {hit.birth_year ? ` · ${Number(hit.season ?? CURRENT_SEASON) - hit.birth_year} anos` : ""}
@@ -150,42 +206,52 @@ function HitDetail({
 
       {hit.drivers ? (
         <div className="sim2-drivers">
-          <div>
-            <h5>
-              <i className="fa-solid fa-equals" aria-hidden /> Mais parecidos
-            </h5>
+          <section className="sim2-drv-group is-similar">
+            <header>
+              <span className="sim2-drv-icon" aria-hidden>
+                <i className="fa-solid fa-link" />
+              </span>
+              <div>
+                <h5>Onde mais se parecem</h5>
+                <p>Stats que marcam o atleta e em que o candidato está no mesmo patamar</p>
+              </div>
+            </header>
             <ul>
               {hit.drivers.similar.map((d) => (
-                <li key={d.label}>
-                  <span>{d.label}</span>
-                  <span className="tabular">
-                    p{d.source} · p{d.candidate}
-                  </span>
-                </li>
+                <DriverRow key={d.label} driver={d} kind="similar" />
               ))}
             </ul>
-          </div>
-          <div>
-            <h5>
-              <i className="fa-solid fa-not-equal" aria-hidden /> Maiores diferenças
-            </h5>
+          </section>
+          <section className="sim2-drv-group is-different">
+            <header>
+              <span className="sim2-drv-icon" aria-hidden>
+                <i className="fa-solid fa-arrows-left-right" />
+              </span>
+              <div>
+                <h5>Onde mais se diferenciam</h5>
+                <p>Maiores distâncias de percentil — ▲ candidato acima, ▼ abaixo</p>
+              </div>
+            </header>
             {hit.drivers.different.length ? (
               <ul>
                 {hit.drivers.different.map((d) => (
-                  <li key={d.label}>
-                    <span>{d.label}</span>
-                    <span className="tabular">
-                      p{d.source} · p{d.candidate}
-                      <b className={d.candidate > d.source ? "is-up" : "is-down"}>
-                        {d.candidate > d.source ? "▲" : "▼"}
-                      </b>
-                    </span>
-                  </li>
+                  <DriverRow key={d.label} driver={d} kind="different" />
                 ))}
               </ul>
             ) : (
-              <p className="sim2-muted">Nenhuma diferença acima de 15 percentis.</p>
+              <p className="sim2-drv-empty">
+                <i className="fa-solid fa-circle-check" aria-hidden /> Nenhuma diferença acima de 15 percentis.
+              </p>
             )}
+          </section>
+          <div className="sim2-drv-scale" aria-hidden>
+            <span>
+              <i className="sim2-dot is-ref" /> referência
+            </span>
+            <span>
+              <i className="sim2-dot is-cand" /> candidato
+            </span>
+            <span>escala: percentil na liga · traço = mediana</span>
           </div>
         </div>
       ) : null}
@@ -232,7 +298,12 @@ export function SimilarCrossLeagueModal({
   );
   const [refRows, setRefRows] = useState<Reference[]>([initialRef]);
   const [refKey, setRefKey] = useState(`${initialRef.league}|${initialRef.season}|${initialRef.player_id}`);
-  const reference = refRows.find((r) => `${r.league}|${r.season}|${r.player_id}` === refKey) ?? initialRef;
+  const isCareer = refKey === CAREER_KEY;
+  const reference = isCareer
+    ? initialRef
+    : refRows.find((r) => `${r.league}|${r.season}|${r.player_id}` === refKey) ?? initialRef;
+  /** Candidatos: uma linha por temporada, ou carreira somada no filtro. */
+  const [groupMode, setGroupMode] = useState<"row" | "athlete">("row");
 
   useEffect(() => {
     const qs = new URLSearchParams();
@@ -331,6 +402,8 @@ export function SimilarCrossLeagueModal({
       minMinutes: String(minMinutes),
     });
     if (reference.season !== CURRENT_SEASON) params.set("season", reference.season);
+    if (isCareer) params.set("career", "1");
+    params.set("group", groupMode);
     if (ageMin) params.set("ageMin", ageMin);
     if (ageMax) params.set("ageMax", ageMax);
     if (metricLabels?.length) params.set("metrics", metricLabels.join("|"));
@@ -341,12 +414,14 @@ export function SimilarCrossLeagueModal({
       const hits: SimilarPlayerHit[] = data.matches ?? [];
       setMatches(hits);
       setPoolSize(data.pool_size ?? 0);
-      setSelected(hits[0] ? `${hits[0].league}|${hits[0].season}|${hits[0].player_id}` : null);
+      setSelected(hits[0] ? hitKey(hits[0]) : null);
       const where = [...targets]
         .map((t) => (t === ESTADUAIS_TOKEN ? "Estaduais" : leagueName(t)))
         .join(", ");
       setLastQuery(
-        `${familyLabel(targetFamily)} · ${where} · ${[...seasons].sort().join(", ")} · ${
+        `${isCareer ? "Carreira" : `${reference.season}`} vs ${
+          groupMode === "athlete" ? "carreiras" : "temporadas"
+        } · ${familyLabel(targetFamily)} · ${where} · ${[...seasons].sort().join(", ")} · ${
           mode === "estilo" ? "estilo" : "estilo + nível"
         }`,
       );
@@ -362,6 +437,8 @@ export function SimilarCrossLeagueModal({
     usePassDistance,
     usePosition,
     reference,
+    isCareer,
+    groupMode,
     targetFamily,
     mode,
     minMinutes,
@@ -393,9 +470,16 @@ export function SimilarCrossLeagueModal({
 
   if (!mounted) return null;
 
-  const selectedHit = matches.find((m) => `${m.league}|${m.season}|${m.player_id}` === selected) ?? null;
+  const selectedHit = matches.find((m) => hitKey(m) === selected) ?? null;
   const crossFamily = targetFamily !== reference.family;
-  const refLabel = `${leagueName(reference.league)} ${reference.season}`;
+  // Carreira usa as temporadas na posição alvo; sem nenhuma, todas (comparação cruzada).
+  const inFamily = refRows.filter((r) => r.family === targetFamily && r.minutes >= 90);
+  const careerRows = inFamily.length ? inFamily : refRows;
+  const careerFamilyLabel = inFamily.length ? targetFamily : initialRef.family;
+  const careerSeasons = [...new Set(careerRows.map((r) => r.season))].sort();
+  const refLabel = isCareer
+    ? `carreira ${careerSeasons[0]}–${careerSeasons[careerSeasons.length - 1]}`
+    : `${leagueName(reference.league)} ${reference.season}`;
 
   return createPortal(
     <div className="stat-window-backdrop" onClick={onClose}>
@@ -437,11 +521,24 @@ export function SimilarCrossLeagueModal({
               <select
                 value={refKey}
                 onChange={(e) => {
-                  setRefKey(e.target.value);
-                  const row = refRows.find((r) => `${r.league}|${r.season}|${r.player_id}` === e.target.value);
+                  const value = e.target.value;
+                  setRefKey(value);
+                  if (value === CAREER_KEY) {
+                    setTargetFamily(initialRef.family);
+                    setGroupMode("athlete");
+                    return;
+                  }
+                  setGroupMode("row");
+                  const row = refRows.find((r) => `${r.league}|${r.season}|${r.player_id}` === value);
                   if (row) setTargetFamily(row.family);
                 }}
               >
+                {refRows.length > 1 ? (
+                  <option value={CAREER_KEY}>
+                    Carreira toda ({careerRows.length} temp. como {familyLabel(careerFamilyLabel)} ·{" "}
+                    {careerRows.reduce((s, r) => s + r.minutes, 0)} min)
+                  </option>
+                ) : null}
                 {refRows.map((row) => (
                   <option key={`${row.league}|${row.season}|${row.player_id}`} value={`${row.league}|${row.season}|${row.player_id}`}>
                     {row.season} · {row.competition ?? leagueName(row.league)} · {row.club} ({row.minutes} min)
@@ -449,6 +546,30 @@ export function SimilarCrossLeagueModal({
                 ))}
               </select>
             </label>
+
+            <div className="sim2-field">
+              <span className="sim2-label">Comparar com</span>
+              <div className="sim2-segment">
+                <button type="button" className={groupMode === "row" ? "is-on" : ""} onClick={() => setGroupMode("row")}>
+                  Temporadas avulsas
+                </button>
+                <button
+                  type="button"
+                  className={groupMode === "athlete" ? "is-on" : ""}
+                  onClick={() => setGroupMode("athlete")}
+                >
+                  Carreiras
+                </button>
+              </div>
+              <p className="sim2-hint">
+                {groupMode === "athlete"
+                  ? "Cada candidato vira a média das temporadas dele nas competições e anos marcados (percentil de cada temporada na própria liga, ponderado por minutos)."
+                  : "Cada temporada de cada candidato entra separada — o mesmo atleta pode aparecer em anos diferentes."}
+                {isCareer
+                  ? " A referência é a carreira toda dele, do mesmo jeito."
+                  : ""}
+              </p>
+            </div>
 
             <div className="sim2-field">
               <span className="sim2-label">Comparar como</span>
@@ -661,7 +782,7 @@ export function SimilarCrossLeagueModal({
               <div className="sim2-split">
                 <ol className="sim2-list">
                   {matches.map((hit, index) => {
-                    const key = `${hit.league}|${hit.season}|${hit.player_id}`;
+                    const key = hitKey(hit);
                     return (
                       <li key={key}>
                         <button
@@ -680,7 +801,7 @@ export function SimilarCrossLeagueModal({
                           <span className="sim2-row-id">
                             <strong>{hit.name}</strong>
                             <span>
-                              {hit.club} · {hit.competition ?? leagueName(hit.league)} {hit.season}
+                              {careerSpan(hit) ?? `${hit.club} · ${hit.competition ?? leagueName(hit.league)} ${hit.season}`}
                             </span>
                             <span>
                               {hit.profile}

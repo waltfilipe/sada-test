@@ -46,6 +46,10 @@ export type SimilarPlayerHit = {
   blocks: SimilarBlockScore[];
   /** Métricas mais parecidas / mais diferentes (percentis crus). */
   drivers?: { similar: SimilarDriver[]; different: SimilarDriver[] };
+  /** Chave única do candidato (linha ou atleta agregado). */
+  unit_key?: string;
+  /** Candidato agregado (carreira): temporadas e competições somadas. */
+  career?: { seasons: string[]; leagues: LeagueId[]; rows: number };
   debugInfo?: unknown;
 };
 
@@ -465,26 +469,70 @@ function distanceToSimilarity(d2: number, nFeatures: number): number {
   return Math.max(0, Math.min(100, 100 * Math.exp(-d2 / (2 * nFeatures))));
 }
 
+/** Unidade comparada: uma linha (liga+temporada) ou a carreira agregada de um atleta. */
+type Unit = {
+  key: string;
+  rows: PlayerProfile[];
+  /** Linha representativa (mais recente, depois mais minutos) — identidade e link. */
+  rep: PlayerProfile;
+  minutes: number;
+  vec: number[];
+  mask: boolean[];
+};
+
 /**
- * Metrics that define the reference profile weigh more: for players of the same profile
+ * Agrega vetores de percentis de várias linhas ponderando por minutos, feature
+ * a feature (só linhas que têm a feature). Percentis já estão na régua de cada
+ * liga+temporada, então somar Série C e Série A é legítimo.
+ */
+function aggregateRows(
+  rows: PlayerProfile[],
+  rowVec: (p: PlayerProfile) => FeatureRow,
+  size: number,
+  seasonOf: (p: PlayerProfile) => string | undefined,
+  key: string,
+): Unit {
+  const vec = new Array<number>(size).fill(NEUTRAL_PERCENTILE / 100);
+  const mask = new Array<boolean>(size).fill(false);
+  for (let i = 0; i < size; i++) {
+    let wSum = 0;
+    let acc = 0;
+    for (const row of rows) {
+      const r = rowVec(row);
+      if (!r.mask[i]) continue;
+      const w = Math.max(1, row.minutes);
+      wSum += w;
+      acc += w * r.vec[i]!;
+    }
+    if (wSum > 0) {
+      vec[i] = acc / wSum;
+      mask[i] = true;
+    }
+  }
+  const rep = [...rows].sort(
+    (a, b) => (seasonOf(b) ?? "").localeCompare(seasonOf(a) ?? "") || b.minutes - a.minutes,
+  )[0]!;
+  return { key, rows, rep, minutes: rows.reduce((s, r) => s + (r.minutes || 0), 0), vec, mask };
+}
+
+/**
+ * Metrics that define the reference profile weigh more: for units of the same profile
  * in the pool, how far their average percentile sits from the median (50).
  * Only applies when the reference is compared inside its own position family.
  */
 function profileWeights(
-  source: PlayerProfile,
-  vectors: Map<PlayerProfile, number[]>,
-  pool: PlayerProfile[],
+  sourceProfile: string | undefined,
+  units: Unit[],
+  vectors: Map<Unit, number[]>,
   size: number,
 ): number[] {
-  const group = source.profile
-    ? pool.filter((p) => p.profile === source.profile && !isSameAthlete(p, source))
-    : [];
+  const group = sourceProfile ? units.filter((u) => u.rep.profile === sourceProfile) : [];
   const raw =
     group.length < MIN_PROFILE_GROUP
       ? Array<number>(size).fill(1)
       : Array.from({ length: size }, (_, i) => {
-          const mean = group.reduce((sum, p) => sum + (vectors.get(p)?.[i] ?? 0.5), 0) / group.length;
-          return 1 + (PROFILE_WEIGHT_SCALE * Math.abs(mean - 0.5)) / 0.25;
+          const m = group.reduce((sum, u) => sum + (vectors.get(u)?.[i] ?? 0.5), 0) / group.length;
+          return 1 + (PROFILE_WEIGHT_SCALE * Math.abs(m - 0.5)) / 0.25;
         });
   const meanSq = raw.reduce((s, w) => s + w * w, 0) / (raw.length || 1);
   const k = meanSq > 0 ? 1 / Math.sqrt(meanSq) : 1;
@@ -499,14 +547,22 @@ function mean(values: number[]): number | null {
   return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 }
 
+/** Linhas curtas demais não entram numa carreira agregada (ruído puro). */
+const CAREER_ROW_MIN_MINUTES = 90;
+
 /**
  * Similarity from **successful actions per 90** (certos / vencidos) as percentiles in the
- * athlete's own league pool, grouped by dossier stat blocks of the target position family.
- * Distances use a whitened (Mahalanobis) metric over the pool covariance so correlated
- * metrics don't double-count; vectors are shrunk toward the median by minutes played and
- * the distance adds the posterior variance of that shrinkage (tr Σ⁻¹Σ_unc), so thin
- * samples can't fake agreement. Features the reference lacks are dropped from the model;
- * features a candidate lacks carry no evidence and discount the score by coverage.
+ * athlete's own league+season pool, grouped by dossier stat blocks of the target position
+ * family. Distances use a whitened (Mahalanobis) metric over the pool covariance so
+ * correlated metrics don't double-count; vectors are shrunk toward the median by minutes
+ * played and the distance adds the posterior variance of that shrinkage (tr Σ⁻¹Σ_unc),
+ * so thin samples can't fake agreement. Features the reference lacks are dropped from the
+ * model; features a candidate lacks carry no evidence and discount the score by coverage.
+ *
+ * Carreira: `sourceCareer` agrega as linhas do atleta de referência (percentil de cada
+ * uma na própria liga+temporada, média ponderada por minutos); `groupCandidates:
+ * "athlete"` faz o mesmo com os candidatos (por athlete_id/person_key) dentro das
+ * competições e temporadas do pool alvo.
  */
 export function rankCrossLeagueSimilarity(
   source: PlayerProfile,
@@ -519,6 +575,10 @@ export function rankCrossLeagueSimilarity(
     /** Pool de percentis do atleta de referência (liga/temporada dele, família alvo) —
      *  mesma régua do dossiê; sem isso, ligas com níveis diferentes fabricam concordância. */
     sourcePool?: PlayerProfile[];
+    /** Carreira da referência: linhas + pool (família alvo) da liga+temporada de cada uma. */
+    sourceCareer?: { rows: PlayerProfile[]; poolOf: (row: PlayerProfile) => PlayerProfile[] };
+    /** "athlete": candidatos agregados por atleta (carreira no filtro); "row": uma linha cada. */
+    groupCandidates?: "row" | "athlete";
     /** Família alvo (padrão: a do atleta). Permite "comparar como" outra posição. */
     family?: PositionFamily;
     mode?: SimilarityMode;
@@ -533,31 +593,52 @@ export function rankCrossLeagueSimilarity(
   const mode: SimilarityMode = options.mode ?? "nivel";
   const family = options.family ?? source.position_family;
   const crossFamily = family !== source.position_family;
+  const grouped = options.groupCandidates === "athlete";
+  const leagueOf = (p: PlayerProfile) => options.leagueOf?.(p);
+  const seasonOf = (p: PlayerProfile) => options.seasonOf?.(p);
 
-  const candidates = targetPool.filter((p) => p.position_family === family && p.minutes >= minMinutes);
+  const rowMin = grouped ? CAREER_ROW_MIN_MINUTES : minMinutes;
+  const candidates = targetPool.filter((p) => p.position_family === family && p.minutes >= rowMin);
   if (!candidates.length) return [];
 
   const metricFilter = options.metricLabels?.length ? new Set(options.metricLabels) : undefined;
   const labelBlocks = modelLabels(family, metricFilter);
   const allLabels = [...new Set(labelBlocks.flatMap((b) => b.labels))];
 
-  // Valores crus uma vez por atleta.
+  // Valores crus uma vez por linha.
   const rawByPlayer = new Map<PlayerProfile, Map<string, number>>();
-  for (const p of candidates) rawByPlayer.set(p, rawFeatures(p, allLabels));
-  const sourceRawMap = rawFeatures(source, allLabels);
-  const sourcePool = (options.sourcePool?.length ? options.sourcePool : candidates).filter(
-    (p) => p.position_family === family,
-  );
-  const sourcePoolRaw = sourcePool.map((p) => rawByPlayer.get(p) ?? rawFeatures(p, allLabels));
+  const rawOf = (p: PlayerProfile) => {
+    let r = rawByPlayer.get(p);
+    if (!r) {
+      r = rawFeatures(p, allLabels);
+      rawByPlayer.set(p, r);
+    }
+    return r;
+  };
+  for (const p of candidates) rawOf(p);
+
+  // Linhas da referência e o pool (régua) de cada uma.
+  const careerRows = options.sourceCareer?.rows.filter((r) => r.minutes >= CAREER_ROW_MIN_MINUTES) ?? [];
+  const sourceRows = careerRows.length ? careerRows : [source];
+  const sourcePoolOf = (row: PlayerProfile): PlayerProfile[] => {
+    const pool = careerRows.length
+      ? options.sourceCareer!.poolOf(row)
+      : options.sourcePool?.length
+        ? options.sourcePool
+        : candidates;
+    return pool.filter((p) => p.position_family === family);
+  };
+  const sourceFeatureIds = new Set<string>();
+  for (const row of sourceRows) for (const k of rawOf(row).keys()) sourceFeatureIds.add(k);
 
   // Features: as da família alvo que a referência tem (fora do modelo o resto).
   const candidateIds = new Set<string>();
-  for (const r of rawByPlayer.values()) for (const k of r.keys()) candidateIds.add(k);
+  for (const p of candidates) for (const k of rawOf(p).keys()) candidateIds.add(k);
   const blocks: ModelBlock[] = [];
   const featureIds: string[] = [];
   for (const block of labelBlocks) {
     const ids = [...candidateIds]
-      .filter((fid) => block.labels.some((label) => fid.startsWith(`${label} · `)) && sourceRawMap.has(fid))
+      .filter((fid) => block.labels.some((label) => fid.startsWith(`${label} · `)) && sourceFeatureIds.has(fid))
       .sort();
     const fresh = ids.filter((fid) => !featureIds.includes(fid));
     if (!fresh.length) continue;
@@ -565,6 +646,7 @@ export function rankCrossLeagueSimilarity(
     featureIds.push(...fresh);
   }
   if (!featureIds.length) return [];
+  const size = featureIds.length;
 
   const allIdx = featureIds.map((_, i) => i);
   const blockRanges = blocks.map((block) => ({
@@ -574,7 +656,7 @@ export function rankCrossLeagueSimilarity(
   }));
 
   // Percentis na liga+temporada de cada candidato — a régua do dossiê.
-  const poolKey = (p: PlayerProfile) => `${options.leagueOf?.(p) ?? ""}|${options.seasonOf?.(p) ?? ""}`;
+  const poolKey = (p: PlayerProfile) => `${leagueOf(p) ?? ""}|${seasonOf(p) ?? ""}`;
   const pools = new Map<string, PlayerProfile[]>();
   for (const p of candidates) {
     const key = poolKey(p);
@@ -584,27 +666,58 @@ export function rankCrossLeagueSimilarity(
   }
   const indexByPool = new Map<string, Float64Array[]>();
   for (const [key, members] of pools) {
-    indexByPool.set(key, poolIndex(members.map((p) => rawByPlayer.get(p)!), featureIds));
+    indexByPool.set(key, poolIndex(members.map(rawOf), featureIds));
   }
+  const rowVecs = new Map<PlayerProfile, FeatureRow>();
+  for (const p of candidates) rowVecs.set(p, featureVector(rawOf(p), indexByPool.get(poolKey(p))!, featureIds));
 
-  const sourceRaw = featureVector(sourceRawMap, poolIndex(sourcePoolRaw, featureIds), featureIds);
-  const rawRows = new Map<PlayerProfile, FeatureRow>();
+  // Referência: cada linha na própria régua, depois agregada.
+  const sourceRowVecs = new Map<PlayerProfile, FeatureRow>();
+  const sourceIndexCache = new Map<PlayerProfile[], Float64Array[]>();
+  for (const row of sourceRows) {
+    const pool = sourcePoolOf(row);
+    let index = sourceIndexCache.get(pool);
+    if (!index) {
+      index = poolIndex(pool.map(rawOf), featureIds);
+      sourceIndexCache.set(pool, index);
+    }
+    sourceRowVecs.set(row, featureVector(rawOf(row), index, featureIds));
+  }
+  const sourceUnit = aggregateRows(sourceRows, (r) => sourceRowVecs.get(r)!, size, seasonOf, "source");
+  const sourceMinutes = sourceUnit.minutes;
+
+  // Candidatos: uma unidade por linha, ou por atleta (soma das linhas no filtro).
+  const unitKeyOf = (p: PlayerProfile) =>
+    grouped
+      ? (p.athlete_id ? `ath:${p.athlete_id}` : p.person_key ? `pk:${p.person_key}` : `row:${poolKey(p)}|${p.player_id}`)
+      : `row:${poolKey(p)}|${p.player_id}`;
+  const byUnit = new Map<string, PlayerProfile[]>();
   for (const p of candidates) {
-    rawRows.set(p, featureVector(rawByPlayer.get(p)!, indexByPool.get(poolKey(p))!, featureIds));
+    if (isSameAthlete(p, source)) continue;
+    const key = unitKeyOf(p);
+    const arr = byUnit.get(key) ?? [];
+    arr.push(p);
+    byUnit.set(key, arr);
   }
+  const units: Unit[] = [];
+  for (const [key, rows] of byUnit) {
+    const unit = aggregateRows(rows, (r) => rowVecs.get(r)!, size, seasonOf, key);
+    if (unit.minutes >= minMinutes) units.push(unit);
+  }
+  if (!units.length) return [];
 
-  const shrunk = new Map<PlayerProfile, number[]>();
-  for (const p of candidates) shrunk.set(p, shrinkVector(rawRows.get(p)!.vec, p.minutes));
-  const sourceShrunk = shrinkVector(sourceRaw.vec, source.minutes);
+  const shrunk = new Map<Unit, number[]>();
+  for (const u of units) shrunk.set(u, shrinkVector(u.vec, u.minutes));
+  const sourceShrunk = shrinkVector(sourceUnit.vec, sourceMinutes);
 
   // Pesos do perfil só fazem sentido na própria família (perfis são por família).
   const weights = crossFamily
-    ? Array<number>(featureIds.length).fill(1)
-    : profileWeights(source, shrunk, candidates, featureIds.length);
+    ? Array<number>(size).fill(1)
+    : profileWeights(source.profile, units, shrunk, size);
 
   const project = mode === "estilo" ? centerVector : (v: number[]) => v;
-  const vectors = new Map<PlayerProfile, number[]>();
-  for (const p of candidates) vectors.set(p, project(shrunk.get(p)!));
+  const vectors = new Map<Unit, number[]>();
+  for (const u of units) vectors.set(u, project(shrunk.get(u)!));
   const sourceVec = project(sourceShrunk);
 
   const allRows = [...vectors.values()];
@@ -616,31 +729,28 @@ export function rankCrossLeagueSimilarity(
   );
 
   const sigma = allIdx.map((i) => Math.sqrt(Math.max(globalCov[i]![i]!, 1e-6)));
-  const srcUnc = uncertaintyVec(source.minutes, sigma);
+  const srcUnc = uncertaintyVec(sourceMinutes, sigma);
 
-  const scored: SimilarPlayerHit[] = [];
+  const scored: { hit: SimilarPlayerHit; unit: Unit }[] = [];
 
-  for (const candidate of candidates) {
-    if (isSameAthlete(candidate, source)) continue;
-
-    const candRow = rawRows.get(candidate)!;
-    const candMask = candRow.mask;
+  for (const unit of units) {
+    const candMask = unit.mask;
     // Feature ausente no candidato: sem evidência — iguala à referência e o
     // score é descontado pela cobertura (nunca compara contra um 50 inventado).
-    const candVec = vectors.get(candidate)!.map((v, i) => (candMask[i] ? v : sourceVec[i]!));
+    const candVec = vectors.get(unit)!.map((v, i) => (candMask[i] ? v : sourceVec[i]!));
     const coveredCount = allIdx.filter((i) => candMask[i]).length;
     if (!coveredCount) continue;
-    const coverage = coveredCount / allIdx.length;
-    const candUnc = uncertaintyVec(candidate.minutes, sigma);
+    const coverage = coveredCount / size;
+    const candUnc = uncertaintyVec(unit.minutes, sigma);
     const unc2 = allIdx.map((i) => (candMask[i] ? srcUnc[i]! * srcUnc[i]! + candUnc[i]! * candUnc[i]! : 0));
 
     const totalD2 = whitenedDistance2(sourceVec, candVec, weights, globalInv, allIdx, globalDiag, unc2);
-    const total = distanceToSimilarity(totalD2, allIdx.length) * Math.sqrt(coverage);
+    const total = distanceToSimilarity(totalD2, size) * Math.sqrt(coverage);
 
     const blockScores: SimilarBlockScore[] = blockRanges.map(({ title, tone, indices }, bi) => {
       const blockCovered = indices.filter((i) => candMask[i]);
-      const sourcePct = mean(indices.map((i) => sourceRaw.vec[i]! * 100));
-      const candidatePct = mean(blockCovered.map((i) => candRow.vec[i]! * 100));
+      const sourcePct = mean(indices.map((i) => sourceUnit.vec[i]! * 100));
+      const candidatePct = mean(blockCovered.map((i) => unit.vec[i]! * 100));
       if (!blockCovered.length) {
         return { title, tone, similarity: NEUTRAL_PERCENTILE, sourcePct, candidatePct: null };
       }
@@ -656,42 +766,52 @@ export function rankCrossLeagueSimilarity(
       };
     });
 
+    const rep = unit.rep;
+    const career =
+      grouped && unit.rows.length > 1
+        ? {
+            seasons: [...new Set(unit.rows.map((r) => seasonOf(r) ?? ""))].filter(Boolean).sort(),
+            leagues: [...new Set(unit.rows.map((r) => leagueOf(r)).filter((l): l is LeagueId => Boolean(l)))],
+            rows: unit.rows.length,
+          }
+        : undefined;
     scored.push({
-      player_id: candidate.player_id,
-      name: candidate.name,
-      club: candidate.club,
-      profile: candidate.profile,
-      rating: candidate.rating,
-      league: options.leagueOf?.(candidate),
-      season: options.seasonOf?.(candidate),
-      family,
-      birth_year: candidate.birth_year,
-      minutes: candidate.minutes,
-      competition: candidate.competition ?? null,
-      similarity: round1(total),
-      coverage: Math.round(coverage * 100),
-      blocks: blockScores,
-      debugInfo: debug
-        ? { featureIds, sourceVec, sourceMask: sourceRaw.mask, candVec, candMask, weights, totalD2 }
-        : undefined,
+      unit,
+      hit: {
+        player_id: rep.player_id,
+        name: rep.name,
+        club: rep.club,
+        profile: rep.profile,
+        rating: rep.rating,
+        league: leagueOf(rep),
+        season: seasonOf(rep),
+        family,
+        birth_year: rep.birth_year,
+        minutes: unit.minutes,
+        competition: rep.competition ?? null,
+        similarity: round1(total),
+        coverage: Math.round(coverage * 100),
+        blocks: blockScores,
+        unit_key: unit.key,
+        career,
+        debugInfo: debug
+          ? { featureIds, sourceVec, sourceMask: sourceUnit.mask, candVec, candMask, weights, totalD2 }
+          : undefined,
+      },
     });
   }
 
-  scored.sort((a, b) => b.similarity - a.similarity || b.rating - a.rating);
+  scored.sort((a, b) => b.hit.similarity - a.hit.similarity || b.hit.rating - a.hit.rating);
   const top = scored.slice(0, limit);
 
   // Drivers só para o top — percentis crus (o que o dossiê mostra).
-  const byId = new Map(candidates.map((p) => [`${options.leagueOf?.(p) ?? ""}|${options.seasonOf?.(p) ?? ""}|${p.player_id}`, p]));
-  for (const hit of top) {
-    const cand = byId.get(`${hit.league ?? ""}|${hit.season ?? ""}|${hit.player_id}`);
-    if (!cand) continue;
-    const row = rawRows.get(cand)!;
+  for (const { hit, unit } of top) {
     const rows = allIdx
-      .filter((i) => row.mask[i])
+      .filter((i) => unit.mask[i])
       .map((i) => ({
         label: featureDisplayLabel(featureIds[i]!),
-        source: Math.round(sourceRaw.vec[i]! * 100),
-        candidate: Math.round(row.vec[i]! * 100),
+        source: Math.round(sourceUnit.vec[i]! * 100),
+        candidate: Math.round(unit.vec[i]! * 100),
       }));
     const delta = (d: SimilarDriver) => Math.abs(d.source - d.candidate);
     // Parecidas: diferença pequena em métricas que marcam o atleta (longe da mediana).
@@ -705,5 +825,5 @@ export function rankCrossLeagueSimilarity(
       .slice(0, 3);
     hit.drivers = { similar, different };
   }
-  return top;
+  return top.map((t) => t.hit);
 }

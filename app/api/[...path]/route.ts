@@ -297,10 +297,48 @@ function similarPayload(url: URL) {
   } catch {
     sourcePool = [];
   }
+  // Carreira toda da referência: linhas do atleta (família alvo; se não houver
+  // nenhuma nela, todas — comparação cruzada), cada uma na régua da própria
+  // liga+temporada.
+  let sourceCareer: { rows: PlayerProfile[]; poolOf: (row: PlayerProfile) => PlayerProfile[] } | undefined;
+  if (url.searchParams.get("career") === "1") {
+    const careerRows = athleteSeasonRows({
+      athleteId: source.athlete_id ?? null,
+      personKey: source.person_key ?? null,
+      league: fromLeague,
+      season: parseSeasonParam(season),
+      playerId,
+    });
+    const poolByRow = new Map<PlayerProfile, PlayerProfile[]>();
+    const load = (rows: typeof careerRows) => {
+      const out: PlayerProfile[] = [];
+      const seen = new Set<string>();
+      for (const row of rows) {
+        if (!row.family || !isLeagueId(row.league)) continue;
+        const key = `${row.league}|${row.season}|${row.player_id}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const own = getFamilyPlayers(row.family, row.league, row.season).find((p) => p.player_id === row.player_id);
+        if (!own) continue;
+        poolByRow.set(own, getFamilyPlayers(positionFamily, row.league, row.season));
+        out.push(own);
+      }
+      return out;
+    };
+    let rows = load(careerRows.filter((row) => row.family === positionFamily));
+    if (!rows.length) rows = load(careerRows);
+    if (rows.length) sourceCareer = { rows, poolOf: (row) => poolByRow.get(row) ?? [] };
+  }
+  const groupParam = url.searchParams.get("group");
+  const groupCandidates: "row" | "athlete" =
+    groupParam === "athlete" || groupParam === "row" ? groupParam : sourceCareer ? "athlete" : "row";
+
   const matches = rankCrossLeagueSimilarity(source, targetPool, {
     limit,
     minMinutes: Number.isFinite(minMinutes) ? minMinutes : 300,
     family: positionFamily,
+    sourceCareer,
+    groupCandidates,
     mode: modeParam === "estilo" ? "estilo" : "nivel",
     leagueOf: (p) => leagueByPlayer.get(p),
     seasonOf: (p) => seasonByPlayer.get(p),
@@ -327,6 +365,8 @@ function similarPayload(url: URL) {
     player_id: playerId,
     family: positionFamily,
     pool_size: targetPool.length,
+    career_rows: sourceCareer?.rows.length ?? 0,
+    group: groupCandidates,
     matches,
   });
 }
