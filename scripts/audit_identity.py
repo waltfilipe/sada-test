@@ -14,6 +14,9 @@ Regras:
   R4 homonym-collision    — mesmo nome com athlete_ids distintos na mesma
                             liga+temporada (watchlist de homônimos)
   R5 birth-spread         — anos de nascimento do atleta variando >2 anos
+  R13 birth-date-conflict — nascimento completo (perfil SofaScore) divergente
+  R14 ss-id-split         — linhas do atleta com ids SofaScore diferentes
+  (R4 ignora homônimos provados distintos por nascimento completo/id SS)
   R6 multi-club-season    — athlete_id com 3+ clubes na mesma liga+temporada
   R7 name-divergence      — atleta com nomes de linha divergentes e sem
                             display_name curado (fila de sugestão p/ override)
@@ -121,6 +124,9 @@ def load_rows() -> list[dict]:
                 "position": p.get("position"),
                 "athlete_id": p.get("athlete_id"),
                 "person_key": p.get("person_key"),
+                "sofascore_id": str(p["sofascore_id"]) if p.get("sofascore_id") else None,
+                "birth_date": p.get("birth_date"),
+                "full_name": p.get("full_name"),
             })
     return rows
 
@@ -254,6 +260,22 @@ def main() -> None:
                 "rows": [f'{r["league"]}/{r["season"]}:{r["club"]}({r["birth_year"]})' for r in rs],
             })
 
+        # R13: nascimento completo (perfil SofaScore) divergente entre linhas
+        dates = {r["birth_date"] for r in rs if r.get("birth_date")}
+        if len(dates) > 1:
+            findings["birth-date-conflict"].append({
+                "athlete_id": aid, "name": name, "birth_dates": sorted(dates),
+                "rows": [f'{r["league"]}/{r["season"]}:{r["club"]}({r.get("birth_date") or "-"})' for r in rs],
+            })
+
+        # R14: duas âncoras SofaScore diferentes no mesmo atleta
+        ss_ids = {r["sofascore_id"] for r in rs if r.get("sofascore_id")}
+        if len(ss_ids) > 1:
+            findings["ss-id-split"].append({
+                "athlete_id": aid, "name": name, "ss_ids": sorted(ss_ids),
+                "rows": [f'{r["league"]}/{r["season"]}:{r["club"]}(ss {r.get("sofascore_id") or "-"})' for r in rs],
+            })
+
         # R6: 3+ clubes na mesma liga+temporada
         for (league, season), rs2 in by_season.items():
             clubs = {r["club"] for r in rs2 if r["club"]}
@@ -344,7 +366,30 @@ def main() -> None:
     for r in rows:
         if r["athlete_id"]:
             by_name[(r["league"], r["season"], norm(r["name"]))].add(r["athlete_id"])
+    # homônimos provados distintos: nascimento completo ou id SofaScore
+    # diferentes entre os atletas — não precisam de revisão humana
+    fingerprint: dict[str, set] = defaultdict(set)
+    for r in rows:
+        if r["athlete_id"]:
+            if r.get("birth_date"):
+                fingerprint[r["athlete_id"]].add(("d", r["birth_date"]))
+            if r.get("sofascore_id"):
+                fingerprint[r["athlete_id"]].add(("s", r["sofascore_id"]))
+
+    def proven_distinct(aids: list) -> bool:
+        from itertools import combinations
+        for a, b in combinations(aids, 2):
+            fa, fb = fingerprint.get(a, set()), fingerprint.get(b, set())
+            kinds = {k for k, _ in fa} & {k for k, _ in fb}
+            if not kinds or any({v for k, v in fa if k == kind} & {v for k, v in fb if k == kind} for kind in kinds):
+                return False
+        return True
+
+    proven = 0
     for (league, season, nm), aids in sorted(by_name.items()):
+        if len(aids) > 1 and proven_distinct(sorted(aids)):
+            proven += 1
+            continue
         if len(aids) > 1 and not all_pairs_allowlisted(sorted(aids)):
             findings["homonym-collision"].append({
                 "league": league, "season": season, "name": nm,
@@ -360,6 +405,7 @@ def main() -> None:
     print(f"audit -> {OUT.relative_to(ROOT)}")
     for k, v in sorted(findings.items()):
         print(f"  {k}: {len(v)}")
+    print(f"  (homônimos provados distintos por nascimento/SofaScore: {proven})")
     if not findings:
         print("  nenhum achado")
 

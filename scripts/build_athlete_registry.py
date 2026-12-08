@@ -223,8 +223,10 @@ def main() -> int:
     log(
         f"est-people.json: {est_stats['pessoas']} atletas só-estaduais ({est_stats['linhas']} linhas); "
         f"pulados: {est_stats['incoerentes']} tm com nascimento/altura incoerentes, "
-        f"{est_stats['dup_temporada']} tm repetido na mesma temporada, "
-        f"{est_stats['fisico_tm']} linhas com físico incompatível com o perfil TM"
+        f"{est_stats['dup_temporada']} repetidos na mesma temporada, "
+        f"{est_stats['conflito_tm_ss']} com tm/SofaScore em conflito, "
+        f"{est_stats['fisico_tm']} linhas com físico incompatível com o perfil TM; "
+        f"{est_stats['so_ss']} atletas ancorados só pelo SofaScore"
     )
     for warning in warnings:
         log("  !", warning)

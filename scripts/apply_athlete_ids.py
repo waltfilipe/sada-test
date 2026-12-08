@@ -26,6 +26,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from engine.json_util import dumps_json  # noqa: E402
 from engine.identity_display import LOCAL_PHOTO, sync_row_presentation  # noqa: E402
+from engine.est_identity import ss_link_ok, ss_link_owner  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -108,6 +109,11 @@ def main() -> int:
         for v in people.values()
         if (v or {}).get("tm_id") and (v or {}).get("athlete_id")
     }
+    # id SofaScore carimbado na linha (stamp_sofascore_ids) -> atleta, só
+    # quando um único atleta tem esse id como âncora (colisão = sem join)
+    # âncora limpa: um único dono, e o dono com um único id SofaScore
+    ss_owner = ss_link_owner(people)
+
     # pessoa por athlete_id — carrega o cartão canônico (display_name/foto)
     athlete_to_person = {
         (v or {}).get("athlete_id"): v
@@ -160,6 +166,10 @@ def main() -> int:
         tm_id = (row.get("transfermarkt") or {}).get("id")
         if tm_id and str(tm_id) in tm_to_athlete:
             return tm_to_athlete[str(tm_id)], None
+        ss_id = str(row.get("sofascore_id") or "")
+        owner = ss_owner.get(ss_id) if ss_id else None
+        if owner and people[owner].get("athlete_id") and ss_link_ok(row, people[owner]):
+            return people[owner]["athlete_id"], None
         return None, None
 
     # foto derivada por atleta: linha cuja âncora a prova ser dele —

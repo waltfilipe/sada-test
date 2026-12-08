@@ -240,55 +240,144 @@ def promote_est_anchors(people: dict, overrides: dict, graph_rows: dict | None =
     return promoted
 
 
+def row_ss(row: dict) -> str | None:
+    return str(row["sofascore_id"]) if row.get("sofascore_id") else None
+
+
+def graph_ss_owners(people: dict) -> dict[str, set[str]]:
+    """id SofaScore -> person_keys do grafo que o têm como âncora."""
+    owners: dict[str, set[str]] = defaultdict(set)
+    for pkey, rec in people.items():
+        for ss in (rec.get("sofascore") or {}).values():
+            owners[str(ss)].add(pkey)
+    return owners
+
+
+def ss_link_owner(people: dict) -> dict[str, str]:
+    """id SofaScore -> person_key, só para âncora limpa: um único dono e o
+    dono com um único id SofaScore (pessoa com 2+ ids é suspeita de
+    homônimos fundidos — não recebe linhas novas por SofaScore)."""
+    owners = graph_ss_owners(people)
+    out: dict[str, str] = {}
+    for ss, keys in owners.items():
+        if len(keys) != 1:
+            continue
+        key = next(iter(keys))
+        if len({str(v) for v in (people[key].get("sofascore") or {}).values()}) == 1:
+            out[ss] = key
+    return out
+
+
+def ss_link_ok(row: dict, person: dict) -> bool:
+    """Linha compatível com a pessoa da âncora SofaScore (nascimento)."""
+    by, pby = row.get("birth_year"), person.get("birth_year")
+    try:
+        if by and pby and abs(int(by) - int(pby)) > 1:
+            return False
+    except (TypeError, ValueError):
+        pass
+    bd, pbd = row.get("birth_date"), person.get("birth_date")
+    return not (bd and pbd and bd != pbd)
+
+
 def build_est_only_people(people: dict, overrides: dict) -> tuple[dict, dict]:
-    """Passo 2: pessoas ``tm:{id}`` para atletas só-estaduais."""
+    """Passo 2: pessoas só-estaduais, agrupando linhas est-* sem identidade
+    pelo tm verificado OU pelo id SofaScore (união: linhas que compartilham
+    qualquer um dos dois são a mesma pessoa). Chave ``tm:{id}`` quando há tm,
+    senão ``ss:{id}``. Grupo com 2 tm, 2 ids SS, a mesma liga+temporada
+    repetida, nascimento (completo ou ano) ou altura incoerentes é descartado.
+    """
     row_athlete: dict = overrides.get("row_athlete") or {}
     row_unanchor = set(overrides.get("row_unanchor") or [])
-    taken = {str(p["tm_id"]) for p in people.values() if p.get("tm_id")}
+    tm_taken = {str(p["tm_id"]) for p in people.values() if p.get("tm_id")}
+    ss_taken = set(graph_ss_owners(people))  # id SS já é âncora no grafo
+    ss_owner = ss_link_owner(people)
     previous = _load(EST_PEOPLE, {}) or {}
 
-    groups: dict[str, list[tuple[str, str, dict]]] = defaultdict(list)
-    stats_bad_phys = [0]
+    items: list[tuple[str, str, dict, str | None, str | None]] = []
+    stats = {"pessoas": 0, "linhas": 0, "incoerentes": 0, "dup_temporada": 0,
+             "fisico_tm": 0, "conflito_tm_ss": 0, "so_ss": 0}
     for league, season, row in iter_est_rows():
         key = f"{league}/{season}/{row['player_id']}"
-        tm = row_tm(row)
-        if not tm or tm in taken or key in row_unanchor or row_athlete.get(key):
+        if row_athlete.get(key):
             continue
-        if not physique_ok(row, tm):
-            stats_bad_phys[0] += 1
-            continue
-        groups[tm].append((league, season, row))
+        tm = None if key in row_unanchor else row_tm(row)
+        ss = row_ss(row)
+        if tm and tm in tm_taken:
+            continue  # liga a uma pessoa do grafo pelo tm (apply_athlete_ids)
+        if ss and ss in ss_taken:
+            owner = ss_owner.get(ss)
+            if owner and ss_link_ok(row, people[owner]):
+                continue  # liga ao grafo pelo SofaScore (apply_athlete_ids)
+            # âncora suspeita (dono com 2+ ids SS / nascimento diverge): o id SS
+            # não serve de ponte; a linha segue só pelo tm
+            ss = None
+
+        if tm and not physique_ok(row, tm):
+            stats["fisico_tm"] += 1
+            tm = None
+        if tm or ss:
+            items.append((league, season, row, tm, ss))
+
+    # união por tm e por ss
+    parent = list(range(len(items)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    first: dict[str, int] = {}
+    for i, (_, _, _, tm, ss) in enumerate(items):
+        for token in (f"tm:{tm}" if tm else None, f"ss:{ss}" if ss else None):
+            if token is None:
+                continue
+            if token in first:
+                parent[find(i)] = find(first[token])
+            else:
+                first[token] = i
+    groups: dict[int, list[int]] = defaultdict(list)
+    for i in range(len(items)):
+        groups[find(i)].append(i)
 
     out: dict[str, dict] = {}
-    stats = {"pessoas": 0, "linhas": 0, "incoerentes": 0, "dup_temporada": 0,
-             "fisico_tm": stats_bad_phys[0]}
-    for tm, items in sorted(groups.items()):
-        rows = [row for _, _, row in items]
-        slots = [(league, season) for league, season, _ in items]
-        if len(slots) != len(set(slots)):
-            stats["dup_temporada"] += 1  # mesmo tm 2x na mesma liga+temporada
+    for idxs in groups.values():
+        grp = [items[i] for i in idxs]
+        tms = {tm for *_, tm, _ in grp if tm}
+        sss = {ss for *_, ss in grp if ss}
+        rows = [row for _, _, row, _, _ in grp]
+        if len(tms) > 1 or len(sss) > 1:
+            stats["conflito_tm_ss"] += 1
             continue
-        if not _coherent(rows):
+        slots = [(league, season) for league, season, *_ in grp]
+        if len(slots) != len(set(slots)):
+            stats["dup_temporada"] += 1
+            continue
+        dates = {str(r["birth_date"]) for r in rows if r.get("birth_date")}
+        if len(dates) > 1 or not _coherent(rows):
             stats["incoerentes"] += 1
             continue
-        items.sort(key=lambda t: (t[1], t[0]))
-        head = items[-1][2]
+        tm = next(iter(tms), None)
+        ss = next(iter(sss), None)
+        grp.sort(key=lambda t: (t[1], t[0]))
+        head = grp[-1][2]
         births = [int(r["birth_year"]) for r in rows if str(r.get("birth_year") or "").isdigit()]
-        clubs: list[str] = []
-        for _, _, row in items:
-            if row.get("club") and row["club"] not in clubs:
-                clubs.append(row["club"])
-        pkey = f"tm:{tm}"
+        clubs = sorted({r.get("club") for r in rows if r.get("club")})
+        pkey = f"tm:{tm}" if tm else f"ss:{ss}"
         rec = {
             "name": head.get("name"),
             "birth_year": max(set(births), key=births.count) if births else None,
+            "birth_date": next(iter(dates), None),
+            "full_name": next((r.get("full_name") for r in rows if r.get("full_name")), None),
             "tm_id": tm,
-            **_tm_fields([(season, row) for _, season, row in items]),
-            "clubs": sorted(clubs),
-            "sofascore": {},
+            **(_tm_fields([(season, row) for _, season, row, t, _ in grp if t]) if tm
+               else {"photo": None, "tm_club": None, "profile_url": None}),
+            "clubs": clubs,
+            "sofascore": {f"{league}/{season}": s for league, season, _, _, s in grp if s},
             "rows": [
                 {"league": league, "season": season, "player_id": row["player_id"], "club": row.get("club")}
-                for league, season, row in items
+                for league, season, row, _, _ in grp
             ],
             "source": "estadual",
         }
@@ -296,5 +385,6 @@ def build_est_only_people(people: dict, overrides: dict) -> tuple[dict, dict]:
             rec["athlete_id"] = previous[pkey]["athlete_id"]
         out[pkey] = rec
         stats["pessoas"] += 1
-        stats["linhas"] += len(items)
+        stats["linhas"] += len(grp)
+        stats["so_ss"] += 0 if tm else 1
     return out, stats

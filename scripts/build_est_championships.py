@@ -96,6 +96,14 @@ DEFENSIVE_CSV: dict[tuple[str, str], Path] = {
     ("goiano", "2026"): ROOT / "BRE26NV3_defensive.csv",
 }
 
+# Coleta por campeonato (sofascore-download/coletar.py → copiada para
+# sofascore/estaduais/<slug>-<ano>_defensive.csv): mais precisa que os merges
+# por nível (BRE26NV*) e traz a nota por jogo — tem prioridade.
+for _csv in sorted((ROOT / "sofascore" / "estaduais").glob("*_defensive.csv")):
+    _slug, _, _year = _csv.name.removesuffix("_defensive.csv").rpartition("-")
+    if _slug and _year.isdigit():
+        DEFENSIVE_CSV[(_slug, _year)] = _csv
+
 
 # Abaixo disso o CSV defensivo não cobre o campeonato daquele ano.
 MIN_SS_MATCH_RATE = 0.2

@@ -7,6 +7,25 @@ O join canônico é `athlete_id` (`ath-XXXXXX`), emitido uma vez e imutável.
 
 Ordem da cadeia (rode nesta sequência após rebuilds de dados):
 
+0. `python scripts/stamp_sofascore_ids.py` — carimba `sofascore_id`,
+   `birth_date` (AAAA-MM-DD) e `full_name` nas linhas (players/family/profiles)
+   de toda liga+temporada com CSV defensivo SofaScore: casamento um-para-um por
+   clube (time do atleta no CSV) + nome (curto/SofaScore/completo) + minutos +
+   ano de nascimento (≥2 anos de diferença veta; margem <3 = sem id). Lê os
+   CSVs e perfis do `sofascore-download` (`SOFASCORE_DIR`, padrão
+   `../sofascore-download`: `estaduais/<slug>/<ano>/defensive.csv`, pastas
+   legado de `competicoes.json`, `perfis/sofascore-players.json`) + os
+   `*_defensive.csv` da raiz. O id carimbado vale mais que o do heatmap
+   (by_pid por slug de nome ancorava homônimo de outro time). Efeitos na
+   cadeia: âncora SS das pessoas do grafo; linha fora do grafo liga ao atleta
+   pelo id SS quando a âncora é limpa (um dono, dono com um único id SS,
+   nascimento compatível — `ss_link_owner`/`ss_link_ok`); atletas
+   só-estaduais agrupam por tm **ou** id SS (chave `ss:{id}` sem tm).
+   Audit: `birth-date-conflict`, `ss-id-split` (atleta com 2+ ids SS =
+   homônimos fundidos), `ss-anchor-collision` grafo×grafo (mesmo id SS em 2
+   pessoas = atleta partido); homônimos com nascimento completo ou id SS
+   distintos saem da fila `homonym-collision`.
+
 1. `python scripts/build_cross_season_projection.py` — resolve `person_key`
    (nome+ano±1, cadeia de clubes, tm_id como partição dura) → `persons.json`,
    `models.json`, enriquece `cross_season` nas famílias/perfis.

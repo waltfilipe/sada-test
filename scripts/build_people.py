@@ -156,13 +156,30 @@ def main() -> int:
                 tm_id = str(tm.get("id")) if tm.get("id") else None
                 if tm_id and tm_id != tm_unanchor.get(person_key):
                     rec.setdefault("_tm_ids", []).append((tm_id, season, tm))
-                ss = ss_by_row.get(f"{league}/{season}/{player_id}") or ss_by_pid.get(player_id)
+                # id SofaScore carimbado na linha (stamp_sofascore_ids: CSV do
+                # jogo + clube verificado) vale mais que o heatmap — o by_pid do
+                # heatmap é por slug de nome e já ancorou homônimo de outro time
+                if row.get("sofascore_id"):
+                    ss = {"id": str(row["sofascore_id"]), "team": None}
+                else:
+                    ss = ss_by_row.get(f"{league}/{season}/{player_id}") or ss_by_pid.get(player_id)
+                if row.get("birth_date"):
+                    rec.setdefault("_birth_dates", []).append(str(row["birth_date"]))
+                if row.get("full_name") and not rec.get("full_name"):
+                    rec["full_name"] = row["full_name"]
                 if ss:
                     rec["sofascore"][f"{league}/{season}"] = ss["id"]
                     if ss.get("team"):
                         rec.setdefault("_ss_teams", []).append((season, league, player_id, ss["team"]))
 
     for person_key, rec in people.items():
+        # nascimento completo (perfil SofaScore): só vale se as linhas concordam
+        births = set(rec.pop("_birth_dates", []))
+        if len(births) == 1:
+            rec["birth_date"] = next(iter(births))
+        elif len(births) > 1:
+            conflicts.append({"person_key": person_key, "type": "birth_date_conflict",
+                              "birth_dates": sorted(births), "rows": rec["rows"]})
         tm_ids = rec.pop("_tm_ids", [])
         distinct = {tm_id for tm_id, _, _ in tm_ids}
         if len(distinct) == 1:
