@@ -786,40 +786,126 @@ export function ScatterClient({
       <ScoutTopbar active="scatter" subnav={positionTabs} />
 
       <main className="scatter-canvas">
-        <div className="scatter-context">
-          <h1>
-            {familyMeta.label} <i aria-hidden>|</i> {leagueName} {season}
-          </h1>
-          <div className="scatter-context-chips">
-            {multiSeason ? <span className="sc-chip">Temporadas {pickedSeasonsLabel}</span> : null}
-            <span className="sc-chip is-count">
-              {visiblePlayers.length} de {poolPlayers.length} atletas
-            </span>
-            {minMinutes > 0 ? <span className="sc-chip">Mín. {minMinutes} min</span> : null}
-            {profileFilter ? <span className="sc-chip is-profile">Perfil {profileFilter}</span> : null}
+        <section className="sc-toolbar" aria-label="Controles do gráfico">
+          <div className="sc-toolbar-top">
+            <div className="sc-toolbar-title">
+              <h1>
+                {familyMeta.label} <i aria-hidden>·</i> {leagueName} {season}
+              </h1>
+              <p className="sc-toolbar-meta">
+                <span>
+                  <b>{visiblePlayers.length}</b> de {poolPlayers.length} atletas
+                </span>
+                {minMinutes > 0 ? <span>mín. {minMinutes} min</span> : null}
+                {multiSeason ? <span>temporadas {pickedSeasonsLabel}</span> : null}
+              </p>
+            </div>
+            <ScatterSavedChartsBar
+              family={family}
+              players={poolPlayers}
+              savedCharts={savedCharts}
+              xKey={xKey}
+              yKey={yKey}
+              athleteIds={athleteIds}
+              pickedSeasons={[...pickedSeasons]}
+              onSave={saveCurrentChart}
+              onRemove={removeSavedChart}
+            />
           </div>
-        </div>
 
-        <ScatterSavedChartsBar
-          family={family}
-          players={poolPlayers}
-          savedCharts={savedCharts}
-          xKey={xKey}
-          yKey={yKey}
-          athleteIds={athleteIds}
-          pickedSeasons={[...pickedSeasons]}
-          onSave={saveCurrentChart}
-          onRemove={removeSavedChart}
-        />
+          <div className="sc-toolbar-controls">
+            <div className="sc-toolbar-group">
+              <div className="sc-seg sc-view-seg" role="tablist" aria-label="Tipo de visualização">
+                {(
+                  [
+                    ["scatter", "fa-braille", "Dispersão"],
+                    ["ranking", "fa-bars-staggered", "Ranking"],
+                    ["quads", "fa-table-cells-large", "Quadrantes"],
+                  ] as const
+                ).map(([key, icon, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={view === key}
+                    className={view === key ? "is-on" : ""}
+                    onClick={() => setView(key)}
+                  >
+                    <i className={`fa-solid ${icon}`} aria-hidden /> {label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-        <ScatterPresetGallery
-          presets={presets}
-          activeId={activePreset?.id ?? null}
-          profiles={profileOptions}
-          profile={profileFilter}
-          onProfile={setProfileFilter}
-          onPick={applyPreset}
-        />
+            <span className="sc-toolbar-divider" aria-hidden />
+
+            <div className="sc-toolbar-group">
+              <ScatterPresetGallery
+                presets={presets}
+                activeId={activePreset?.id ?? null}
+                profile={profileFilter}
+                onPick={applyPreset}
+              />
+            </div>
+
+            <span className="sc-toolbar-divider" aria-hidden />
+
+            <div className="sc-toolbar-group sc-toolbar-axes">
+              <span className="scatter-axisbar-tag">X</span>
+              <MetricAxisPicker
+                bare
+                axis="x"
+                metrics={axisMetrics}
+                groups={statSectionsForFamily(family)}
+                value={xKey}
+                otherValue={yKey}
+                onChange={setXKey}
+                onSwap={swapAxes}
+              />
+              <button
+                type="button"
+                className="axis-swap"
+                onClick={swapAxes}
+                title="Trocar eixos X e Y"
+                aria-label="Trocar eixos X e Y"
+              >
+                ⇄
+              </button>
+              <span className="scatter-axisbar-tag">Y</span>
+              <MetricAxisPicker
+                bare
+                axis="y"
+                metrics={axisMetrics}
+                groups={statSectionsForFamily(family)}
+                value={yKey}
+                otherValue={xKey}
+                onChange={setYKey}
+                onSwap={swapAxes}
+              />
+            </div>
+
+            {profileOptions.length > 1 ? (
+              <label className="sc-toolbar-profile">
+                <span>Perfil</span>
+                <select value={profileFilter ?? ""} onChange={(event) => setProfileFilter(event.target.value || null)}>
+                  <option value="">Todos</option>
+                  {profileOptions.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </div>
+
+          {activePreset ? (
+            <p className="sc-toolbar-hint">
+              <i className={`fa-solid ${activePreset.icon}`} aria-hidden /> <b>{activePreset.title}:</b>{" "}
+              {activePreset.question}
+            </p>
+          ) : null}
+        </section>
 
         <div className="scatter-workspace">
           <aside className="scatter-rail" aria-label="Atletas em destaque">
@@ -999,76 +1085,6 @@ export function ScatterClient({
           </aside>
 
           <section className="scatter-map" aria-label="Mapa de dispersão">
-            <div className="scatter-axisbar">
-              <div className="sc-seg sc-view-seg" role="tablist" aria-label="Tipo de visualização">
-                {(
-                  [
-                    ["scatter", "fa-braille", "Dispersão"],
-                    ["ranking", "fa-bars-staggered", "Ranking"],
-                    ["quads", "fa-table-cells-large", "Quadrantes"],
-                  ] as const
-                ).map(([key, icon, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={view === key}
-                    className={view === key ? "is-on" : ""}
-                    onClick={() => setView(key)}
-                  >
-                    <i className={`fa-solid ${icon}`} aria-hidden /> {label}
-                  </button>
-                ))}
-              </div>
-              <span className="scatter-axisbar-spacer" />
-              <span className="scatter-axisbar-tag">X</span>
-              <MetricAxisPicker
-                bare
-                axis="x"
-                metrics={axisMetrics}
-                groups={statSectionsForFamily(family)}
-                value={xKey}
-                otherValue={yKey}
-                onChange={setXKey}
-                onSwap={swapAxes}
-              />
-              <button
-                type="button"
-                className="axis-swap"
-                onClick={swapAxes}
-                title="Trocar eixos X e Y"
-                aria-label="Trocar eixos X e Y"
-              >
-                ⇄
-              </button>
-              <span className="scatter-axisbar-tag">Y</span>
-              <MetricAxisPicker
-                bare
-                axis="y"
-                metrics={axisMetrics}
-                groups={statSectionsForFamily(family)}
-                value={yKey}
-                otherValue={xKey}
-                onChange={setYKey}
-                onSwap={swapAxes}
-              />
-            </div>
-            <div className="sc-reading" aria-live="polite">
-              {activePreset ? (
-                <>
-                  <span className="sc-reading-title">
-                    <i className={`fa-solid ${activePreset.icon}`} aria-hidden />
-                    {activePreset.title}
-                  </span>
-                  <span className="sc-reading-text">{activePreset.question}</span>
-                </>
-              ) : (
-                <span className="sc-reading-text">
-                  <b>→</b> mais {shortLabel(xLabel)} <span className="sc-reading-sep">·</span> <b>↑</b> mais{" "}
-                  {shortLabel(yLabel)}
-                </span>
-              )}
-            </div>
             {view === "scatter" ? (
               <ScatterPlot
                 quadrantLabels={activePreset?.quads}

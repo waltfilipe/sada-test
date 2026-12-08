@@ -337,8 +337,8 @@ export function CompareScoreboard({ players, family }: Props) {
           <h3>Comparação completa</h3>
           <span className="cmp-detail-legend">
             {mode === "stats"
-              ? "Valores reais (por 90 min, % ou total da temporada) · cor cheia = quem vence"
-              : "Percentil na posição (0–100) · cor cheia = quem vence"}
+              ? "Valores reais (por 90 min, % ou total da temporada) · destaque = quem vence"
+              : "Percentil na posição (0–100) · destaque = quem vence"}
           </span>
           <div className="cmp-seg" role="group" aria-label="O que comparar">
             <button type="button" className={mode === "stats" ? "is-on" : ""} onClick={() => setMode("stats")}>

@@ -472,17 +472,22 @@ export function ScatterPlot({
           rx="14"
         />
 
-        <rect x={avgLineX} y={plotTop} width={Math.max(0, plotRight - avgLineX)} height={Math.max(0, avgLineY - plotTop)} fill={light ? "rgba(5, 150, 105, 0.05)" : "rgba(52, 211, 153, 0.045)"} />
-        <rect x={plotLeft} y={plotTop} width={Math.max(0, avgLineX - plotLeft)} height={Math.max(0, avgLineY - plotTop)} fill={light ? "rgba(109, 94, 240, 0.05)" : "rgba(167, 139, 250, 0.035)"} />
-        <rect x={avgLineX} y={avgLineY} width={Math.max(0, plotRight - avgLineX)} height={Math.max(0, plotBottom - avgLineY)} fill={light ? "rgba(2, 132, 199, 0.05)" : "rgba(94, 234, 212, 0.035)"} />
-        <rect x={plotLeft} y={avgLineY} width={Math.max(0, avgLineX - plotLeft)} height={Math.max(0, plotBottom - avgLineY)} fill={light ? "rgba(100, 116, 139, 0.04)" : "rgba(148, 163, 184, 0.025)"} />
+        <rect x={avgLineX} y={plotTop} width={Math.max(0, plotRight - avgLineX)} height={Math.max(0, avgLineY - plotTop)} fill={light ? "rgba(5, 150, 105, 0.05)" : "rgba(27, 231, 255, 0.075)"} />
+        <rect x={plotLeft} y={plotTop} width={Math.max(0, avgLineX - plotLeft)} height={Math.max(0, avgLineY - plotTop)} fill={light ? "rgba(109, 94, 240, 0.05)" : "rgba(148, 163, 184, 0.035)"} />
+        <rect x={avgLineX} y={avgLineY} width={Math.max(0, plotRight - avgLineX)} height={Math.max(0, plotBottom - avgLineY)} fill={light ? "rgba(2, 132, 199, 0.05)" : "rgba(148, 163, 184, 0.035)"} />
+        <rect x={plotLeft} y={avgLineY} width={Math.max(0, avgLineX - plotLeft)} height={Math.max(0, plotBottom - avgLineY)} fill={light ? "rgba(100, 116, 139, 0.04)" : "rgba(0, 0, 0, 0.12)"} />
 
-        {xTicks.ticks.map((value) => (
-          <line key={`gx-${value}`} x1={scaleX(value)} y1={plotTop} x2={scaleX(value)} y2={plotBottom} className="scatter-grid" />
-        ))}
-        {yTicks.ticks.map((value) => (
-          <line key={`gy-${value}`} x1={plotLeft} y1={scaleY(value)} x2={plotRight} y2={scaleY(value)} className="scatter-grid" />
-        ))}
+        {/* Sem grade: os quadrantes e as médias já dão a referência. Na impressão mantemos a grade. */}
+        {light
+          ? xTicks.ticks.map((value) => (
+              <line key={`gx-${value}`} x1={scaleX(value)} y1={plotTop} x2={scaleX(value)} y2={plotBottom} className="scatter-grid" />
+            ))
+          : null}
+        {light
+          ? yTicks.ticks.map((value) => (
+              <line key={`gy-${value}`} x1={plotLeft} y1={scaleY(value)} x2={plotRight} y2={scaleY(value)} className="scatter-grid" />
+            ))
+          : null}
 
         <line x1={avgLineX} y1={plotTop} x2={avgLineX} y2={plotBottom} className="scatter-avg-line" />
         <line x1={plotLeft} y1={avgLineY} x2={plotRight} y2={avgLineY} className="scatter-avg-line" />

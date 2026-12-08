@@ -3139,3 +3139,173 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Comparação completa: tabela limpa (sem barras, cor só no vencedor) ──── */
+
+.cmp-detail .cmp-mirror-track,
+.cmp-detail .cmp-triple-track {
+  display: none;
+}
+
+.cmp-detail .cmp-mirror,
+.cmp-detail .cmp-mirror.is-stat {
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 22rem) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.42rem 0.6rem;
+  border-radius: 8px;
+}
+
+.cmp-detail .cmp-group > .cmp-mirror:nth-of-type(even),
+.cmp-detail .cmp-group > .cmp-triple:nth-of-type(even) {
+  background: rgba(255, 255, 255, 0.022);
+}
+
+.cmp-detail .cmp-mirror:hover,
+.cmp-detail .cmp-triple:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cmp-detail .cmp-mirror-label {
+  font-size: 0.86rem;
+  color: var(--text-2);
+}
+
+/* Valores: neutros; quem vence ganha um selo claro + traço fino na cor do atleta. */
+.cmp-detail .cmp-mirror-val,
+.cmp-detail .cmp-triple-bar b {
+  justify-self: end;
+  min-width: 3.6rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.cmp-detail .cmp-mirror-val.side-b {
+  justify-self: start;
+}
+
+.cmp-detail .cmp-mirror-val.is-win,
+.cmp-detail .cmp-triple-bar.is-win b {
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 -2px 0 var(--tone);
+}
+
+.cmp-detail .cmp-mirror-val.is-win::after,
+.cmp-detail .cmp-triple-bar.is-win b::after {
+  content: "";
+}
+
+/* Faixa do bloco: neutra, título em destaque à esquerda do centro. */
+.cmp-detail .cmp-band {
+  margin: 0.4rem 0 0.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.cmp-detail .cmp-band .cmp-mirror,
+.cmp-detail .cmp-band .cmp-triple {
+  padding: 0.6rem 0.6rem;
+  background: transparent;
+}
+
+.cmp-detail .cmp-band .cmp-mirror-label,
+.cmp-detail .cmp-band .cmp-triple-label {
+  gap: 0.6rem;
+  font-size: 0.95rem !important;
+  letter-spacing: 0.08em;
+}
+
+.cmp-detail .cmp-band .cmp-mirror-val,
+.cmp-detail .cmp-band .cmp-triple-bar b {
+  font-size: 0.95rem;
+}
+
+.cmp-detail .cmp-band .cmp-mirror-tally {
+  padding: 0.12rem 0.55rem;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--text-2);
+}
+
+.cmp-detail .cmp-band .cmp-mirror-tally b {
+  color: var(--text);
+}
+
+.cmp-detail .cmp-mirror-tie {
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Cabeçalho das colunas alinhado à tabela. */
+.cmp-detail .cmp-mirror-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 22rem) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0 0.6rem 0.4rem;
+}
+
+.cmp-detail .cmp-mirror-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.cmp-detail .cmp-mirror-head .side-a {
+  justify-self: end;
+}
+
+.cmp-detail .cmp-mirror-head .side-a::after,
+.cmp-detail .cmp-mirror-head .side-b::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.cmp-detail .cmp-mirror-head .side-b {
+  grid-column: 3;
+  justify-self: start;
+}
+
+/* 3 atletas: colunas de valores. */
+.cmp-detail .cmp-triple {
+  grid-template-columns: minmax(10rem, 1.3fr) minmax(0, 2fr);
+  padding: 0.42rem 0.6rem;
+  border-radius: 8px;
+}
+
+.cmp-detail .cmp-triple-bar,
+.cmp-detail .cmp-triple.is-stat .cmp-triple-bar {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.cmp-detail .cmp-triple-bar b {
+  justify-self: center;
+}
+
+.cmp-detail .cmp-triple-head {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1.3fr) repeat(3, minmax(0, 0.667fr));
+  padding: 0 0.6rem 0.4rem;
+}
+
+.cmp-detail .cmp-triple-head span {
+  justify-self: center;
+  color: var(--text);
+}
+
+.cmp-detail .cmp-triple-head span:first-child {
+  grid-column: 2;
+}
