@@ -312,6 +312,19 @@ export type SimilarityFeatureOption = {
 const PER90_UNITS = new Set(["por 90", "certos por 90"]);
 
 /**
+ * Produção ofensiva (gols, xG, assistências, xA, pré-assistências) fora da
+ * similaridade de zagueiros, laterais e meio-campistas: números raros e
+ * ruidosos nessas posições, que puxavam o "parecido" para quem fez 2 gols.
+ */
+const OUTPUT_EXCLUDED_FAMILIES = new Set<PositionFamily>(["zagueiros", "laterais", "meio-campistas"]);
+
+export function isExcludedFeature(family: PositionFamily, featureId: string): boolean {
+  if (!OUTPUT_EXCLUDED_FAMILIES.has(family)) return false;
+  if (featureId.startsWith("Assistências · ")) return true;
+  return featureId === "Finalizações · Gols" || featureId === "Finalizações · xG";
+}
+
+/**
  * Todas as features (sub-métricas) que o modelo pode usar para a família, na ordem
  * do dossiê — alimenta o seletor de stats do popup (ex.: Interceptações, Rebatidas).
  */
@@ -331,7 +344,7 @@ export function listSimilarityFeatures(family: PositionFamily, pool: PlayerProfi
       // volume antes de eficiência; sub-métricas na ordem do dossiê
       keys.sort((a, b) => Number(a.endsWith("· eficiência")) - Number(b.endsWith("· eficiência")));
       for (const id of keys) {
-        if (out.some((o) => o.id === id)) continue;
+        if (out.some((o) => o.id === id) || isExcludedFeature(family, id)) continue;
         const parts = featureParts(id);
         out.push({ id, section: section.title, tone: section.tone, ...parts, per90: PER90_UNITS.has(parts.unit) });
       }
@@ -724,6 +737,7 @@ export function rankCrossLeagueSimilarity(
         (fid) =>
           block.labels.some((label) => fid.startsWith(`${label} · `)) &&
           sourceFeatureIds.has(fid) &&
+          !isExcludedFeature(family, fid) &&
           (!featureFilter || featureFilter.has(fid) || isExtra(fid)),
       )
       .sort();
@@ -904,13 +918,14 @@ export function rankCrossLeagueSimilarity(
     const delta = (d: SimilarDriver) => Math.abs(d.source - d.candidate);
     // Parecidas: diferença pequena em métricas que marcam o atleta (longe da mediana).
     const similar = [...rows]
+      .filter((d) => delta(d) < 15)
       .sort((a, b) => delta(a) - 0.25 * Math.abs(a.source - 50) - (delta(b) - 0.25 * Math.abs(b.source - 50)))
-      .slice(0, 4);
+      .slice(0, 8);
     const taken = new Set(similar.map((d) => d.key));
     const different = [...rows]
       .filter((d) => !taken.has(d.key) && delta(d) >= 15)
       .sort((a, b) => delta(b) - delta(a))
-      .slice(0, 3);
+      .slice(0, 6);
     hit.drivers = { similar, different };
   }
   return top.map((t) => t.hit);

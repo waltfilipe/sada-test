@@ -1,5 +1,6 @@
 "use client";
 
+import { gradeClass, gradeOf } from "@/lib/matchGrades";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ClubLogo } from "@/components/ClubLogo";
@@ -2185,9 +2186,6 @@ const ssToPitch = (x: number, y: number): [number, number] => {
 /** Funções abaixo disso (fração dos minutos) não ganham card — seguem como pontos no campinho. */
 const PLAYED_MIN_SHARE = 10;
 
-const ratingTone = (rating: number | null) =>
-  rating == null ? "" : rating >= 7.5 ? "is-r-top" : rating >= 7 ? "is-r-good" : rating >= 6.5 ? "is-r-ok" : "is-r-low";
-
 function PlayedPitch({ points, role }: { points: PlayedSummary["points"]; role: PlayedRole }) {
   const fx = (x: number) => 8 + x * 0.84;
   const fy = (y: number) => 9 + y * 1.22;
@@ -2248,8 +2246,8 @@ function PlayedRoleCard({
       <div className="fit-scheme-head">
         <strong>{role.label}</strong>
         {role.rating != null ? (
-          <span className={`played-rating ${ratingTone(role.rating)}`} title={copy.playedRating}>
-            {fmt(role.rating)}
+          <span className={`played-rating ${gradeClass(gradeOf(role.rating))}`} title={copy.playedRating}>
+            {gradeOf(role.rating)}
           </span>
         ) : null}
       </div>

@@ -124,6 +124,13 @@ atleta, não da linha. `scripts/engine/identity_display.py`
   Sem canônica: só se remove foto provadamente estranha (CDN TM com outro
   tm_id, /photos/{ss} fora das âncoras) — o resto fica e o audit aponta.
 
+Fotos SofaScore: `python scripts/sync_sofascore_photos.py` baixa a foto de
+todo `sofascore_id` carimbado (CDN público, retomável) para `photos/{id}.*`
++ `photos/manifest.json` (404 = sem foto; hash repetido = silhueta). Em
+`apply_athlete_ids.py` a foto SS é a reserva do cartão canônico quando o
+atleta tem um único id SS (2+ = provável fusão), e linha ainda sem foto
+recebe a do próprio id SS. Rode depois do stamp e antes do passo 4.
+
 Audit (etapa 5) cobre a camada: `name-divergence` (nomes divergentes sem
 override → fila de sugestão), `photo-coverage` (foto em parte das linhas),
 `photo-mismatch` (foto provadamente alheia).
@@ -368,6 +375,17 @@ Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v,
      **e** pela competição (serie-a→BRA1, serie-b→BRA2/BR2P, serie-c→BRA3):
      linha de forma (nota por jogo, média, melhor), KPI "Nota média" e tooltip
      no "Histórico da Temporada".
+   - Exibição sem nota numérica: `lib/matchGrades.ts` converte a nota em letra
+     F…A+ (régua única — A/B/C têm a mesma distribuição; A+ ≥8,3 · A ≥7,8 ·
+     B+ ≥7,4 · B ≥7,1 · C+ ≥6,85 · C ≥6,6 · D ≥6,3) e calcula a consistência
+     (jogos de 45+ min, ≥6): piso P10 / típico mediana / teto P90 em letras,
+     perfil Constante · Regular com picos · Variação normal · Oscila para
+     baixo · Imprevisível (pico e queda contra P35/P75 da posição) e índice
+     0–100 (desvio contra os decis da posição). Cortes vieram de 144 mil
+     atuações; recalibrar se a coleta mudar.
+   - "Histórico da Temporada" mostra só a competição da ficha aberta
+     (liga lida da URL `/[liga]/posicao/[família]` → `LEAGUE_TM_COMPS`);
+     Paulista A2/A3/A4 e Copa Paulista não existem no TM (histórico vazio).
    - PDF (página "Encaixe tático"): com ≥3 jogos, "Onde jogou" (até 3 funções
      por minutos, nota média, formação mais comum, campinho com a posição média
      de cada jogo) substitui "Esquemas indicados" (projeção, que vira fallback).

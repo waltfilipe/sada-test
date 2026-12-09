@@ -656,3 +656,168 @@
   cursor: not-allowed;
   text-decoration: line-through;
 }
+
+/* ===== Layout v3: filtros num cabeçalho horizontal (largura total) ===== */
+.sim2-layout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.sim2-config {
+  flex-direction: column;
+  gap: 0.7rem;
+  max-height: 46vh;
+  padding: 0.8rem 1.1rem 0.9rem;
+  border-right: 0;
+  border-bottom: 1px solid rgba(27, 231, 255, 0.14);
+  background: rgba(8, 15, 28, 0.35);
+}
+
+.sim2-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.7rem 1.4rem;
+}
+
+.sim2-bar-row > .sim2-ref {
+  flex: 0 0 auto;
+  min-width: 200px;
+  align-self: center;
+}
+
+.sim2-bar-row > .sim2-field {
+  flex: 1 1 190px;
+  max-width: 340px;
+}
+
+.sim2-bar-row > .sim2-field-wide {
+  flex: 1 1 280px;
+  max-width: 520px;
+}
+
+.sim2-bar-row > .sim2-filters {
+  flex: 0 1 260px;
+}
+
+.sim2-bar-row .sim2-hint {
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.sim2-bar-row > .sim2-stats-picker {
+  flex: 1 1 200px;
+  max-width: none;
+}
+
+.sim2-bar-row > .sim2-stats-picker[open] {
+  flex-basis: 100%;
+  order: 10;
+}
+
+.sim2-bar-row > .sim2-run {
+  align-self: flex-end;
+  margin-left: auto;
+}
+
+.sim2-split {
+  grid-template-columns: minmax(300px, 0.75fr) minmax(0, 1.6fr);
+}
+
+/* Stats similares/diferentes em caixinhas */
+.sim2-boxes {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 0.55rem !important;
+}
+
+.sim2-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.55rem 0.65rem 0.5rem;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-top: 2px solid rgba(34, 197, 94, 0.55);
+  border-radius: 0.55rem;
+  background: rgba(15, 23, 42, 0.5);
+  min-width: 0;
+}
+
+.sim2-box.is-different {
+  border-top-color: rgba(251, 146, 60, 0.7);
+}
+
+.sim2-box-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sim2-box-label small {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.sim2-box-unit {
+  align-self: flex-start;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.6rem;
+  color: var(--muted);
+}
+
+.sim2-box-vals {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.sim2-box-vals > span {
+  display: grid;
+  grid-template-columns: 1.7rem 1fr;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sim2-box-vals b {
+  font-size: 0.84rem;
+  text-align: right;
+}
+
+.sim2-box-vals i {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+}
+
+.sim2-box-vals .is-ref b { color: #67f0ff; }
+.sim2-box-vals .is-ref i { background: #1be7ff; }
+.sim2-box-vals .is-cand b { color: #fdba74; }
+.sim2-box-vals .is-cand i { background: #f97316; }
+
+.sim2-box-delta {
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+.sim2-box.is-different .sim2-box-delta {
+  color: #fdba74;
+}
+
+@media (max-width: 960px) {
+  .sim2-config {
+    max-height: none;
+  }
+  .sim2-bar-row > .sim2-field,
+  .sim2-bar-row > .sim2-field-wide {
+    max-width: none;
+  }
+  .sim2-split {
+    grid-template-columns: 1fr;
+  }
+}

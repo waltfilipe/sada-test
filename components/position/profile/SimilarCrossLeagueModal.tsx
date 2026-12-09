@@ -99,37 +99,29 @@ function ChipToggle({
   );
 }
 
-/** Haltere em escala de percentil: ponto da referência, do candidato e a distância. */
-function DriverRow({ driver, kind }: { driver: SimilarDriver; kind: "similar" | "different" }) {
-  const lo = Math.min(driver.source, driver.candidate);
-  const hi = Math.max(driver.source, driver.candidate);
+/** Caixinha do stat: percentil da referência e do candidato lado a lado. */
+function DriverBox({ driver, kind }: { driver: SimilarDriver; kind: "similar" | "different" }) {
   const delta = driver.candidate - driver.source;
-  const deltaText = kind === "different" ? `${delta > 0 ? "+" : "−"}${Math.abs(delta)}` : null;
   return (
-    <li className="sim2-drv">
-      <div className="sim2-drv-top">
-        <span className="sim2-drv-label">
-          {driver.label}
-          {driver.detail ? <small> · {driver.detail}</small> : null}
-          <span className="sim2-drv-unit">{driver.unit}</span>
+    <li className={`sim2-box is-${kind}`}>
+      <span className="sim2-box-label" title={driver.detail ? `${driver.label} · ${driver.detail}` : driver.label}>
+        {driver.detail ?? driver.label}
+        {driver.detail ? <small>{driver.label}</small> : null}
+      </span>
+      <span className="sim2-box-unit">{driver.unit}</span>
+      <div className="sim2-box-vals tabular">
+        <span className="is-ref">
+          <b>{driver.source}</b>
+          <i style={{ width: `${Math.max(3, driver.source)}%` }} />
         </span>
-        <span className="sim2-drv-vals tabular">
-          <b className="is-ref">{driver.source}</b>
-          <span className="sim2-drv-sep">·</span>
-          <b className="is-cand">{driver.candidate}</b>
-          {deltaText ? <em>{deltaText}</em> : null}
+        <span className="is-cand">
+          <b>{driver.candidate}</b>
+          <i style={{ width: `${Math.max(3, driver.candidate)}%` }} />
         </span>
       </div>
-      <div
-          className="sim2-drv-track"
-          role="img"
-          aria-label={`${driver.label} (${driver.unit}): referência p${driver.source}, candidato p${driver.candidate}`}
-        >
-          <span className="sim2-drv-mid" />
-          <span className={`sim2-drv-span is-${kind}`} style={{ left: `${lo}%`, width: `${Math.max(hi - lo, 0)}%` }} />
-          <span className="sim2-drv-dot is-ref" style={{ left: `${driver.source}%` }} />
-          <span className="sim2-drv-dot is-cand" style={{ left: `${driver.candidate}%` }} />
-        </div>
+      <span className="sim2-box-delta tabular">
+        {kind === "different" ? `${delta > 0 ? "+" : "−"}${Math.abs(delta)} pts` : `Δ ${Math.abs(delta)} pts`}
+      </span>
     </li>
   );
 }
@@ -197,25 +189,28 @@ function HitDetail({
         <div className="sim2-drivers">
           <section className="sim2-drv-group is-similar">
             <h5>Onde mais se parecem</h5>
-            <ul>
+            <ul className="sim2-boxes">
               {hit.drivers.similar.map((d) => (
-                <DriverRow key={d.key} driver={d} kind="similar" />
+                <DriverBox key={d.key} driver={d} kind="similar" />
               ))}
             </ul>
           </section>
           <section className="sim2-drv-group is-different">
             <h5>Onde mais se diferenciam</h5>
             {hit.drivers.different.length ? (
-              <ul>
+              <ul className="sim2-boxes">
                 {hit.drivers.different.map((d) => (
-                  <DriverRow key={d.key} driver={d} kind="different" />
+                  <DriverBox key={d.key} driver={d} kind="different" />
                 ))}
               </ul>
             ) : (
               <p className="sim2-drv-empty">Nenhuma diferença acima de 15 percentis.</p>
             )}
           </section>
-          <p className="sim2-drv-scale">Percentil na liga · traço = mediana</p>
+          <p className="sim2-drv-scale">
+            Percentil na própria liga · <span className="sim2-dot is-ref" /> referência ·{" "}
+            <span className="sim2-dot is-cand" /> candidato
+          </p>
         </div>
       ) : null}
 
@@ -501,6 +496,7 @@ export function SimilarCrossLeagueModal({
         <div className="sim2-layout">
           {/* ---------------- Configuração ---------------- */}
           <aside className="sim2-config">
+            <div className="sim2-bar-row">
             <section className="sim2-ref">
               <span className="sim2-ref-photo">
                 <PlayerPhoto
@@ -572,7 +568,7 @@ export function SimilarCrossLeagueModal({
               </p>
             </div>
 
-            <div className="sim2-field">
+            <div className="sim2-field sim2-field-wide">
               <span className="sim2-label">Comparar como</span>
               <div className="sim2-chips">
                 {POSITION_FAMILIES.map((f) => (
@@ -607,7 +603,9 @@ export function SimilarCrossLeagueModal({
               </p>
             </div>
 
-            <div className="sim2-field">
+            </div>
+            <div className="sim2-bar-row">
+            <div className="sim2-field sim2-field-wide">
               <span className="sim2-label">Onde buscar</span>
               <div className="sim2-chips">
                 {BRASILEIRAO_LEAGUES.map((league) => (
@@ -652,7 +650,7 @@ export function SimilarCrossLeagueModal({
               </details>
             </div>
 
-            <div className="sim2-field">
+            <div className="sim2-field sim2-field-wide">
               <span className="sim2-label">Temporadas</span>
               <div className="sim2-chips">
                 {[...BRASILEIRAO_SEASONS].reverse().map((year) => (
@@ -713,7 +711,7 @@ export function SimilarCrossLeagueModal({
               ) : null}
             </div>
 
-            <details className="sim2-details sim2-field">
+            <details className="sim2-details sim2-field sim2-stats-picker">
               <summary>
                 Stats no cálculo{" "}
                 <small>
@@ -795,6 +793,7 @@ export function SimilarCrossLeagueModal({
               {status === "loading" ? "Calculando…" : "Buscar similares"}
               <i className="fa-solid fa-magnifying-glass" aria-hidden />
             </button>
+            </div>
           </aside>
 
           {/* ---------------- Resultados ---------------- */}

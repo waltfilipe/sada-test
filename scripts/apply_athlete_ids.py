@@ -68,6 +68,17 @@ def iter_dirs() -> list[tuple[str, str, Path]]:
     return dirs
 
 
+def sofascore_photos() -> dict[str, str]:
+    """id SofaScore -> /photos/{arquivo}, só fotos reais (sem silhueta)."""
+    manifest = load_json(ROOT / "photos" / "manifest.json", {})
+    out: dict[str, str] = {}
+    for sid, rec in manifest.items():
+        f = (rec or {}).get("file")
+        if (rec or {}).get("photo_status") == "ok" and f and (ROOT / "photos" / f).exists():
+            out[str(sid)] = f"/photos/{f}"
+    return out
+
+
 def patch_row(row: dict, league: str, season: str, resolve, person_of,
               row_unanchor: set = frozenset(), tm_foreign: dict | None = None) -> str:
     """Stampa identidade + cartão canônico (nome de exibição/foto)."""
@@ -183,6 +194,7 @@ def main() -> int:
     # tm da linha == tm da pessoa, ou tm que resolveu o próprio atleta,
     # ou /photos/{ss_id} presente nas âncoras SofaScore da pessoa
     athlete_photo: dict[str, str] = {}
+    athlete_ss: dict[str, set] = defaultdict(set)  # ids SofaScore das linhas do atleta
     for league, season, directory in iter_dirs():
         payload = load_json(directory / "players.json", None)
         if payload is None:
@@ -191,6 +203,8 @@ def main() -> int:
             if not isinstance(row, dict):
                 continue
             aid, pkey = resolve(league, season, row)
+            if aid and row.get("sofascore_id"):
+                athlete_ss[aid].add(str(row["sofascore_id"]))
             if not aid or aid in athlete_photo:
                 continue
             person = base_person(aid, pkey)
@@ -209,6 +223,19 @@ def main() -> int:
             m = LOCAL_PHOTO.match(ph)
             if m and m.group(1) in {str(v) for v in (person.get("sofascore") or {}).values()}:
                 athlete_photo[aid] = ph
+
+    # reserva: foto SofaScore (photos/{ss_id}, sync_sofascore_photos.py) quando
+    # o atleta tem UM id SofaScore (linhas + âncoras) — 2+ ids = provável
+    # fusão de homônimos, sem foto canônica
+    ss_photos = sofascore_photos()
+    for aid, rec in athlete_rec.items():
+        athlete_ss[aid].update(str(v) for v in (rec.get("sofascore") or {}).values() if v)
+    ss_filled = 0
+    for aid, ids in athlete_ss.items():
+        if aid not in athlete_photo and len(ids) == 1 and ss_photos.get(next(iter(ids))):
+            athlete_photo[aid] = ss_photos[next(iter(ids))]
+            ss_filled += 1
+    log(f"foto SofaScore como reserva: {ss_filled} atletas")
 
     def person_of(athlete_id: str | None, person_key: str | None) -> dict:
         rec = base_person(athlete_id, person_key)
@@ -235,6 +262,13 @@ def main() -> int:
                     continue
                 before = json.dumps(row, ensure_ascii=False, sort_keys=True, default=str)
                 result = patch_row(row, league, season, resolve, person_of, row_unanchor, tm_foreign)
+                # linha ainda sem foto: a do próprio id SofaScore carimbado
+                # (o stamp casou clube+nome+minutos+nascimento — é dela)
+                own = ss_photos.get(str(row.get("sofascore_id") or ""))
+                if own and not (row.get("transfermarkt") or {}).get("photo"):
+                    if not isinstance(row.get("transfermarkt"), dict):
+                        row["transfermarkt"] = {}
+                    row["transfermarkt"]["photo"] = own
                 after = json.dumps(row, ensure_ascii=False, sort_keys=True, default=str)
                 if result == "id":
                     stamped += 1
