@@ -64,7 +64,15 @@ const BRASILEIRAO: LeagueInfo[] = [
 ];
 
 /** Estaduais com heatmaps SofaScore aplicados (scripts/apply_heatmaps_est.py). */
-const HEATMAP_ESTADUAIS: ReadonlySet<string> = new Set(["est-baiano", "est-paulista-a2"]);
+const HEATMAP_ESTADUAIS: ReadonlySet<string> = new Set([
+  "est-baiano",
+  "est-paulista-a2",
+  "est-cearense",
+  "est-goiano",
+  "est-paraense",
+  "est-pernambucano",
+  "est-paulista-a4",
+]);
 
 const ESTADUAIS: LeagueInfo[] =ESTADUAIS_LEVELS.flatMap((level) =>
   level.members.map((member) => ({

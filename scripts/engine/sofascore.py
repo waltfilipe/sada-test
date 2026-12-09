@@ -27,6 +27,11 @@ SS_CLUB_ALIASES: dict[str, list[str]] = {
     "fluminense": ["fluminense"],
     "capital brasilia": ["capital cf", "capital clube de futebol"],
     "capital cf": ["capital brasilia", "capital clube de futebol"],
+    # estaduais 2026: Wyscout usa sigla/nome antigo, SofaScore o nome atual
+    "abecat ouvidorense": ["agro ec"],
+    "ae aracatuba": ["aea"],
+    "sao carlense": ["saocarlense"],
+    "uniao suzano": ["ecus"],
 }
 
 

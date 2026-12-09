@@ -221,6 +221,14 @@ Exibido no popup "Tendências e xProg" (`PassTendencies.tsx`).
   `meta.heatmaps_enabled` e rotula a competição (o coletor grava
   "Brasileirão Série A" no JSON). Ligas com mapa entram em
   `HEATMAP_ESTADUAIS` (`lib/leagues.ts`). Depois: cadeia 2–4.
+  Estadual novo: copie `estaduais/<slug>/<ano>/defensive.csv` para
+  `sofascore/estaduais/<slug>-<ano>_defensive.csv`, rode stamp →
+  `apply_restructured_aspects.py --est <slug>` → `apply_heatmaps_est.py`
+  → `sync_sofascore_photos.py` → cadeia. Clube com nome diferente entre
+  Wyscout e SofaScore (sigla/nome antigo: AEA, ECUS, ABECAT Ouvidorense =
+  Agro EC) zera o carimbo do clube — inclua em `SS_CLUB_ALIASES`
+  (`engine/sofascore.py`). Alagoano e Potiguar 2026: o SofaScore não tem
+  stats de jogador (coleta volta vazia).
 - `apply_estadual_competition.py` — carimba `competition` ("Paulista A2",
   "Catarinense"...) em players/family/profiles das ligas est-nv* + hub;
   rode após rebuild dos níveis. O campo rotula a competição real do atleta
@@ -373,16 +381,21 @@ Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v,
      linhas); tm com 2+ atletas = âncora a revisar (o script conta).
    - `/api/match-log` junta a nota/função a cada jogo do TM pela data (±1 dia)
      **e** pela competição (serie-a→BRA1, serie-b→BRA2/BR2P, serie-c→BRA3):
-     linha de forma (nota por jogo, média, melhor), KPI "Nota média" e tooltip
-     no "Histórico da Temporada".
+     fileira de letras por jogo (sem nota numérica nem linha) e tooltip no
+     "Histórico da Temporada".
    - Exibição sem nota numérica: `lib/matchGrades.ts` converte a nota em letra
      F…A+ (régua única — A/B/C têm a mesma distribuição; A+ ≥8,3 · A ≥7,8 ·
      B+ ≥7,4 · B ≥7,1 · C+ ≥6,85 · C ≥6,6 · D ≥6,3) e calcula a consistência
      (jogos de 45+ min, ≥6): piso P10 / típico mediana / teto P90 em letras,
      perfil Constante · Regular com picos · Variação normal · Oscila para
-     baixo · Imprevisível (pico e queda contra P35/P75 da posição) e índice
-     0–100 (desvio contra os decis da posição). Cortes vieram de 144 mil
-     atuações; recalibrar se a coleta mudar.
+     baixo · Imprevisível (pico = teto−típico e queda = típico−piso contra
+     P35/P75 da posição) e índice 0–100 (desvio com as pontas presas ao
+     piso/teto, contra os decis da posição — um jogo isolado não infla).
+     Pico/queda só viram perfil quando superam o outro lado em ≥0,15 e os
+     jogos confirmam: "picos" pede 1+ jogo A; "oscila" pede mais jogos D/F
+     (<6,6) que jogos A (≥7,8). Cortes: ~98 mil atuações (temporadas com 6+
+     jogos de 45+ min, A/B/C 2022–26); parcelas ≈ constante 28% · picos 13% ·
+     normal 38% · oscila 10% · imprevisível 10%. Recalibrar se a coleta mudar.
    - "Histórico da Temporada" mostra só a competição da ficha aberta
      (liga lida da URL `/[liga]/posicao/[família]` → `LEAGUE_TM_COMPS`);
      Paulista A2/A3/A4 e Copa Paulista não existem no TM (histórico vazio).

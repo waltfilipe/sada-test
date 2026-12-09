@@ -80,15 +80,25 @@ export const CONSISTENCY_MIN_GAMES = 6;
 
 type FamilyScale = { up: [number, number]; down: [number, number]; sd: number[] };
 
-/** Régua por posição: P35/P75 de pico e queda; decis do desvio-padrão. */
+/**
+ * Régua por posição (Séries A/B/C 2022–26, temporadas com 6+ jogos de 45+ min, ~98 mil atuações):
+ * P35/P75 de pico (teto − típico) e queda (típico − piso); decis do desvio com as pontas presas
+ * ao piso/teto (P10/P90) — um jogo isolado (um 9,4) não infla o índice.
+ */
 const SCALES: Record<string, FamilyScale> = {
-  todos: { up: [0.46, 0.71], down: [0.38, 0.57], sd: [0.304, 0.352, 0.384, 0.417, 0.451, 0.485, 0.526, 0.582, 0.669] },
-  atacantes: { up: [0.52, 0.82], down: [0.31, 0.52], sd: [0.303, 0.364, 0.41, 0.451, 0.488, 0.528, 0.571, 0.628, 0.715] },
-  extremos: { up: [0.5, 0.8], down: [0.36, 0.54], sd: [0.318, 0.365, 0.404, 0.447, 0.484, 0.522, 0.565, 0.62, 0.693] },
-  laterais: { up: [0.46, 0.68], down: [0.4, 0.59], sd: [0.322, 0.362, 0.4, 0.424, 0.451, 0.475, 0.509, 0.549, 0.611] },
-  "meio-campistas": { up: [0.4, 0.6], down: [0.32, 0.5], sd: [0.266, 0.307, 0.339, 0.365, 0.385, 0.412, 0.441, 0.481, 0.539] },
-  zagueiros: { up: [0.41, 0.62], down: [0.4, 0.59], sd: [0.311, 0.357, 0.381, 0.406, 0.433, 0.457, 0.49, 0.519, 0.568] },
+  todos: { up: [0.44, 0.7], down: [0.36, 0.55], sd: [0.225, 0.266, 0.296, 0.322, 0.35, 0.377, 0.41, 0.456, 0.53] },
+  atacantes: { up: [0.48, 0.8], down: [0.3, 0.5], sd: [0.217, 0.258, 0.291, 0.322, 0.354, 0.385, 0.42, 0.472, 0.556] },
+  extremos: { up: [0.5, 0.77], down: [0.35, 0.54], sd: [0.23, 0.275, 0.31, 0.34, 0.365, 0.398, 0.43, 0.472, 0.546] },
+  laterais: { up: [0.44, 0.68], down: [0.4, 0.58], sd: [0.248, 0.281, 0.312, 0.333, 0.355, 0.38, 0.405, 0.446, 0.499] },
+  "meio-campistas": { up: [0.38, 0.6], down: [0.3, 0.48], sd: [0.19, 0.233, 0.257, 0.282, 0.304, 0.322, 0.346, 0.376, 0.424] },
+  zagueiros: { up: [0.4, 0.6], down: [0.4, 0.58], sd: [0.234, 0.268, 0.293, 0.318, 0.343, 0.365, 0.388, 0.421, 0.465] },
 };
+
+/** Pico ou queda só definem o perfil quando superam o outro lado por esta margem (em nota). */
+const ASYMMETRY = 0.15;
+/** Destaque = A ou A+; jogo ruim = D ou F. */
+const HIGHLIGHT_MIN = 7.8;
+const LOW_BELOW = 6.6;
 
 export type ConsistencyKind = "constante" | "picos" | "normal" | "oscila" | "imprevisivel";
 
@@ -119,7 +129,7 @@ export type Consistency = {
   typical: Grade;
   ceiling: Grade;
   highlights: number; // jogos A/A+
-  lows: number; // jogos D/F
+  lows: number; // jogos D/F (abaixo de 6,6)
   /** Notas de referência (P10, mediana, P90) — desenham a faixa no gráfico. */
   p10: number;
   median: number;
@@ -143,8 +153,12 @@ export function consistencyOf(ratings: number[], family?: string | null): Consis
   const p90 = quantile(sorted, 0.9);
   const up = p90 - med;
   const down = med - p10;
-  const mean = ratings.reduce((s, r) => s + r, 0) / ratings.length;
-  const sd = Math.sqrt(ratings.reduce((s, r) => s + (r - mean) ** 2, 0) / Math.max(1, ratings.length - 1));
+  // desvio com as pontas presas ao piso/teto: robusto a um jogo isolado
+  const clipped = ratings.map((r) => Math.min(p90, Math.max(p10, r)));
+  const mean = clipped.reduce((s, r) => s + r, 0) / clipped.length;
+  const sd = Math.sqrt(clipped.reduce((s, r) => s + (r - mean) ** 2, 0) / Math.max(1, clipped.length - 1));
+  const highlights = ratings.filter((r) => r >= HIGHLIGHT_MIN).length;
+  const lows = ratings.filter((r) => r < LOW_BELOW).length;
   const level = (value: number, [low, high]: [number, number]) => (value >= high ? 2 : value < low ? 0 : 1);
   const u = level(up, scale.up);
   const d = level(down, scale.down);
@@ -160,12 +174,14 @@ export function consistencyOf(ratings: number[], family?: string | null): Consis
     }
   }
   const index = Math.round(100 - pct);
+  // Pico/queda só viram perfil quando dominam o outro lado e os jogos confirmam:
+  // "picos" pede ao menos um jogo A; "oscila" pede mais jogos D/F que jogos A
+  // (um zagueiro com três A e nenhum F não "oscila para baixo" por 0,01 de corte).
   let kind: ConsistencyKind = "normal";
   if (u === 2 && d === 2) kind = "imprevisivel";
-  else if (u === 2) kind = "picos";
-  else if (d === 2) kind = "oscila";
-  // sem cauda alta: constante quando as duas quedas são curtas ou o desvio é baixo
-  else if ((d === 0 && u === 0) || index >= 70) kind = "constante";
+  else if (u === 2 && up - down >= ASYMMETRY && highlights >= 1) kind = "picos";
+  else if (d === 2 && down - up >= ASYMMETRY && lows > highlights) kind = "oscila";
+  else if (u < 2 && d < 2 && ((u === 0 && d === 0) || index >= 70)) kind = "constante";
   return {
     kind,
     label: CONSISTENCY_LABEL[kind],
@@ -175,8 +191,8 @@ export function consistencyOf(ratings: number[], family?: string | null): Consis
     floor: gradeOf(p10),
     typical: gradeOf(med),
     ceiling: gradeOf(p90),
-    highlights: ratings.filter((r) => r >= 7.8).length,
-    lows: ratings.filter((r) => r < 6.3).length,
+    highlights,
+    lows,
     p10,
     median: med,
     p90,
