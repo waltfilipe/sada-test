@@ -260,7 +260,10 @@ def load_players_dataframe(
     *,
     xlsx_override: list[Path] | None = None,
     prefer_period_club: bool = False,
+    age_reference_year: int = 2026,
 ) -> pd.DataFrame:
+    """age_reference_year: ano em que a planilha foi exportada — o "Idade" do Wyscout é
+    a idade na data da exportação, não na temporada (ex.: séries A/B/C 2022–25 = 2025)."""
     league = LEAGUES.get(league_id)
     if not league:
         raise ValueError(f"Liga desconhecida: {league_id}")
@@ -355,7 +358,7 @@ def load_players_dataframe(
         if mask.any():
             df.loc[mask, "Posição"] = position
     if "Idade" in df.columns:
-        df["Nascimento"] = 2026 - pd.to_numeric(df["Idade"], errors="coerce")
+        df["Nascimento"] = age_reference_year - pd.to_numeric(df["Idade"], errors="coerce")
     elif "Nascimento" not in df.columns:
         df["Nascimento"] = None
 

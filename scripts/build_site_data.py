@@ -63,6 +63,7 @@ def build_league(
     defensive_csv_override: Path | None = None,
     defensive_championship: str | None = None,
     heatmaps_source_dir: Path | None = None,
+    age_reference_year: int = 2026,
 ) -> None:
     league = LEAGUES[league_id]
     out_dir = out_dir or (DATA_DIR / league_id)
@@ -72,7 +73,10 @@ def build_league(
     print(f"\n=== {league['label']} ({league_id}) season {season} ===")
     print("Loading player data…")
     raw_df = load_players_dataframe(
-        league_id, xlsx_override=xlsx_override, prefer_period_club=prefer_period_club
+        league_id,
+        xlsx_override=xlsx_override,
+        prefer_period_club=prefer_period_club,
+        age_reference_year=age_reference_year,
     )
     source = raw_df.attrs.get("source", "unknown")
     print(f"Source: {source} ({len(raw_df)} players)")

@@ -1,0 +1,121 @@
+/* Notas SofaScore por jogo (Histórico da Temporada) e "Onde jogou" (PDF). */
+.matchlog-rating rect {
+  fill: var(--rating-bg);
+}
+
+.matchlog-rating text {
+  font-size: 8px;
+  font-weight: 700;
+  fill: #06121d;
+  font-variant-numeric: tabular-nums;
+}
+
+.r-elite { --rating-bg: #38bdf8; }
+.r-good { --rating-bg: #22c55e; }
+.r-ok { --rating-bg: #d9f99d; }
+.r-meh { --rating-bg: #facc15; }
+.r-low { --rating-bg: #f97316; }
+
+.matchlog-rating-pill {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.3rem;
+  background: var(--rating-bg);
+  color: #06121d;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.matchlog-kpi .matchlog-rating-pill {
+  font-size: 1rem;
+}
+
+.matchlog-tip-ss {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.3rem;
+  padding-top: 0.3rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 0.74rem;
+}
+
+.matchlog-legend-ratings {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.matchlog-rating-dot {
+  display: inline-block;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 0.15rem;
+  background: var(--rating-bg);
+}
+
+.matchlog-legend-ratings .matchlog-rating-dot:first-of-type {
+  margin-left: 0.25rem;
+}
+
+/* PDF — Onde jogou */
+.played-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.62em;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.7;
+}
+
+.played-dot {
+  fill: rgba(15, 23, 42, 0.16);
+}
+
+.played-dot.is-role {
+  fill: #0891b2;
+  fill-opacity: 0.75;
+  stroke: #fff;
+  stroke-width: 0.5;
+}
+
+.played-card .fit-halo {
+  opacity: 0.55;
+}
+
+.played-card .fit-scheme-head strong {
+  font-size: 1.05rem;
+  line-height: 1.15;
+}
+
+.played-card .fit-scheme-head {
+  align-items: center;
+}
+
+.played-rating {
+  padding: 0 0.32rem;
+  border-radius: 0.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #06121d;
+  background: #94a3b8;
+}
+
+.played-rating.is-r-top { background: #38bdf8; }
+.played-rating.is-r-good { background: #22c55e; }
+.played-rating.is-r-ok { background: #d9f99d; }
+.played-rating.is-r-low { background: #facc15; }
+
+/* 7 KPIs quando há nota SofaScore */
+.matchlog-kpis:has(.matchlog-rating-pill) {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .matchlog-kpis:has(.matchlog-rating-pill) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

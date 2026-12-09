@@ -321,6 +321,19 @@ export type MatchLogGame = {
   v?: "h" | "a";
   st?: string | null;
   season?: number;
+  /** Partida no SofaScore (mesma data): nota, função e posição média. */
+  ss?: MatchLogSofascore;
+};
+
+export type MatchLogSofascore = {
+  /** nota SofaScore */
+  r?: number;
+  /** código da função (engine/match_roles.py) e rótulo PT */
+  role?: string;
+  rl?: string;
+  form?: string;
+  x?: number;
+  y?: number;
 };
 
 export type MatchLogInjury = {
@@ -348,8 +361,87 @@ export function getMatchLog(tmId: string): MatchLogFile | null {
   const file = path.join(DATA_DIR, "match-logs", `${tmId}.json`);
   if (!fs.existsSync(file)) return null;
   try {
-    return JSON.parse(fs.readFileSync(file, "utf-8")) as MatchLogFile;
+    return withMatchRatings(JSON.parse(fs.readFileSync(file, "utf-8")) as MatchLogFile);
   } catch {
     return null;
   }
+}
+
+const MATCH_ROLE_LABELS: Record<string, string> = {
+  GK: "Goleiro",
+  RB: "Lateral-direito",
+  LB: "Lateral-esquerdo",
+  RWB: "Ala direito",
+  LWB: "Ala esquerdo",
+  CB_R: "Zagueiro pela direita",
+  CB_C: "Zagueiro central",
+  CB_L: "Zagueiro pela esquerda",
+  DM: "Volante",
+  CM: "Meio-campista",
+  RM: "Meia pela direita",
+  LM: "Meia pela esquerda",
+  AM: "Meia ofensivo",
+  RW: "Ponta-direita",
+  LW: "Ponta-esquerda",
+  ST: "Centroavante",
+};
+
+type SofascoreGame = { d?: string; r?: number; role?: string; form?: string; x?: number; y?: number; sub?: number };
+
+let byTmCache: { mtime: number; map: Record<string, string[]> } | null = null;
+
+function sofascoreIdsForTm(tmId: string): string[] {
+  const file = path.join(DATA_DIR, "match-ratings", "by-tm.json");
+  try {
+    const mtime = fs.statSync(file).mtimeMs;
+    if (!byTmCache || byTmCache.mtime !== mtime) {
+      byTmCache = { mtime, map: JSON.parse(fs.readFileSync(file, "utf-8")) };
+    }
+    return byTmCache.map[tmId] ?? [];
+  } catch {
+    return [];
+  }
+}
+
+const shiftDay = (iso: string, days: number) => {
+  const date = new Date(`${iso}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+
+/** Junta a nota/posição SofaScore (data/match-ratings/{ss}.json) a cada jogo do TM pela data (±1 dia). */
+function withMatchRatings(log: MatchLogFile): MatchLogFile {
+  const byDate = new Map<string, SofascoreGame>();
+  for (const ss of sofascoreIdsForTm(log.tm_id)) {
+    try {
+      const blob = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "match-ratings", `${ss}.json`), "utf-8")) as {
+        games?: SofascoreGame[];
+      };
+      for (const game of blob.games ?? []) if (game.d) byDate.set(game.d, game);
+    } catch {
+      /* sem arquivo SofaScore para este id */
+    }
+  }
+  if (!byDate.size) return log;
+  const used = new Set<string>();
+  const games = log.games.map((game) => {
+    if (game.st !== "played") return game;
+    const key = [game.d, shiftDay(game.d, -1), shiftDay(game.d, 1)].find((d) => byDate.has(d) && !used.has(d));
+    if (!key) return game;
+    used.add(key);
+    const hit = byDate.get(key)!;
+    const ss: MatchLogSofascore = {};
+    if (hit.r) ss.r = hit.r;
+    if (hit.role) {
+      ss.role = hit.role;
+      ss.rl = MATCH_ROLE_LABELS[hit.role] ?? hit.role;
+    }
+    if (hit.form && !hit.sub) ss.form = hit.form;
+    if (hit.x != null && hit.y != null) {
+      ss.x = hit.x;
+      ss.y = hit.y;
+    }
+    return { ...game, ss };
+  });
+  return { ...log, games };
 }

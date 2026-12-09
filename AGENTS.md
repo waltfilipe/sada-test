@@ -124,6 +124,18 @@ only**: fica na linha para auditoria/curadoria/exports e **nunca** é
 renderizado (o site só promove `name_display`). Nunca inventa sobrenome e
 nunca usa âncora disputada. Depois rode build_people + apply_athlete_ids.
 
+## Ano de nascimento nas temporadas arquivadas
+
+O "Idade" do Wyscout é a idade **na data da exportação**. As planilhas
+`wyscout/historical/serie-*` (A/B/C 2022–2025) foram exportadas em 2025, então
+`build_historical_seasons.py` usa `HIST_AGE_REFERENCE_YEAR = 2025`
+(`age_reference_year` em `load_players_dataframe`/`build_league`; padrão 2026).
+Calibrado por idade + nascimento SofaScore do mesmo atleta. Snapshots gerados
+antes disso: `python scripts/fix_archived_birth_year.py` (−1 ano, marca
+`birth_year_reference` no meta.json, idempotente), depois stamp + cadeia 2–5
+(sem o passo 1, para manter os `person_key`). Exportação nova de temporada
+arquivada: confira o ano de referência antes de rodar o builder.
+
 ## Aspectos em temporadas arquivadas nacionais
 
 `apply_restructured_aspects.py` cobre só a raiz das ligas (temporada corrente)
@@ -318,3 +330,24 @@ Cache cru em `data/match-logs/raw/` (gitignored — 2,5GB); re-rodar com cache
 fresco (<5 dias) só recompacta. Nomes de competições/clubes ficam em
 `competitions.json`/`clubs.json` no mesmo diretório.
 Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v, st.
+
+### Notas e posição por partida (SofaScore)
+
+1. Coleta (no `sofascore-download`): `python -u allmatch/fetch_match_ratings.py
+   --liga serie-a --anos 2022-2026` — 2 chamadas por jogo (`event/{id}/lineups`
+   → nota, minutos, formação, ordem no XI, reserva; `event/{id}/average-positions`
+   → x/y médio no jogo + substituições). Saída retomável
+   `nacionais/<liga>/<ano>/partidas.jsonl`.
+2. `python scripts/stamp_sofascore_ids.py` — lê também os `partidas.jsonl`
+   (temporada completa, com nota) para carimbar `sofascore_id` e
+   `sofascore_rating` (média) nas linhas.
+3. `python scripts/apply_match_ratings.py --liga serie-a` — função por jogo
+   (`engine/match_roles.py`: formação + ordem no XI; reserva herda a função de
+   quem saiu; x: 0 próprio gol→100, y: 0 direita→100 esquerda) →
+   `data/match-ratings/{ss_id}.json` (jogo a jogo) + `by-tm.json` e bloco
+   `match_positions` nas linhas (players/family/profiles).
+   - `/api/match-log` junta a nota/função a cada jogo do TM pela data (±1 dia):
+     faixa de notas, KPI "Nota média" e tooltip no "Histórico da Temporada".
+   - PDF (página "Encaixe tático"): com ≥3 jogos, "Onde jogou" (até 3 funções
+     por minutos, nota média, formação mais comum, campinho com a posição média
+     de cada jogo) substitui "Esquemas indicados" (projeção, que vira fallback).

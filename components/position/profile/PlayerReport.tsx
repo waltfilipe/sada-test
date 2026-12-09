@@ -2068,6 +2068,208 @@ function FormationPitch({ dots, at }: { dots: [number, number][]; at: [number, n
   );
 }
 
+/** Onde jogou (SofaScore): funções por jogo, somadas entre as temporadas do relatório. */
+type PlayedRole = {
+  code: string;
+  label: string;
+  games: number;
+  starts: number;
+  minutes: number;
+  share: number;
+  x: number | null;
+  y: number | null;
+  rating: number | null;
+  formation: string | null;
+};
+type PlayedSummary = { games: number; span: string; roles: PlayedRole[]; points: { x: number; y: number; code: string }[] };
+
+const ROLE_EN: Record<string, string> = {
+  GK: "Goalkeeper",
+  RB: "Right-back",
+  LB: "Left-back",
+  RWB: "Right wing-back",
+  LWB: "Left wing-back",
+  CB_R: "Right centre-back",
+  CB_C: "Central centre-back",
+  CB_L: "Left centre-back",
+  DM: "Defensive midfielder",
+  CM: "Central midfielder",
+  RM: "Right midfielder",
+  LM: "Left midfielder",
+  AM: "Attacking midfielder",
+  RW: "Right winger",
+  LW: "Left winger",
+  ST: "Centre-forward",
+};
+
+function playedSummary(rows: SummarySheetRow[], lang: ReportLang): PlayedSummary | null {
+  const acc = new Map<
+    string,
+    PlayedRole & { xw: number; yw: number; posW: number; ratingSum: number; ratingN: number; forms: Map<string, number> }
+  >();
+  const points: PlayedSummary["points"] = [];
+  const years = new Set<string>();
+  let games = 0;
+  for (const row of rows) {
+    const mp = row.player.match_positions;
+    if (!mp?.roles?.length) continue;
+    years.add(row.year);
+    games += mp.games;
+    for (const role of mp.roles) {
+      const cur =
+        acc.get(role.code) ??
+        {
+          ...role,
+          label: lang === "en" ? ROLE_EN[role.code] ?? role.label : role.label,
+          games: 0,
+          starts: 0,
+          minutes: 0,
+          share: 0,
+          xw: 0,
+          yw: 0,
+          posW: 0,
+          ratingSum: 0,
+          ratingN: 0,
+          forms: new Map<string, number>(),
+        };
+      cur.games += role.games;
+      cur.starts += role.starts;
+      cur.minutes += role.minutes;
+      if (role.x != null && role.y != null) {
+        cur.xw += role.x * role.minutes;
+        cur.yw += role.y * role.minutes;
+        cur.posW += role.minutes;
+      }
+      if (role.rating != null) {
+        cur.ratingSum += role.rating * role.games;
+        cur.ratingN += role.games;
+      }
+      if (role.formation) cur.forms.set(role.formation, (cur.forms.get(role.formation) ?? 0) + role.starts);
+      acc.set(role.code, cur);
+    }
+    for (const [x, y, index] of mp.points ?? []) {
+      const code = mp.roles[index]?.code;
+      if (code) points.push({ x, y, code });
+    }
+  }
+  if (games < 3) return null;
+  const totalMinutes = [...acc.values()].reduce((sum, role) => sum + role.minutes, 0) || 1;
+  const roles: PlayedRole[] = [...acc.values()]
+    .map((role) => ({
+      code: role.code,
+      label: role.label,
+      games: role.games,
+      starts: role.starts,
+      minutes: role.minutes,
+      share: Math.round((100 * role.minutes) / totalMinutes),
+      x: role.posW ? role.xw / role.posW : null,
+      y: role.posW ? role.yw / role.posW : null,
+      rating: role.ratingN ? role.ratingSum / role.ratingN : null,
+      formation: [...role.forms.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+    }))
+    .sort((a, b) => b.minutes - a.minutes);
+  const sorted = [...years].sort();
+  const span = sorted.length > 1 ? `${sorted[0]}–${sorted[sorted.length - 1]}` : sorted[0] ?? "";
+  return { games, span, roles, points };
+}
+
+/**
+ * SofaScore (x: próprio gol→gol adversário, y: direita→esquerda) → campinho (x: esquerda→direita, y: ataque em cima).
+ * A posição média do SofaScore é comprimida no meio (o time todo se move junto): a profundidade é esticada
+ * ×1,5 em torno do meio-campo, na escala dos campinhos de formação (zagueiro ≈ 75, centroavante ≈ 30).
+ */
+const ssToPitch = (x: number, y: number): [number, number] => {
+  const depth = Math.min(98, Math.max(2, 50 + (x - 50) * 1.5));
+  return [100 - y, 100 - depth];
+};
+/** Funções abaixo disso (fração dos minutos) não ganham card — seguem como pontos no campinho. */
+const PLAYED_MIN_SHARE = 10;
+
+const ratingTone = (rating: number | null) =>
+  rating == null ? "" : rating >= 7.5 ? "is-r-top" : rating >= 7 ? "is-r-good" : rating >= 6.5 ? "is-r-ok" : "is-r-low";
+
+function PlayedPitch({ points, role }: { points: PlayedSummary["points"]; role: PlayedRole }) {
+  const fx = (x: number) => 8 + x * 0.84;
+  const fy = (y: number) => 9 + y * 1.22;
+  const at = role.x != null && role.y != null ? ssToPitch(role.x, role.y) : null;
+  return (
+    <svg className="fit-pitch played-pitch" viewBox="0 0 100 140" aria-hidden="true">
+      <rect className="fit-pitch-turf" x="1.5" y="1.5" width="97" height="137" rx="4" />
+      <g className="fit-pitch-lines">
+        <rect x="1.5" y="1.5" width="97" height="137" rx="4" />
+        <line x1="1.5" y1="70" x2="98.5" y2="70" />
+        <circle cx="50" cy="70" r="11" />
+        <rect x="24" y="1.5" width="52" height="22" />
+        <rect x="38" y="1.5" width="24" height="9" />
+        <rect x="24" y="116.5" width="52" height="22" />
+        <rect x="38" y="129.5" width="24" height="9" />
+      </g>
+      {points.map((point, index) => {
+        const [px, py] = ssToPitch(point.x, point.y);
+        const mine = point.code === role.code;
+        return (
+          <circle
+            key={index}
+            className={mine ? "played-dot is-role" : "played-dot"}
+            cx={fx(px)}
+            cy={fy(py)}
+            r={mine ? 2.3 : 1.7}
+          />
+        );
+      })}
+      {at ? (
+        <>
+          <circle className="fit-halo" cx={fx(at[0])} cy={fy(at[1])} r="9" />
+          <circle className="fit-hit" cx={fx(at[0])} cy={fy(at[1])} r="5.2" />
+        </>
+      ) : null}
+    </svg>
+  );
+}
+
+function PlayedRoleCard({
+  role,
+  points,
+  main,
+  copy,
+  lang,
+}: {
+  role: PlayedRole;
+  points: PlayedSummary["points"];
+  main: boolean;
+  copy: ReportCopy;
+  lang: ReportLang;
+}) {
+  const fmt = (value: number) => value.toLocaleString(reportLocale(lang), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (
+    <article className={`fit-scheme played-card ${main ? "is-ideal is-best" : "is-strong"}`}>
+      {main ? <span className="fit-ribbon">{copy.playedMain}</span> : null}
+      <PlayedPitch points={points} role={role} />
+      <div className="fit-scheme-head">
+        <strong>{role.label}</strong>
+        {role.rating != null ? (
+          <span className={`played-rating ${ratingTone(role.rating)}`} title={copy.playedRating}>
+            {fmt(role.rating)}
+          </span>
+        ) : null}
+      </div>
+      <span className="fit-scheme-tag">{copy.playedGames(role.games, role.share)}</span>
+      <p>
+        {copy.playedStarts(role.starts)}
+        {role.formation ? (
+          <>
+            {" · "}
+            {copy.playedFormation} <b className="nw">{role.formation}</b>
+          </>
+        ) : null}
+      </p>
+      <span className="fit-meter" aria-hidden="true">
+        <i style={{ width: `${Math.max(6, role.share)}%` }} />
+      </span>
+    </article>
+  );
+}
+
 const fitTone = (score: number) => (score >= 75 ? "is-ideal" : score >= 62 ? "is-strong" : "is-good");
 
 function FitEvidence({ items }: { items: { label: string; pct: number }[] }) {
@@ -2258,6 +2460,7 @@ export function AnalystSheet({
 
   const fit = report.fit;
   const mixChips = avgMix.slice(0, 3);
+  const played = useMemo(() => playedSummary(ordered, lang), [ordered, lang]);
 
   return (
     <article className="player-report player-report-analyst" lang={lang === "en" ? "en" : "pt-BR"}>
@@ -2450,18 +2653,46 @@ export function AnalystSheet({
                 </div>
               </section>
 
-              <section>
-                <h2 className="player-report-heading">{copy.fitSchemes}</h2>
-                <div className="fit-schemes">
-                  {fit.schemes.map((item, index) => (
-                    <FitSchemeCard key={item.formation} item={item} best={index === 0} copy={copy} />
-                  ))}
-                </div>
-                <p className="fit-legend">
-                  <i aria-hidden="true" />
-                  {copy.fitHere}
-                </p>
-              </section>
+              {played ? (
+                <section>
+                  <h2 className="player-report-heading">
+                    {copy.playedTitle}
+                    <small className="played-sub">{copy.playedSub(played.games, played.span)}</small>
+                  </h2>
+                  <div className="fit-schemes">
+                    {played.roles
+                      .filter((role, index) => index === 0 || role.share >= PLAYED_MIN_SHARE)
+                      .slice(0, 3)
+                      .map((role, index) => (
+                      <PlayedRoleCard
+                        key={role.code}
+                        role={role}
+                        points={played.points}
+                        main={index === 0}
+                        copy={copy}
+                        lang={lang}
+                      />
+                    ))}
+                  </div>
+                  <p className="fit-legend">
+                    <i aria-hidden="true" />
+                    {copy.playedLegend}
+                  </p>
+                </section>
+              ) : (
+                <section>
+                  <h2 className="player-report-heading">{copy.fitSchemes}</h2>
+                  <div className="fit-schemes">
+                    {fit.schemes.map((item, index) => (
+                      <FitSchemeCard key={item.formation} item={item} best={index === 0} copy={copy} />
+                    ))}
+                  </div>
+                  <p className="fit-legend">
+                    <i aria-hidden="true" />
+                    {copy.fitHere}
+                  </p>
+                </section>
+              )}
 
               <section>
                 <h2 className="player-report-heading">{copy.fitRoles}</h2>

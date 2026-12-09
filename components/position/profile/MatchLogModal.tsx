@@ -276,6 +276,17 @@ function buildTimeline(games: MatchLogGame[], injuries: MatchLogInjury[]) {
   return { items, bands };
 }
 
+/** Escala de cores das notas (mesmos cortes do SofaScore). */
+function ratingClass(rating: number): string {
+  if (rating >= 8) return "r-elite";
+  if (rating >= 7) return "r-good";
+  if (rating >= 6.5) return "r-ok";
+  if (rating >= 6) return "r-meh";
+  return "r-low";
+}
+
+const fmtRating = (rating: number) => rating.toFixed(1);
+
 function CardChip({ tone }: { tone: "yellow" | "red" }) {
   return <i className={`matchlog-card-chip ${tone}`} aria-hidden="true" />;
 }
@@ -349,6 +360,11 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
       assists: played.reduce((sum, game) => sum + (game.a ?? 0), 0),
       yellows: played.reduce((sum, game) => sum + (game.yc ?? 0), 0),
       reds: played.reduce((sum, game) => sum + (game.rc ?? 0) + (game.yrc ?? 0), 0),
+      rated: played.filter((game) => game.ss?.r).length,
+      rating: (() => {
+        const rated = played.filter((game) => game.ss?.r);
+        return rated.length ? rated.reduce((sum, game) => sum + (game.ss!.r ?? 0), 0) / rated.length : null;
+      })(),
     };
   }, [games]);
 
@@ -359,13 +375,16 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
 
   const { items, bands } = useMemo(() => buildTimeline(games, injuries), [games, injuries]);
 
+  const hasRatings = totals.rated > 0;
   const gutterL = 26;
   const padR = 6;
-  const laneTop = 50;
+  const rateY = 6;
+  const rateH = 14;
+  const laneTop = hasRatings ? 74 : 50;
   const barAreaH = 150;
   const baseY = laneTop + barAreaH;
   const H = baseY + 26;
-  const W = Math.max(520, items.length * 12 + gutterL + padR);
+  const W = Math.max(520, items.length * (hasRatings ? 19 : 12) + gutterL + padR);
   const n = Math.max(items.length, 1);
   const slot = (W - gutterL - padR) / n;
   const barW = Math.max(4, Math.min(16, slot * 0.62));
@@ -481,6 +500,19 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                       {totals.assists}
                     </strong>
                   </div>
+                  {totals.rating != null ? (
+                    <div className="matchlog-kpi">
+                      <span className="matchlog-kpi-label">Nota média</span>
+                      <strong className="tabular">
+                        <span className={`matchlog-rating-pill ${ratingClass(totals.rating)}`}>
+                          {totals.rating.toFixed(2)}
+                        </span>
+                      </strong>
+                      <span className="matchlog-kpi-sub tabular">
+                        SofaScore · {totals.rated} {totals.rated === 1 ? "jogo" : "jogos"}
+                      </span>
+                    </div>
+                  ) : null}
                   <div className="matchlog-kpi">
                     <span className="matchlog-kpi-label">Cartões</span>
                     <strong className="tabular matchlog-kpi-cards">
@@ -689,6 +721,8 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                           );
                         }
                         const fill = bench ? undefined : `url(#${uid}-${game.xi ? "xi" : "sub"})`;
+                        const rating = !bench ? game.ss?.r : undefined;
+                        const pillW = Math.min(slot - 2, 22);
                         return (
                           <g
                             key={`${game.d}-${index}`}
@@ -696,6 +730,16 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                             onMouseLeave={() => setHovered((current) => (current === index ? null : current))}
                           >
                             <rect x={slotX(index)} y={0} width={slot} height={H} fill="transparent" />
+                            {rating ? (
+                              <g className={`matchlog-rating ${ratingClass(rating)}`}>
+                                <rect x={markerX - pillW / 2} y={rateY} width={pillW} height={rateH} rx="3" />
+                                {pillW >= 15 ? (
+                                  <text x={markerX} y={rateY + 10} textAnchor="middle">
+                                    {fmtRating(rating)}
+                                  </text>
+                                ) : null}
+                              </g>
+                            ) : null}
                             {stack}
                             <rect
                               x={x}
@@ -737,6 +781,24 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                                   <span>{participationLabel(game)}</span>
                                   <span className="tabular">{minutesLabel(game)}</span>
                                 </div>
+                                {game.st === "played" && (game.ss?.r || game.ss?.rl) ? (
+                                  <div className="matchlog-tip-ss">
+                                    {game.ss?.r ? (
+                                      <span>
+                                        Nota{" "}
+                                        <b className={`matchlog-rating-pill ${ratingClass(game.ss.r)}`}>
+                                          {fmtRating(game.ss.r)}
+                                        </b>
+                                      </span>
+                                    ) : null}
+                                    {game.ss?.rl ? (
+                                      <span>
+                                        {game.ss.rl}
+                                        {game.ss.form ? ` · ${game.ss.form}` : ""}
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                ) : null}
                                 {game.st === "played" && (game.g || game.a || game.yc || game.rc || game.yrc) ? (
                                   <div className="matchlog-tip-events">
                                     {game.g ? (
@@ -829,6 +891,14 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                   {bands.length ? (
                     <span>
                       <i className="matchlog-swatch injury" /> Lesão (jogos perdidos)
+                    </span>
+                  ) : null}
+                  {hasRatings ? (
+                    <span className="matchlog-legend-ratings">
+                      Nota SofaScore
+                      {[5.8, 6.2, 6.7, 7.4, 8.3].map((value) => (
+                        <i key={value} className={`matchlog-rating-dot ${ratingClass(value)}`} />
+                      ))}
                     </span>
                   ) : null}
                 </div>

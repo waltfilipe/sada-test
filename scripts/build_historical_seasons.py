@@ -53,6 +53,12 @@ HEATMAPS_DIR: dict[tuple[str, str], Path] = {
 }
 
 
+# Planilhas wyscout/historical/serie-* foram exportadas em 2025: "Idade" é a idade
+# naquele ano (calibrado contra nascimentos SofaScore: idade + nascimento = 2025 em
+# 49–95% das linhas). Com 2026 o birth_year ficava +1/+2 e travava a identidade.
+HIST_AGE_REFERENCE_YEAR = 2025
+
+
 def main() -> None:
     for league_id, year, xlsx in SNAPSHOTS:
         if not xlsx.is_file():
@@ -75,6 +81,7 @@ def main() -> None:
             prefer_period_club=True,
             defensive_csv_override=defensive_csv,
             heatmaps_source_dir=heatmaps_dir,
+            age_reference_year=HIST_AGE_REFERENCE_YEAR,
         )
 
 

@@ -261,8 +261,37 @@ export type XProg = {
   acc_r2?: number;
 };
 
+/** Onde o atleta jogou, partida a partida (SofaScore) — scripts/apply_match_ratings.py. */
+export type MatchPositionRole = {
+  code: string;
+  label: string;
+  games: number;
+  starts: number;
+  minutes: number;
+  share: number;
+  /** posição média (coordenadas SofaScore: x 0 próprio gol → 100 gol adversário; y 0 direita → 100 esquerda) */
+  x: number | null;
+  y: number | null;
+  rating: number | null;
+  formation: string | null;
+};
+
+export type MatchPositions = {
+  source: string;
+  league?: string;
+  games: number;
+  starts: number;
+  minutes: number;
+  rating: number | null;
+  rating_games: number;
+  roles: MatchPositionRole[];
+  /** [x, y, índice em roles, minutos] — um por jogo */
+  points: [number, number, number, number][];
+};
+
 export type PlayerProfile = PlayerSummary & {
   xprog?: XProg;
+  match_positions?: MatchPositions;
   cross_season?: CrossSeasonProjection;
   /** Comprimento médio de passes (m) — entrada opcional de similaridade, fora dos cards do dossiê. */
   pass_distance_m?: number | null;

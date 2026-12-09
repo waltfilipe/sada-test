@@ -14,6 +14,7 @@ import "./zag-v2.css";
 import "./posicoes.css";
 import "./elenco-sombra.css";
 import "./similar.css";
+import "./match-ratings.css";
 
 export const metadata: Metadata = {
   title: "SADA | Scout",

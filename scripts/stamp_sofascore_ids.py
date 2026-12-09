@@ -85,6 +85,9 @@ def csv_sources() -> dict[tuple[str, str], list[Path]]:
                 out[(f"est-{slug}", year)].append(path)
     except Exception as exc:  # pragma: no cover
         log(f"  (sem DEFENSIVE_CSV do build_est_championships: {exc})")
+    # nacionais: partidas por jogo (fetch_match_ratings.py — temporada completa, com nota)
+    for jsonl in sorted((SS_DIR / "nacionais").glob("*/*/partidas.jsonl")):
+        out[(jsonl.parent.parent.name, jsonl.parent.name)].append(jsonl)
     # nacionais: BRA22_defensive.csv ... no sada-test
     for csv in sorted(ROOT.glob("*_defensive.csv")):
         stem = csv.stem.split("_")[0]
@@ -97,9 +100,29 @@ def csv_sources() -> dict[tuple[str, str], list[Path]]:
     return out
 
 
+def partidas_frame(path: Path) -> pd.DataFrame:
+    """partidas.jsonl (uma linha por jogo) → linhas no formato do CSV defensivo."""
+    recs = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        ev = json.loads(line)
+        for side in ("home", "away"):
+            for p in ev[side]["players"]:
+                recs.append({
+                    "event_id": ev["event_id"], "player_id": p["id"], "player_name": p.get("n"),
+                    "is_home": side == "home", "home_team": ev["home"]["name"], "away_team": ev["away"]["name"],
+                    "minutes_played": p.get("min") or 0, "rating": p.get("r"),
+                })
+    return pd.DataFrame(recs)
+
+
 def ss_players(paths: list[Path]) -> pd.DataFrame:
     frames = []
     for path in paths:
+        if path.suffix == ".jsonl":
+            frames.append(partidas_frame(path))
+            continue
         try:
             raw = pd.read_csv(path, usecols=lambda c: c in {
                 "event_id", "player_id", "player_name", "is_home", "home_team", "away_team", "minutes_played",
