@@ -15486,17 +15486,6 @@
           "red_per90": 0.01
         }
       },
-      "transfermarkt": {
-        "photo": "https://img.a.transfermarkt.technology/portrait/header/542483-1656980162.jpg?lm=4711",
-        "foot": "Destro",
-        "height": 173,
-        "matched_name": "Wellington",
-        "match_via": "competição est-carioca 2026",
-        "id": "542483",
-        "club": "Goiás EC",
-        "profile_url": "https://www.transfermarkt.com.br/wellington-rato/profil/spieler/542483"
-      },
-      "athlete_id": "ath-004233",
       "sofascore_id": "39396",
       "birth_date": "1991-01-28"
     },
@@ -22363,14 +22352,6 @@
         "acc_r2": 0.189
       },
       "pass_distance_m": 17.53,
-      "transfermarkt": {
-        "id": "149577",
-        "photo": "https://img.a.transfermarkt.technology/portrait/header/149577-1617369576.png?lm=4711",
-        "club": "Sem clube",
-        "profile_url": "https://www.transfermarkt.com.br/pablo/profil/spieler/149577",
-        "market_value": "€ 250 mil",
-        "market_value_eur": 250000
-      },
       "athlete_id": "ath-003233",
       "discipline": {
         "fouls_per90": 2.08,
@@ -31942,7 +31923,7 @@
         "market_value": "€ 2.00 mi",
         "market_value_eur": 2000000
       },
-      "athlete_id": "ath-002318",
+      "athlete_id": "ath-002443",
       "discipline": {
         "fouls_per90": 2.22,
         "fouls_total": 4,
@@ -31958,7 +31939,258 @@
       },
       "sofascore_id": "807850",
       "birth_date": "1996-06-11",
-      "full_name": "Vinicius Lima"
+      "full_name": "Vinicius Lima",
+      "cross_season": {
+        "seasons": [
+          {
+            "year": "2022",
+            "league": "serie-a",
+            "minutes": 2152,
+            "club": "Ceará"
+          },
+          {
+            "year": "2023",
+            "league": "serie-a",
+            "minutes": 3530,
+            "club": "Fluminense"
+          },
+          {
+            "year": "2024",
+            "league": "serie-a",
+            "minutes": 2586,
+            "club": "Fluminense"
+          },
+          {
+            "year": "2025",
+            "league": "serie-a",
+            "minutes": 1564,
+            "club": "Fluminense"
+          }
+        ],
+        "metrics": {
+          "Duelos Defensivos": {
+            "predicted": 5.2847,
+            "resid_sd": 1.2263,
+            "train_n90": 23.11
+          },
+          "Duelos Defensivos::Eficiência": {
+            "predicted": 58.1937,
+            "resid_sd": 5.2088,
+            "train_n90": 23.11
+          },
+          "Duelos Aéreos": {
+            "predicted": 1.6496,
+            "resid_sd": 0.8289,
+            "train_n90": 23.12
+          },
+          "Duelos Aéreos::Eficiência": {
+            "predicted": 33.2716,
+            "role_change_flag": true,
+            "resid_sd": 10.2398,
+            "train_n90": 23.12
+          },
+          "Ações Defensivas e Recuperações::Rebatidas": {
+            "predicted": 1.0604,
+            "resid_sd": 0.6076,
+            "train_n90": 23.27
+          },
+          "Ações Defensivas e Recuperações::Interceptações": {
+            "predicted": 1.0661,
+            "resid_sd": 0.8777,
+            "train_n90": 23.27
+          },
+          "Ações Defensivas e Recuperações::Chutes Bloqueados": {
+            "predicted": 0.2966,
+            "resid_sd": 0.1801,
+            "train_n90": 23.27
+          },
+          "Ações Defensivas e Recuperações::Recuperações": {
+            "predicted": 4.2842,
+            "resid_sd": 2.3787,
+            "train_n90": 23.23
+          },
+          "Eficiência Defensiva::Erros Totais": {
+            "predicted": 0.0221,
+            "resid_sd": 0.079,
+            "train_n90": 23.11
+          },
+          "Eficiência Defensiva::Índice de Eficiência": {
+            "predicted": -0.9039,
+            "resid_sd": 0.6167,
+            "train_n90": 23.69
+          },
+          "Faltas por 90": {
+            "predicted": 1.4962,
+            "resid_sd": 0.5973,
+            "train_n90": 24.06
+          },
+          "Passes Progressivos": {
+            "predicted": 4.7981,
+            "resid_sd": 1.2702,
+            "train_n90": 22.98
+          },
+          "Passes Progressivos::Eficiência": {
+            "predicted": 73.595,
+            "resid_sd": 6.4098,
+            "train_n90": 22.98
+          },
+          "Passes para Terço Final": {
+            "predicted": 5.14,
+            "resid_sd": 1.4812,
+            "train_n90": 22.98
+          },
+          "Passes para Terço Final::Eficiência": {
+            "predicted": 79.9692,
+            "resid_sd": 5.8224,
+            "train_n90": 22.98
+          },
+          "Passes Longos": {
+            "predicted": 2.0473,
+            "resid_sd": 0.9895,
+            "train_n90": 22.98
+          },
+          "Passes Longos::Eficiência": {
+            "predicted": 60.8399,
+            "resid_sd": 8.0523,
+            "train_n90": 22.98
+          },
+          "Distribuição::Passes": {
+            "predicted": 40.498,
+            "resid_sd": 6.3865,
+            "train_n90": 22.98
+          },
+          "Distribuição::Passes Recebidos": {
+            "predicted": 30.5284,
+            "resid_sd": 5.5533,
+            "train_n90": 22.98
+          },
+          "Disputas com Bola": {
+            "predicted": 5.2956,
+            "resid_sd": 0.9248,
+            "train_n90": 22.98
+          },
+          "Disputas com Bola::Eficiência": {
+            "predicted": 43.8274,
+            "resid_sd": 7.3851,
+            "train_n90": 22.98
+          },
+          "Faltas Sofridas": {
+            "predicted": 1.953,
+            "resid_sd": 0.5778,
+            "train_n90": 24.15
+          },
+          "Conduções Progressivas": {
+            "predicted": 0.8108,
+            "resid_sd": 0.3772,
+            "train_n90": 23.1
+          },
+          "1v1 - Ofensivo": {
+            "predicted": 1.5873,
+            "resid_sd": 0.5772,
+            "train_n90": 22.99
+          },
+          "1v1 - Ofensivo::Eficiência": {
+            "predicted": 55.674,
+            "resid_sd": 13.1372,
+            "train_n90": 22.99
+          },
+          "Cruzamentos::Cruzamentos": {
+            "predicted": 0.6935,
+            "resid_sd": 0.4415,
+            "train_n90": 23.4
+          },
+          "Cruzamentos::Eficiência": {
+            "predicted": 36.725,
+            "resid_sd": 23.4249,
+            "train_n90": 23.4
+          },
+          "Passes Chave::Assistências para remate": {
+            "predicted": 0.6027,
+            "resid_sd": 0.4002,
+            "train_n90": 23.85
+          },
+          "Passes Chave::Passes para Área": {
+            "predicted": 0.7375,
+            "resid_sd": 0.4573,
+            "train_n90": 23.85
+          },
+          "Passes Chave::Passes Chave": {
+            "predicted": 0.1469,
+            "resid_sd": 0.1648,
+            "train_n90": 23.85
+          },
+          "Assistências::Pré Assistências": {
+            "predicted": 0.0658,
+            "resid_sd": 0.0937,
+            "train_n90": 23.85
+          },
+          "Assistências::xA": {
+            "predicted": 0.0451,
+            "resid_sd": 0.0493,
+            "train_n90": 23.85
+          },
+          "Assistências::Assistências": {
+            "predicted": 0.0686,
+            "resid_sd": 0.0705,
+            "train_n90": 23.85
+          },
+          "Pré Assistências e xA::Pré Assistências": {
+            "predicted": 0.0536,
+            "resid_sd": 0.0531,
+            "train_n90": 22.99
+          },
+          "Pré Assistências e xA::xA": {
+            "predicted": 0.0471,
+            "resid_sd": 0.0367,
+            "train_n90": 22.99
+          },
+          "Passes Criativos::Passes Criativos": {
+            "predicted": 0.6952,
+            "resid_sd": 0.4733,
+            "train_n90": 23.99
+          },
+          "Passes Criativos::Passes Inteligentes": {
+            "predicted": 0.2142,
+            "resid_sd": 0.1979,
+            "train_n90": 23.99
+          },
+          "Passes Criativos::Passes em Profundidade": {
+            "predicted": 0.4883,
+            "resid_sd": 0.3395,
+            "train_n90": 23.99
+          },
+          "Passes Criativos::Eficiência": {
+            "predicted": 59.9613,
+            "resid_sd": 10.4944,
+            "train_n90": 22.99
+          },
+          "Ofensividade::Ações Ofensivas": {
+            "predicted": 1.758,
+            "resid_sd": 0.4853,
+            "train_n90": 23.15
+          },
+          "Ofensividade::Toques na Área": {
+            "predicted": 0.8977,
+            "resid_sd": 0.3659,
+            "train_n90": 23.15
+          },
+          "Finalizações::Finalizações": {
+            "predicted": 1.1877,
+            "resid_sd": 0.3964,
+            "train_n90": 23.01
+          },
+          "Finalizações::xG": {
+            "predicted": 0.0136,
+            "resid_sd": 0.032,
+            "train_n90": 23.16
+          },
+          "Finalizações::Gols": {
+            "predicted": 0.0465,
+            "resid_sd": 0.0827,
+            "train_n90": 24.07
+          }
+        }
+      }
     },
     {
       "player_id": "est-carioca-nonato-fluminense-1372-2026",

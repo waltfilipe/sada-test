@@ -56,6 +56,19 @@ Ordem da cadeia (rode nesta sequência após rebuilds de dados):
    o tm_id apareceu. Perdedores ganham override `tm_unanchor` (honrado por
    build_people.py) e o bloco transfermarkt errado some das linhas (foto
    errada junto). Homônimos legítimos → `distinct_pairs` (audit ignora).
+3.6 `python scripts/reconcile_tm_rows.py` (`--dry-run --show N` para ver) —
+   mesma invariante **linha a linha**, em todas as ligas (o 3.5 só vê as
+   pessoas do grafo; est-*, serie-d e linhas via `row_athlete` escapavam).
+   Para cada tm em linhas de 2+ atletas, o dono é o grupo de id SofaScore
+   que mais casa clube×ano/nascimento com o cache de elencos; linha com
+   outro id SS, físico divergente do grupo (nasc ≥2 / altura ≥4cm) ou nome
+   sem token em comum → `row_unanchor` + `row_tm_foreign` (linha → tm
+   alheio; apply_athlete_ids tira o bloco depois do cartão canônico, que
+   o repunha em atletas fundidos). Mesmo tm + mesmo id SS em 2 atletas
+   (atleta partido) → `row_athlete` no dominante; pessoa do grafo que
+   perdeu todas as linhas do tm → `tm_unanchor`. Depois: passos 2–4 e rode
+   de novo até o dry-run zerar (converge na 2ª passada). Resíduo esperado
+   (~35 tm): atletas partidos sem id SS para provar a fusão.
 
 4. `python scripts/apply_athlete_ids.py` — grava `athlete_id`/`person_key` em
    `players.json`, `family-*.json` e `profiles/` de **todas** as ligas

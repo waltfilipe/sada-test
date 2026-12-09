@@ -69,9 +69,10 @@ def iter_dirs() -> list[tuple[str, str, Path]]:
 
 
 def patch_row(row: dict, league: str, season: str, resolve, person_of,
-              row_unanchor: set = frozenset()) -> str:
+              row_unanchor: set = frozenset(), tm_foreign: dict | None = None) -> str:
     """Stampa identidade + cartão canônico (nome de exibição/foto)."""
-    if f"{league}/{season}/{row.get('player_id') or ''}" in row_unanchor:
+    key = f"{league}/{season}/{row.get('player_id') or ''}"
+    if key in row_unanchor:
         row.pop("transfermarkt", None)
     athlete_id, person_key = resolve(league, season, row)
     if athlete_id:
@@ -81,6 +82,11 @@ def patch_row(row: dict, league: str, season: str, resolve, person_of,
         else:
             row.pop("person_key", None)
         sync_row_presentation(row, person_of(athlete_id, person_key))
+        # tm provadamente de outra pessoa (reconcile_tm_rows): o cartão de um
+        # atleta fundido não pode repor esse bloco (foto/valor/match log alheios)
+        foreign = (tm_foreign or {}).get(key)
+        if foreign and str((row.get("transfermarkt") or {}).get("id") or "") == str(foreign):
+            row.pop("transfermarkt", None)
         return "id"
     row.pop("athlete_id", None)
     row.pop("person_key", None)
@@ -102,6 +108,7 @@ def main() -> int:
     # linhas cujo bloco transfermarkt é provadamente de outro atleta
     # (contradição física com o perfil TM) — bloco removido, sem re-ancoragem
     row_unanchor = set(overrides.get("row_unanchor") or [])
+    tm_foreign: dict = overrides.get("row_tm_foreign") or {}
 
     key_to_athlete = {k: (v or {}).get("athlete_id") for k, v in people.items()}
     tm_to_athlete = {
@@ -227,7 +234,7 @@ def main() -> int:
                 if not isinstance(row, dict) or not row.get("player_id"):
                     continue
                 before = json.dumps(row, ensure_ascii=False, sort_keys=True, default=str)
-                result = patch_row(row, league, season, resolve, person_of, row_unanchor)
+                result = patch_row(row, league, season, resolve, person_of, row_unanchor, tm_foreign)
                 after = json.dumps(row, ensure_ascii=False, sort_keys=True, default=str)
                 if result == "id":
                     stamped += 1
