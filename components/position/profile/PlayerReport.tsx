@@ -2082,7 +2082,33 @@ type PlayedRole = {
   rating: number | null;
   formation: string | null;
 };
-type PlayedSummary = { games: number; span: string; roles: PlayedRole[]; points: { x: number; y: number; code: string }[] };
+type PlayedShape = {
+  key: string;
+  formation: string;
+  slot: number;
+  label: string;
+  games: number;
+  starts: number;
+  minutes: number;
+  share: number;
+  rating: number | null;
+  pts: ([number, number] | null)[];
+};
+type PlayedSummary = {
+  games: number;
+  span: string;
+  roles: PlayedRole[];
+  shapes: PlayedShape[];
+  points: { x: number; y: number; code: string }[];
+};
+
+const SIDE_EN: Record<string, string> = { R: "right", C: "centre", L: "left" };
+
+function shapeLabel(shape: { code: string; side: string | null; label: string }, lang: ReportLang): string {
+  if (lang !== "en") return shape.label;
+  const base = shape.code === "ST" && shape.side ? "Forward" : ROLE_EN[shape.code] ?? shape.label;
+  return shape.side ? `${base} (${SIDE_EN[shape.side]})` : base;
+}
 
 const ROLE_EN: Record<string, string> = {
   GK: "Goalkeeper",
@@ -2109,6 +2135,7 @@ function playedSummary(rows: SummarySheetRow[], lang: ReportLang): PlayedSummary
     PlayedRole & { xw: number; yw: number; posW: number; ratingSum: number; ratingN: number; forms: Map<string, number> }
   >();
   const points: PlayedSummary["points"] = [];
+  const shapeAcc = new Map<string, PlayedShape & { ratingSum: number; ratingN: number; bestMinutes: number }>();
   const years = new Set<string>();
   let games = 0;
   for (const row of rows) {
@@ -2148,6 +2175,39 @@ function playedSummary(rows: SummarySheetRow[], lang: ReportLang): PlayedSummary
       if (role.formation) cur.forms.set(role.formation, (cur.forms.get(role.formation) ?? 0) + role.starts);
       acc.set(role.code, cur);
     }
+    for (const shape of mp.shapes ?? []) {
+      const key = `${shape.formation}|${shape.slot}`;
+      const cur =
+        shapeAcc.get(key) ??
+        {
+          key,
+          formation: shape.formation,
+          slot: shape.slot,
+          label: shapeLabel(shape, lang),
+          games: 0,
+          starts: 0,
+          minutes: 0,
+          share: 0,
+          rating: null,
+          pts: shape.pts,
+          ratingSum: 0,
+          ratingN: 0,
+          bestMinutes: -1,
+        };
+      cur.games += shape.games;
+      cur.starts += shape.starts;
+      cur.minutes += shape.minutes;
+      if (shape.rating != null) {
+        cur.ratingSum += shape.rating * shape.games;
+        cur.ratingN += shape.games;
+      }
+      // desenho do time: o da temporada com mais minutos nessa vaga
+      if (shape.minutes > cur.bestMinutes) {
+        cur.bestMinutes = shape.minutes;
+        cur.pts = shape.pts;
+      }
+      shapeAcc.set(key, cur);
+    }
     for (const [x, y, index] of mp.points ?? []) {
       const code = mp.roles[index]?.code;
       if (code) points.push({ x, y, code });
@@ -2169,9 +2229,16 @@ function playedSummary(rows: SummarySheetRow[], lang: ReportLang): PlayedSummary
       formation: [...role.forms.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
     }))
     .sort((a, b) => b.minutes - a.minutes);
+  const shapes: PlayedShape[] = [...shapeAcc.values()]
+    .map(({ ratingSum, ratingN, bestMinutes: _best, ...shape }) => ({
+      ...shape,
+      share: Math.round((100 * shape.minutes) / totalMinutes),
+      rating: ratingN ? ratingSum / ratingN : null,
+    }))
+    .sort((a, b) => b.minutes - a.minutes);
   const sorted = [...years].sort();
   const span = sorted.length > 1 ? `${sorted[0]}–${sorted[sorted.length - 1]}` : sorted[0] ?? "";
-  return { games, span, roles, points };
+  return { games, span, roles, shapes, points };
 }
 
 /**
@@ -2263,6 +2330,107 @@ function PlayedRoleCard({
       </p>
       <span className="fit-meter" aria-hidden="true">
         <i style={{ width: `${Math.max(6, role.share)}%` }} />
+      </span>
+    </article>
+  );
+}
+
+/** Largura de cada vaga numa linha (campinho: x 0 esquerda → 100 direita; o SofaScore lista da direita para a esquerda). */
+const LINE_X: Record<number, number[]> = {
+  1: [50],
+  2: [64, 36],
+  3: [76, 50, 24],
+  4: [86, 62, 38, 14],
+  5: [90, 70, 50, 30, 10],
+};
+
+/**
+ * Esquema limpo a partir da formação ("4-2-3-1"): goleiro + cada linha da defesa ao ataque,
+ * na ordem das vagas do XI do SofaScore. Ajustes de desenho: volante central de linha de 3
+ * mais recuado, pontas de trio de ataque um pouco abaixo do 9, alas de linha de 5 adiantados.
+ */
+function formationLayout(formation: string): ([number, number] | null)[] | null {
+  const lines = formation.split("-").map(Number);
+  if (lines.length < 2 || lines.some((n) => !Number.isFinite(n) || n < 1) || lines.reduce((a, b) => a + b, 0) !== 10) return null;
+  const out: ([number, number] | null)[] = [[50, 95]];
+  const back = 77;
+  const front = lines[lines.length - 1] === 1 ? 17 : 20;
+  lines.forEach((count, i) => {
+    const depth = back - ((back - front) * i) / (lines.length - 1);
+    const xs = LINE_X[count] ?? Array.from({ length: count }, (_, j) => 90 - (80 * j) / Math.max(1, count - 1));
+    const isFirst = i === 0;
+    const isLast = i === lines.length - 1;
+    xs.forEach((x, j) => {
+      let y = depth;
+      const wide = count >= 3 && (j === 0 || j === count - 1);
+      if (count === 5 && wide) y -= isFirst ? 9 : 4; // alas
+      if (!isFirst && !isLast && count === 3 && j === 1 && lines.length === 3) y += 7; // volante do 4-3-3 / 3-5-2
+      if (!isFirst && !isLast && count === 5 && j === 2) y += 6;
+      if (isLast && count === 3 && wide) y += 6; // pontas do trio
+      out.push([x, y]);
+    });
+  });
+  return out;
+}
+
+/** Esquema do time com a vaga do atleta em destaque. */
+function ShapePitch({ shape }: { shape: PlayedShape }) {
+  const fx = (x: number) => 8 + x * 0.84;
+  const fy = (y: number) => 9 + y * 1.22;
+  const spots = formationLayout(shape.formation) ?? shape.pts.map((pt) => (pt ? ssToPitch(pt[0], pt[1]) : null));
+  const mine = spots[shape.slot];
+  return (
+    <svg className="fit-pitch played-pitch" viewBox="0 0 100 140" aria-hidden="true">
+      <rect className="fit-pitch-turf" x="1.5" y="1.5" width="97" height="137" rx="4" />
+      <g className="fit-pitch-lines">
+        <rect x="1.5" y="1.5" width="97" height="137" rx="4" />
+        <line x1="1.5" y1="70" x2="98.5" y2="70" />
+        <circle cx="50" cy="70" r="11" />
+        <rect x="24" y="1.5" width="52" height="22" />
+        <rect x="38" y="1.5" width="24" height="9" />
+        <rect x="24" y="116.5" width="52" height="22" />
+        <rect x="38" y="129.5" width="24" height="9" />
+      </g>
+      {spots.map((spot, index) =>
+        spot && index !== shape.slot ? (
+          <circle
+            key={index}
+            className={index === 0 ? "fit-dot is-gk" : "fit-dot"}
+            cx={fx(spot[0])}
+            cy={fy(spot[1])}
+            r={index === 0 ? 3.2 : 3.7}
+          />
+        ) : null,
+      )}
+      {mine ? (
+        <>
+          <circle className="fit-halo" cx={fx(mine[0])} cy={fy(mine[1])} r="9" />
+          <circle className="fit-hit" cx={fx(mine[0])} cy={fy(mine[1])} r="5.2" />
+        </>
+      ) : null}
+    </svg>
+  );
+}
+
+function PlayedShapeCard({ shape, main, copy }: { shape: PlayedShape; main: boolean; copy: ReportCopy }) {
+  return (
+    <article className={`fit-scheme played-card ${main ? "is-ideal is-best" : "is-strong"}`}>
+      {main ? <span className="fit-ribbon">{copy.playedMain}</span> : null}
+      <ShapePitch shape={shape} />
+      <div className="fit-scheme-head">
+        <strong>{shape.label}</strong>
+        {shape.rating != null ? (
+          <span className={`played-rating ${gradeClass(gradeOf(shape.rating))}`} title={copy.playedRating}>
+            {gradeOf(shape.rating)}
+          </span>
+        ) : null}
+      </div>
+      <span className="fit-scheme-tag">
+        <b className="played-formation nw">{shape.formation}</b> · {copy.playedGames(shape.games, shape.share)}
+      </span>
+      <p>{copy.playedStarts(shape.starts)}</p>
+      <span className="fit-meter" aria-hidden="true">
+        <i style={{ width: `${Math.max(6, shape.share)}%` }} />
       </span>
     </article>
   );
@@ -2655,10 +2823,21 @@ export function AnalystSheet({
                 <section>
                   <h2 className="player-report-heading">
                     {copy.playedTitle}
-                    <small className="played-sub">{copy.playedSub(played.games, played.span)}</small>
+                    <small className="played-sub">
+                      {played.shapes.length
+                        ? copy.playedShapeSub(played.games, played.span)
+                        : copy.playedSub(played.games, played.span)}
+                    </small>
                   </h2>
                   <div className="fit-schemes">
-                    {played.roles
+                    {played.shapes.length
+                      ? played.shapes
+                          .filter((shape, index) => index === 0 || shape.share >= PLAYED_MIN_SHARE)
+                          .slice(0, 3)
+                          .map((shape, index) => (
+                            <PlayedShapeCard key={shape.key} shape={shape} main={index === 0} copy={copy} />
+                          ))
+                      : played.roles
                       .filter((role, index) => index === 0 || role.share >= PLAYED_MIN_SHARE)
                       .slice(0, 3)
                       .map((role, index) => (
@@ -2674,7 +2853,7 @@ export function AnalystSheet({
                   </div>
                   <p className="fit-legend">
                     <i aria-hidden="true" />
-                    {copy.playedLegend}
+                    {played.shapes.length ? copy.playedShapeLegend : copy.playedLegend}
                   </p>
                 </section>
               ) : (

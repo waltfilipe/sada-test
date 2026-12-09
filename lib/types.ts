@@ -276,6 +276,23 @@ export type MatchPositionRole = {
   formation: string | null;
 };
 
+/** Vaga do atleta num esquema: "Volante pela direita" no 4-2-3-1 + posição média de cada vaga do XI. */
+export type MatchPositionShape = {
+  formation: string;
+  /** 0 = goleiro; 1..10 na ordem do XI do SofaScore (cada linha da direita para a esquerda) */
+  slot: number;
+  code: string;
+  side: "R" | "C" | "L" | null;
+  label: string;
+  games: number;
+  starts: number;
+  minutes: number;
+  share: number;
+  rating: number | null;
+  /** posição média (SofaScore x, y) de cada vaga 0..10; null = sem dado */
+  pts: ([number, number] | null)[];
+};
+
 export type MatchPositions = {
   source: string;
   league?: string;
@@ -285,6 +302,8 @@ export type MatchPositions = {
   rating: number | null;
   rating_games: number;
   roles: MatchPositionRole[];
+  /** Vagas no esquema (formação + vaga no XI), com o desenho médio do time. */
+  shapes?: MatchPositionShape[];
   /** [x, y, índice em roles, minutos] — um por jogo */
   points: [number, number, number, number][];
 };

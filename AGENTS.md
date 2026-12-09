@@ -402,3 +402,11 @@ Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v,
    - PDF (página "Encaixe tático"): com ≥3 jogos, "Onde jogou" (até 3 funções
      por minutos, nota média, formação mais comum, campinho com a posição média
      de cada jogo) substitui "Esquemas indicados" (projeção, que vira fallback).
+     Vaga no esquema: `apply_match_ratings.py` grava `match_positions.shapes`
+     (até 3 por linha) = formação + vaga no XI do SofaScore (reserva herda a vaga
+     de quem saiu) com rótulo de lado quando a função se repete
+     (`engine/match_roles.py#slot_info`: "Volante pela direita" no 4-2-3-1,
+     "Meio-campista pela esquerda" no 4-3-3, "Atacante pela direita" no 4-4-2)
+     + `pts` (posição média de cada vaga do time nesses jogos). O PDF desenha o
+     esquema limpo da formação (`formationLayout`) com a vaga do atleta em
+     destaque; sem `shapes` cai nos cards por função.

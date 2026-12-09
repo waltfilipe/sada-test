@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from engine.json_util import dumps_json  # noqa: E402
-from engine.match_roles import ROLE_LABELS, team_roles  # noqa: E402
+from engine.match_roles import ROLE_LABELS, slot_info, team_roles, team_slots  # noqa: E402
 
 DATA = ROOT / "data"
 SS_DIR = Path(os.environ.get("SOFASCORE_DIR") or ROOT.parent / "sofascore-download")
@@ -41,6 +41,11 @@ BRT = timezone(timedelta(hours=-3))
 LEAGUE_NAMES = {"serie-a": "Série A", "serie-b": "Série B", "serie-c": "Série C", "serie-d": "Série D"}
 # jogo sem posição média confiável não entra no mapa (entrou nos acréscimos etc.)
 MIN_POINTS_POS = 5
+# vagas no esquema (formação + vaga no XI) que ganham desenho do time no PDF
+MAX_SHAPES = 3
+
+# (event_id, time) → {"form": formação, "pts": {vaga: (x, y)}} dos titulares
+TeamShapes = dict[tuple[int, str], dict]
 
 
 def log(msg: str) -> None:
@@ -65,12 +70,13 @@ def season_dirs(league: str) -> dict[str, Path]:
     return out
 
 
-def read_games(league: str, year: str) -> dict[str, list[dict]]:
-    """ss id → jogos do atleta na liga/temporada."""
+def read_games(league: str, year: str) -> tuple[dict[str, list[dict]], TeamShapes]:
+    """ss id → jogos do atleta na liga/temporada; e o desenho de cada time em cada jogo."""
     path = SS_DIR / "nacionais" / league / year / "partidas.jsonl"
     out: dict[str, list[dict]] = defaultdict(list)
+    shapes: TeamShapes = {}
     if not path.exists():
-        return out
+        return out, shapes
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
@@ -80,6 +86,13 @@ def read_games(league: str, year: str) -> dict[str, list[dict]]:
         for side, other in (("home", "away"), ("away", "home")):
             team = ev[side]
             roles = team_roles(team)
+            slots = team_slots(team)
+            pts = {
+                int(p["s"]): (p["x"], p["y"])
+                for p in team["players"]
+                if p.get("s") is not None and "x" in p and (p.get("pc") or 0) >= MIN_POINTS_POS
+            }
+            shapes[(ev["event_id"], team.get("name"))] = {"form": team.get("formation"), "pts": pts}
             for p in team["players"]:
                 if not p.get("min"):
                     continue
@@ -98,14 +111,65 @@ def read_games(league: str, year: str) -> dict[str, list[dict]]:
                     "sub": 1 if p.get("sub") else None,
                     "role": roles.get(int(p["id"])),
                     "form": team.get("formation"),
+                    "slot": slots.get(int(p["id"])),
                 }
                 if "x" in p and (p.get("pc") or 0) >= MIN_POINTS_POS:
                     g["x"], g["y"] = p["x"], p["y"]
                 out[str(p["id"])].append({k: v for k, v in g.items() if v is not None})
-    return out
+    return out, shapes
 
 
-def summarize(games: list[dict]) -> dict | None:
+def summarize_shapes(played: list[dict], shapes: TeamShapes, total_min: int) -> list[dict]:
+    """Vagas no esquema (formação + vaga no XI) com o desenho médio do time.
+
+    O desenho é a posição média de cada vaga do XI nos jogos em que o time usou
+    aquela formação com o atleta naquela vaga — os colegas dão o contexto
+    ("volante pela direita no 4-2-3-1"). Reserva conta na vaga de quem substituiu.
+    """
+    groups: dict[tuple[str, int], list[dict]] = defaultdict(list)
+    for g in played:
+        if g.get("form") and g.get("slot") is not None:
+            groups[(g["form"], g["slot"])].append(g)
+    out = []
+    for (form, slot), items in groups.items():
+        info = slot_info(form, slot)
+        if not info:
+            continue
+        acc: dict[int, list[tuple[float, float]]] = defaultdict(list)
+        for g in items:
+            team = shapes.get((g.get("ev"), g.get("team")))
+            if not team or team.get("form") != form:
+                continue
+            for s, xy in team["pts"].items():
+                acc[s].append(xy)
+        if not acc.get(slot):
+            continue
+        pts = [
+            [round(sum(x for x, _ in acc[s]) / len(acc[s]), 1), round(sum(y for _, y in acc[s]) / len(acc[s]), 1)]
+            if acc.get(s)
+            else None
+            for s in range(11)
+        ]
+        mins = sum(g.get("min") or 0 for g in items)
+        rated = [g["r"] for g in items if g.get("r")]
+        out.append({
+            "formation": form,
+            "slot": slot,
+            "code": info["code"],
+            "side": info["side"],
+            "label": info["label"],
+            "games": len(items),
+            "starts": sum(1 for g in items if not g.get("sub")),
+            "minutes": mins,
+            "share": round(100 * mins / total_min, 1),
+            "rating": round(sum(rated) / len(rated), 2) if rated else None,
+            "pts": pts,
+        })
+    out.sort(key=lambda r: (-r["minutes"], -r["games"]))
+    return out[:MAX_SHAPES]
+
+
+def summarize(games: list[dict], shapes: TeamShapes | None = None) -> dict | None:
     """Bloco `match_positions` de uma linha (uma liga+temporada)."""
     played = [g for g in games if g.get("role")]
     if not played:
@@ -144,6 +208,7 @@ def summarize(games: list[dict]) -> dict | None:
         "rating": round(sum(rated) / len(rated), 2) if rated else None,
         "rating_games": len(rated),
         "roles": roles,
+        "shapes": summarize_shapes(played, shapes or {}, total_min),
         # um ponto por jogo: [x, y, índice da função em roles, minutos]
         "points": [[g["x"], g["y"], codes.index(g["role"]), g.get("min") or 0] for g in played if "x" in g],
     }
@@ -186,7 +251,7 @@ def main() -> int:
 
     for league in leagues:
         for year, directory in sorted(season_dirs(league).items()):
-            games = read_games(league, year)
+            games, shapes = read_games(league, year)
             if not games:
                 log(f"[{league} {year}] sem partidas.jsonl — pulando")
                 continue
@@ -197,7 +262,7 @@ def main() -> int:
                 dirty = False
                 for row in rows:
                     sid = str(row.get("sofascore_id") or "")
-                    block = summarize(games.get(sid, [])) if sid else None
+                    block = summarize(games.get(sid, []), shapes) if sid else None
                     if block:
                         block["league"] = LEAGUE_NAMES.get(league, league)
                         if path.name == "players.json":

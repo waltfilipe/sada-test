@@ -138,6 +138,9 @@ export const REPORT_COPY = {
     playedFormation: "Formação mais comum",
     playedMain: "Posição principal",
     playedLegend: "Cada ponto é a posição média do atleta em um jogo; o destaque é a média na função.",
+    playedShapeSub: (games: number, span: string) => `Vaga no esquema do time · ${games} jogos · ${span} · SofaScore`,
+    playedShapeLegend:
+      "Esquema do time nos jogos em que o atleta foi titular (formação e ordem no XI de cada partida); o destaque é a vaga dele.",
     fitRoles: "Funções indicadas",
     fitBest: "Melhor encaixe",
     fitHere: "Posição do atleta",
@@ -282,6 +285,8 @@ export const REPORT_COPY = {
     playedFormation: "Most common system",
     playedMain: "Main position",
     playedLegend: "Each dot is the player's average position in one match; the highlight is the average in that role.",
+    playedShapeSub: (games: number, span: string) => `Slot in the team's system · ${games} games · ${span} · SofaScore`,
+    playedShapeLegend: "Team system in the matches he started (formation and XI order of each match); the highlight is his slot.",
     fitRoles: "Recommended roles",
     fitBest: "Best fit",
     fitHere: "Player's slot",

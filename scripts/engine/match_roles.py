@@ -124,3 +124,50 @@ def team_roles(team: dict) -> dict[int, str]:
         else:
             out[pid] = {"D": "CB_C", "M": "CM", "F": "ST"}.get(str(p.get("p")), "CM")
     return out
+
+
+_SIDE_LABEL = {"R": "pela direita", "C": "central", "L": "pela esquerda"}
+
+
+def slot_info(formation: str | None, slot: int | None) -> dict | None:
+    """Vaga no esquema: função + lado quando a função se repete (2 volantes, 3 meias...).
+
+    '4-2-3-1', 5 → {'code': 'DM', 'side': 'R', 'label': 'Volante pela direita'}.
+    O SofaScore ordena cada linha da direita para a esquerda.
+    """
+    if slot is None:
+        return None
+    if slot == 0:
+        return {"code": "GK", "side": None, "label": ROLE_LABELS["GK"]}
+    roles = formation_roles(formation)
+    if not roles or not 1 <= slot <= len(roles):
+        return None
+    code = roles[slot - 1]
+    same = [i for i, r in enumerate(roles) if r == code]
+    side = None
+    if len(same) == 2:
+        side = "R" if same.index(slot - 1) == 0 else "L"
+    elif len(same) == 3:
+        side = ("R", "C", "L")[same.index(slot - 1)]
+    base = "Atacante" if code == "ST" and len(same) > 1 else ROLE_LABELS.get(code, code)
+    label = f"{base} {_SIDE_LABEL[side]}" if side else base
+    return {"code": code, "side": side, "label": label}
+
+
+def team_slots(team: dict) -> dict[int, int]:
+    """ss player id → vaga no XI (0 = goleiro, 1..10 na ordem do SofaScore).
+
+    Reserva herda a vaga de quem saiu (em cadeia); sem esse vínculo fica sem vaga.
+    """
+    out: dict[int, int] = {}
+    for p in team.get("players") or []:
+        s = p.get("s")
+        if s is not None:
+            out[int(p["id"])] = int(s)
+    pending = [p for p in team.get("players") or [] if int(p["id"]) not in out and p.get("for")]
+    for _ in range(3):
+        for p in pending:
+            pid, out_id = int(p["id"]), int(p["for"])
+            if pid not in out and out_id in out:
+                out[pid] = out[out_id]
+    return out
