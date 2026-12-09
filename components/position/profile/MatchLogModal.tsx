@@ -285,7 +285,9 @@ function ratingClass(rating: number): string {
   return "r-low";
 }
 
-const fmtRating = (rating: number) => rating.toFixed(1);
+const fmtRating = (rating: number) => rating.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const RATING_MIN = 5.5;
+const RATING_MAX = 9;
 
 function CardChip({ tone }: { tone: "yellow" | "red" }) {
   return <i className={`matchlog-card-chip ${tone}`} aria-hidden="true" />;
@@ -365,6 +367,7 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
         const rated = played.filter((game) => game.ss?.r);
         return rated.length ? rated.reduce((sum, game) => sum + (game.ss!.r ?? 0), 0) / rated.length : null;
       })(),
+      best: played.reduce((best, game) => Math.max(best, game.ss?.r ?? 0), 0) || null,
     };
   }, [games]);
 
@@ -378,9 +381,12 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
   const hasRatings = totals.rated > 0;
   const gutterL = 26;
   const padR = 6;
-  const rateY = 6;
-  const rateH = 14;
-  const laneTop = hasRatings ? 74 : 50;
+  // Pista da nota (linha de forma) acima das barras.
+  const rateTop = 22;
+  const rateH = 96;
+  const rateY = (rating: number) =>
+    rateTop + rateH - ((Math.min(RATING_MAX, Math.max(RATING_MIN, rating)) - RATING_MIN) / (RATING_MAX - RATING_MIN)) * rateH;
+  const laneTop = hasRatings ? rateTop + rateH + 48 : 50;
   const barAreaH = 150;
   const baseY = laneTop + barAreaH;
   const H = baseY + 26;
@@ -505,11 +511,12 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                       <span className="matchlog-kpi-label">Nota média</span>
                       <strong className="tabular">
                         <span className={`matchlog-rating-pill ${ratingClass(totals.rating)}`}>
-                          {totals.rating.toFixed(2)}
+                          {totals.rating.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </strong>
                       <span className="matchlog-kpi-sub tabular">
-                        SofaScore · {totals.rated} {totals.rated === 1 ? "jogo" : "jogos"}
+                        {totals.rated} {totals.rated === 1 ? "jogo" : "jogos"}
+                        {totals.best ? ` · melhor ${fmtRating(totals.best)}` : ""}
                       </span>
                     </div>
                   ) : null}
@@ -608,6 +615,84 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                           rx="3"
                           className="matchlog-hover-col"
                         />
+                      ) : null}
+
+                      {hasRatings ? (
+                        <g className="matchlog-form" aria-hidden="true">
+                          <text x={gutterL} y={rateTop - 10} className="matchlog-form-title">
+                            Nota SofaScore
+                            {totals.rating != null ? (
+                              <tspan className="matchlog-form-title-avg">
+                                {"  ·  "}média {fmtRating(totals.rating)}
+                              </tspan>
+                            ) : null}
+                          </text>
+                          {[6, 7, 8, 9].map((tick) => (
+                            <g key={tick}>
+                              <line
+                                x1={gutterL}
+                                x2={W - padR}
+                                y1={rateY(tick)}
+                                y2={rateY(tick)}
+                                className={tick === 7 ? "matchlog-form-grid is-7" : "matchlog-form-grid"}
+                              />
+                              <text x={gutterL - 6} y={rateY(tick) + 3} className="matchlog-tick" textAnchor="end">
+                                {tick}
+                              </text>
+                            </g>
+                          ))}
+                          {totals.rating != null ? (
+                            <>
+                              <line
+                                x1={gutterL}
+                                x2={W - padR}
+                                y1={rateY(totals.rating)}
+                                y2={rateY(totals.rating)}
+                                className="matchlog-form-avg"
+                              />
+                            </>
+                          ) : null}
+                          {(() => {
+                            // Linha de forma: liga jogos com nota consecutivos (lesão/banco/sem nota quebram).
+                            const segments: string[] = [];
+                            let current: string[] = [];
+                            items.forEach((item, index) => {
+                              const r = item.kind === "game" && item.game.st === "played" ? item.game.ss?.r : undefined;
+                              if (r) current.push(`${slotCx(index)},${rateY(r)}`);
+                              else if (item.kind === "injury" || (item.kind === "game" && item.game.st === "played")) {
+                                if (current.length > 1) segments.push(current.join(" "));
+                                current = [];
+                              }
+                            });
+                            if (current.length > 1) segments.push(current.join(" "));
+                            return segments.map((points, index) => (
+                              <polyline key={index} points={points} className="matchlog-form-line" />
+                            ));
+                          })()}
+                          {items.map((item, index) => {
+                            if (item.kind !== "game" || item.game.st !== "played" || !item.game.ss?.r) return null;
+                            const r = item.game.ss.r;
+                            const isHover = hovered === index;
+                            const isBest = r === totals.best;
+                            return (
+                              <g key={`r-${index}`} className={`matchlog-form-dot ${ratingClass(r)}`}>
+                                <circle cx={slotCx(index)} cy={rateY(r)} r={isHover ? 5.2 : 3.6} />
+                                {isHover || isBest ? (
+                                  <text x={slotCx(index)} y={rateY(r) - 8} textAnchor="middle" className="matchlog-form-value">
+                                    {fmtRating(r)}
+                                  </text>
+                                ) : null}
+                              </g>
+                            );
+                          })}
+                          <line
+                            x1={gutterL}
+                            x2={W - padR}
+                            y1={rateTop + rateH + 14}
+                            y2={rateTop + rateH + 14}
+                            className="matchlog-form-sep"
+                          />
+                        </g>
                       ) : null}
 
                       {bands.map((band, bandIndex) => {
@@ -721,8 +806,6 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                           );
                         }
                         const fill = bench ? undefined : `url(#${uid}-${game.xi ? "xi" : "sub"})`;
-                        const rating = !bench ? game.ss?.r : undefined;
-                        const pillW = Math.min(slot - 2, 22);
                         return (
                           <g
                             key={`${game.d}-${index}`}
@@ -730,16 +813,6 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                             onMouseLeave={() => setHovered((current) => (current === index ? null : current))}
                           >
                             <rect x={slotX(index)} y={0} width={slot} height={H} fill="transparent" />
-                            {rating ? (
-                              <g className={`matchlog-rating ${ratingClass(rating)}`}>
-                                <rect x={markerX - pillW / 2} y={rateY} width={pillW} height={rateH} rx="3" />
-                                {pillW >= 15 ? (
-                                  <text x={markerX} y={rateY + 10} textAnchor="middle">
-                                    {fmtRating(rating)}
-                                  </text>
-                                ) : null}
-                              </g>
-                            ) : null}
                             {stack}
                             <rect
                               x={x}
@@ -895,9 +968,18 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                   ) : null}
                   {hasRatings ? (
                     <span className="matchlog-legend-ratings">
-                      Nota SofaScore
-                      {[5.8, 6.2, 6.7, 7.4, 8.3].map((value) => (
-                        <i key={value} className={`matchlog-rating-dot ${ratingClass(value)}`} />
+                      Nota
+                      {[
+                        [5.8, "<6"],
+                        [6.2, "6"],
+                        [6.7, "6,5"],
+                        [7.4, "7"],
+                        [8.3, "8+"],
+                      ].map(([value, label]) => (
+                        <span key={label} className="matchlog-legend-rating">
+                          <i className={`matchlog-rating-dot ${ratingClass(value as number)}`} />
+                          {label}
+                        </span>
                       ))}
                     </span>
                   ) : null}

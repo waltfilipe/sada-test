@@ -386,7 +386,24 @@ const MATCH_ROLE_LABELS: Record<string, string> = {
   ST: "Centroavante",
 };
 
-type SofascoreGame = { d?: string; r?: number; role?: string; form?: string; x?: number; y?: number; sub?: number };
+type SofascoreGame = {
+  d?: string;
+  lg?: string;
+  r?: number;
+  role?: string;
+  form?: string;
+  x?: number;
+  y?: number;
+  sub?: number;
+};
+
+/** Liga do SofaScore → competições do TM em que o jogo pode estar (temporada regular + play-off). */
+const SS_LEAGUE_TM_COMPS: Record<string, ReadonlySet<string>> = {
+  "serie-a": new Set(["BRA1"]),
+  "serie-b": new Set(["BRA2", "BR2P"]),
+  "serie-c": new Set(["BRA3"]),
+  "serie-d": new Set(["BRA4", "BR4P"]),
+};
 
 let byTmCache: { mtime: number; map: Record<string, string[]> } | null = null;
 
@@ -409,7 +426,11 @@ const shiftDay = (iso: string, days: number) => {
   return date.toISOString().slice(0, 10);
 };
 
-/** Junta a nota/posição SofaScore (data/match-ratings/{ss}.json) a cada jogo do TM pela data (±1 dia). */
+/**
+ * Junta a nota/posição SofaScore (data/match-ratings/{ss}.json) a cada jogo do TM pela data (±1 dia)
+ * E pela competição: um jogo de Série C do SofaScore só entra num jogo de Série C do TM — sem isso,
+ * uma âncora tm errada (homônimo) colava a nota de um atleta no jogo de outro.
+ */
 function withMatchRatings(log: MatchLogFile): MatchLogFile {
   const byDate = new Map<string, SofascoreGame>();
   for (const ss of sofascoreIdsForTm(log.tm_id)) {
@@ -426,7 +447,13 @@ function withMatchRatings(log: MatchLogFile): MatchLogFile {
   const used = new Set<string>();
   const games = log.games.map((game) => {
     if (game.st !== "played") return game;
-    const key = [game.d, shiftDay(game.d, -1), shiftDay(game.d, 1)].find((d) => byDate.has(d) && !used.has(d));
+    const fits = (d: string) => {
+      const hit = byDate.get(d);
+      if (!hit || used.has(d)) return false;
+      const comps = hit.lg ? SS_LEAGUE_TM_COMPS[hit.lg] : undefined;
+      return Boolean(comps && game.cid && comps.has(game.cid));
+    };
+    const key = [game.d, shiftDay(game.d, -1), shiftDay(game.d, 1)].find(fits);
     if (!key) return game;
     used.add(key);
     const hit = byDate.get(key)!;

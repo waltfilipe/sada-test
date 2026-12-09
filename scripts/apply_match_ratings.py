@@ -216,7 +216,10 @@ def main() -> int:
             log(f"[{league} {year}] {sum(len(v) for v in games.values())} atuações · "
                 f"{stamped}/{total} linhas com posição por jogo · {changed} arquivos")
 
-    by_tm: dict[str, set[str]] = defaultdict(set)
+    # tm → ids SofaScore, só do atleta dono do tm: uma âncora tm errada (homônimo de
+    # outro clube) não pode juntar a nota de um atleta ao match log de outro.
+    tm_owners: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+    tm_rows: dict[str, Counter] = defaultdict(Counter)
     for league_dir in DATA.iterdir():
         if not (league_dir / "meta.json").exists():
             continue
@@ -224,9 +227,25 @@ def main() -> int:
             blob = load_json(directory / "players.json", {})
             for row in blob.get("players", []) if isinstance(blob, dict) else []:
                 tm = str((row.get("transfermarkt") or {}).get("id") or "")
+                if not tm:
+                    continue
+                owner = str(row.get("athlete_id") or row.get("person_key") or row.get("player_id"))
+                tm_rows[tm][owner] += 1
                 sid = str(row.get("sofascore_id") or "")
-                if tm and sid and per_ss.get(sid):
-                    by_tm[tm].add(sid)
+                if sid and per_ss.get(sid):
+                    tm_owners[tm][owner].add(sid)
+    by_tm: dict[str, set[str]] = {}
+    shared = 0
+    for tm, owners in tm_owners.items():
+        ranking = tm_rows[tm].most_common()
+        if len(ranking) > 1:
+            shared += 1
+            if ranking[0][1] == ranking[1][1]:
+                continue  # empate: dono incerto, sem nota no match log
+        ids = owners.get(ranking[0][0])
+        if ids:
+            by_tm[tm] = ids
+    log(f"tm_ids com 2+ atletas (âncora tm a revisar): {shared}")
 
     if not args.dry_run:
         for sid, items in per_ss.items():

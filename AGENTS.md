@@ -346,8 +346,15 @@ Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v,
    quem saiu; x: 0 próprio gol→100, y: 0 direita→100 esquerda) →
    `data/match-ratings/{ss_id}.json` (jogo a jogo) + `by-tm.json` e bloco
    `match_positions` nas linhas (players/family/profiles).
-   - `/api/match-log` junta a nota/função a cada jogo do TM pela data (±1 dia):
-     faixa de notas, KPI "Nota média" e tooltip no "Histórico da Temporada".
+   - Ligas cobertas: Série A/B/C 2022–2026 (`--liga serie-a --liga serie-b
+     --liga serie-c`). Série C 2022: o SofaScore só tem escalação (sem minutos,
+     nota ou posição) — fica sem dado.
+   - `by-tm.json` liga cada tm só aos ids SofaScore do atleta dono dele (mais
+     linhas); tm com 2+ atletas = âncora a revisar (o script conta).
+   - `/api/match-log` junta a nota/função a cada jogo do TM pela data (±1 dia)
+     **e** pela competição (serie-a→BRA1, serie-b→BRA2/BR2P, serie-c→BRA3):
+     linha de forma (nota por jogo, média, melhor), KPI "Nota média" e tooltip
+     no "Histórico da Temporada".
    - PDF (página "Encaixe tático"): com ≥3 jogos, "Onde jogou" (até 3 funções
      por minutos, nota média, formação mais comum, campinho com a posição média
      de cada jogo) substitui "Esquemas indicados" (projeção, que vira fallback).
