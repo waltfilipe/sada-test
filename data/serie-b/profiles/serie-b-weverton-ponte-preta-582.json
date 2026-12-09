@@ -1,0 +1,779 @@
+{
+  "player_id": "serie-b-weverton-ponte-preta-582",
+  "name": "Weverton",
+  "club": "Ponte Preta",
+  "label": "Weverton (Ponte Preta)",
+  "position": "Zagueiro",
+  "position_family": "zagueiros",
+  "nationality": "Brazil",
+  "birth_year": 2003,
+  "height": 183,
+  "foot": "Destro",
+  "minutes": 263,
+  "minutes_pct": 6.8,
+  "goals": 0,
+  "assists": 0,
+  "rating": 6.3,
+  "ratings": {
+    "geral": 6.3,
+    "construcao": 7.2,
+    "defesa": 6.6,
+    "perfil": 6.3
+  },
+  "ranks": {
+    "geral": 109,
+    "construcao": 41,
+    "defesa": 70,
+    "perfil": 97
+  },
+  "profile": "Construtor",
+  "profile_shares": {
+    "construcao": 37.0,
+    "defesa": 63.0
+  },
+  "tendencies": {
+    "construcao": 20.0,
+    "ofensividade": 86.0,
+    "def1v1": 96.0,
+    "contencao": 5.0,
+    "duelo_aereo": 38.0
+  },
+  "aspects": {
+    "defensivos": [
+      {
+        "label": "Duelos Defensivos",
+        "kind": "metric",
+        "grade": "A",
+        "percentile": 85.7,
+        "stats": [],
+        "display_value": "5,1",
+        "efficiency_pct": 92.5,
+        "efficiency_value": "67%"
+      },
+      {
+        "label": "Ações Defensivas e Recuperações",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 12.1,
+        "sub_metrics": [
+          {
+            "label": "Rebatidas",
+            "percentile": 7.5,
+            "display_value": "2,3"
+          },
+          {
+            "label": "Interceptações",
+            "percentile": 5.0,
+            "display_value": "0,3"
+          },
+          {
+            "label": "Chutes Bloqueados",
+            "percentile": 5.0,
+            "display_value": "0,2"
+          },
+          {
+            "label": "Recuperações",
+            "percentile": 30.9,
+            "display_value": "3,0"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Eficiência Defensiva",
+        "kind": "def_efficiency_group",
+        "grade": "C-",
+        "percentile": 30.6,
+        "pair_badge": [
+          75.0,
+          8.2,
+          30.6
+        ],
+        "sub_metrics": [
+          {
+            "label": "Erros Totais",
+            "percentile": 75.0,
+            "display_value": "1"
+          },
+          {
+            "label": "Ações sem Bola/90",
+            "percentile": 8.2,
+            "display_value": "9,2"
+          },
+          {
+            "label": "Índice de Eficiência",
+            "percentile": 30.6,
+            "display_value": "-0,3"
+          }
+        ],
+        "stats": []
+      },
+      {
+        "label": "Faltas por 90",
+        "kind": "metric",
+        "grade": "B+",
+        "percentile": 78.5,
+        "stats": [],
+        "display_value": "1,4"
+      }
+    ],
+    "construcao": [
+      {
+        "label": "Passes Progressivos",
+        "kind": "pass_certos",
+        "grade": "C",
+        "certos_per90": 6.5,
+        "display_value": "6,5",
+        "percentile": 42.9,
+        "efficiency_pct": 78.6,
+        "efficiency_value": "74%",
+        "stats": []
+      },
+      {
+        "label": "Passes para Terço Final",
+        "kind": "pass_certos",
+        "grade": "D",
+        "certos_per90": 2.4,
+        "display_value": "2,4",
+        "percentile": 7.7,
+        "efficiency_pct": 98.8,
+        "efficiency_value": "86%",
+        "stats": []
+      },
+      {
+        "label": "Passes Longos",
+        "kind": "pass_certos",
+        "grade": "D",
+        "certos_per90": 2.05,
+        "display_value": "2,0",
+        "percentile": 3.7,
+        "efficiency_pct": 100.0,
+        "efficiency_value": "83%",
+        "stats": []
+      },
+      {
+        "label": "Distribuição",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 0.0,
+        "sub_metrics": [
+          {
+            "label": "Passes",
+            "percentile": 0.0,
+            "display_value": "22,6"
+          },
+          {
+            "label": "Passes Recebidos",
+            "percentile": 0.0,
+            "display_value": "12,0"
+          }
+        ],
+        "stats": []
+      }
+    ],
+    "perfil_construcao": [
+      {
+        "label": "Tendência de Passe",
+        "kind": "construction_share",
+        "grade": "D",
+        "percentile": 22.4,
+        "display_value": "9%",
+        "share_pct": 9.1,
+        "pool_avg_pct": 11.8,
+        "scale_max_pct": 24.0,
+        "stats": [],
+        "bar_key": "pass_tendency",
+        "axis_left": "Curto",
+        "axis_right": "Longo"
+      },
+      {
+        "label": "Passes Progressivos",
+        "kind": "construction_share",
+        "grade": "A",
+        "percentile": 100.0,
+        "display_value": "29%",
+        "share_pct": 28.8,
+        "pool_avg_pct": 16.2,
+        "scale_max_pct": 32.5,
+        "stats": [],
+        "bar_key": "progressive_share",
+        "axis_left": "Baixo",
+        "axis_right": "Alto"
+      }
+    ],
+    "perfil_defensivo": [
+      {
+        "label": "Estilo de defesa",
+        "kind": "construction_share",
+        "grade": "B+",
+        "percentile": 76.5,
+        "display_value": "0,81",
+        "share_pct": 76.5,
+        "pool_avg_pct": 0.7,
+        "scale_max_pct": 100.0,
+        "stats": [],
+        "bar_key": "def_contact_style",
+        "axis_left": "Cobertura",
+        "axis_right": "Agressivo"
+      },
+      {
+        "label": "Disciplina defensiva",
+        "kind": "construction_share",
+        "grade": "C-",
+        "percentile": 30.6,
+        "display_value": "78%",
+        "share_pct": 78.5,
+        "pool_avg_pct": 1.1,
+        "scale_max_pct": 100.0,
+        "stats": [],
+        "bar_key": "def_foul_style",
+        "axis_left": "Disciplinado",
+        "axis_right": "Faltoso"
+      }
+    ],
+    "ofensivos": [
+      {
+        "label": "Disputas com Bola",
+        "kind": "metric",
+        "grade": "A",
+        "percentile": 100.0,
+        "stats": [],
+        "display_value": "2,0",
+        "efficiency_pct": 52.5,
+        "efficiency_value": "56%"
+      },
+      {
+        "label": "Conduções Progressivas",
+        "kind": "metric",
+        "grade": "B+",
+        "percentile": 81.8,
+        "stats": [],
+        "display_value": "1,0"
+      },
+      {
+        "label": "Gols e xG",
+        "kind": "metric_group",
+        "grade": "D",
+        "percentile": 1.5,
+        "sub_metrics": [
+          {
+            "label": "Gols",
+            "percentile": 0.0,
+            "display_value": "0"
+          },
+          {
+            "label": "xG",
+            "percentile": 1.5,
+            "display_value": "0,02"
+          },
+          {
+            "label": "Eficiência de finalização",
+            "percentile": 78.4,
+            "display_value": "-0,0"
+          },
+          {
+            "label": "xA",
+            "percentile": 30.2,
+            "display_value": "0,14"
+          }
+        ],
+        "stats": []
+      }
+    ],
+    "aereo": [
+      {
+        "label": "Aéreo",
+        "kind": "metric",
+        "grade": "B+",
+        "percentile": 84.6,
+        "stats": [],
+        "display_value": "4,5",
+        "efficiency_pct": 7.9,
+        "efficiency_value": "46%"
+      }
+    ]
+  },
+  "profiles_available": [
+    "Construtor",
+    "Defensivo",
+    "Híbrido"
+  ],
+  "scatter": {
+    "duelos_def": 5.13,
+    "confrontos_of": 2.05,
+    "intervencoes": 0.3284671532846715,
+    "construcao": 20.0,
+    "duelo_ar": 38.095238095238095,
+    "contencao": 5.0,
+    "ofensividade": 85.88235294117646,
+    "passes_prog": 6.5
+  },
+  "hybrid_lean": "+ Defensivo",
+  "cluster": {
+    "family": "zagueiros",
+    "archetype": "Construtor",
+    "archetype_label": "Construtor",
+    "construtor_badge": "Construtor Nato",
+    "construtor_badge_short": "Nato",
+    "shares": {
+      "defensor_area": 5.9,
+      "construtor": 83.6,
+      "combativo": 10.5
+    },
+    "ratings": {
+      "defensor_area": 6.2,
+      "construtor": 6.3,
+      "combativo": 6.7
+    }
+  },
+  "transfermarkt": {
+    "id": "580572",
+    "photo": "/photos/1105062.jpg",
+    "market_value": "€ 250 mil",
+    "market_value_eur": 250000,
+    "contract_until": "2026-11-30",
+    "contract_remaining": "29 dia(s)",
+    "on_loan_from": null,
+    "club": "Londrina EC",
+    "profile_url": "https://www.transfermarkt.com.br/weverton/profil/spieler/580572",
+    "foot": "Destro",
+    "height": 181,
+    "matched_name": "Weverton",
+    "match_via": "Ferroviária 2024"
+  },
+  "physical_run": {
+    "source": "sofascore_run",
+    "competition": "Brasileirão Série B",
+    "position_pool": "Zagueiro",
+    "position_pool_size": 102,
+    "matches": 8,
+    "minutes": 548,
+    "kilometers_p90": 8.94,
+    "top_speed": 34.48,
+    "sprints_p90": 18.39,
+    "running_km_p90": 1.13,
+    "high_speed_km_p90": 0.53,
+    "sprinting_km_p90": 0.22,
+    "percentiles": {
+      "kilometers_p90": 97.9,
+      "top_speed": 53.9,
+      "sprints_p90": 100.0,
+      "running_km_p90": 95.9,
+      "high_speed_km_p90": 100.0,
+      "sprinting_km_p90": 100.0
+    },
+    "ranks": {
+      "kilometers_p90": 3,
+      "top_speed": 46,
+      "sprints_p90": 1,
+      "running_km_p90": 5,
+      "high_speed_km_p90": 1,
+      "sprinting_km_p90": 1
+    }
+  },
+  "sofascore_id": "1105062",
+  "birth_date": "2003-02-18",
+  "full_name": "Weverton",
+  "sofascore_rating": {
+    "avg": 6.87,
+    "games": 3
+  },
+  "cross_season": {
+    "seasons": [
+      {
+        "year": "2025",
+        "league": "serie-b",
+        "minutes": 1761,
+        "club": "Vila Nova"
+      }
+    ],
+    "metrics": {
+      "Duelos Defensivos": {
+        "predicted": 4.7006,
+        "resid_sd": 1.0138,
+        "train_n90": 22.23
+      },
+      "Duelos Defensivos::Eficiência": {
+        "predicted": 66.0189,
+        "resid_sd": 5.9957,
+        "train_n90": 22.23
+      },
+      "Ações Defensivas e Recuperações::Rebatidas": {
+        "predicted": 8.8796,
+        "role_change_flag": true,
+        "resid_sd": 1.2316,
+        "train_n90": 23.67
+      },
+      "Ações Defensivas e Recuperações::Interceptações": {
+        "predicted": 3.7187,
+        "role_change_flag": true,
+        "resid_sd": 0.8792,
+        "train_n90": 22.47
+      },
+      "Ações Defensivas e Recuperações::Chutes Bloqueados": {
+        "predicted": 0.7135,
+        "resid_sd": 0.4331,
+        "train_n90": 22.47
+      },
+      "Ações Defensivas e Recuperações::Recuperações": {
+        "predicted": 9.602,
+        "role_change_flag": true,
+        "resid_sd": 2.1567,
+        "train_n90": 23.67
+      },
+      "Eficiência Defensiva::Erros Totais": {
+        "predicted": 0.0633,
+        "resid_sd": 0.1059,
+        "train_n90": 22.23
+      },
+      "Faltas por 90": {
+        "predicted": 1.1026,
+        "resid_sd": 0.3262,
+        "train_n90": 22.23
+      },
+      "Passes Progressivos": {
+        "predicted": 6.9637,
+        "resid_sd": 1.4539,
+        "train_n90": 22.21
+      },
+      "Passes Progressivos::Eficiência": {
+        "predicted": 68.9625,
+        "resid_sd": 6.5279,
+        "train_n90": 22.21
+      },
+      "Passes para Terço Final": {
+        "predicted": 4.7984,
+        "resid_sd": 1.4544,
+        "train_n90": 22.21
+      },
+      "Passes para Terço Final::Eficiência": {
+        "predicted": 67.0125,
+        "resid_sd": 8.2151,
+        "train_n90": 22.21
+      },
+      "Passes Longos": {
+        "predicted": 5.0691,
+        "role_change_flag": true,
+        "resid_sd": 1.2555,
+        "train_n90": 22.21
+      },
+      "Passes Longos::Eficiência": {
+        "predicted": 51.2328,
+        "role_change_flag": true,
+        "resid_sd": 7.068,
+        "train_n90": 22.21
+      },
+      "Distribuição::Passes": {
+        "predicted": 38.934,
+        "resid_sd": 7.0887,
+        "train_n90": 22.21
+      },
+      "Distribuição::Passes Recebidos": {
+        "predicted": 26.2694,
+        "role_change_flag": true,
+        "resid_sd": 6.2276,
+        "train_n90": 22.21
+      },
+      "Disputas com Bola": {
+        "predicted": 0.921,
+        "role_change_flag": true,
+        "resid_sd": 0.4893,
+        "train_n90": 22.21
+      },
+      "Disputas com Bola::Eficiência": {
+        "predicted": 46.5746,
+        "resid_sd": 14.5422,
+        "train_n90": 22.21
+      },
+      "Conduções Progressivas": {
+        "predicted": 0.796,
+        "resid_sd": 0.4523,
+        "train_n90": 22.26
+      },
+      "Gols e xG::Gols": {
+        "predicted": 0.0358,
+        "resid_sd": 0.0489,
+        "train_n90": 22.21
+      },
+      "Gols e xG::xG": {
+        "predicted": 0.0562,
+        "resid_sd": 0.0313,
+        "train_n90": 22.21
+      },
+      "Gols e xG::xA": {
+        "predicted": 0.0087,
+        "resid_sd": 0.0117,
+        "train_n90": 22.24
+      },
+      "Aéreo": {
+        "predicted": 3.7819,
+        "resid_sd": 0.9088,
+        "train_n90": 22.22
+      },
+      "Aéreo::Eficiência": {
+        "predicted": 58.7715,
+        "resid_sd": 7.7998,
+        "train_n90": 22.22
+      }
+    }
+  },
+  "match_positions": {
+    "source": "SofaScore",
+    "games": 3,
+    "starts": 2,
+    "minutes": 233,
+    "rating": 6.87,
+    "rating_games": 3,
+    "roles": [
+      {
+        "code": "CB_R",
+        "label": "Zagueiro pela direita",
+        "games": 1,
+        "starts": 1,
+        "minutes": 90,
+        "share": 38.6,
+        "x": 36.6,
+        "y": 26.5,
+        "rating": 6.8,
+        "formation": "3-4-2-1"
+      },
+      {
+        "code": "DM",
+        "label": "Volante",
+        "games": 1,
+        "starts": 1,
+        "minutes": 85,
+        "share": 36.5,
+        "x": 38.0,
+        "y": 52.0,
+        "rating": 6.8,
+        "formation": "4-3-2-1"
+      },
+      {
+        "code": "CB_L",
+        "label": "Zagueiro pela esquerda",
+        "games": 1,
+        "starts": 0,
+        "minutes": 58,
+        "share": 24.9,
+        "x": 26.2,
+        "y": 44.8,
+        "rating": 7.0,
+        "formation": null
+      }
+    ],
+    "shapes": [
+      {
+        "formation": "3-4-2-1",
+        "slot": 1,
+        "code": "CB_R",
+        "side": null,
+        "label": "Zagueiro pela direita",
+        "games": 1,
+        "starts": 1,
+        "minutes": 90,
+        "share": 38.6,
+        "rating": 6.8,
+        "pts": [
+          [
+            11.3,
+            46.9
+          ],
+          [
+            36.6,
+            26.5
+          ],
+          [
+            36.5,
+            54.6
+          ],
+          [
+            54.6,
+            68.4
+          ],
+          [
+            57.4,
+            15.3
+          ],
+          [
+            53.2,
+            44.1
+          ],
+          [
+            51.5,
+            47.3
+          ],
+          [
+            57.1,
+            76.9
+          ],
+          [
+            66.8,
+            20.9
+          ],
+          [
+            58.5,
+            59.0
+          ],
+          [
+            68.0,
+            49.4
+          ]
+        ]
+      },
+      {
+        "formation": "4-3-2-1",
+        "slot": 6,
+        "code": "DM",
+        "side": null,
+        "label": "Volante",
+        "games": 1,
+        "starts": 1,
+        "minutes": 85,
+        "share": 36.5,
+        "rating": 6.8,
+        "pts": [
+          [
+            9.1,
+            49.1
+          ],
+          [
+            39.0,
+            19.8
+          ],
+          [
+            27.0,
+            38.2
+          ],
+          [
+            25.0,
+            62.9
+          ],
+          [
+            50.2,
+            78.4
+          ],
+          [
+            40.7,
+            45.1
+          ],
+          [
+            38.0,
+            52.0
+          ],
+          [
+            47.0,
+            60.4
+          ],
+          [
+            49.6,
+            41.2
+          ],
+          [
+            42.2,
+            75.5
+          ],
+          [
+            63.1,
+            64.2
+          ]
+        ]
+      },
+      {
+        "formation": "4-2-3-1",
+        "slot": 3,
+        "code": "CB_L",
+        "side": null,
+        "label": "Zagueiro pela esquerda",
+        "games": 1,
+        "starts": 0,
+        "minutes": 58,
+        "share": 24.9,
+        "rating": 7.0,
+        "pts": [
+          [
+            9.8,
+            48.0
+          ],
+          [
+            32.3,
+            21.2
+          ],
+          [
+            26.0,
+            47.0
+          ],
+          [
+            24.0,
+            57.1
+          ],
+          [
+            48.3,
+            84.5
+          ],
+          [
+            42.0,
+            44.6
+          ],
+          [
+            34.3,
+            55.4
+          ],
+          [
+            47.8,
+            20.8
+          ],
+          [
+            61.4,
+            51.3
+          ],
+          [
+            55.2,
+            68.9
+          ],
+          [
+            50.3,
+            29.2
+          ]
+        ]
+      }
+    ],
+    "points": [
+      [
+        36.6,
+        26.5,
+        0,
+        90
+      ],
+      [
+        38.0,
+        52.0,
+        1,
+        85
+      ],
+      [
+        26.2,
+        44.8,
+        2,
+        58
+      ]
+    ],
+    "league": "Série B"
+  },
+  "discipline": {
+    "fouls_per90": 1.37,
+    "fouls_total": 4,
+    "yellow_per90": 0.34,
+    "yellow_total": 1,
+    "red_per90": 0.0,
+    "red_total": 0,
+    "pool": {
+      "fouls_per90": 1.12,
+      "yellow_per90": 0.2,
+      "red_per90": 0.02
+    }
+  },
+  "athlete_id": "ath-009341",
+  "person_key": "name:weverton|2002|0",
+  "pass_distance_m": 18.31
+}

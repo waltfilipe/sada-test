@@ -10,25 +10,25 @@
   "height": 174,
   "foot": "Destro",
   "minutes": 39,
-  "minutes_pct": 1.1,
+  "minutes_pct": 1.0,
   "goals": 0,
   "assists": 0,
   "rating": 6.2,
   "ratings": {
     "geral": 6.2,
-    "driblador": 6.4,
+    "driblador": 6.3,
     "meia_ponta": 6.4,
-    "ruptura": 6.4
+    "ruptura": 6.3
   },
   "ranks": {
-    "geral": 160,
-    "driblador": 95,
-    "meia_ponta": 63,
-    "ruptura": 72
+    "geral": 161,
+    "driblador": 120,
+    "meia_ponta": 69,
+    "ruptura": 111
   },
   "profile": "Ruptura",
   "profile_shares": {
-    "driblador": 18.0,
+    "driblador": 17.0,
     "meia_ponta": 20.0,
     "ruptura": 63.0
   },
@@ -239,7 +239,7 @@
         "label": "Gols e xG",
         "kind": "metric_group",
         "grade": "D",
-        "percentile": 1.3,
+        "percentile": 1.2,
         "sub_metrics": [
           {
             "label": "Gols",
@@ -248,12 +248,12 @@
           },
           {
             "label": "xG",
-            "percentile": 1.3,
+            "percentile": 1.2,
             "display_value": "0,43"
           },
           {
             "label": "Eficiência de finalização",
-            "percentile": 44.0,
+            "percentile": 39.8,
             "display_value": "-0,4"
           }
         ],
@@ -384,31 +384,14 @@
     "hybrid_badge": null,
     "hybrid_badge_short": null,
     "shares": {
-      "driblador": 17.8,
-      "meia_ponta": 19.6,
-      "ruptura": 62.6
+      "driblador": 17.1,
+      "meia_ponta": 19.7,
+      "ruptura": 63.3
     },
     "ratings": {
       "driblador": 6.3,
       "meia_ponta": 6.4,
       "ruptura": 6.3
-    },
-    "hist": {
-      "driblador": {
-        "z": -0.27,
-        "pct": 37.0,
-        "grade": "C"
-      },
-      "meia_ponta": {
-        "z": -0.14,
-        "pct": 46.3,
-        "grade": "C+"
-      },
-      "ruptura": {
-        "z": -0.27,
-        "pct": 37.8,
-        "grade": "C"
-      }
     }
   },
   "transfermarkt": {
@@ -584,214 +567,5 @@
     "percentiles": {},
     "ranks": {}
   },
-  "cross_season": {
-    "seasons": [
-      {
-        "year": "2025",
-        "league": "serie-a",
-        "minutes": 264,
-        "club": "Red Bull Bragantino"
-      }
-    ],
-    "metrics": {
-      "Duelos Vencidos": {
-        "predicted": 2.9794,
-        "role_change_flag": true,
-        "resid_sd": 0.6974,
-        "train_n90": 19.58
-      },
-      "Duelos Vencidos::Eficiência": {
-        "predicted": 55.6609,
-        "role_change_flag": true,
-        "resid_sd": 6.6235,
-        "train_n90": 19.58
-      },
-      "Ações Defensivas": {
-        "predicted": 0.9714,
-        "resid_sd": 0.6525,
-        "train_n90": 19.58
-      },
-      "Recuperações": {
-        "predicted": 4.0514,
-        "role_change_flag": true,
-        "resid_sd": 0.8921,
-        "train_n90": 19.59
-      },
-      "Passes Progressivos": {
-        "predicted": 2.5131,
-        "role_change_flag": true,
-        "resid_sd": 1.1178,
-        "train_n90": 19.55
-      },
-      "Passes Progressivos::Eficiência": {
-        "predicted": 72.6913,
-        "role_change_flag": true,
-        "resid_sd": 7.2587,
-        "train_n90": 19.55
-      },
-      "Passes para Terço Final": {
-        "predicted": 1.4004,
-        "resid_sd": 1.0504,
-        "train_n90": 19.55
-      },
-      "Passes para Terço Final::Eficiência": {
-        "predicted": 72.0689,
-        "role_change_flag": true,
-        "resid_sd": 9.0444,
-        "train_n90": 19.55
-      },
-      "Passes Longos": {
-        "predicted": 0.7699,
-        "resid_sd": 0.8181,
-        "train_n90": 19.55
-      },
-      "Passes Longos::Eficiência": {
-        "predicted": 59.8176,
-        "role_change_flag": true,
-        "resid_sd": 11.2759,
-        "train_n90": 19.55
-      },
-      "Distribuição::Passes": {
-        "predicted": 24.6253,
-        "role_change_flag": true,
-        "resid_sd": 4.6023,
-        "train_n90": 19.55
-      },
-      "Distribuição::Passes Recebidos": {
-        "predicted": 20.1187,
-        "role_change_flag": true,
-        "resid_sd": 3.9334,
-        "train_n90": 19.55
-      },
-      "Passes Chave e Área::Assistências para remate": {
-        "predicted": 0.7762,
-        "resid_sd": 0.4285,
-        "train_n90": 19.55
-      },
-      "Passes Chave e Área::Passes para Área": {
-        "predicted": 1.2187,
-        "role_change_flag": true,
-        "resid_sd": 0.4547,
-        "train_n90": 19.55
-      },
-      "Cruzamentos::Cruzamentos": {
-        "predicted": 2.1753,
-        "role_change_flag": true,
-        "resid_sd": 0.7799,
-        "train_n90": 19.6
-      },
-      "Cruzamentos::Eficiência": {
-        "predicted": 33.6876,
-        "role_change_flag": true,
-        "resid_sd": 10.1016,
-        "train_n90": 19.6
-      },
-      "Pré Assistências e xA::Pré Assistências": {
-        "predicted": 0.0994,
-        "resid_sd": 0.0708,
-        "train_n90": 19.55
-      },
-      "Pré Assistências e xA::xA": {
-        "predicted": 0.0932,
-        "resid_sd": 0.0559,
-        "train_n90": 19.55
-      },
-      "Passes Criativos::Eficiência": {
-        "predicted": 57.5361,
-        "role_change_flag": true,
-        "resid_sd": 11.4434,
-        "train_n90": 19.55
-      },
-      "Gols e xG::Gols": {
-        "predicted": 0.194,
-        "resid_sd": 0.1092,
-        "train_n90": 19.52
-      },
-      "Gols e xG::xG": {
-        "predicted": 0.1497,
-        "role_change_flag": true,
-        "resid_sd": 0.0695,
-        "train_n90": 19.52
-      },
-      "Finalizações::Finalizações": {
-        "predicted": 2.1591,
-        "role_change_flag": true,
-        "resid_sd": 0.4862,
-        "train_n90": 19.5
-      },
-      "Finalizações::Finalizações certas": {
-        "predicted": 35.8105,
-        "role_change_flag": true,
-        "resid_sd": 9.0613,
-        "train_n90": 19.51
-      },
-      "Finalizações::Eficiência": {
-        "predicted": 35.8105,
-        "role_change_flag": true,
-        "resid_sd": 9.0613,
-        "train_n90": 19.51
-      },
-      "Disputas com Bola": {
-        "predicted": 6.5582,
-        "role_change_flag": true,
-        "resid_sd": 1.4005,
-        "train_n90": 19.55
-      },
-      "Disputas com Bola::Eficiência": {
-        "predicted": 38.5719,
-        "role_change_flag": true,
-        "resid_sd": 6.091,
-        "train_n90": 19.55
-      },
-      "1v1 - Ofensivo": {
-        "predicted": 5.6742,
-        "role_change_flag": true,
-        "resid_sd": 1.1534,
-        "train_n90": 19.55
-      },
-      "1v1 - Ofensivo::Eficiência": {
-        "predicted": 52.8203,
-        "role_change_flag": true,
-        "resid_sd": 8.5979,
-        "train_n90": 19.55
-      },
-      "Progressão::Conduções Progressivas": {
-        "predicted": 2.5054,
-        "role_change_flag": true,
-        "resid_sd": 0.6511,
-        "train_n90": 19.52
-      },
-      "Progressão::Acelerações": {
-        "predicted": 0.5398,
-        "resid_sd": 0.3238,
-        "train_n90": 19.52
-      },
-      "Ações Terminais::Toques na Área": {
-        "predicted": 2.9467,
-        "role_change_flag": true,
-        "resid_sd": 0.6894,
-        "train_n90": 19.51
-      },
-      "Ações Terminais::Ações Ofensivas": {
-        "predicted": 3.8451,
-        "role_change_flag": true,
-        "resid_sd": 1.0134,
-        "train_n90": 19.51
-      },
-      "Verticalidade::% Toque na Área": {
-        "predicted": 16.1041,
-        "role_change_flag": true,
-        "resid_sd": 4.3611,
-        "train_n90": 19.51
-      },
-      "Verticalidade::Recepção de Passes Longos": {
-        "predicted": 2.4624,
-        "role_change_flag": true,
-        "resid_sd": 0.5201,
-        "train_n90": 19.51
-      }
-    }
-  },
-  "athlete_id": "ath-000724",
-  "pass_distance_m": 13.62
+  "athlete_id": "ath-000724"
 }
