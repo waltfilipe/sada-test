@@ -21,7 +21,14 @@ export type SimilarBlockScore = {
 };
 
 export type SimilarDriver = {
+  /** Id da feature ("rótulo · chave") — único. */
+  key: string;
+  /** Stat do dossiê ("Disputas com Bola"). */
   label: string;
+  /** Sub-métrica, quando há ("Rebatidas"). */
+  detail?: string | null;
+  /** Unidade da medida comparada: "por 90", "% de eficiência"… */
+  unit: string;
   source: number;
   candidate: number;
 };
@@ -232,11 +239,34 @@ function certosFeaturesForLabel(
 
 /** Rótulo legível de uma feature ("Duelos Defensivos · eficiência"). */
 export function featureDisplayLabel(featureId: string): string {
+  const { label, detail, unit } = featureParts(featureId);
+  return [label, detail, unit].filter(Boolean).join(" · ");
+}
+
+const POSITION_UNITS: Record<string, { detail: string; unit: string }> = {
+  "avanço médio": { detail: "avanço médio", unit: "escala 0–100" },
+  "terço final %": { detail: "no terço final", unit: "% dos toques" },
+  "por dentro %": { detail: "por dentro", unit: "% dos toques" },
+  abertura: { detail: "abertura", unit: "distância do centro" },
+};
+
+/** Rótulo, sub-métrica e unidade de uma feature — sempre explícita (por 90 / %). */
+export function featureParts(featureId: string): { label: string; detail: string | null; unit: string } {
   const sep = featureId.indexOf(" · ");
-  const label = featureId.slice(0, sep);
+  const rawLabel = featureId.slice(0, sep);
   const key = featureId.slice(sep + 3);
-  if (key === "certos/90" || key === "volume/90" || key === label) return label;
-  return `${label} · ${key}`;
+  const label = rawLabel.replace(/\s+por 90$/i, "").trim();
+  if (rawLabel === POSITION_LABEL) {
+    const pos = POSITION_UNITS[key];
+    return { label, detail: pos?.detail ?? key, unit: pos?.unit ?? "" };
+  }
+  if (key === "certos/90") return { label, detail: null, unit: "certos por 90" };
+  if (key === "volume/90") return { label, detail: null, unit: "por 90" };
+  if (key === "eficiência") return { label, detail: null, unit: "% de eficiência" };
+  if (key === "m/passe") return { label, detail: null, unit: "metros por passe" };
+  if (key.includes("%")) return { label, detail: key.replace("%", "").trim(), unit: "%" };
+  if (key.includes(" / ")) return { label, detail: key, unit: "taxa" };
+  return { label, detail: key === rawLabel ? null : key, unit: "por 90" };
 }
 
 type ModelBlock = { title: string; tone: StatSectionTone; featureIds: string[] };
@@ -809,7 +839,8 @@ export function rankCrossLeagueSimilarity(
     const rows = allIdx
       .filter((i) => unit.mask[i])
       .map((i) => ({
-        label: featureDisplayLabel(featureIds[i]!),
+        key: featureIds[i]!,
+        ...featureParts(featureIds[i]!),
         source: Math.round(sourceUnit.vec[i]! * 100),
         candidate: Math.round(unit.vec[i]! * 100),
       }));
@@ -817,10 +848,10 @@ export function rankCrossLeagueSimilarity(
     // Parecidas: diferença pequena em métricas que marcam o atleta (longe da mediana).
     const similar = [...rows]
       .sort((a, b) => delta(a) - 0.25 * Math.abs(a.source - 50) - (delta(b) - 0.25 * Math.abs(b.source - 50)))
-      .slice(0, 3);
-    const taken = new Set(similar.map((d) => d.label));
+      .slice(0, 4);
+    const taken = new Set(similar.map((d) => d.key));
     const different = [...rows]
-      .filter((d) => !taken.has(d.label) && delta(d) >= 15)
+      .filter((d) => !taken.has(d.key) && delta(d) >= 15)
       .sort((a, b) => delta(b) - delta(a))
       .slice(0, 3);
     hit.drivers = { similar, different };

@@ -598,3 +598,37 @@
     position: static;
   }
 }
+
+/* Cards de bloco: só a similaridade. */
+.sim2-blocks {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.sim2-block {
+  padding: 0.5rem 0.65rem;
+}
+
+.sim2-block-top {
+  align-items: baseline;
+}
+
+.sim2-block-top > span:first-child {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.sim2-block-sim {
+  font-size: 0.9rem;
+}
+
+/* Unidade da medida (por 90 / %) ao lado do stat. */
+.sim2-drv-unit {
+  margin-left: 0.45rem;
+  padding: 0.02rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.64rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}

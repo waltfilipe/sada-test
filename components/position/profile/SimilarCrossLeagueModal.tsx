@@ -101,8 +101,6 @@ function ChipToggle({
 
 /** Haltere em escala de percentil: ponto da referência, do candidato e a distância. */
 function DriverRow({ driver, kind }: { driver: SimilarDriver; kind: "similar" | "different" }) {
-  const [main, ...rest] = driver.label.split(" · ");
-  const sub = rest.join(" · ");
   const lo = Math.min(driver.source, driver.candidate);
   const hi = Math.max(driver.source, driver.candidate);
   const delta = driver.candidate - driver.source;
@@ -111,8 +109,9 @@ function DriverRow({ driver, kind }: { driver: SimilarDriver; kind: "similar" | 
     <li className="sim2-drv">
       <div className="sim2-drv-top">
         <span className="sim2-drv-label">
-          {main}
-          {sub ? <small> · {sub}</small> : null}
+          {driver.label}
+          {driver.detail ? <small> · {driver.detail}</small> : null}
+          <span className="sim2-drv-unit">{driver.unit}</span>
         </span>
         <span className="sim2-drv-vals tabular">
           <b className="is-ref">{driver.source}</b>
@@ -124,7 +123,7 @@ function DriverRow({ driver, kind }: { driver: SimilarDriver; kind: "similar" | 
       <div
           className="sim2-drv-track"
           role="img"
-          aria-label={`${driver.label}: referência p${driver.source}, candidato p${driver.candidate}`}
+          aria-label={`${driver.label} (${driver.unit}): referência p${driver.source}, candidato p${driver.candidate}`}
         >
           <span className="sim2-drv-mid" />
           <span className={`sim2-drv-span is-${kind}`} style={{ left: `${lo}%`, width: `${Math.max(hi - lo, 0)}%` }} />
@@ -190,12 +189,6 @@ function HitDetail({
               <span>{block.title}</span>
               <span className={`sim2-block-sim ${scoreTone(block.similarity)}`}>{block.similarity}%</span>
             </div>
-            <div className="sim2-bar" title={`Percentil médio: referência ${block.sourcePct ?? "–"}`}>
-              <span className="is-ref" style={{ width: `${block.sourcePct ?? 0}%` }} />
-            </div>
-            <div className="sim2-bar" title={`Percentil médio: candidato ${block.candidatePct ?? "–"}`}>
-              <span className="is-cand" style={{ width: `${block.candidatePct ?? 0}%` }} />
-            </div>
           </div>
         ))}
       </div>
@@ -206,7 +199,7 @@ function HitDetail({
             <h5>Onde mais se parecem</h5>
             <ul>
               {hit.drivers.similar.map((d) => (
-                <DriverRow key={d.label} driver={d} kind="similar" />
+                <DriverRow key={d.key} driver={d} kind="similar" />
               ))}
             </ul>
           </section>
@@ -215,7 +208,7 @@ function HitDetail({
             {hit.drivers.different.length ? (
               <ul>
                 {hit.drivers.different.map((d) => (
-                  <DriverRow key={d.label} driver={d} kind="different" />
+                  <DriverRow key={d.key} driver={d} kind="different" />
                 ))}
               </ul>
             ) : (
