@@ -298,6 +298,48 @@ function modelLabels(
   return out;
 }
 
+export type SimilarityFeatureOption = {
+  id: string;
+  section: string;
+  tone: StatSectionTone;
+  label: string;
+  detail: string | null;
+  unit: string;
+  /** Volume por 90 (exclui eficiências, % e taxas). */
+  per90: boolean;
+};
+
+const PER90_UNITS = new Set(["por 90", "certos por 90"]);
+
+/**
+ * Todas as features (sub-métricas) que o modelo pode usar para a família, na ordem
+ * do dossiê — alimenta o seletor de stats do popup (ex.: Interceptações, Rebatidas).
+ */
+export function listSimilarityFeatures(family: PositionFamily, pool: PlayerProfile[]): SimilarityFeatureOption[] {
+  const out: SimilarityFeatureOption[] = [];
+  const sample = pool.filter((p) => p.position_family === family);
+  for (const section of statSectionsForFamily(family)) {
+    for (const label of section.labels) {
+      if (label === "Eficiência Defensiva") continue;
+      const keys: string[] = [];
+      for (const p of sample) {
+        for (const f of certosFeaturesForLabel(p, label)) {
+          const id = `${label} · ${f.key}`;
+          if (!keys.includes(id)) keys.push(id);
+        }
+      }
+      // volume antes de eficiência; sub-métricas na ordem do dossiê
+      keys.sort((a, b) => Number(a.endsWith("· eficiência")) - Number(b.endsWith("· eficiência")));
+      for (const id of keys) {
+        if (out.some((o) => o.id === id)) continue;
+        const parts = featureParts(id);
+        out.push({ id, section: section.title, tone: section.tone, ...parts, per90: PER90_UNITS.has(parts.unit) });
+      }
+    }
+  }
+  return out;
+}
+
 /** Raw feature values per player, keyed by feature id ("label · key"). */
 function rawFeatures(player: PlayerProfile, labels: string[]): Map<string, number> {
   const items = flattenAspects(player);
@@ -615,6 +657,9 @@ export function rankCrossLeagueSimilarity(
     debug?: boolean;
     /** Restrict the distance model to these dossier aspect labels (e.g. "Duelos Defensivos"). */
     metricLabels?: string[];
+    /** Seleção stat a stat (ids de listSimilarityFeatures); mantém os blocos do dossiê.
+     *  Extras (distância de passe, posicionamento) seguem vindo de `metricLabels`. */
+    featureFilter?: string[];
   } = {},
 ): SimilarPlayerHit[] {
   const limit = options.limit ?? 5;
@@ -631,8 +676,15 @@ export function rankCrossLeagueSimilarity(
   const candidates = targetPool.filter((p) => p.position_family === family && p.minutes >= rowMin);
   if (!candidates.length) return [];
 
+  const featureFilter = options.featureFilter?.length ? new Set(options.featureFilter) : undefined;
   const metricFilter = options.metricLabels?.length ? new Set(options.metricLabels) : undefined;
-  const labelBlocks = modelLabels(family, metricFilter);
+  const labelBlocks = featureFilter
+    ? [
+        ...modelLabels(family, undefined),
+        ...modelLabels(family, new Set([...(metricFilter ?? [])].filter((l) => l === PASS_DISTANCE_LABEL || l === POSITION_LABEL))),
+      ]
+    : modelLabels(family, metricFilter);
+  const isExtra = (fid: string) => fid.startsWith(`${PASS_DISTANCE_LABEL} · `) || fid.startsWith(`${POSITION_LABEL} · `);
   const allLabels = [...new Set(labelBlocks.flatMap((b) => b.labels))];
 
   // Valores crus uma vez por linha.
@@ -668,7 +720,12 @@ export function rankCrossLeagueSimilarity(
   const featureIds: string[] = [];
   for (const block of labelBlocks) {
     const ids = [...candidateIds]
-      .filter((fid) => block.labels.some((label) => fid.startsWith(`${label} · `)) && sourceFeatureIds.has(fid))
+      .filter(
+        (fid) =>
+          block.labels.some((label) => fid.startsWith(`${label} · `)) &&
+          sourceFeatureIds.has(fid) &&
+          (!featureFilter || featureFilter.has(fid) || isExtra(fid)),
+      )
       .sort();
     const fresh = ids.filter((fid) => !featureIds.includes(fid));
     if (!fresh.length) continue;

@@ -7,6 +7,7 @@ import {
   PASS_DISTANCE_LABEL,
   POSITION_LABEL,
   type SimilarDriver,
+  type SimilarityFeatureOption,
   type SimilarityMode,
   type SimilarPlayerHit,
 } from "@/lib/crossLeagueSimilarity";
@@ -14,7 +15,6 @@ import { BRASILEIRAO_LEAGUES, LEAGUES, leaguePath, type LeagueId } from "@/lib/l
 import { ESTADUAIS_LEAGUE_IDS } from "@/lib/estaduaisHub";
 import { BRASILEIRAO_SEASONS, CURRENT_SEASON, withSeasonQuery } from "@/lib/seasons";
 import { POSITION_FAMILIES } from "@/lib/positions";
-import { statSectionsForFamily } from "@/lib/aspectStatSections";
 import { playerInitials } from "@/lib/scoutTheme";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 import type { AthleteSeasonRow } from "@/lib/athleteRows.server";
@@ -322,16 +322,49 @@ export function SimilarCrossLeagueModal({
   const [usePassDistance, setUsePassDistance] = useState(false);
   const [usePosition, setUsePosition] = useState(false);
 
-  const positionSections = useMemo(() => statSectionsForFamily(targetFamily), [targetFamily]);
-  const allMetricLabels = useMemo(
-    () => positionSections.flatMap((s) => s.labels).filter((label) => label !== "Eficiência Defensiva"),
-    [positionSections],
-  );
-  const [pickedMetrics, setPickedMetrics] = useState<ReadonlySet<string>>(() => new Set(allMetricLabels));
+  // Stats selecionáveis: todas as sub-métricas da posição alvo (Interceptações,
+  // Rebatidas…), cada uma com a unidade (por 90 / %).
+  const [features, setFeatures] = useState<SimilarityFeatureOption[]>([]);
+  const [pickedFeatures, setPickedFeatures] = useState<ReadonlySet<string>>(new Set());
+  /** Só volumes por 90 — tira eficiências, % e taxas do cálculo. */
+  const [onlyPer90, setOnlyPer90] = useState(false);
   useEffect(() => {
-    setPickedMetrics(new Set(allMetricLabels));
-  }, [allMetricLabels]);
-  const allPicked = pickedMetrics.size === allMetricLabels.length;
+    let cancelled = false;
+    const qs = new URLSearchParams({ family: targetFamily, league: reference.league, season: reference.season });
+    fetch(`/api/similar-features?${qs}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { features?: SimilarityFeatureOption[] } | null) => {
+        if (cancelled || !data?.features) return;
+        setFeatures(data.features);
+        setPickedFeatures(new Set(data.features.map((f) => f.id)));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [targetFamily, reference.league, reference.season]);
+  const effectiveFeatures = useMemo(
+    () => features.filter((f) => pickedFeatures.has(f.id) && (!onlyPer90 || f.per90)),
+    [features, pickedFeatures, onlyPer90],
+  );
+  const allPicked = features.length > 0 && effectiveFeatures.length === features.length;
+  const featureSections = useMemo(() => {
+    const sections: { title: string; tone: string; labels: { label: string; items: SimilarityFeatureOption[] }[] }[] = [];
+    for (const f of features) {
+      let section = sections.find((s) => s.title === f.section);
+      if (!section) {
+        section = { title: f.section, tone: f.tone, labels: [] };
+        sections.push(section);
+      }
+      let group = section.labels.find((g) => g.label === f.label);
+      if (!group) {
+        group = { label: f.label, items: [] };
+        section.labels.push(group);
+      }
+      group.items.push(f);
+    }
+    return sections;
+  }, [features]);
 
   const toggleIn = (set: ReadonlySet<string>, value: string): Set<string> => {
     const next = new Set(set);
@@ -348,12 +381,11 @@ export function SimilarCrossLeagueModal({
   const [lastQuery, setLastQuery] = useState<string>("");
 
   const runSearch = useCallback(async () => {
-    if (!targets.size || !seasons.size || !pickedMetrics.size) return;
+    if (!targets.size || !seasons.size || (features.length > 0 && !effectiveFeatures.length)) return;
     setStatus("loading");
-    const metricLabels =
-      allPicked && !usePassDistance && !usePosition
-        ? undefined
-        : [...pickedMetrics, ...(usePassDistance ? [PASS_DISTANCE_LABEL] : []), ...(usePosition ? [POSITION_LABEL] : [])];
+    const extras = [...(usePassDistance ? [PASS_DISTANCE_LABEL] : []), ...(usePosition ? [POSITION_LABEL] : [])];
+    const featureFilter = features.length && !allPicked ? effectiveFeatures.map((f) => f.id) : undefined;
+    const metricLabels = extras.length ? extras : undefined;
     const params = new URLSearchParams({
       from: reference.league,
       to: [...targets].join(","),
@@ -369,7 +401,12 @@ export function SimilarCrossLeagueModal({
     params.set("group", groupMode);
     if (ageMin) params.set("ageMin", ageMin);
     if (ageMax) params.set("ageMax", ageMax);
-    if (metricLabels?.length) params.set("metrics", metricLabels.join("|"));
+    if (featureFilter?.length) params.set("features", featureFilter.join("|"));
+    if (metricLabels?.length) {
+      // Extras sem filtro de stats: manda todos os ids para manter os blocos do dossiê.
+      if (!featureFilter && features.length) params.set("features", features.map((f) => f.id).join("|"));
+      params.set("metrics", metricLabels.join("|"));
+    }
     try {
       const res = await fetch(`/api/similar?${params.toString()}`);
       const data = await res.json();
@@ -395,7 +432,8 @@ export function SimilarCrossLeagueModal({
   }, [
     targets,
     seasons,
-    pickedMetrics,
+    features,
+    effectiveFeatures,
     allPicked,
     usePassDistance,
     usePosition,
@@ -660,11 +698,26 @@ export function SimilarCrossLeagueModal({
               </label>
             </div>
 
+            <div className="sim2-field">
+              <span className="sim2-label">Medidas</span>
+              <div className="sim2-segment">
+                <button type="button" className={!onlyPer90 ? "is-on" : ""} onClick={() => setOnlyPer90(false)}>
+                  Todas
+                </button>
+                <button type="button" className={onlyPer90 ? "is-on" : ""} onClick={() => setOnlyPer90(true)}>
+                  Só por 90
+                </button>
+              </div>
+              {onlyPer90 ? (
+                <p className="sim2-hint">Eficiências, percentuais e taxas ficam fora — só volumes por 90.</p>
+              ) : null}
+            </div>
+
             <details className="sim2-details sim2-field">
               <summary>
                 Stats no cálculo{" "}
                 <small>
-                  ({allPicked ? "todos" : pickedMetrics.size}
+                  ({allPicked ? "todos" : `${effectiveFeatures.length} de ${features.length}`}
                   {usePassDistance ? " + dist. passe" : ""}
                   {usePosition ? " + posicionamento" : ""})
                 </small>
@@ -672,30 +725,48 @@ export function SimilarCrossLeagueModal({
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
-                onClick={() => setPickedMetrics(allPicked ? new Set() : new Set(allMetricLabels))}
+                onClick={() =>
+                  setPickedFeatures(
+                    pickedFeatures.size === features.length ? new Set() : new Set(features.map((f) => f.id)),
+                  )
+                }
               >
-                {allPicked ? "Limpar seleção" : "Todos os stats"}
+                {pickedFeatures.size === features.length ? "Limpar seleção" : "Todos os stats"}
               </button>
-              {positionSections.map((section) => {
-                const labels = section.labels.filter((label) => label !== "Eficiência Defensiva");
-                if (!labels.length) return null;
-                return (
-                  <div key={section.title} className={`sim2-metric-group tone-${section.tone}`}>
-                    <span>{section.title}</span>
-                    <div className="sim2-chips">
-                      {labels.map((label) => (
-                        <ChipToggle
-                          key={label}
-                          on={pickedMetrics.has(label)}
-                          onClick={() => setPickedMetrics((prev) => toggleIn(prev, label))}
-                        >
-                          {label}
-                        </ChipToggle>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
+              {featureSections.map((section) => (
+                <div key={section.title} className={`sim2-metric-group tone-${section.tone}`}>
+                  <span>{section.title}</span>
+                  {section.labels.map((group) => {
+                    const grouped = group.items.length > 1 || group.items.some((f) => f.detail);
+                    return (
+                      <div key={group.label} className="sim2-feature-group">
+                        {grouped ? <small className="sim2-feature-label">{group.label}</small> : null}
+                        <div className="sim2-chips">
+                          {group.items.map((f) => {
+                            const disabled = onlyPer90 && !f.per90;
+                            return (
+                              <button
+                                key={f.id}
+                                type="button"
+                                className={`sim2-chip${pickedFeatures.has(f.id) && !disabled ? " is-on" : ""}${
+                                  disabled ? " is-disabled" : ""
+                                }`}
+                                aria-pressed={pickedFeatures.has(f.id) && !disabled}
+                                disabled={disabled}
+                                title={disabled ? "Fora do cálculo em 'Só por 90'" : f.unit}
+                                onClick={() => setPickedFeatures((prev) => toggleIn(prev, f.id))}
+                              >
+                                {grouped ? f.detail ?? (f.per90 ? "volume" : "eficiência") : f.label}
+                                <small className="sim2-chip-unit">{f.unit}</small>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
               <div className="sim2-metric-group">
                 <span>Extras</span>
                 <div className="sim2-chips">
@@ -716,7 +787,9 @@ export function SimilarCrossLeagueModal({
             <button
               type="button"
               className="btn btn-primary sim2-run"
-              disabled={!targets.size || !seasons.size || !pickedMetrics.size || status === "loading"}
+              disabled={
+                !targets.size || !seasons.size || (features.length > 0 && !effectiveFeatures.length) || status === "loading"
+              }
               onClick={() => void runSearch()}
             >
               {status === "loading" ? "Calculando…" : "Buscar similares"}

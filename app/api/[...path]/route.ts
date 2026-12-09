@@ -13,7 +13,7 @@ import {
 import { getAveragePlayers } from "@/lib/avgPlayer.server";
 import { athleteSeasonRows } from "@/lib/athleteRows.server";
 import { findPlayerInSeason } from "@/lib/playerSeasonMatch.server";
-import { rankCrossLeagueSimilarity } from "@/lib/crossLeagueSimilarity";
+import { listSimilarityFeatures, rankCrossLeagueSimilarity } from "@/lib/crossLeagueSimilarity";
 import { isLeagueId, type LeagueId } from "@/lib/leagues";
 import { ESTADUAIS_LEAGUE_IDS } from "@/lib/estaduaisHub";
 import { CURRENT_SEASON, parseSeasonParam } from "@/lib/seasons";
@@ -117,6 +117,16 @@ export async function GET(request: Request, { params }: Params) {
 
   if (resource === "similar" && path.length === 1) {
     return similarPayload(url);
+  }
+
+  if (resource === "similar-features" && path.length === 1) {
+    const family = url.searchParams.get("family") as PositionFamily | null;
+    const league = url.searchParams.get("league") ?? undefined;
+    const season = url.searchParams.get("season") ?? undefined;
+    if (!family) return NextResponse.json({ error: "missing_params" }, { status: 400 });
+    let pool = getFamilyPlayers(family, league, season);
+    if (!pool.length) pool = getFamilyPlayers(family, "serie-a");
+    return NextResponse.json({ family, features: listSimilarityFeatures(family, pool) });
   }
 
   if (resource === "player-season" && path.length === 1) {
@@ -345,6 +355,11 @@ function similarPayload(url: URL) {
     sourcePool,
     debug: url.searchParams.get("debug") === "1",
     metricLabels: metricLabels?.length ? metricLabels : undefined,
+    featureFilter: url.searchParams
+      .get("features")
+      ?.split("|")
+      .map((value) => value.trim())
+      .filter(Boolean),
   }).map((hit) => {
     const pooled = targetPool.find(
       (p) => p.player_id === hit.player_id && leagueByPlayer.get(p) === hit.league && seasonByPlayer.get(p) === hit.season,
