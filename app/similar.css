@@ -1,8 +1,9 @@
 /* Atletas similares v2 — modal largo (config à esquerda, resultados + detalhe à direita). */
 
 .stat-window.sim2-modal {
-  width: min(1240px, 100%);
-  max-height: min(90vh, 860px);
+  width: min(1560px, 96vw);
+  max-height: 94vh;
+  height: 94vh;
 }
 
 .sim2-layout {
@@ -437,55 +438,16 @@
 .sim2-drivers {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-}
-
-.sim2-drv-group {
-  --grp: #31e981;
-  --grp-soft: rgba(49, 233, 129, 0.1);
-  border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  background: linear-gradient(180deg, var(--grp-soft), rgba(15, 23, 42, 0.35) 70%);
-  padding: 0.6rem 0.7rem 0.55rem;
-}
-
-.sim2-drv-group.is-different {
-  --grp: #f59e0b;
-  --grp-soft: rgba(245, 158, 11, 0.1);
-}
-
-.sim2-drv-group > header {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin-bottom: 0.5rem;
-}
-
-.sim2-drv-icon {
-  flex: none;
-  width: 1.65rem;
-  height: 1.65rem;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.72rem;
-  color: var(--grp);
-  background: color-mix(in srgb, var(--grp) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--grp) 35%, transparent);
+  gap: 1rem;
+  padding-top: 0.2rem;
 }
 
 .sim2-drv-group h5 {
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: var(--text);
-}
-
-.sim2-drv-group header p {
-  margin: 0.05rem 0 0;
+  margin: 0 0 0.6rem;
   font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -494,84 +456,64 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .sim2-drv {
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
-}
-
-.sim2-drv + .sim2-drv {
-  padding-top: 0.45rem;
-  border-top: 1px dashed rgba(148, 163, 184, 0.12);
+  gap: 0.35rem;
 }
 
 .sim2-drv-top {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .sim2-drv-label {
-  font-size: 0.76rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--text);
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .sim2-drv-label small {
-  display: inline-block;
-  margin-left: 0.35rem;
-  padding: 0.05rem 0.35rem;
-  border-radius: 4px;
-  font-size: 0.62rem;
-  font-weight: 500;
+  font-size: 0.74rem;
+  font-weight: 400;
   color: var(--muted);
-  background: rgba(148, 163, 184, 0.12);
 }
 
-.sim2-drv-badge {
+.sim2-drv-vals {
   flex: none;
-  min-width: 2.6rem;
-  text-align: center;
-  padding: 0.1rem 0.4rem;
-  border-radius: 999px;
-  font-size: 0.66rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-size: 0.76rem;
 }
 
-.sim2-drv-badge.is-match {
-  color: #31e981;
-  background: rgba(49, 233, 129, 0.12);
-  border: 1px solid rgba(49, 233, 129, 0.3);
+.sim2-drv-vals b {
+  font-weight: 600;
 }
 
-.sim2-drv-badge.is-up {
-  color: #31e981;
-  background: rgba(49, 233, 129, 0.1);
-  border: 1px solid rgba(49, 233, 129, 0.28);
+.sim2-drv-vals b.is-ref { color: #1be7ff; }
+.sim2-drv-vals b.is-cand { color: #fb923c; }
+
+.sim2-drv-sep {
+  color: rgba(148, 163, 184, 0.5);
 }
 
-.sim2-drv-badge.is-down {
-  color: #f87171;
-  background: rgba(248, 113, 113, 0.1);
-  border: 1px solid rgba(248, 113, 113, 0.28);
-}
-
-.sim2-drv-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.6rem;
+.sim2-drv-vals em {
+  margin-left: 0.3rem;
+  font-style: normal;
+  font-size: 0.7rem;
+  color: var(--muted);
 }
 
 .sim2-drv-track {
   position: relative;
-  height: 14px;
+  height: 10px;
 }
 
 .sim2-drv-track::before {
@@ -580,46 +522,36 @@
   left: 0;
   right: 0;
   top: 50%;
-  height: 4px;
+  height: 2px;
   transform: translateY(-50%);
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(148, 163, 184, 0.1), rgba(148, 163, 184, 0.22));
+  background: rgba(148, 163, 184, 0.16);
 }
 
 .sim2-drv-mid {
   position: absolute;
   left: 50%;
-  top: 1px;
-  bottom: 1px;
+  top: 0;
+  bottom: 0;
   width: 1px;
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.3);
 }
 
 .sim2-drv-span {
   position: absolute;
   top: 50%;
-  height: 4px;
+  height: 2px;
   transform: translateY(-50%);
-  border-radius: 999px;
-}
-
-.sim2-drv-span.is-similar {
-  background: rgba(49, 233, 129, 0.55);
-}
-
-.sim2-drv-span.is-different {
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.35), rgba(245, 158, 11, 0.75));
+  background: rgba(226, 232, 240, 0.45);
 }
 
 .sim2-drv-dot {
   position: absolute;
   top: 50%;
-  width: 11px;
-  height: 11px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  border: 2px solid #0d1b2a;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 .sim2-drv-dot.is-ref {
@@ -632,57 +564,11 @@
   z-index: 1;
 }
 
-.sim2-drv-vals {
-  display: inline-flex;
-  gap: 0.25rem;
-  font-size: 0.7rem;
-}
-
-.sim2-drv-vals b {
-  min-width: 1.7rem;
-  text-align: center;
-  padding: 0.05rem 0.2rem;
-  border-radius: 4px;
-  font-weight: 700;
-}
-
-.sim2-drv-vals b.is-ref {
-  color: #1be7ff;
-  background: rgba(27, 231, 255, 0.1);
-}
-
-.sim2-drv-vals b.is-cand {
-  color: #fb923c;
-  background: rgba(249, 115, 22, 0.12);
-}
-
-.sim2-drv-empty {
-  margin: 0;
-  font-size: 0.74rem;
-  color: var(--muted);
-}
-
-.sim2-drv-empty i {
-  color: #31e981;
-  margin-right: 0.3rem;
-}
-
+.sim2-drv-empty,
 .sim2-drv-scale {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
-  font-size: 0.64rem;
+  margin: 0;
+  font-size: 0.7rem;
   color: var(--muted);
-}
-
-.sim2-drv-scale span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.sim2-drv-scale .sim2-dot {
-  border-radius: 50%;
 }
 
 .sim2-open {

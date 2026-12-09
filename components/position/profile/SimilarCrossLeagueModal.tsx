@@ -106,21 +106,22 @@ function DriverRow({ driver, kind }: { driver: SimilarDriver; kind: "similar" | 
   const lo = Math.min(driver.source, driver.candidate);
   const hi = Math.max(driver.source, driver.candidate);
   const delta = driver.candidate - driver.source;
-  const badge =
-    kind === "similar"
-      ? { text: Math.abs(delta) <= 2 ? "≈" : `Δ ${Math.abs(delta)}`, cls: "is-match" }
-      : { text: `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)}`, cls: delta > 0 ? "is-up" : "is-down" };
+  const deltaText = kind === "different" ? `${delta > 0 ? "+" : "−"}${Math.abs(delta)}` : null;
   return (
     <li className="sim2-drv">
       <div className="sim2-drv-top">
         <span className="sim2-drv-label">
           {main}
-          {sub ? <small>{sub}</small> : null}
+          {sub ? <small> · {sub}</small> : null}
         </span>
-        <span className={`sim2-drv-badge ${badge.cls}`}>{badge.text}</span>
+        <span className="sim2-drv-vals tabular">
+          <b className="is-ref">{driver.source}</b>
+          <span className="sim2-drv-sep">·</span>
+          <b className="is-cand">{driver.candidate}</b>
+          {deltaText ? <em>{deltaText}</em> : null}
+        </span>
       </div>
-      <div className="sim2-drv-row">
-        <div
+      <div
           className="sim2-drv-track"
           role="img"
           aria-label={`${driver.label}: referência p${driver.source}, candidato p${driver.candidate}`}
@@ -130,11 +131,6 @@ function DriverRow({ driver, kind }: { driver: SimilarDriver; kind: "similar" | 
           <span className="sim2-drv-dot is-ref" style={{ left: `${driver.source}%` }} />
           <span className="sim2-drv-dot is-cand" style={{ left: `${driver.candidate}%` }} />
         </div>
-        <span className="sim2-drv-vals tabular">
-          <b className="is-ref">{driver.source}</b>
-          <b className="is-cand">{driver.candidate}</b>
-        </span>
-      </div>
     </li>
   );
 }
@@ -207,15 +203,7 @@ function HitDetail({
       {hit.drivers ? (
         <div className="sim2-drivers">
           <section className="sim2-drv-group is-similar">
-            <header>
-              <span className="sim2-drv-icon" aria-hidden>
-                <i className="fa-solid fa-link" />
-              </span>
-              <div>
-                <h5>Onde mais se parecem</h5>
-                <p>Stats que marcam o atleta e em que o candidato está no mesmo patamar</p>
-              </div>
-            </header>
+            <h5>Onde mais se parecem</h5>
             <ul>
               {hit.drivers.similar.map((d) => (
                 <DriverRow key={d.label} driver={d} kind="similar" />
@@ -223,15 +211,7 @@ function HitDetail({
             </ul>
           </section>
           <section className="sim2-drv-group is-different">
-            <header>
-              <span className="sim2-drv-icon" aria-hidden>
-                <i className="fa-solid fa-arrows-left-right" />
-              </span>
-              <div>
-                <h5>Onde mais se diferenciam</h5>
-                <p>Maiores distâncias de percentil — ▲ candidato acima, ▼ abaixo</p>
-              </div>
-            </header>
+            <h5>Onde mais se diferenciam</h5>
             {hit.drivers.different.length ? (
               <ul>
                 {hit.drivers.different.map((d) => (
@@ -239,20 +219,10 @@ function HitDetail({
                 ))}
               </ul>
             ) : (
-              <p className="sim2-drv-empty">
-                <i className="fa-solid fa-circle-check" aria-hidden /> Nenhuma diferença acima de 15 percentis.
-              </p>
+              <p className="sim2-drv-empty">Nenhuma diferença acima de 15 percentis.</p>
             )}
           </section>
-          <div className="sim2-drv-scale" aria-hidden>
-            <span>
-              <i className="sim2-dot is-ref" /> referência
-            </span>
-            <span>
-              <i className="sim2-dot is-cand" /> candidato
-            </span>
-            <span>escala: percentil na liga · traço = mediana</span>
-          </div>
+          <p className="sim2-drv-scale">Percentil na liga · traço = mediana</p>
         </div>
       ) : null}
 
