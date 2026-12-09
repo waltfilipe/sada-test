@@ -227,8 +227,13 @@ Exibido no popup "Tendências e xProg" (`PassTendencies.tsx`).
   → `sync_sofascore_photos.py` → cadeia. Clube com nome diferente entre
   Wyscout e SofaScore (sigla/nome antigo: AEA, ECUS, ABECAT Ouvidorense =
   Agro EC) zera o carimbo do clube — inclua em `SS_CLUB_ALIASES`
-  (`engine/sofascore.py`). Alagoano e Potiguar 2026: o SofaScore não tem
-  stats de jogador (coleta volta vazia).
+  (`engine/sofascore.py`; USAC = União Suzano AC no A3). Alagoano e
+  Potiguar 2026 e Paulista A3 2022–2025: o SofaScore não tem stats de
+  jogador (coleta volta vazia).
+  Notas/posição por partida de estadual: `python -u allmatch/fetch_match_ratings.py
+  --liga paulista-a3 --anos 2026` (chave de `estaduais` em competicoes.json →
+  `estaduais/<slug>/<ano>/partidas.jsonl`), depois stamp (lê esses jsonl
+  para a nota média) e `apply_match_ratings.py --liga est-paulista-a3`.
 - `apply_estadual_competition.py` — carimba `competition` ("Paulista A2",
   "Catarinense"...) em players/family/profiles das ligas est-nv* + hub;
   rode após rebuild dos níveis. O campo rotula a competição real do atleta
@@ -396,6 +401,9 @@ Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v,
      (<6,6) que jogos A (≥7,8). Cortes: ~98 mil atuações (temporadas com 6+
      jogos de 45+ min, A/B/C 2022–26); parcelas ≈ constante 28% · picos 13% ·
      normal 38% · oscila 10% · imprevisível 10%. Recalibrar se a coleta mudar.
+   - Totais do "Histórico da Temporada" (minutos, gols, assistências) vêm da
+     ficha (Wyscout, prop `seasonStats`) quando não há filtro de competição;
+     jogos, titular e cartões seguem do TM.
    - "Histórico da Temporada" mostra só a competição da ficha aberta
      (liga lida da URL `/[liga]/posicao/[família]` → `LEAGUE_TM_COMPS`);
      Paulista A2/A3/A4 e Copa Paulista não existem no TM (histórico vazio).

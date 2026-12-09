@@ -16,6 +16,7 @@ Saídas:
 Casa só pelo `sofascore_id` carimbado (rode stamp_sofascore_ids.py antes).
 
   python scripts/apply_match_ratings.py --liga serie-a
+  python scripts/apply_match_ratings.py --liga est-paulista-a3   # estaduais/<slug>/<ano>/partidas.jsonl
 """
 
 from __future__ import annotations
@@ -59,6 +60,20 @@ def load_json(path: Path, default):
         return default
 
 
+def partidas_path(league: str, year: str) -> Path:
+    """nacionais/<liga>/<ano> ou, para est-<slug>, estaduais/<slug>/<ano>."""
+    if league.startswith("est-"):
+        return SS_DIR / "estaduais" / league[4:] / year / "partidas.jsonl"
+    return SS_DIR / "nacionais" / league / year / "partidas.jsonl"
+
+
+def league_name(league: str) -> str:
+    if league in LEAGUE_NAMES:
+        return LEAGUE_NAMES[league]
+    meta = load_json(DATA / league / "meta.json", {})
+    return str(meta.get("league") or league)
+
+
 def season_dirs(league: str) -> dict[str, Path]:
     root = DATA / league
     meta = load_json(root / "meta.json", {})
@@ -72,7 +87,7 @@ def season_dirs(league: str) -> dict[str, Path]:
 
 def read_games(league: str, year: str) -> tuple[dict[str, list[dict]], TeamShapes]:
     """ss id → jogos do atleta na liga/temporada; e o desenho de cada time em cada jogo."""
-    path = SS_DIR / "nacionais" / league / year / "partidas.jsonl"
+    path = partidas_path(league, year)
     out: dict[str, list[dict]] = defaultdict(list)
     shapes: TeamShapes = {}
     if not path.exists():
@@ -264,7 +279,7 @@ def main() -> int:
                     sid = str(row.get("sofascore_id") or "")
                     block = summarize(games.get(sid, []), shapes) if sid else None
                     if block:
-                        block["league"] = LEAGUE_NAMES.get(league, league)
+                        block["league"] = league_name(league)
                         if path.name == "players.json":
                             stamped += 1
                     if row.get("match_positions") != block:

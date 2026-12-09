@@ -88,6 +88,8 @@ def csv_sources() -> dict[tuple[str, str], list[Path]]:
     # nacionais: partidas por jogo (fetch_match_ratings.py — temporada completa, com nota)
     for jsonl in sorted((SS_DIR / "nacionais").glob("*/*/partidas.jsonl")):
         out[(jsonl.parent.parent.name, jsonl.parent.name)].append(jsonl)
+    for jsonl in sorted((SS_DIR / "estaduais").glob("*/*/partidas.jsonl")):
+        out[(f"est-{jsonl.parent.parent.name}", jsonl.parent.name)].append(jsonl)
     # nacionais: BRA22_defensive.csv ... no sada-test
     for csv in sorted(ROOT.glob("*_defensive.csv")):
         stem = csv.stem.split("_")[0]
@@ -119,7 +121,8 @@ def partidas_frame(path: Path) -> pd.DataFrame:
 
 def ss_players(paths: list[Path]) -> pd.DataFrame:
     frames = []
-    for path in paths:
+    # partidas.jsonl primeiro: traz a nota, e o drop_duplicates abaixo fica com a 1ª linha
+    for path in sorted(paths, key=lambda p: p.suffix != ".jsonl"):
         if path.suffix == ".jsonl":
             frames.append(partidas_frame(path))
             continue

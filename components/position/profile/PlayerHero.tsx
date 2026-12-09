@@ -453,6 +453,7 @@ export function PlayerHero({
           tmId={tmId}
           playerName={player.name}
           seasonYear={logSeasonYear}
+          seasonStats={{ minutes: player.minutes, goals: player.goals, assists: player.assists }}
           onClose={() => setLogOpen(false)}
         />
       ) : null}

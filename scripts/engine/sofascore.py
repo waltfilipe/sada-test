@@ -31,7 +31,7 @@ SS_CLUB_ALIASES: dict[str, list[str]] = {
     "abecat ouvidorense": ["agro ec"],
     "ae aracatuba": ["aea"],
     "sao carlense": ["saocarlense"],
-    "uniao suzano": ["ecus"],
+    "uniao suzano": ["ecus", "usac"],  # ECUS (A4) e USAC (A3)
 }
 
 

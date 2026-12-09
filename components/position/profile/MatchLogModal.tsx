@@ -20,6 +20,8 @@ type Props = {
   playerName: string;
   /** Ano da ficha exibida (ex.: "2026") — filtra os jogos do gráfico. */
   seasonYear: string;
+  /** Minutos, gols e assistências da ficha (Wyscout) — prevalecem sobre a soma dos jogos do TM na competição da ficha. */
+  seasonStats?: { minutes: number; goals: number; assists: number } | null;
   onClose: () => void;
 };
 
@@ -314,7 +316,7 @@ function MedicalMark({ x, y, size = 12 }: { x: number; y: number; size?: number 
   );
 }
 
-export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) {
+export function MatchLogModal({ tmId, playerName, seasonYear, seasonStats, onClose }: Props) {
   const [state, setState] = useState<FetchState>({ status: "loading" });
   const [compFilter, setCompFilter] = useState<string | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -376,14 +378,16 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
     return () => ro.disconnect();
   }, [state.status, games.length]);
 
+  // Wyscout vale para a competição da ficha inteira: só sem filtro de competição
+  const wyscout = leagueComps && !compFilter && seasonStats ? seasonStats : null;
   const totals = useMemo(() => {
     const played = games.filter((game) => game.st === "played");
     return {
       apps: played.length,
       xi: played.filter((game) => game.xi).length,
-      minutes: played.reduce((sum, game) => sum + (game.min ?? 0), 0),
-      goals: played.reduce((sum, game) => sum + (game.g ?? 0), 0),
-      assists: played.reduce((sum, game) => sum + (game.a ?? 0), 0),
+      minutes: wyscout?.minutes ?? played.reduce((sum, game) => sum + (game.min ?? 0), 0),
+      goals: wyscout?.goals ?? played.reduce((sum, game) => sum + (game.g ?? 0), 0),
+      assists: wyscout?.assists ?? played.reduce((sum, game) => sum + (game.a ?? 0), 0),
       yellows: played.reduce((sum, game) => sum + (game.yc ?? 0), 0),
       reds: played.reduce((sum, game) => sum + (game.rc ?? 0) + (game.yrc ?? 0), 0),
       rated: played.filter((game) => game.ss?.r).length,
@@ -393,7 +397,7 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
         .filter((game) => game.ss?.r && (game.min ?? 0) >= CONSISTENCY_MIN_MINUTES)
         .map((game) => game.ss!.r as number),
     };
-  }, [games]);
+  }, [games, wyscout]);
 
   const consistency = useMemo(() => consistencyOf(totals.fullRatings, family), [totals.fullRatings, family]);
   const compName = games.find((game) => game.comp)?.comp ?? null;
