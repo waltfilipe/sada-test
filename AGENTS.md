@@ -180,6 +180,15 @@ Exibido no popup "Tendências e xProg" (`PassTendencies.tsx`).
   <csv do campeonato> --source-dir <pasta onlyheatmaps>` — depois conferir
   ss_ids duplicados em `data/heatmaps` (colisões de homônimos) e rodar a
   cadeia 2–4 para estampar as âncoras.
+- Heatmaps dos estaduais por campeonato (est-<slug>, raiz + seasons):
+  `python scripts/apply_heatmaps_est.py --slug baiano [--slug paulista-a2]
+  [--anos 2022-2026]` — lê `sofascore-download/estaduais/<slug>/<ano>/
+  heatmaps/{ss_id}.json` e casa **só** pelo `sofascore_id` carimbado
+  (rode `stamp_sofascore_ids.py` antes); grava `heatmap` em players/
+  family, storage em `data/heatmaps/seasons/{liga}-{ano}/`, liga
+  `meta.heatmaps_enabled` e rotula a competição (o coletor grava
+  "Brasileirão Série A" no JSON). Ligas com mapa entram em
+  `HEATMAP_ESTADUAIS` (`lib/leagues.ts`). Depois: cadeia 2–4.
 - `apply_estadual_competition.py` — carimba `competition` ("Paulista A2",
   "Catarinense"...) em players/family/profiles das ligas est-nv* + hub;
   rode após rebuild dos níveis. O campo rotula a competição real do atleta

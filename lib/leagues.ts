@@ -63,7 +63,10 @@ const BRASILEIRAO: LeagueInfo[] = [
   },
 ];
 
-const ESTADUAIS: LeagueInfo[] = ESTADUAIS_LEVELS.flatMap((level) =>
+/** Estaduais com heatmaps SofaScore aplicados (scripts/apply_heatmaps_est.py). */
+const HEATMAP_ESTADUAIS: ReadonlySet<string> = new Set(["est-baiano", "est-paulista-a2"]);
+
+const ESTADUAIS: LeagueInfo[] =ESTADUAIS_LEVELS.flatMap((level) =>
   level.members.map((member) => ({
     id: member.id,
     slug: member.id,
@@ -73,7 +76,7 @@ const ESTADUAIS: LeagueInfo[] = ESTADUAIS_LEVELS.flatMap((level) =>
     season: member.id === "est-copa-paulista" ? "2025" : "2026",
     brand: member.brand,
     tagline: "Estaduais",
-    heatmaps: false,
+    heatmaps: HEATMAP_ESTADUAIS.has(member.id),
     physicalRun: false,
     logo: member.logo,
   })),
