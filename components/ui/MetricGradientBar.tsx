@@ -14,9 +14,11 @@ type Props = {
   letter?: string | null;
   displayScore?: number | null;
   scale?: "grade" | "percent";
+  /** Projeção: faixa de percentis 10–90% desenhada sobre a barra. */
+  range?: { lo: number; hi: number } | null;
 };
 
-export function MetricGradientBar({ score, letter, displayScore, scale = "grade" }: Props) {
+export function MetricGradientBar({ score, letter, displayScore, scale = "grade", range }: Props) {
   const pos = scale === "percent" ? percentBarPosition(score) : barPosition(score);
   const sectionColor = letterGradePillColor(letter, displayScore);
   const metricColor =
@@ -26,8 +28,13 @@ export function MetricGradientBar({ score, letter, displayScore, scale = "grade"
         : passGradeGradientColor(passGradePct(score))
       : sectionColor;
 
-  const percentileTip =
-    scale === "percent" && score != null ? `p${Math.round(score)}` : score != null ? score.toFixed(1) : "";
+  const percentileTip = range
+    ? `faixa provável p${Math.round(range.lo)}–p${Math.round(range.hi)}`
+    : scale === "percent" && score != null
+      ? `p${Math.round(score)}`
+      : score != null
+        ? score.toFixed(1)
+        : "";
 
   const bar = (
     <div className={`metric-gradient-bar${score == null ? " metric-gradient-bar-empty" : ""}`}>
@@ -43,6 +50,16 @@ export function MetricGradientBar({ score, letter, displayScore, scale = "grade"
                 background: `linear-gradient(90deg, ${sectionColor}33 0%, ${metricColor}88 100%)`,
               }}
             />
+            {range ? (
+              <span
+                className="metric-gradient-bar-range"
+                style={{
+                  left: `${percentBarPosition(range.lo)}%`,
+                  width: `${Math.max(2, percentBarPosition(range.hi) - percentBarPosition(range.lo))}%`,
+                }}
+                aria-hidden="true"
+              />
+            ) : null}
             <span className="metric-gradient-bar-marker" style={{ left: `${pos}%` }} />
           </>
         )}

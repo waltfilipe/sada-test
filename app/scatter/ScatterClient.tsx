@@ -564,8 +564,15 @@ export function ScatterClient({
   );
 
   const projectedCount = useMemo(
-    () => (multiSeason ? 0 : poolPlayers.filter(isProjectionEligible).length),
-    [poolPlayers, multiSeason],
+    () =>
+      multiSeason || !useProjection
+        ? 0
+        : poolPlayers.filter((player) => isProjectionEligible(player) && realisticProjection(player, poolPlayers)).length,
+    [poolPlayers, multiSeason, useProjection],
+  );
+  const unprojectedCount = useMemo(
+    () => (multiSeason || !useProjection ? 0 : poolPlayers.filter(isProjectionEligible).length - projectedCount),
+    [poolPlayers, multiSeason, useProjection, projectedCount],
   );
 
   const projectionById = useMemo(() => {
@@ -1031,6 +1038,9 @@ export function ScatterClient({
                       <p className="scatter-proj-note">
                         {projectedCount} reserva(s) projetados por EB + histórico; titulares mantêm
                         o valor atual.
+                        {unprojectedCount > 0
+                          ? ` ${unprojectedCount} sem base para projetar (poucos minutos, sem histórico) ficam com o número real.`
+                          : null}
                       </p>
                     ) : null}
                   </>

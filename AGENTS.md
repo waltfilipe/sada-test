@@ -102,6 +102,25 @@ athlete_id, splits de linha). O registro sempre respeita overrides.
 
 `athletes.json` nunca reutiliza ids: pessoas desaparecidas ficam `active:false`.
 
+## Projeção de minutos (`lib/minuteProjection.ts`)
+
+Shrinkage bayesiano (μ = ridge do histórico, senão média da divisão/perfil).
+Backtest: `python scripts/backtest_minute_projection.py` (reserva em S que virou
+regular em S+1, sem vazamento; réplica Python do TS — mantenha as constantes em
+sincronia) → `data/cross-season/projection-backtest.json`. Resultado 2022–26: a
+projeção erra o percentil seguinte só ~2,5 pts menos que "todo mundo mediano".
+Por isso:
+- `MIN_EVIDENCE_WEIGHT` (0,25): sem histórico e peso médio da amostra abaixo
+  disso → não projeta (`projectionStatus` = "insufficient", chip "Sem base para
+  projetar"; PDF/scatter ficam com o número real).
+- `BAND_CALIBRATION` (2,6): faixa 10–90% alargada até cobrir 80% no backtest
+  (sem ela cobria 49%). Rode o backtest de novo se mudar o modelo.
+- Na tela a projeção é faixa de percentil + origem por métrica
+  ("58% do atleta · 42% histórico do atleta"); selos nunca vêm do projetado.
+- `canProject` (botão sob demanda) vale para qualquer minutagem; o corte de 50%
+  (`isProjectionEligible`) ficou só onde a projeção é aplicada sozinha (PDF,
+  scatter).
+
 ## Cartão canônico (nome + foto por atleta)
 
 Identidade resolvida não basta: nome e foto também são propriedades do

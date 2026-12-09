@@ -13,7 +13,7 @@
  * signed z-scores.
  */
 import { isSeasonTotalLabel } from "@/lib/seasonTotals";
-import type { AspectItem, PlayerProfile } from "@/lib/types";
+import type { AspectItem, PlayerProfile, ProjectionRange } from "@/lib/types";
 
 export type ProjectionScenario = "negativa" | "realista" | "positiva";
 
@@ -62,6 +62,18 @@ const N0_MAX = 20;
 /** The ridge prior can never claim to know the true level better than this share of its LOO variance. */
 const TAU_CS_FLOOR_FRAC = 0.25;
 const STARTER_MINUTES_PCT = 50;
+/**
+ * Alarga a faixa pessimista/otimista. Backtest 2022–26 (scripts/backtest_minute_projection.py:
+ * reserva em S que virou regular em S+1): a faixa "de 80%" sem calibração cobria só 49% dos
+ * casos; com 2,6 cobre 80% (com e sem histórico).
+ */
+const BAND_CALIBRATION = 2.6;
+/**
+ * Sem histórico e com amostra abaixo deste peso médio, a projeção é a média da divisão com outro
+ * nome — no backtest ela errava o percentil seguinte tanto quanto o chute "todo mundo é mediano".
+ * Nesses casos o site não projeta (projectionStatus → "insufficient").
+ */
+const MIN_EVIDENCE_WEIGHT = 0.25;
 
 /** Share bars (pass tendency) are pool percents, not per-90 rates — projection stays on volume/efficiency metrics. */
 const SKIP_KINDS = new Set(["construction_share"]);
@@ -105,7 +117,13 @@ type BuiltModel = {
   exposure: number;
   metrics: MetricFit[];
   target: PlayerProfile;
+  /** some metric's μ came from the athlete's own cross-season history */
+  hasHistory: boolean;
+  /** no history and too few minutes: the projection would just be the division mean */
+  insufficient: boolean;
 };
+
+export type ProjectionStatus = "ok" | "insufficient" | "unavailable";
 
 /**
  * Full-season nineties projected for the athlete. Season totals (gols, xG…) are rate × this —
@@ -153,8 +171,24 @@ type PoolPoint = {
 
 const modelCache = new WeakMap<PlayerProfile[], Map<string, BuiltModel | null>>();
 
+/** Low-minute athletes: contexts that apply the projection automatically (PDF, scatter). */
 export function isProjectionEligible(player: { minutes?: number | null; minutes_pct?: number | null }): boolean {
-  return (player.minutes ?? 0) > 0 && player.minutes_pct != null && player.minutes_pct < STARTER_MINUTES_PCT;
+  return canProject(player) && (player.minutes_pct ?? 0) < STARTER_MINUTES_PCT;
+}
+
+/**
+ * Any athlete with minutes can be projected on demand — the EB weight n90/(n90+k) already decides
+ * how much is pulled toward μ, so there is no cliff at 50% of the minutes.
+ */
+export function canProject(player: { minutes?: number | null; minutes_pct?: number | null }): boolean {
+  return (player.minutes ?? 0) > 0 && player.minutes_pct != null;
+}
+
+/** "insufficient" = no history and a short sample: show raw numbers flagged as a short sample instead. */
+export function projectionStatus(player: PlayerProfile, players: PlayerProfile[]): ProjectionStatus {
+  const model = modelFor(player, players);
+  if (!model) return "unavailable";
+  return model.insufficient ? "insufficient" : "ok";
 }
 
 export function projectionPlacement(
@@ -162,7 +196,7 @@ export function projectionPlacement(
   players: PlayerProfile[],
   scenario: ProjectionScenario,
 ): ProjectionPlacement | null {
-  const model = modelFor(player, players);
+  const model = usableModel(player, players);
   if (!model) return null;
   return placementFrom(model, scenario);
 }
@@ -177,7 +211,7 @@ export function minuteProjectionReport(
   player: PlayerProfile,
   players: PlayerProfile[],
 ): MinuteProjectionReport | null {
-  const model = modelFor(player, players);
+  const model = usableModel(player, players);
   if (!model) return null;
 
   const negativa = buildScenario(model, player, "negativa");
@@ -197,7 +231,7 @@ function scenarioProjection(
   players: PlayerProfile[],
   scenario: ProjectionScenario,
 ): RealisticProjection | null {
-  const model = modelFor(player, players);
+  const model = usableModel(player, players);
   if (!model) return null;
   return buildScenario(model, player, scenario);
 }
@@ -206,12 +240,40 @@ function buildScenario(model: BuiltModel, player: PlayerProfile, scenario: Proje
   const placement = placementFrom(model, scenario);
   return {
     ...placement,
-    profile: applyProjectedMetrics(player, projectedMetrics(model, scenario)),
+    profile: applyProjectedMetrics(
+      player,
+      projectedMetrics(model, scenario),
+      scenario === "realista" ? projectedRanges(model) : undefined,
+    ),
   };
 }
 
+/** Calibrated 10–90% percentile band per metric plus the share that comes from the athlete. */
+function projectedRanges(model: BuiltModel): Map<string, ProjectionRange> {
+  const low = projectedMetrics(model, "negativa");
+  const high = projectedMetrics(model, "positiva");
+  const ranges = new Map<string, ProjectionRange>();
+  for (const metric of model.metrics) {
+    const a = low.get(metric.key);
+    const b = high.get(metric.key);
+    if (!a || !b) continue;
+    ranges.set(metric.key, {
+      lo: round1(Math.min(a.percentile, b.percentile)),
+      hi: round1(Math.max(a.percentile, b.percentile)),
+      weight: Math.round(a.weight * 100) / 100,
+      prior: metric.prior.muFromCrossSeason ? "historico" : "divisao",
+    });
+  }
+  return ranges;
+}
+
+function usableModel(player: PlayerProfile, players: PlayerProfile[]): BuiltModel | null {
+  const model = modelFor(player, players);
+  return model && !model.insufficient ? model : null;
+}
+
 function modelFor(player: PlayerProfile, players: PlayerProfile[]): BuiltModel | null {
-  if (!isProjectionEligible(player)) return null;
+  if (!canProject(player)) return null;
   let byPlayer = modelCache.get(players);
   if (!byPlayer) {
     byPlayer = new Map();
@@ -314,12 +376,24 @@ function buildModel(player: PlayerProfile, players: PlayerProfile[]): BuiltModel
       roleChangeFlag: resolved.roleChangeFlag,
     });
   }
-  if (metrics.filter((metric) => metric.rank).length < MIN_METRICS) return null;
+  const ranked = metrics.filter((metric) => metric.rank);
+  if (ranked.length < MIN_METRICS) return null;
+
+  const exposure = player.minutes / 90;
+  const hasHistory = metrics.some((metric) => metric.prior.muFromCrossSeason);
+  const meanWeight = mean(
+    ranked.map(
+      (metric) =>
+        projectRate(metric.y, exposure, metric.prior, "realista", metric.kind, metric.signed, metric.roleChangeFlag).weight,
+    ),
+  );
 
   return {
-    exposure: player.minutes / 90,
+    exposure,
     metrics,
     target: player,
+    hasHistory,
+    insufficient: !hasHistory && meanWeight < MIN_EVIDENCE_WEIGHT,
   };
 }
 
@@ -430,7 +504,11 @@ type ProjectedMetric = {
   refExposure?: number;
 };
 
-function applyProjectedMetrics(player: PlayerProfile, projected: Map<string, ProjectedMetric>): PlayerProfile {
+function applyProjectedMetrics(
+  player: PlayerProfile,
+  projected: Map<string, ProjectedMetric>,
+  ranges?: Map<string, ProjectionRange>,
+): PlayerProfile {
   const clone = structuredClone(player);
   for (const items of Object.values(clone.aspects ?? {})) {
     if (!items) continue;
@@ -439,17 +517,23 @@ function applyProjectedMetrics(player: PlayerProfile, projected: Map<string, Pro
       if (own && !item.sub_metrics?.length) {
         item.display_value = formatProjected(own);
         item.percentile = round1(own.percentile);
+        const range = ranges?.get(item.label);
+        if (range) item.projection = range;
       }
       const efficiency = projected.get(`${item.label}::Eficiência`);
       if (efficiency && item.efficiency_value) {
         item.efficiency_value = formatProjected(efficiency);
         item.efficiency_pct = round1(efficiency.percentile);
+        const range = ranges?.get(`${item.label}::Eficiência`);
+        if (range) item.efficiency_projection = range;
       }
       for (const sub of item.sub_metrics ?? []) {
         const hit = projected.get(`${item.label}::${sub.label}`);
         if (!hit) continue;
         sub.display_value = formatProjected(hit);
         sub.percentile = round1(hit.percentile);
+        const range = ranges?.get(`${item.label}::${sub.label}`);
+        if (range) sub.projection = range;
       }
     }
   }
@@ -589,7 +673,7 @@ function projectRate(
   const posteriorMean = ebShrink(y, n90, prior.mu, k);
   const weight = n90 / (n90 + k);
   if (scenario === "realista") return { value: posteriorMean, weight };
-  const sd = Math.sqrt(Math.max(prior.tau2 * (1 - weight), 0));
+  const sd = BAND_CALIBRATION * Math.sqrt(Math.max(prior.tau2 * (1 - weight), 0));
   return { value: posteriorQuantile(posteriorMean, sd, scenario === "negativa" ? -Z90 : Z90, kind, signed), weight };
 }
 

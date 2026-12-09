@@ -14,9 +14,21 @@ export type AspectStat = {
 
 export type AccuracyBadgeKind = "gold" | "silver" | "bronze";
 
+/** Faixa da projeção de minutos (percentis 10–90% calibrados) + de onde vem o número. */
+export type ProjectionRange = {
+  /** percentil pessimista (já invertido nas métricas adversas) */
+  lo: number;
+  hi: number;
+  /** parcela do número que vem da amostra do próprio atleta (0–1) */
+  weight: number;
+  /** o restante vem do histórico do atleta (ridge) ou da média da divisão */
+  prior: "historico" | "divisao";
+};
+
 export type AspectSubMetric = {
   label: string;
   percentile: number;
+  projection?: ProjectionRange;
   display_value?: string;
   efficiency_pct?: number;
   efficiency_value?: string | null;
@@ -43,6 +55,9 @@ export type AspectItem = {
   axis_right?: string;
   efficiency_pct?: number;
   efficiency_value?: string | null;
+  /** Projeção de minutos: faixa e origem do volume / da eficiência. */
+  projection?: ProjectionRange;
+  efficiency_projection?: ProjectionRange;
   /** @deprecated computed in UI from volume + efficiency percentiles */
   accuracy_badge?: AccuracyBadgeKind | null;
   /** Nested rows for Eficiência Defensiva group. */
@@ -311,6 +326,8 @@ export type MatchPositions = {
 export type PlayerProfile = PlayerSummary & {
   xprog?: XProg;
   match_positions?: MatchPositions;
+  /** id SofaScore carimbado (stamp_sofascore_ids.py) */
+  sofascore_id?: string | number | null;
   cross_season?: CrossSeasonProjection;
   /** Comprimento médio de passes (m) — entrada opcional de similaridade, fora dos cards do dossiê. */
   pass_distance_m?: number | null;

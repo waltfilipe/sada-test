@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { MetricGradientBar } from "@/components/ui/MetricGradientBar";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { findAspect, flattenAspects, visibleSubMetrics } from "@/lib/aspectLookup";
 import { statSectionsForFamily, type StatSectionTone } from "@/lib/aspectStatSections";
-import { isProjectionEligible, realisticProjection } from "@/lib/minuteProjection";
+import { canProject, projectionStatus, realisticProjection } from "@/lib/minuteProjection";
 import { aspectDisplayLabel, statRowLabel } from "@/lib/seasonTotals";
 import { STAT_TOOLTIPS } from "@/lib/statTooltips";
 import { earnedStatBadges, statBadgeForMetric } from "@/lib/statBadges";
-import type { AspectItem, AspectSubMetric, PlayerProfile, PositionFamily } from "@/lib/types";
+import type { AspectItem, AspectSubMetric, PlayerProfile, PositionFamily, ProjectionRange } from "@/lib/types";
 import { PlayerBadgesSection, StatBadgeChip, StatMedalCount, type TonedStatBadge } from "./StatBadgeStrip";
 
 function metricValue(value?: string | null): string {
@@ -52,15 +53,17 @@ function StatMetricRow({
   percentile,
   edge,
   tipLabel,
+  projection,
 }: {
   label: string;
   value?: string | null;
   percentile?: number | null;
   edge?: StatEdge;
   tipLabel?: string;
+  projection?: ProjectionRange;
 }) {
   return (
-    <div className="stat-metric-row">
+    <div className={`stat-metric-row${projection ? " is-projected" : ""}`}>
       <div className="stat-metric-head">
         <span className="stat-metric-label">
           {label}
@@ -69,8 +72,25 @@ function StatMetricRow({
         </span>
         <span className="stat-metric-value tabular">{metricValue(value)}</span>
       </div>
-      <MetricGradientBar score={percentile ?? null} scale="percent" />
+      <MetricGradientBar score={percentile ?? null} scale="percent" range={projection ?? null} />
+      {projection ? <ProjectionOrigin range={projection} /> : null}
     </div>
+  );
+}
+
+/** Faixa provável + de onde vem o número (amostra do atleta × histórico / média da divisão). */
+function ProjectionOrigin({ range }: { range: ProjectionRange }) {
+  const own = Math.round(range.weight * 100);
+  const source = range.prior === "historico" ? "histórico do atleta" : "média da divisão";
+  return (
+    <p className="stat-metric-origin">
+      <span className="tabular">
+        p{Math.round(range.lo)}–p{Math.round(range.hi)}
+      </span>
+      <span>
+        {own}% do atleta · {100 - own}% {source}
+      </span>
+    </p>
   );
 }
 
@@ -117,6 +137,7 @@ function StatAspectBlock({
               percentile={sub.percentile}
               edge={subEdges?.[sub.label]}
               tipLabel={sub.label}
+              projection={sub.projection}
             />
           ))
         ) : (
@@ -128,6 +149,7 @@ function StatAspectBlock({
               )}
               percentile={item.percentile}
               edge={volumeEdge}
+              projection={item.projection}
             />
             {item.efficiency_pct != null ? (
               <StatMetricRow
@@ -135,6 +157,7 @@ function StatAspectBlock({
                 value={item.efficiency_value}
                 percentile={item.efficiency_pct}
                 edge={efficiencyEdge}
+                projection={item.efficiency_projection}
               />
             ) : null}
           </>
@@ -457,18 +480,25 @@ export function ScoutStatsSections({
     else setLocalActive(title);
   };
   const projectionSubject = projectionSource ?? player;
+  const canProjectSubject = !disableProjection && Boolean(players) && canProject(projectionSubject);
   const projection = useMemo(
-    () =>
-      !disableProjection && players && isProjectionEligible(projectionSubject)
-        ? realisticProjection(projectionSubject, players)
-        : null,
-    [disableProjection, projectionSubject, players],
+    () => (canProjectSubject && players ? realisticProjection(projectionSubject, players) : null),
+    [canProjectSubject, projectionSubject, players],
+  );
+  const insufficient = useMemo(
+    () => canProjectSubject && players && !projection && projectionStatus(projectionSubject, players) === "insufficient",
+    [canProjectSubject, players, projection, projectionSubject],
   );
   const shown = projectionOn && projection ? projection.profile : player;
   const entries = useMemo(() => sectionEntries(shown, family, players), [shown, family, players]);
+  // selos sempre do observado: percentil projetado não conquista selo
+  const observedEntries = useMemo(
+    () => (shown === player ? entries : sectionEntries(player, family, players)),
+    [shown, player, entries, family, players],
+  );
   const allBadges = useMemo<TonedStatBadge[]>(
-    () => entries.flatMap((entry) => entry.badges.map((badge) => ({ ...badge, tone: entry.tone }))),
-    [entries],
+    () => observedEntries.flatMap((entry) => entry.badges.map((badge) => ({ ...badge, tone: entry.tone }))),
+    [observedEntries],
   );
   const activeEntry = active ? entries.find((entry) => entry.title === active) ?? null : null;
 
@@ -517,6 +547,13 @@ export function ScoutStatsSections({
               <i className="fa-solid fa-forward" aria-hidden="true" />
               Projeção
             </button>
+          ) : insufficient && !showRadar ? (
+            <Tooltip content="Poucos minutos e nenhuma temporada anterior: a projeção seria a média da divisão, não uma leitura do atleta. Os números abaixo são a amostra real, ainda curta.">
+              <span className="projection-mini is-disabled" aria-disabled="true">
+                <i className="fa-solid fa-forward" aria-hidden="true" />
+                Sem base para projetar
+              </span>
+            </Tooltip>
           ) : null}
         </div>
       </div>
