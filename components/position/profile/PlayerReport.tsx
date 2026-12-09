@@ -36,7 +36,15 @@ import { useLoading } from "@/components/LoadingProvider";
 import { buildInsights, type Insight, type InsightDir } from "@/lib/reportInsights";
 import type { FitRole, FitScheme } from "@/lib/tacticalFit";
 import { PlayerHeatmap } from "./PlayerHeatmap";
-import type { AspectItem, PlayerHeatmapData, PlayerPhysicalRun, PlayerProfile, PositionFamily, XProg } from "@/lib/types";
+import type {
+  AspectItem,
+  PlayerHeatmapData,
+  PlayerPhysicalRun,
+  PlayerProfile,
+  PositionFamily,
+  ProjectionRange,
+  XProg,
+} from "@/lib/types";
 
 type ReportCopy = (typeof REPORT_COPY)[ReportLang];
 
@@ -49,6 +57,9 @@ type ReportLine = {
   sub?: boolean;
   projectionValue?: string;
   projectionPercentile?: number | null;
+  /** faixa provável (percentis 10–90% calibrados) da projeção */
+  range?: ProjectionRange;
+  projectionRange?: ProjectionRange;
 };
 
 type ReportBlock = {
@@ -77,6 +88,7 @@ function blocksFor(item: AspectItem, title: string, lang: ReportLang): ReportBlo
         label: translateLabel(statRowLabel(sub.label), lang),
         value: localizeValue(sub.display_value?.trim() || "—", lang),
         percentile: percentileOf(sub.percentile),
+        range: sub.projection,
       }))
       .filter((line) => line.value !== "—" || line.percentile != null);
     return lines.length ? [{ title: blockTitle, lines }] : [];
@@ -96,6 +108,7 @@ function blocksFor(item: AspectItem, title: string, lang: ReportLang): ReportBlo
           value: localizeValue(item.efficiency_value?.trim() || "—", lang),
           percentile: percentileOf(item.efficiency_pct),
           sub: true,
+          range: item.efficiency_projection,
         }
       : null;
 
@@ -104,14 +117,25 @@ function blocksFor(item: AspectItem, title: string, lang: ReportLang): ReportBlo
     return [
       {
         title: null,
-        lines: [{ aspect: title, label: translateLabel(statRowLabel(title), lang), value: volumeValue, percentile: volumePercentile }],
+        lines: [
+          {
+            aspect: title,
+            label: translateLabel(statRowLabel(title), lang),
+            value: volumeValue,
+            percentile: volumePercentile,
+            range: item.projection,
+          },
+        ],
       },
     ];
   }
   return [
     {
       title: blockTitle,
-      lines: [{ aspect: title, label: copy.per90, value: volumeValue, percentile: volumePercentile }, efficiency],
+      lines: [
+        { aspect: title, label: copy.per90, value: volumeValue, percentile: volumePercentile, range: item.projection },
+        efficiency,
+      ],
     },
   ];
 }
@@ -151,11 +175,12 @@ function applyProjection(base: ReportSection[], projected: ReportSection[]): Rep
       lines: block.lines.map((line) => {
         const hit = lookup.get(lineKey(section.title, block.title, line.label));
         if (!hit) return line;
-        if (hit.value === line.value && hit.percentile === line.percentile) return line;
+        if (hit.value === line.value && hit.percentile === line.percentile && !hit.range) return line;
         return {
           ...line,
           projectionValue: hit.value,
           projectionPercentile: hit.percentile,
+          projectionRange: hit.range,
         };
       }),
     })),
@@ -482,11 +507,26 @@ function gradeTone(grade: string | null): string {
   return "is-d";
 }
 
-function PercentileCell({ value, ribbon }: { value: number | null; ribbon?: number | null }) {
+function PercentileCell({
+  value,
+  ribbon,
+  range,
+}: {
+  value: number | null;
+  ribbon?: number | null;
+  range?: ProjectionRange;
+}) {
+  const clampPct = (pct: number) => Math.max(0, Math.min(100, pct));
   return (
     <span className={`player-report-pct ${percentileTone(value)}`}>
       <span className="player-report-pct-track" aria-hidden="true">
         <span style={{ width: `${value ?? 0}%` }} />
+        {range ? (
+          <em
+            className="player-report-pct-range"
+            style={{ left: `${clampPct(range.lo)}%`, width: `${Math.max(1.5, clampPct(range.hi) - clampPct(range.lo))}%` }}
+          />
+        ) : null}
         {ribbon != null ? (
           <i className="player-report-pct-ribbon" style={{ left: `${Math.max(0, Math.min(100, ribbon))}%` }} />
         ) : null}
@@ -1082,13 +1122,25 @@ export function ReportSheet({
   const league = useLeague();
   const copy: ReportCopy = REPORT_COPY[lang];
   const locale = reportLocale(lang);
+  const projection = useMemo(
+    () => (skipProjection || !isProjectionEligible(player) ? null : realisticProjection(player, players)),
+    [player, players, skipProjection],
+  );
   const sections = useMemo(() => {
     const observed = reportSections(player, lang);
-    if (skipProjection || !isProjectionEligible(player)) return observed;
-    const projection = realisticProjection(player, players);
     if (!projection) return observed;
     return applyProjection(observed, reportSections(projection.profile, lang));
-  }, [player, players, lang, skipProjection]);
+  }, [player, lang, projection]);
+  const projectionOrigin = useMemo(() => {
+    if (!projection) return null;
+    const ranges = sections.flatMap((section) =>
+      section.blocks.flatMap((block) => block.lines.flatMap((line) => (line.projectionRange ? [line.projectionRange] : []))),
+    );
+    if (!ranges.length) return null;
+    const own = Math.round((ranges.reduce((sum, range) => sum + range.weight, 0) / ranges.length) * 100);
+    const history = ranges.filter((range) => range.prior === "historico").length * 2 >= ranges.length;
+    return copy.projectionOrigin(own, history);
+  }, [projection, sections, copy]);
   const { columns, density } = useMemo(() => sectionColumns(sections), [sections]);
   const scores = useMemo(() => sectionScores(sections), [sections]);
   const metrics = useMemo(() => reportMetrics(sections, copy, lang), [sections, copy, lang]);
@@ -1297,7 +1349,11 @@ export function ReportSheet({
                                   <small className="player-report-projection">{line.projectionValue}</small>
                                 ) : null}
                               </span>
-                              <PercentileCell value={line.percentile} ribbon={line.projectionPercentile} />
+                              <PercentileCell
+                                value={line.percentile}
+                                ribbon={line.projectionPercentile}
+                                range={line.projectionRange}
+                              />
                             </div>
                           ))}
                         </div>
@@ -1329,10 +1385,11 @@ export function ReportSheet({
                   </span>
                   {copy.legendBadge}
                 </li>
-                {isProjectionEligible(player) ? (
+                {projection ? (
                   <li>
                     <span className="player-report-legend-key is-projection" aria-hidden="true" />
                     {copy.legendProjection}
+                    {projectionOrigin ? ` ${projectionOrigin}` : null}
                   </li>
                 ) : null}
               </ul>
