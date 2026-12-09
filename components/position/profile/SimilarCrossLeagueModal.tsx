@@ -102,13 +102,18 @@ function ChipToggle({
 /** Caixinha do stat: percentil da referência e do candidato lado a lado. */
 function DriverBox({ driver, kind }: { driver: SimilarDriver; kind: "similar" | "different" }) {
   const delta = driver.candidate - driver.source;
+  const name = driver.detail ?? driver.label;
   return (
-    <li className={`sim2-box is-${kind}`}>
-      <span className="sim2-box-label" title={driver.detail ? `${driver.label} · ${driver.detail}` : driver.label}>
-        {driver.detail ?? driver.label}
-        {driver.detail ? <small>{driver.label}</small> : null}
-      </span>
-      <span className="sim2-box-unit">{driver.unit}</span>
+    <li className={`sim2-box is-${kind}`} title={driver.detail ? `${driver.label} · ${driver.detail} (${driver.unit})` : `${driver.label} (${driver.unit})`}>
+      <div className="sim2-box-top">
+        <span className="sim2-box-label">
+          {name}
+          <small>{driver.detail ? `${driver.label} · ${driver.unit}` : driver.unit}</small>
+        </span>
+        <span className="sim2-box-delta tabular">
+          {kind === "different" ? `${delta > 0 ? "+" : "−"}${Math.abs(delta)}` : `Δ${Math.abs(delta)}`}
+        </span>
+      </div>
       <div className="sim2-box-vals tabular">
         <span className="is-ref">
           <b>{driver.source}</b>
@@ -119,10 +124,20 @@ function DriverBox({ driver, kind }: { driver: SimilarDriver; kind: "similar" | 
           <i style={{ width: `${Math.max(3, driver.candidate)}%` }} />
         </span>
       </div>
-      <span className="sim2-box-delta tabular">
-        {kind === "different" ? `${delta > 0 ? "+" : "−"}${Math.abs(delta)} pts` : `Δ ${Math.abs(delta)} pts`}
-      </span>
     </li>
+  );
+}
+
+/** Caixinhas em colunas equilibradas: até 6 numa linha; acima disso, duas linhas cheias. */
+function DriverBoxes({ drivers, kind }: { drivers: SimilarDriver[]; kind: "similar" | "different" }) {
+  const n = drivers.length;
+  const cols = n <= 6 ? 6 : Math.ceil(n / 2);
+  return (
+    <ul className={`sim2-boxes${n > cols ? " is-fill" : ""}`} style={{ ["--cols" as string]: cols }}>
+      {drivers.map((d) => (
+        <DriverBox key={d.key} driver={d} kind={kind} />
+      ))}
+    </ul>
   );
 }
 
@@ -164,14 +179,16 @@ function HitDetail({
             {hit.minutes ? ` · ${hit.minutes} min` : ""}
           </span>
         </div>
-        <span className={`sim2-score ${scoreTone(hit.similarity)}`}>
-          {hit.similarity}%<small>similar</small>
-        </span>
-      </div>
-
-      <div className="sim2-legend">
-        <span className="sim2-dot is-ref" /> {reference.name} <small>({reference.label})</small>
-        <span className="sim2-dot is-cand" /> {hit.name}
+        <div className="sim2-detail-side">
+          <span className={`sim2-score ${scoreTone(hit.similarity)}`}>
+            {hit.similarity}%<small>similar</small>
+          </span>
+          {href ? (
+            <Link href={href} className="btn btn-ghost btn-sm sim2-open" onClick={onClose}>
+              Abrir ficha <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden />
+            </Link>
+          ) : null}
+        </div>
       </div>
 
       <div className="sim2-blocks">
@@ -188,29 +205,25 @@ function HitDetail({
       {hit.drivers ? (
         <div className="sim2-drivers">
           <section className="sim2-drv-group is-similar">
-            <h5>Onde mais se parecem</h5>
-            <ul className="sim2-boxes">
-              {hit.drivers.similar.map((d) => (
-                <DriverBox key={d.key} driver={d} kind="similar" />
-              ))}
-            </ul>
+            <div className="sim2-drv-head">
+              <h5>Onde mais se parecem</h5>
+              <span className="sim2-legend">
+                Percentil na própria liga · <span className="sim2-dot is-ref" /> {reference.name}{" "}
+                <small>({reference.label})</small> <span className="sim2-dot is-cand" /> {hit.name}
+              </span>
+            </div>
+            <DriverBoxes drivers={hit.drivers.similar} kind="similar" />
           </section>
           <section className="sim2-drv-group is-different">
-            <h5>Onde mais se diferenciam</h5>
+            <div className="sim2-drv-head">
+              <h5>Onde mais se diferenciam</h5>
+            </div>
             {hit.drivers.different.length ? (
-              <ul className="sim2-boxes">
-                {hit.drivers.different.map((d) => (
-                  <DriverBox key={d.key} driver={d} kind="different" />
-                ))}
-              </ul>
+              <DriverBoxes drivers={hit.drivers.different} kind="different" />
             ) : (
               <p className="sim2-drv-empty">Nenhuma diferença acima de 15 percentis.</p>
             )}
           </section>
-          <p className="sim2-drv-scale">
-            Percentil na própria liga · <span className="sim2-dot is-ref" /> referência ·{" "}
-            <span className="sim2-dot is-cand" /> candidato
-          </p>
         </div>
       ) : null}
 
@@ -218,12 +231,6 @@ function HitDetail({
         <p className="sim2-muted">
           Cobertura {hit.coverage}% — parte dos stats não existe para este atleta; a nota foi descontada.
         </p>
-      ) : null}
-
-      {href ? (
-        <Link href={href} className="btn btn-ghost btn-sm sim2-open" onClick={onClose}>
-          Abrir ficha <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden />
-        </Link>
       ) : null}
     </div>
   );
@@ -442,6 +449,20 @@ export function SimilarCrossLeagueModal({
     ageMax,
   ]);
 
+  // Popovers do cabeçalho (estaduais, stats) fecham ao clicar fora.
+  const configRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const onDown = (event: MouseEvent) => {
+      const root = configRef.current;
+      if (!root) return;
+      for (const pop of root.querySelectorAll<HTMLDetailsElement>("details.sim2-pop[open]")) {
+        if (!pop.contains(event.target as Node)) pop.open = false;
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
   // Primeira busca automática com os padrões.
   const autoRan = useRef(false);
   useEffect(() => {
@@ -473,6 +494,21 @@ export function SimilarCrossLeagueModal({
   const careerRows = inFamily.length ? inFamily : refRows;
   const careerFamilyLabel = inFamily.length ? targetFamily : initialRef.family;
   const careerSeasons = [...new Set(careerRows.map((r) => r.season))].sort();
+  const groupHint =
+    (groupMode === "athlete"
+      ? "Carreiras: cada candidato vira a média das temporadas dele nas competições e anos marcados (percentil de cada temporada na própria liga, ponderado por minutos)."
+      : "Temporadas: cada temporada de cada candidato entra separada — o mesmo atleta pode aparecer em anos diferentes.") +
+    (isCareer ? " A referência é a carreira toda dele, do mesmo jeito." : "");
+  const modeHint =
+    mode === "nivel"
+      ? "Estilo + nível: mesmos percentis — joga do mesmo jeito e no mesmo patamar dentro da própria liga."
+      : "Só estilo: mesmo desenho de jogo, ignorando o patamar — acha versões mais fracas ou mais fortes do mesmo perfil.";
+  const crossFamilyHint = crossFamily
+    ? `Comparação cruzada: entram só os stats de ${familyLabel(targetFamily)} que o atleta também tem, com percentis contra ${familyLabel(targetFamily).toLowerCase()} da liga dele.`
+    : undefined;
+  const pickedEstaduais = targets.has(ESTADUAIS_TOKEN)
+    ? 0
+    : ESTADUAIS_LEAGUE_IDS.filter((id) => targets.has(id)).length;
   const refLabel = isCareer
     ? `carreira ${careerSeasons[0]}–${careerSeasons[careerSeasons.length - 1]}`
     : `${leagueName(reference.league)} ${reference.season}`;
@@ -495,174 +531,176 @@ export function SimilarCrossLeagueModal({
 
         <div className="sim2-layout">
           {/* ---------------- Configuração ---------------- */}
-          <aside className="sim2-config">
-            <div className="sim2-bar-row">
-            <section className="sim2-ref">
-              <span className="sim2-ref-photo">
-                <PlayerPhoto
-                  src={player.transfermarkt?.photo}
-                  alt=""
-                  fallback={<span className="sim2-photo-fallback">{playerInitials(player.name)}</span>}
-                />
-              </span>
-              <div>
-                <strong>{player.name}</strong>
-                <span>
-                  {reference.club} · {familyLabel(reference.family)}
+          <aside className="sim2-config" ref={configRef}>
+            <div className="sim2-toolbar">
+              <section className="sim2-ref">
+                <span className="sim2-ref-photo">
+                  <PlayerPhoto
+                    src={player.transfermarkt?.photo}
+                    alt=""
+                    fallback={<span className="sim2-photo-fallback">{playerInitials(player.name)}</span>}
+                  />
                 </span>
-              </div>
-            </section>
-
-            <label className="sim2-field">
-              <span className="sim2-label">Temporada de referência</span>
-              <select
-                value={refKey}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setRefKey(value);
-                  if (value === CAREER_KEY) {
-                    setTargetFamily(initialRef.family);
-                    setGroupMode("athlete");
-                    return;
-                  }
-                  setGroupMode("row");
-                  const row = refRows.find((r) => `${r.league}|${r.season}|${r.player_id}` === value);
-                  if (row) setTargetFamily(row.family);
-                }}
-              >
-                {refRows.length > 1 ? (
-                  <option value={CAREER_KEY}>
-                    Carreira toda ({careerRows.length} temp. como {familyLabel(careerFamilyLabel)} ·{" "}
-                    {careerRows.reduce((s, r) => s + r.minutes, 0)} min)
-                  </option>
-                ) : null}
-                {refRows.map((row) => (
-                  <option key={`${row.league}|${row.season}|${row.player_id}`} value={`${row.league}|${row.season}|${row.player_id}`}>
-                    {row.season} · {row.competition ?? leagueName(row.league)} · {row.club} ({row.minutes} min)
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <div className="sim2-field">
-              <span className="sim2-label">Comparar com</span>
-              <div className="sim2-segment">
-                <button type="button" className={groupMode === "row" ? "is-on" : ""} onClick={() => setGroupMode("row")}>
-                  Temporadas avulsas
-                </button>
-                <button
-                  type="button"
-                  className={groupMode === "athlete" ? "is-on" : ""}
-                  onClick={() => setGroupMode("athlete")}
-                >
-                  Carreiras
-                </button>
-              </div>
-              <p className="sim2-hint">
-                {groupMode === "athlete"
-                  ? "Cada candidato vira a média das temporadas dele nas competições e anos marcados (percentil de cada temporada na própria liga, ponderado por minutos)."
-                  : "Cada temporada de cada candidato entra separada — o mesmo atleta pode aparecer em anos diferentes."}
-                {isCareer
-                  ? " A referência é a carreira toda dele, do mesmo jeito."
-                  : ""}
-              </p>
-            </div>
-
-            <div className="sim2-field sim2-field-wide">
-              <span className="sim2-label">Comparar como</span>
-              <div className="sim2-chips">
-                {POSITION_FAMILIES.map((f) => (
-                  <ChipToggle key={f.key} on={targetFamily === f.key} onClick={() => setTargetFamily(f.key)}>
-                    {f.label}
-                    {f.key === reference.family ? <small> · posição dele</small> : null}
-                  </ChipToggle>
-                ))}
-              </div>
-              {crossFamily ? (
-                <p className="sim2-hint">
-                  Comparação cruzada: entram só os stats de {familyLabel(targetFamily)} que o atleta também tem,
-                  com percentis contra {familyLabel(targetFamily).toLowerCase()} da liga dele.
-                </p>
-              ) : null}
-            </div>
-
-            <div className="sim2-field">
-              <span className="sim2-label">O que é "parecido"</span>
-              <div className="sim2-segment">
-                <button type="button" className={mode === "nivel" ? "is-on" : ""} onClick={() => setMode("nivel")}>
-                  Estilo + nível
-                </button>
-                <button type="button" className={mode === "estilo" ? "is-on" : ""} onClick={() => setMode("estilo")}>
-                  Só estilo
-                </button>
-              </div>
-              <p className="sim2-hint">
-                {mode === "nivel"
-                  ? "Mesmos percentis: joga do mesmo jeito e no mesmo patamar dentro da própria liga."
-                  : "Mesmo desenho de jogo, ignorando o patamar — acha versões mais fracas ou mais fortes do mesmo perfil."}
-              </p>
-            </div>
-
-            </div>
-            <div className="sim2-bar-row">
-            <div className="sim2-field sim2-field-wide">
-              <span className="sim2-label">Onde buscar</span>
-              <div className="sim2-chips">
-                {BRASILEIRAO_LEAGUES.map((league) => (
-                  <ChipToggle
-                    key={league.id}
-                    on={targets.has(league.id)}
-                    onClick={() => setTargets((prev) => toggleIn(prev, league.id))}
-                  >
-                    {league.name}
-                  </ChipToggle>
-                ))}
-                <ChipToggle
-                  on={targets.has(ESTADUAIS_TOKEN)}
-                  onClick={() => setTargets((prev) => toggleIn(prev, ESTADUAIS_TOKEN))}
-                >
-                  Todos os estaduais
-                </ChipToggle>
-              </div>
-              <details className="sim2-details">
-                <summary>Estaduais um a um</summary>
-                <div className="sim2-chips">
-                  {ESTADUAIS_LEAGUE_IDS.map((id) => (
-                    <ChipToggle
-                      key={id}
-                      on={targets.has(id) || targets.has(ESTADUAIS_TOKEN)}
-                      onClick={() =>
-                        setTargets((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(ESTADUAIS_TOKEN)) {
-                            next.delete(ESTADUAIS_TOKEN);
-                            for (const other of ESTADUAIS_LEAGUE_IDS) if (other !== id) next.add(other);
-                            return next;
-                          }
-                          return toggleIn(prev, id);
-                        })
+                <div className="sim2-ref-body">
+                  <strong>
+                    {player.name}
+                    <small>
+                      {reference.club} · {familyLabel(reference.family)}
+                    </small>
+                  </strong>
+                  <select
+                    className="sim2-ref-select"
+                    aria-label="Temporada de referência"
+                    value={refKey}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setRefKey(value);
+                      if (value === CAREER_KEY) {
+                        setTargetFamily(initialRef.family);
+                        setGroupMode("athlete");
+                        return;
                       }
+                      setGroupMode("row");
+                      const row = refRows.find((r) => `${r.league}|${r.season}|${r.player_id}` === value);
+                      if (row) setTargetFamily(row.family);
+                    }}
+                  >
+                    {refRows.length > 1 ? (
+                      <option value={CAREER_KEY}>
+                        Carreira toda ({careerRows.length} temp. como {familyLabel(careerFamilyLabel)} ·{" "}
+                        {careerRows.reduce((s, r) => s + r.minutes, 0)} min)
+                      </option>
+                    ) : null}
+                    {refRows.map((row) => (
+                      <option key={`${row.league}|${row.season}|${row.player_id}`} value={`${row.league}|${row.season}|${row.player_id}`}>
+                        {row.season} · {row.competition ?? leagueName(row.league)} · {row.club} ({row.minutes} min)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </section>
+
+              <label className="sim2-ctl sim2-ctl-family" title={crossFamilyHint}>
+                <span className="sim2-label">Comparar como</span>
+                <select value={targetFamily} onChange={(e) => setTargetFamily(e.target.value as typeof targetFamily)}>
+                  {POSITION_FAMILIES.map((f) => (
+                    <option key={f.key} value={f.key}>
+                      {f.label}
+                      {f.key === reference.family ? " (posição dele)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="sim2-ctl" title={groupHint}>
+                <span className="sim2-label">
+                  Comparar com <i className="fa-regular fa-circle-question" aria-hidden />
+                </span>
+                <div className="sim2-segment">
+                  <button type="button" className={groupMode === "row" ? "is-on" : ""} onClick={() => setGroupMode("row")}>
+                    Temporadas
+                  </button>
+                  <button
+                    type="button"
+                    className={groupMode === "athlete" ? "is-on" : ""}
+                    onClick={() => setGroupMode("athlete")}
+                  >
+                    Carreiras
+                  </button>
+                </div>
+              </div>
+
+              <div className="sim2-ctl" title={modeHint}>
+                <span className="sim2-label">
+                  Parecido em <i className="fa-regular fa-circle-question" aria-hidden />
+                </span>
+                <div className="sim2-segment">
+                  <button type="button" className={mode === "nivel" ? "is-on" : ""} onClick={() => setMode("nivel")}>
+                    Estilo + nível
+                  </button>
+                  <button type="button" className={mode === "estilo" ? "is-on" : ""} onClick={() => setMode("estilo")}>
+                    Só estilo
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-primary sim2-run"
+                disabled={
+                  !targets.size || !seasons.size || (features.length > 0 && !effectiveFeatures.length) || status === "loading"
+                }
+                onClick={() => void runSearch()}
+              >
+                {status === "loading" ? "Calculando…" : "Buscar similares"}
+                <i className="fa-solid fa-magnifying-glass" aria-hidden />
+              </button>
+            </div>
+
+            <div className="sim2-toolbar">
+              <div className="sim2-ctl">
+                <span className="sim2-label">Onde buscar</span>
+                <div className="sim2-chips">
+                  {BRASILEIRAO_LEAGUES.map((league) => (
+                    <ChipToggle
+                      key={league.id}
+                      on={targets.has(league.id)}
+                      onClick={() => setTargets((prev) => toggleIn(prev, league.id))}
                     >
-                      {leagueName(id)}
+                      {league.name}
+                    </ChipToggle>
+                  ))}
+                  <ChipToggle
+                    on={targets.has(ESTADUAIS_TOKEN)}
+                    onClick={() => setTargets((prev) => toggleIn(prev, ESTADUAIS_TOKEN))}
+                  >
+                    Estaduais
+                  </ChipToggle>
+                  <details className="sim2-pop">
+                    <summary className="sim2-chip sim2-pop-btn">
+                      {pickedEstaduais ? `${pickedEstaduais} estaduais` : "Um a um"}{" "}
+                      <i className="fa-solid fa-chevron-down" aria-hidden />
+                    </summary>
+                    <div className="sim2-pop-panel">
+                      <span className="sim2-label">Estaduais um a um</span>
+                      <div className="sim2-chips">
+                        {ESTADUAIS_LEAGUE_IDS.map((id) => (
+                          <ChipToggle
+                            key={id}
+                            on={targets.has(id) || targets.has(ESTADUAIS_TOKEN)}
+                            onClick={() =>
+                              setTargets((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(ESTADUAIS_TOKEN)) {
+                                  next.delete(ESTADUAIS_TOKEN);
+                                  for (const other of ESTADUAIS_LEAGUE_IDS) if (other !== id) next.add(other);
+                                  return next;
+                                }
+                                return toggleIn(prev, id);
+                              })
+                            }
+                          >
+                            {leagueName(id)}
+                          </ChipToggle>
+                        ))}
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              </div>
+
+              <div className="sim2-ctl">
+                <span className="sim2-label">Temporadas</span>
+                <div className="sim2-chips">
+                  {[...BRASILEIRAO_SEASONS].reverse().map((year) => (
+                    <ChipToggle key={year} on={seasons.has(year)} onClick={() => setSeasons((prev) => toggleIn(prev, year))}>
+                      {year}
                     </ChipToggle>
                   ))}
                 </div>
-              </details>
-            </div>
-
-            <div className="sim2-field sim2-field-wide">
-              <span className="sim2-label">Temporadas</span>
-              <div className="sim2-chips">
-                {[...BRASILEIRAO_SEASONS].reverse().map((year) => (
-                  <ChipToggle key={year} on={seasons.has(year)} onClick={() => setSeasons((prev) => toggleIn(prev, year))}>
-                    {year}
-                  </ChipToggle>
-                ))}
               </div>
-            </div>
 
-            <div className="sim2-field sim2-filters">
-              <label>
+              <label className="sim2-ctl sim2-ctl-min">
                 <span className="sim2-label">Minutos mín.</span>
                 <select value={minMinutes} onChange={(e) => setMinMinutes(Number(e.target.value))}>
                   {MINUTE_OPTIONS.map((m) => (
@@ -672,128 +710,123 @@ export function SimilarCrossLeagueModal({
                   ))}
                 </select>
               </label>
-              <label>
-                <span className="sim2-label">Idade de</span>
-                <input
-                  type="number"
-                  min={15}
-                  max={45}
-                  value={ageMin}
-                  placeholder="–"
-                  onChange={(e) => setAgeMin(e.target.value)}
-                />
-              </label>
-              <label>
-                <span className="sim2-label">até</span>
-                <input
-                  type="number"
-                  min={15}
-                  max={45}
-                  value={ageMax}
-                  placeholder="–"
-                  onChange={(e) => setAgeMax(e.target.value)}
-                />
-              </label>
-            </div>
 
-            <div className="sim2-field">
-              <span className="sim2-label">Medidas</span>
-              <div className="sim2-segment">
-                <button type="button" className={!onlyPer90 ? "is-on" : ""} onClick={() => setOnlyPer90(false)}>
-                  Todas
-                </button>
-                <button type="button" className={onlyPer90 ? "is-on" : ""} onClick={() => setOnlyPer90(true)}>
-                  Só por 90
-                </button>
+              <div className="sim2-ctl sim2-ctl-age">
+                <span className="sim2-label">Idade</span>
+                <div className="sim2-range">
+                  <input
+                    type="number"
+                    min={15}
+                    max={45}
+                    value={ageMin}
+                    placeholder="de"
+                    aria-label="Idade mínima"
+                    onChange={(e) => setAgeMin(e.target.value)}
+                  />
+                  <span>–</span>
+                  <input
+                    type="number"
+                    min={15}
+                    max={45}
+                    value={ageMax}
+                    placeholder="até"
+                    aria-label="Idade máxima"
+                    onChange={(e) => setAgeMax(e.target.value)}
+                  />
+                </div>
               </div>
-              {onlyPer90 ? (
-                <p className="sim2-hint">Eficiências, percentuais e taxas ficam fora — só volumes por 90.</p>
-              ) : null}
-            </div>
 
-            <details className="sim2-details sim2-field sim2-stats-picker">
-              <summary>
-                Stats no cálculo{" "}
-                <small>
-                  ({allPicked ? "todos" : `${effectiveFeatures.length} de ${features.length}`}
-                  {usePassDistance ? " + dist. passe" : ""}
-                  {usePosition ? " + posicionamento" : ""})
-                </small>
-              </summary>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() =>
-                  setPickedFeatures(
-                    pickedFeatures.size === features.length ? new Set() : new Set(features.map((f) => f.id)),
-                  )
-                }
-              >
-                {pickedFeatures.size === features.length ? "Limpar seleção" : "Todos os stats"}
-              </button>
-              {featureSections.map((section) => (
-                <div key={section.title} className={`sim2-metric-group tone-${section.tone}`}>
-                  <span>{section.title}</span>
-                  {section.labels.map((group) => {
-                    const grouped = group.items.length > 1 || group.items.some((f) => f.detail);
-                    return (
-                      <div key={group.label} className="sim2-feature-group">
-                        {grouped ? <small className="sim2-feature-label">{group.label}</small> : null}
-                        <div className="sim2-chips">
-                          {group.items.map((f) => {
-                            const disabled = onlyPer90 && !f.per90;
+              <div className="sim2-ctl">
+                <span className="sim2-label">Stats no cálculo</span>
+                <details className="sim2-pop sim2-pop-right">
+                  <summary className="sim2-pop-btn sim2-pop-field">
+                    {allPicked || !features.length ? "Todos" : `${effectiveFeatures.length} de ${features.length}`}
+                    {usePassDistance || usePosition ? ` + ${Number(usePassDistance) + Number(usePosition)} extra` : ""}
+                    {onlyPer90 ? " · só /90" : ""}
+                    <i className="fa-solid fa-chevron-down" aria-hidden />
+                  </summary>
+                  <div className="sim2-pop-panel sim2-stats-panel">
+                    <div className="sim2-pop-top">
+                      <span className="sim2-label">Stats no cálculo</span>
+                      <div className="sim2-pop-measures" title="Só por 90: eficiências, percentuais e taxas ficam fora do cálculo.">
+                        <span className="sim2-label">Medidas</span>
+                        <div className="sim2-segment">
+                          <button type="button" className={!onlyPer90 ? "is-on" : ""} onClick={() => setOnlyPer90(false)}>
+                            Todas
+                          </button>
+                          <button type="button" className={onlyPer90 ? "is-on" : ""} onClick={() => setOnlyPer90(true)}>
+                            Só por 90
+                          </button>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() =>
+                          setPickedFeatures(
+                            pickedFeatures.size === features.length ? new Set() : new Set(features.map((f) => f.id)),
+                          )
+                        }
+                      >
+                        {pickedFeatures.size === features.length ? "Limpar seleção" : "Todos os stats"}
+                      </button>
+                    </div>
+                    <div className="sim2-stats-grid">
+                      {featureSections.map((section) => (
+                        <div key={section.title} className={`sim2-metric-group tone-${section.tone}`}>
+                          <span>{section.title}</span>
+                          {section.labels.map((group) => {
+                            const grouped = group.items.length > 1 || group.items.some((f) => f.detail);
                             return (
-                              <button
-                                key={f.id}
-                                type="button"
-                                className={`sim2-chip${pickedFeatures.has(f.id) && !disabled ? " is-on" : ""}${
-                                  disabled ? " is-disabled" : ""
-                                }`}
-                                aria-pressed={pickedFeatures.has(f.id) && !disabled}
-                                disabled={disabled}
-                                title={disabled ? "Fora do cálculo em 'Só por 90'" : f.unit}
-                                onClick={() => setPickedFeatures((prev) => toggleIn(prev, f.id))}
-                              >
-                                {grouped ? f.detail ?? (f.per90 ? "volume" : "eficiência") : f.label}
-                                <small className="sim2-chip-unit">{f.unit}</small>
-                              </button>
+                              <div key={group.label} className="sim2-feature-group">
+                                {grouped ? <small className="sim2-feature-label">{group.label}</small> : null}
+                                <div className="sim2-chips">
+                                  {group.items.map((f) => {
+                                    const disabled = onlyPer90 && !f.per90;
+                                    return (
+                                      <button
+                                        key={f.id}
+                                        type="button"
+                                        className={`sim2-chip${pickedFeatures.has(f.id) && !disabled ? " is-on" : ""}${
+                                          disabled ? " is-disabled" : ""
+                                        }`}
+                                        aria-pressed={pickedFeatures.has(f.id) && !disabled}
+                                        disabled={disabled}
+                                        title={disabled ? "Fora do cálculo em 'Só por 90'" : f.unit}
+                                        onClick={() => setPickedFeatures((prev) => toggleIn(prev, f.id))}
+                                      >
+                                        {grouped ? f.detail ?? (f.per90 ? "volume" : "eficiência") : f.label}
+                                        <small className="sim2-chip-unit">{f.unit}</small>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
                             );
                           })}
                         </div>
+                      ))}
+                      <div className="sim2-metric-group">
+                        <span>Extras</span>
+                        <div className="sim2-chips">
+                          <ChipToggle on={usePassDistance} onClick={() => setUsePassDistance((v) => !v)}>
+                            Distância de passe
+                          </ChipToggle>
+                          <ChipToggle
+                            on={usePosition}
+                            onClick={() => setUsePosition((v) => !v)}
+                            title="Avanço médio, % no terço final, % por dentro e abertura (heatmap SofaScore). Só atletas com heatmap."
+                          >
+                            Posicionamento (heatmap)
+                          </ChipToggle>
+                        </div>
                       </div>
-                    );
-                  })}
-                </div>
-              ))}
-              <div className="sim2-metric-group">
-                <span>Extras</span>
-                <div className="sim2-chips">
-                  <ChipToggle on={usePassDistance} onClick={() => setUsePassDistance((v) => !v)}>
-                    Distância de passe
-                  </ChipToggle>
-                  <ChipToggle
-                    on={usePosition}
-                    onClick={() => setUsePosition((v) => !v)}
-                    title="Avanço médio, % no terço final, % por dentro e abertura (heatmap SofaScore). Só atletas com heatmap."
-                  >
-                    Posicionamento (heatmap)
-                  </ChipToggle>
-                </div>
+                    </div>
+                  </div>
+                </details>
               </div>
-            </details>
-
-            <button
-              type="button"
-              className="btn btn-primary sim2-run"
-              disabled={
-                !targets.size || !seasons.size || (features.length > 0 && !effectiveFeatures.length) || status === "loading"
-              }
-              onClick={() => void runSearch()}
-            >
-              {status === "loading" ? "Calculando…" : "Buscar similares"}
-              <i className="fa-solid fa-magnifying-glass" aria-hidden />
-            </button>
             </div>
+            {crossFamily ? <p className="sim2-hint sim2-cross-hint">{crossFamilyHint}</p> : null}
           </aside>
 
           {/* ---------------- Resultados ---------------- */}

@@ -29,6 +29,16 @@ export const GRADE_CUTS: ReadonlyArray<readonly [Grade, number]> = [
   ["F", 0],
 ];
 
+/** Faixas de letra do gráfico (letras vizinhas agrupadas: C/C+, B/B+). */
+export const GRADE_ZONES: ReadonlyArray<{ label: string; from: number; to: number; grade: Grade }> = [
+  { label: "F", from: 0, to: 6.3, grade: "F" },
+  { label: "D", from: 6.3, to: 6.6, grade: "D" },
+  { label: "C", from: 6.6, to: 7.1, grade: "C" },
+  { label: "B", from: 7.1, to: 7.8, grade: "B" },
+  { label: "A", from: 7.8, to: 8.3, grade: "A" },
+  { label: "A+", from: 8.3, to: 99, grade: "A+" },
+];
+
 export function gradeOf(rating: number): Grade {
   for (const [grade, cut] of GRADE_CUTS) if (rating >= cut) return grade;
   return "F";
@@ -91,11 +101,11 @@ export const CONSISTENCY_LABEL: Record<ConsistencyKind, string> = {
 };
 
 const CONSISTENCY_TEXT: Record<ConsistencyKind, string> = {
-  constante: "Entrega o mesmo nível quase todo jogo: poucas atuações abaixo e poucas muito acima do seu padrão.",
-  picos: "Piso firme e jogos de destaque acima do padrão — a variação é para cima.",
-  normal: "Varia dentro do esperado para a posição, sem tendência clara para cima ou para baixo.",
-  oscila: "O padrão é bom, mas alterna jogos claramente abaixo dele — a variação é para baixo.",
-  imprevisivel: "Alterna jogos de destaque com atuações fracas: muito acima e muito abaixo do seu padrão.",
+  constante: "Mesmo nível quase todo jogo.",
+  picos: "Piso firme, com jogos de destaque.",
+  normal: "Varia o esperado para a posição.",
+  oscila: "Bom padrão, mas com jogos bem abaixo.",
+  imprevisivel: "Alterna destaques e jogos fracos.",
 };
 
 export type Consistency = {
@@ -110,6 +120,10 @@ export type Consistency = {
   ceiling: Grade;
   highlights: number; // jogos A/A+
   lows: number; // jogos D/F
+  /** Notas de referência (P10, mediana, P90) — desenham a faixa no gráfico. */
+  p10: number;
+  median: number;
+  p90: number;
 };
 
 function quantile(sorted: number[], q: number): number {
@@ -163,5 +177,8 @@ export function consistencyOf(ratings: number[], family?: string | null): Consis
     ceiling: gradeOf(p90),
     highlights: ratings.filter((r) => r >= 7.8).length,
     lows: ratings.filter((r) => r < 6.3).length,
+    p10,
+    median: med,
+    p90,
   };
 }

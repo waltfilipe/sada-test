@@ -6,6 +6,7 @@ import {
   CONSISTENCY_MIN_GAMES,
   CONSISTENCY_MIN_MINUTES,
   GRADE_CUTS,
+  GRADE_ZONES,
   LEAGUE_TM_COMPS,
   consistencyOf,
   gradeClass,
@@ -291,8 +292,6 @@ function buildTimeline(games: MatchLogGame[], injuries: MatchLogInjury[]) {
 const gradeCls = (rating: number) => gradeClass(gradeOf(rating));
 const RATING_MIN = 5.8;
 const RATING_MAX = 8.8;
-/** Linhas-guia da pista de desempenho: corte inferior das letras D, C, B, A, A+. */
-const GRADE_GUIDES = GRADE_CUTS.filter(([grade]) => ["A+", "A", "B", "C", "D"].includes(grade));
 
 /** Liga e família da URL (/[liga]/posicao/[família]) — o modal abre sobre a ficha. */
 function routeContext(pathname: string | null): { league: string | null; family: string | null } {
@@ -368,6 +367,17 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
     () => (compFilter ? yearGames.filter((game) => game.cid === compFilter) : yearGames),
     [yearGames, compFilter],
   );
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // largura real do gráfico: o SVG é desenhado em escala 1:1 (sem esticar a altura)
+  const [availW, setAvailW] = useState(0);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setAvailW(el.clientWidth - 8));
+    ro.observe(el);
+    setAvailW(el.clientWidth - 8);
+    return () => ro.disconnect();
+  }, [state.status, games.length]);
 
   const totals = useMemo(() => {
     const played = games.filter((game) => game.st === "played");
@@ -407,18 +417,18 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
   );
 
   const hasRatings = totals.rated > 0;
-  const gutterL = 26;
-  const padR = 6;
-  // Pista da nota (linha de forma) acima das barras.
-  const rateTop = 22;
-  const rateH = 96;
+  const gutterL = 30;
+  const padR = 8;
+  // Pista do desempenho (letra por jogo) acima das barras.
+  const rateTop = 24;
+  const rateH = 132;
   const rateY = (rating: number) =>
     rateTop + rateH - ((Math.min(RATING_MAX, Math.max(RATING_MIN, rating)) - RATING_MIN) / (RATING_MAX - RATING_MIN)) * rateH;
-  const laneTop = hasRatings ? rateTop + rateH + 48 : 50;
-  const barAreaH = 150;
+  const laneTop = hasRatings ? rateTop + rateH + 40 : 44;
+  const barAreaH = 128;
   const baseY = laneTop + barAreaH;
   const H = baseY + 26;
-  const W = Math.max(520, items.length * (hasRatings ? 19 : 12) + gutterL + padR);
+  const W = Math.max(520, availW, items.length * (hasRatings ? 16 : 12) + gutterL + padR);
   const n = Math.max(items.length, 1);
   const slot = (W - gutterL - padR) / n;
   const barW = Math.max(4, Math.min(16, slot * 0.62));
@@ -546,17 +556,6 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                       {totals.assists}
                     </strong>
                   </div>
-                  {hasRatings ? (
-                    <div className={`matchlog-kpi matchlog-kpi-consistency${consistency ? ` is-${consistency.kind}` : ""}`}>
-                      <span className="matchlog-kpi-label">Consistência</span>
-                      <strong>{consistency ? consistency.label : "Amostra curta"}</strong>
-                      <span className="matchlog-kpi-sub tabular">
-                        {consistency
-                          ? `índice ${consistency.index}/100`
-                          : `${totals.fullRatings.length} de ${CONSISTENCY_MIN_GAMES} jogos (45+ min)`}
-                      </span>
-                    </div>
-                  ) : null}
                   <div className="matchlog-kpi">
                     <span className="matchlog-kpi-label">Cartões</span>
                     <strong className="tabular matchlog-kpi-cards">
@@ -572,44 +571,45 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                   </div>
                 </div>
 
-                {consistency ? (
-                  <section className={`matchlog-consistency is-${consistency.kind}`} aria-label="Consistência de desempenho">
-                    <div className="matchlog-consistency-grades">
-                      {(
-                        [
-                          ["Piso", consistency.floor, "pior 10% dos jogos"],
-                          ["Típico", consistency.typical, "jogo mediano"],
-                          ["Teto", consistency.ceiling, "melhor 10% dos jogos"],
-                        ] as const
-                      ).map(([label, grade, hint]) => (
-                        <div key={label} className="matchlog-consistency-grade" title={hint}>
-                          <span className={`matchlog-grade ${gradeClass(grade)}`}>{grade}</span>
-                          <small>{label}</small>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="matchlog-consistency-body">
-                      <div className="matchlog-consistency-head">
-                        <strong>{consistency.label}</strong>
-                        <span className="matchlog-consistency-meter" aria-hidden="true">
-                          <i style={{ width: `${Math.max(4, consistency.index)}%` }} />
-                        </span>
-                        <span className="tabular">{consistency.index}/100</span>
-                      </div>
-                      <p>{consistency.text}</p>
-                      <span className="matchlog-consistency-foot tabular">
-                        {consistency.games} jogos com 45+ min · {consistency.highlights}{" "}
-                        {consistency.highlights === 1 ? "atuação" : "atuações"} A/A+ · {consistency.lows}{" "}
-                        {consistency.lows === 1 ? "atuação" : "atuações"} D/F · régua de{" "}
-                        {family === "extremos" ? "meias ofensivos" : (family ?? "todas as posições")}
+                {hasRatings ? (
+                  <section
+                    className={`matchlog-consistency${consistency ? ` is-${consistency.kind}` : " is-normal"}`}
+                    aria-label="Consistência de desempenho"
+                    title={
+                      consistency
+                        ? `Índice de consistência ${consistency.index}/100 · ${consistency.games} jogos com 45+ min, contra a régua da posição`
+                        : undefined
+                    }
+                  >
+                    <span className="matchlog-consistency-kicker">Consistência</span>
+                    <strong>{consistency ? consistency.label : "Amostra curta"}</strong>
+                    <span className="matchlog-consistency-text">
+                      {consistency
+                        ? consistency.text
+                        : `${totals.fullRatings.length} de ${CONSISTENCY_MIN_GAMES} jogos com 45+ min para avaliar.`}
+                    </span>
+                    {consistency ? (
+                      <span className="matchlog-consistency-grades">
+                        {(
+                          [
+                            ["Piso", consistency.floor],
+                            ["Típico", consistency.typical],
+                            ["Teto", consistency.ceiling],
+                          ] as const
+                        ).map(([label, grade]) => (
+                          <span key={label} className="matchlog-consistency-grade">
+                            <small>{label}</small>
+                            <span className={`matchlog-grade ${gradeClass(grade)}`}>{grade}</span>
+                          </span>
+                        ))}
                       </span>
-                    </div>
+                    ) : null}
                   </section>
                 ) : null}
 
                 <div className="matchlog-chart-outer" ref={outerRef}>
-                <div className="matchlog-chart-scroll">
-                  <div className="matchlog-chart-wrap" ref={wrapRef} style={{ minWidth: Math.round(W * 0.8) }}>
+                <div className="matchlog-chart-scroll" ref={scrollRef}>
+                  <div className="matchlog-chart-wrap" ref={wrapRef} style={{ width: W }}>
                     <svg
                       className="matchlog-chart"
                       viewBox={`0 0 ${W} ${H}`}
@@ -691,29 +691,57 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
 
                       {hasRatings ? (
                         <g className="matchlog-form" aria-hidden="true">
-                          <text x={gutterL} y={rateTop - 10} className="matchlog-form-title">
+                          <text x={gutterL} y={rateTop - 12} className="matchlog-form-title">
                             Desempenho por jogo
-                            <tspan className="matchlog-form-title-avg">{"  ·  "}letra pela nota SofaScore</tspan>
                           </text>
-                          {GRADE_GUIDES.map(([grade, cut]) => (
-                            <g key={grade}>
+                          {consistency ? (
+                            <text x={W - padR} y={rateTop - 12} textAnchor="end" className="matchlog-form-key">
+                              faixa = piso a teto · tracejado = jogo típico
+                            </text>
+                          ) : null}
+                          {GRADE_ZONES.map((zone, zi) => {
+                            const top = rateY(Math.min(zone.to, RATING_MAX));
+                            const bottom = rateY(Math.max(zone.from, RATING_MIN));
+                            return (
+                              <g key={zone.label}>
+                                {zi % 2 === 1 ? (
+                                  <rect
+                                    x={gutterL}
+                                    y={top}
+                                    width={W - padR - gutterL}
+                                    height={bottom - top}
+                                    className="matchlog-form-zone"
+                                  />
+                                ) : null}
+                                <text
+                                  x={gutterL - 8}
+                                  y={(top + bottom) / 2 + 3.5}
+                                  className={`matchlog-grade-tick ${gradeClass(zone.grade)}`}
+                                  textAnchor="end"
+                                >
+                                  {zone.label}
+                                </text>
+                              </g>
+                            );
+                          })}
+                          {consistency ? (
+                            <>
+                              <rect
+                                x={gutterL}
+                                y={rateY(consistency.p90)}
+                                width={W - padR - gutterL}
+                                height={Math.max(2, rateY(consistency.p10) - rateY(consistency.p90))}
+                                className={`matchlog-form-band is-${consistency.kind}`}
+                              />
                               <line
                                 x1={gutterL}
                                 x2={W - padR}
-                                y1={rateY(cut)}
-                                y2={rateY(cut)}
-                                className={grade === "B" ? "matchlog-form-grid is-7" : "matchlog-form-grid"}
+                                y1={rateY(consistency.median)}
+                                y2={rateY(consistency.median)}
+                                className={`matchlog-form-median is-${consistency.kind}`}
                               />
-                              <text
-                                x={gutterL - 6}
-                                y={rateY(cut) + 3}
-                                className={`matchlog-tick matchlog-grade-tick ${gradeClass(grade)}`}
-                                textAnchor="end"
-                              >
-                                {grade}
-                              </text>
-                            </g>
-                          ))}
+                            </>
+                          ) : null}
                           {(() => {
                             // Linha de forma: liga jogos com nota consecutivos (lesão/banco/sem nota quebram).
                             const segments: string[] = [];
@@ -742,7 +770,7 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                                 key={`r-${index}`}
                                 className={`matchlog-form-dot ${gradeCls(r)}${short ? " is-short" : ""}`}
                               >
-                                <circle cx={slotCx(index)} cy={rateY(r)} r={isHover ? 5.2 : 3.6} />
+                                <circle cx={slotCx(index)} cy={rateY(r)} r={isHover ? 6 : 4.2} />
                                 {isHover || isBest ? (
                                   <text x={slotCx(index)} y={rateY(r) - 8} textAnchor="middle" className="matchlog-form-value">
                                     {gradeOf(r)}
@@ -754,8 +782,8 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                           <line
                             x1={gutterL}
                             x2={W - padR}
-                            y1={rateTop + rateH + 14}
-                            y2={rateTop + rateH + 14}
+                            y1={rateTop + rateH + 12}
+                            y2={rateTop + rateH + 12}
                             className="matchlog-form-sep"
                           />
                         </g>
@@ -779,7 +807,7 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                             <line x1={x + 0.5} x2={x + 0.5} y1={laneTop - 4} y2={baseY} className="matchlog-injury-edge" />
                             <MedicalMark x={cx - 6} y={laneTop + 2} />
                             <text
-                              transform={`translate(${cx + 3},${laneTop + 82}) rotate(-90)`}
+                              transform={`translate(${cx + 3},${laneTop + 64}) rotate(-90)`}
                               className="matchlog-injury-label"
                               textAnchor="middle"
                             >

@@ -248,20 +248,26 @@
   color: #e2e8f0;
 }
 
-/* KPI e painel de consistência */
-.matchlog-kpis:has(.matchlog-kpi-consistency) {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+/* Popup maior: tudo visível sem rolar */
+.stat-window:has(.matchlog) {
+  width: min(1380px, 96vw);
+  max-height: 94vh;
 }
 
-@media (max-width: 640px) {
-  .matchlog-kpis:has(.matchlog-kpi-consistency) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.stat-window:has(.matchlog) .stat-window-body {
+  padding: 0.85rem 1.1rem 1rem;
 }
 
-.matchlog-kpi-consistency strong {
-  font-size: 0.92rem;
-  line-height: 1.15;
+.matchlog {
+  gap: 0.7rem;
+}
+
+.matchlog-kpi {
+  padding: 0.45rem 0.7rem;
+}
+
+.matchlog-chart-scroll {
+  padding: 0.4rem 0.25rem 0.1rem;
 }
 
 .is-constante { --cons-tone: #38bdf8; }
@@ -270,97 +276,107 @@
 .is-oscila { --cons-tone: #fb923c; }
 .is-imprevisivel { --cons-tone: #f43f5e; }
 
-.matchlog-kpi-consistency strong {
-  color: var(--cons-tone, #e2e8f0);
-}
-
+/* Faixa de consistência: uma linha só */
 .matchlog-consistency {
   display: flex;
-  gap: 1rem;
   align-items: center;
-  margin: 0 0 0.9rem;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  gap: 0.75rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid rgba(148, 163, 184, 0.14);
   border-left: 3px solid var(--cons-tone);
   border-radius: 0.6rem;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(15, 23, 42, 0.5);
+  cursor: default;
 }
 
-.matchlog-consistency-grades {
-  display: flex;
-  gap: 0.55rem;
-}
-
-.matchlog-consistency-grade {
-  display: grid;
-  justify-items: center;
-  gap: 0.2rem;
-}
-
-.matchlog-consistency-grade .matchlog-grade {
-  min-width: 2.3rem;
-  font-size: 1.05rem;
-  padding: 0.15rem 0.35rem;
-}
-
-.matchlog-consistency-grade small {
-  font-size: 0.64rem;
-  text-transform: uppercase;
+.matchlog-consistency-kicker {
+  font-size: 0.6rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--muted, #8aa0b8);
+  text-transform: uppercase;
+  color: #64748b;
 }
 
-.matchlog-consistency-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.matchlog-consistency-head {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.matchlog-consistency-head strong {
+.matchlog-consistency > strong {
   color: var(--cons-tone);
   font-size: 0.95rem;
+  white-space: nowrap;
 }
 
-.matchlog-consistency-meter {
-  flex: 0 1 140px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(148, 163, 184, 0.18);
-  overflow: hidden;
-}
-
-.matchlog-consistency-meter i {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--cons-tone);
-}
-
-.matchlog-consistency-head .tabular {
-  font-size: 0.76rem;
-  color: var(--muted, #8aa0b8);
-}
-
-.matchlog-consistency p {
-  margin: 0.25rem 0 0.2rem;
+.matchlog-consistency-text {
+  flex: 1;
+  min-width: 0;
   font-size: 0.8rem;
   color: #cbd5e1;
 }
 
-.matchlog-consistency-foot {
-  font-size: 0.68rem;
-  color: var(--muted, #8aa0b8);
+.matchlog-consistency-grades {
+  display: inline-flex;
+  gap: 0.75rem;
 }
 
-@media (max-width: 640px) {
+.matchlog-consistency-grade {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.matchlog-consistency-grade small {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+/* Pista de desempenho */
+.matchlog-form-zone {
+  fill: rgba(148, 163, 184, 0.045);
+}
+
+.matchlog-form-band {
+  fill: var(--cons-tone);
+  fill-opacity: 0.09;
+}
+
+.matchlog-form-median {
+  stroke: var(--cons-tone);
+  stroke-opacity: 0.75;
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+
+.matchlog-form-key {
+  font-size: 9px;
+  fill: #64748b;
+}
+
+.matchlog-grade-tick {
+  font-size: 10px;
+}
+
+/* Lesões compactas, lado a lado */
+.matchlog:has(.matchlog-consistency) .matchlog-injuries {
+  margin-top: 0;
+  padding-top: 0.6rem;
+}
+
+.matchlog-injuries ul {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 0.4rem !important;
+}
+
+.matchlog-injury {
+  padding: 0.4rem 0.6rem !important;
+}
+
+.matchlog-injuries-src {
+  margin: 0.35rem 0 0;
+}
+
+@media (max-width: 760px) {
   .matchlog-consistency {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: wrap;
   }
 }
 

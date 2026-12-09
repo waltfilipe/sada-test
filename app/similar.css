@@ -821,3 +821,458 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Layout v4: cabeçalho em barra de ferramentas + resultados sem rolagem ===== */
+.sim2-config {
+  max-height: none;
+  overflow: visible;
+  gap: 0;
+  padding: 0.7rem 1.1rem;
+  position: relative;
+  z-index: 3;
+}
+
+.sim2-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem 1.35rem;
+}
+
+.sim2-toolbar + .sim2-toolbar {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(148, 163, 184, 0.14);
+}
+
+.sim2-ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.sim2-ctl .sim2-label {
+  font-size: 0.62rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sim2-ctl .sim2-label i {
+  margin-left: 0.2rem;
+  opacity: 0.6;
+}
+
+/* altura única dos controles */
+.sim2-ctl select,
+.sim2-ctl input,
+.sim2-ctl .sim2-segment,
+.sim2-pop-field {
+  height: 32px;
+  box-sizing: border-box;
+}
+
+.sim2-ctl select,
+.sim2-ctl input {
+  padding: 0 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.7);
+  color: var(--text);
+  font-size: 0.8rem;
+}
+
+.sim2-ctl-ref select {
+  width: 290px;
+}
+
+.sim2-ctl-family select {
+  width: 205px;
+}
+
+.sim2-ctl-min select {
+  width: 84px;
+}
+
+.sim2-range {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--muted);
+}
+
+.sim2-range input {
+  width: 56px;
+  text-align: center;
+}
+
+.sim2-ctl .sim2-segment {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  grid-template-columns: none;
+}
+
+.sim2-ctl .sim2-segment button {
+  padding: 0 0.85rem;
+  white-space: nowrap;
+}
+
+.sim2-toolbar .sim2-chips {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.sim2-toolbar .sim2-chip {
+  height: 32px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.7rem;
+  white-space: nowrap;
+}
+
+.sim2-toolbar > .sim2-ref {
+  flex: 0 0 auto;
+  max-width: 230px;
+  padding: 0.35rem 0.75rem 0.35rem 0.4rem;
+  align-self: stretch;
+}
+
+.sim2-toolbar > .sim2-ref strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sim2-toolbar > .sim2-run {
+  margin-left: auto;
+  height: 34px;
+  margin-top: 0;
+}
+
+.sim2-cross-hint {
+  margin-top: 0.45rem;
+  font-size: 0.7rem;
+  color: #fbbf24;
+}
+
+/* Popovers (estaduais um a um, stats) */
+.sim2-pop {
+  position: relative;
+}
+
+.sim2-pop > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.sim2-pop > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sim2-pop > summary i {
+  font-size: 0.6rem;
+  opacity: 0.7;
+}
+
+.sim2-pop[open] > summary {
+  border-color: var(--accent, #1be7ff);
+  color: var(--text);
+}
+
+.sim2-pop-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 140px;
+  justify-content: space-between;
+  padding: 0 0.65rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.7);
+  font-size: 0.8rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.sim2-pop-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: min(640px, 80vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(27, 231, 255, 0.25);
+  background: #0b1726;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+.sim2-pop-panel .sim2-chips {
+  flex-wrap: wrap;
+}
+
+.sim2-pop-right .sim2-pop-panel {
+  left: auto;
+  right: 0;
+}
+
+.sim2-stats-panel {
+  width: min(880px, 86vw);
+  max-width: none;
+  max-height: 62vh;
+  overflow: auto;
+}
+
+.sim2-pop-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sim2-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.6rem 1rem;
+}
+
+.sim2-stats-grid .sim2-metric-group {
+  margin-top: 0;
+  padding-left: 0.55rem;
+  border-left: 2px solid var(--tone, rgba(148, 163, 184, 0.3));
+}
+
+.sim2-stats-panel .sim2-chip {
+  height: auto;
+  padding: 0.22rem 0.55rem;
+}
+
+/* Resultados: lista e detalhe com rolagem própria, nada de rolar o modal */
+.sim2-results {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0.75rem 1.1rem 0.9rem;
+}
+
+.sim2-results-head {
+  margin-bottom: 0.55rem;
+}
+
+.sim2-split {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.sim2-list {
+  overflow: auto;
+  align-content: start;
+  padding-right: 0.25rem;
+}
+
+.sim2-detail {
+  position: static;
+  overflow: auto;
+  gap: 0.7rem;
+}
+
+.sim2-detail-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.sim2-detail-side .sim2-open {
+  align-self: flex-end;
+}
+
+.sim2-blocks {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.sim2-drivers {
+  gap: 0.8rem;
+  padding-top: 0;
+}
+
+.sim2-drv-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.sim2-drv-head h5 {
+  margin: 0;
+}
+
+.sim2-drv-head .sim2-legend {
+  font-size: 0.68rem;
+}
+
+/* Caixinhas: colunas equilibradas; a última linha estica, sem buraco */
+.sim2-boxes {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 0.5rem !important;
+  --gap: 0.5rem;
+}
+
+.sim2-boxes > .sim2-box {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+}
+
+.sim2-boxes.is-fill > .sim2-box {
+  flex-grow: 1;
+}
+
+.sim2-box {
+  gap: 0.35rem;
+  padding: 0.5rem 0.65rem 0.45rem;
+}
+
+.sim2-box-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.sim2-box-label {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.sim2-box-label small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sim2-box-delta {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.sim2-box-unit {
+  align-self: flex-start;
+  border: 0;
+  padding: 0;
+  font-size: 0.6rem;
+  opacity: 0.8;
+}
+
+@media (max-width: 960px) {
+  .sim2-toolbar .sim2-chips {
+    flex-wrap: wrap;
+  }
+  .sim2-toolbar > .sim2-run {
+    margin-left: 0;
+  }
+  .sim2-split {
+    grid-template-columns: 1fr;
+  }
+  .sim2-results {
+    overflow: auto;
+  }
+}
+
+.sim2-box-label {
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.sim2-box-label small {
+  white-space: nowrap;
+  margin-top: 0.1rem;
+}
+
+.sim2-box-vals {
+  margin-top: auto;
+}
+
+.sim2-box-vals i {
+  height: 6px;
+}
+
+/* Card de referência com o seletor de temporada embutido */
+.sim2-toolbar > .sim2-ref {
+  max-width: none;
+  align-self: auto;
+  padding: 0.35rem 0.5rem 0.35rem 0.4rem;
+}
+
+.sim2-ref-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.sim2-ref-body strong {
+  font-size: 0.86rem;
+  line-height: 1.1;
+  max-width: 300px;
+}
+
+.sim2-ref-body strong small {
+  margin-left: 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.sim2-ref-select {
+  width: 300px;
+  height: 28px;
+  padding: 0 0.45rem;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.7);
+  color: var(--text);
+  font-size: 0.76rem;
+}
+
+.sim2-ctl-family select {
+  width: 190px;
+}
+
+.sim2-toolbar {
+  gap: 0.6rem 1.1rem;
+}
+
+.sim2-pop-top {
+  gap: 1rem;
+}
+
+.sim2-pop-measures {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.sim2-pop-measures .sim2-segment {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+}
+
+.sim2-pop-measures .sim2-segment button {
+  padding: 0.3rem 0.75rem;
+  white-space: nowrap;
+}
