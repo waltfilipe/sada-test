@@ -23,23 +23,23 @@ const PITCH_RATIO = PITCH_L / PITCH_W;
 /** One density cell per metre keeps the gaussian smooth after upscaling. */
 const GRID_W = 105;
 const GRID_H = 68;
-const SIGMA = 2.8;
+const SIGMA = 3.2;
 /**
  * Density is scaled against a high percentile of the occupied cells, not the single hottest cell:
  * with the max, one hotspot pushed every other zone of a player who roams to ~0 and the map showed
  * a lone blob (e.g. a box-to-box midfielder with 400+ points all over the pitch).
  */
-const REF_QUANTILE = 0.99;
-const GAMMA = 0.75;
+const REF_QUANTILE = 0.998;
+const GAMMA = 1.0;
 
 /** SofaScore-like ramp: every visited zone tints yellow; orange/red only where he lives. */
 const RAMP: { stop: number; rgba: [number, number, number, number] }[] = [
   { stop: 0.0, rgba: [190, 214, 70, 0] },
-  { stop: 0.07, rgba: [214, 222, 66, 0.26] },
-  { stop: 0.25, rgba: [242, 222, 60, 0.55] },
-  { stop: 0.55, rgba: [246, 160, 42, 0.68] },
-  { stop: 0.8, rgba: [232, 80, 34, 0.78] },
-  { stop: 1.0, rgba: [196, 28, 30, 0.86] },
+  { stop: 0.14, rgba: [200, 218, 68, 0] },
+  { stop: 0.3, rgba: [236, 222, 62, 0.32] },
+  { stop: 0.55, rgba: [246, 168, 44, 0.56] },
+  { stop: 0.8, rgba: [232, 84, 34, 0.72] },
+  { stop: 1.0, rgba: [196, 28, 30, 0.84] },
 ];
 
 function rampColor(t: number): [number, number, number, number] {

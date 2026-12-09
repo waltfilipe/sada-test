@@ -124,10 +124,12 @@ Por isso:
 
 ## Heatmap (`PlayerHeatmap.tsx`)
 
-Densidade gaussiana (σ 2,8 m) normalizada pelo P99 das células ocupadas, não
-pelo máximo — com o máximo, um aglomerado apagava o resto e atletas que
-circulam viravam uma mancha só. Gama 0,75 + rampa amarelo→laranja→vermelho:
-toda zona visitada aparece, vermelho só onde ele vive (leitura do SofaScore).
+Densidade gaussiana (σ 3,2 m) normalizada pelo P99,8 das células ocupadas,
+gama 1,0; rampa transparente até 14% da referência, amarelo a partir de ~30%,
+laranja/vermelho nos picos. Meio-termo calibrado no olho: a versão antiga
+(máximo + gama 1,45) deixava atletas que circulam com uma mancha só; P99 +
+gama 0,75 pintava o campo inteiro. Conferir em meia que circula (Gustavo
+Neves, RBB 2026) e em zagueiro (João Victor, Mirassol 2026) ao mexer.
 
 ## Cartão canônico (nome + foto por atleta)
 
