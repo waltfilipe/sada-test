@@ -6,7 +6,6 @@ import {
   CONSISTENCY_MIN_GAMES,
   CONSISTENCY_MIN_MINUTES,
   GRADE_CUTS,
-  GRADE_ZONES,
   LEAGUE_TM_COMPS,
   consistencyOf,
   gradeClass,
@@ -290,8 +289,6 @@ function buildTimeline(games: MatchLogGame[], injuries: MatchLogInjury[]) {
 /** Escala de cores das notas (mesmos cortes do SofaScore). */
 /** Classe de cor da letra do jogo (nota SofaScore → F…A+). */
 const gradeCls = (rating: number) => gradeClass(gradeOf(rating));
-const RATING_MIN = 5.8;
-const RATING_MAX = 8.8;
 
 /** Liga e família da URL (/[liga]/posicao/[família]) — o modal abre sobre a ficha. */
 function routeContext(pathname: string | null): { league: string | null; family: string | null } {
@@ -407,7 +404,7 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
   );
 
   const { items, bands } = useMemo(() => buildTimeline(games, injuries), [games, injuries]);
-  // melhor jogo (primeiro em caso de empate) recebe a letra fixa na pista
+  // melhor jogo (primeiro em caso de empate) ganha destaque na fileira de letras
   const bestIndex = useMemo(
     () =>
       totals.best == null
@@ -419,19 +416,19 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
   const hasRatings = totals.rated > 0;
   const gutterL = 30;
   const padR = 8;
-  // Pista do desempenho (letra por jogo) acima das barras.
-  const rateTop = 24;
-  const rateH = 132;
-  const rateY = (rating: number) =>
-    rateTop + rateH - ((Math.min(RATING_MAX, Math.max(RATING_MIN, rating)) - RATING_MIN) / (RATING_MAX - RATING_MIN)) * rateH;
-  const laneTop = hasRatings ? rateTop + rateH + 40 : 44;
-  const barAreaH = 128;
+  // Fileira de letras (desempenho por jogo) no topo, alinhada às barras.
+  const gradeRowY = 4;
+  const gradeRowH = 17;
+  const laneTop = hasRatings ? gradeRowY + gradeRowH + 46 : 44;
+  const barAreaH = 170;
   const baseY = laneTop + barAreaH;
   const H = baseY + 26;
   const W = Math.max(520, availW, items.length * (hasRatings ? 16 : 12) + gutterL + padR);
   const n = Math.max(items.length, 1);
   const slot = (W - gutterL - padR) / n;
-  const barW = Math.max(4, Math.min(16, slot * 0.62));
+  // barras largas e próximas: o vão entre jogos fica em ~30% do espaço
+  const barW = Math.max(5, Math.min(44, slot * 0.7));
+  const pillW = Math.max(14, Math.min(30, slot * 0.82));
   const maxMin = 100;
   const slotX = (index: number) => gutterL + index * slot;
   const slotCx = (index: number) => slotX(index) + slot / 2;
@@ -690,102 +687,35 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                       ) : null}
 
                       {hasRatings ? (
-                        <g className="matchlog-form" aria-hidden="true">
-                          <text x={gutterL} y={rateTop - 12} className="matchlog-form-title">
-                            Desempenho por jogo
+                        <g className="matchlog-grade-row" aria-hidden="true">
+                          <text x={gutterL - 8} y={gradeRowY + gradeRowH / 2 + 3.5} textAnchor="end" className="matchlog-tick">
+                            Nota
                           </text>
-                          {consistency ? (
-                            <text x={W - padR} y={rateTop - 12} textAnchor="end" className="matchlog-form-key">
-                              faixa = piso a teto · tracejado = jogo típico
-                            </text>
-                          ) : null}
-                          {GRADE_ZONES.map((zone, zi) => {
-                            const top = rateY(Math.min(zone.to, RATING_MAX));
-                            const bottom = rateY(Math.max(zone.from, RATING_MIN));
+                          {items.map((item, index) => {
+                            if (item.kind !== "game" || item.game.st !== "played" || !item.game.ss?.r) return null;
+                            const r = item.game.ss.r;
+                            const grade = gradeOf(r);
+                            const short = (item.game.min ?? 0) < CONSISTENCY_MIN_MINUTES;
                             return (
-                              <g key={zone.label}>
-                                {zi % 2 === 1 ? (
-                                  <rect
-                                    x={gutterL}
-                                    y={top}
-                                    width={W - padR - gutterL}
-                                    height={bottom - top}
-                                    className="matchlog-form-zone"
-                                  />
-                                ) : null}
-                                <text
-                                  x={gutterL - 8}
-                                  y={(top + bottom) / 2 + 3.5}
-                                  className={`matchlog-grade-tick ${gradeClass(zone.grade)}`}
-                                  textAnchor="end"
-                                >
-                                  {zone.label}
+                              <g
+                                key={`g-${index}`}
+                                className={`matchlog-grade-pill ${gradeClass(grade)}${short ? " is-short" : ""}${
+                                  index === bestIndex ? " is-best" : ""
+                                }${hovered === index ? " is-hover" : ""}`}
+                              >
+                                <rect
+                                  x={slotCx(index) - pillW / 2}
+                                  y={gradeRowY}
+                                  width={pillW}
+                                  height={gradeRowH}
+                                  rx={4}
+                                />
+                                <text x={slotCx(index)} y={gradeRowY + gradeRowH / 2 + 3.6} textAnchor="middle">
+                                  {grade}
                                 </text>
                               </g>
                             );
                           })}
-                          {consistency ? (
-                            <>
-                              <rect
-                                x={gutterL}
-                                y={rateY(consistency.p90)}
-                                width={W - padR - gutterL}
-                                height={Math.max(2, rateY(consistency.p10) - rateY(consistency.p90))}
-                                className={`matchlog-form-band is-${consistency.kind}`}
-                              />
-                              <line
-                                x1={gutterL}
-                                x2={W - padR}
-                                y1={rateY(consistency.median)}
-                                y2={rateY(consistency.median)}
-                                className={`matchlog-form-median is-${consistency.kind}`}
-                              />
-                            </>
-                          ) : null}
-                          {(() => {
-                            // Linha de forma: liga jogos com nota consecutivos (lesão/banco/sem nota quebram).
-                            const segments: string[] = [];
-                            let current: string[] = [];
-                            items.forEach((item, index) => {
-                              const r = item.kind === "game" && item.game.st === "played" ? item.game.ss?.r : undefined;
-                              if (r) current.push(`${slotCx(index)},${rateY(r)}`);
-                              else if (item.kind === "injury" || (item.kind === "game" && item.game.st === "played")) {
-                                if (current.length > 1) segments.push(current.join(" "));
-                                current = [];
-                              }
-                            });
-                            if (current.length > 1) segments.push(current.join(" "));
-                            return segments.map((points, index) => (
-                              <polyline key={index} points={points} className="matchlog-form-line" />
-                            ));
-                          })()}
-                          {items.map((item, index) => {
-                            if (item.kind !== "game" || item.game.st !== "played" || !item.game.ss?.r) return null;
-                            const r = item.game.ss.r;
-                            const isHover = hovered === index;
-                            const isBest = index === bestIndex;
-                            const short = (item.game.min ?? 0) < CONSISTENCY_MIN_MINUTES;
-                            return (
-                              <g
-                                key={`r-${index}`}
-                                className={`matchlog-form-dot ${gradeCls(r)}${short ? " is-short" : ""}`}
-                              >
-                                <circle cx={slotCx(index)} cy={rateY(r)} r={isHover ? 6 : 4.2} />
-                                {isHover || isBest ? (
-                                  <text x={slotCx(index)} y={rateY(r) - 8} textAnchor="middle" className="matchlog-form-value">
-                                    {gradeOf(r)}
-                                  </text>
-                                ) : null}
-                              </g>
-                            );
-                          })}
-                          <line
-                            x1={gutterL}
-                            x2={W - padR}
-                            y1={rateTop + rateH + 12}
-                            y2={rateTop + rateH + 12}
-                            className="matchlog-form-sep"
-                          />
                         </g>
                       ) : null}
 
@@ -1070,7 +1000,7 @@ export function MatchLogModal({ tmId, playerName, seasonYear, onClose }: Props) 
                         </span>
                       ))}
                       <span className="matchlog-legend-rating">
-                        <i className="matchlog-rating-dot is-short" /> jogo curto (&lt;45 min)
+                        <span className="matchlog-grade is-mini g-b is-short">B</span> jogo curto (&lt;45 min)
                       </span>
                     </span>
                   ) : null}

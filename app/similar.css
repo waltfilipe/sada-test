@@ -1276,3 +1276,305 @@
   padding: 0.3rem 0.75rem;
   white-space: nowrap;
 }
+
+/* ===== v5: "Só por 90" na barra, títulos em destaque, card = stat + diferença ===== */
+.sim2-stats-ctl {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sim2-toolbar .sim2-per90 i {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.sim2-toolbar .sim2-per90.is-on i {
+  color: var(--accent, #1be7ff);
+  opacity: 1;
+}
+
+.sim2-drv-head {
+  align-items: center;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(34, 197, 94, 0.08);
+  border-left: 3px solid #22c55e;
+}
+
+.sim2-drv-group.is-different .sim2-drv-head {
+  background: rgba(249, 115, 22, 0.08);
+  border-left-color: #f97316;
+}
+
+.sim2-drv-head h5 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #86efac;
+}
+
+.sim2-drv-group.is-different .sim2-drv-head h5 {
+  color: #fdba74;
+}
+
+.sim2-drv-head h5 i {
+  font-size: 0.72rem;
+}
+
+.sim2-drv-count {
+  min-width: 1.3rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--text);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sim2-drv-head .sim2-legend {
+  font-size: 0.66rem;
+}
+
+.sim2-boxes > .sim2-box {
+  flex: 1 1 140px;
+}
+
+.sim2-box {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-top-width: 1px;
+  border-left: 3px solid rgba(34, 197, 94, 0.6);
+  border-top-color: rgba(148, 163, 184, 0.16);
+  cursor: default;
+  outline: none;
+}
+
+.sim2-box.is-different {
+  border-left-color: rgba(249, 115, 22, 0.7);
+  border-top-color: rgba(148, 163, 184, 0.16);
+}
+
+.sim2-box:hover,
+.sim2-box:focus-visible {
+  border-color: rgba(27, 231, 255, 0.45);
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.sim2-box-label {
+  font-size: 0.76rem;
+}
+
+.sim2-box-diff {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #4ade80;
+}
+
+.sim2-box-diff small {
+  font-size: 0.58rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sim2-box.is-up .sim2-box-diff { color: #fb923c; }
+.sim2-box.is-down .sim2-box-diff { color: #fb7185; }
+
+/* barras só no tooltip */
+.sim2-box-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 15;
+  width: max(100%, 200px);
+  transform: translateX(-50%);
+  display: none;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(27, 231, 255, 0.3);
+  background: #0b1726;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.sim2-box:hover .sim2-box-tip,
+.sim2-box:focus-visible .sim2-box-tip {
+  display: flex;
+}
+
+.sim2-box-tip strong {
+  font-size: 0.76rem;
+}
+
+.sim2-box-tip > small {
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+
+.sim2-box-tip .sim2-box-vals {
+  margin-top: 0.2rem;
+  gap: 0.3rem;
+}
+
+.sim2-box-tip .sim2-box-vals > span {
+  grid-template-columns: minmax(0, 4.5rem) 1fr 1.6rem;
+}
+
+.sim2-box-tip .sim2-box-vals em {
+  font-style: normal;
+  font-size: 0.64rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sim2-box-tip .sim2-box-vals i {
+  height: 6px;
+}
+
+/* cards um pouco maiores: ocupam a altura livre do detalhe */
+.sim2-drivers {
+  gap: 1.1rem;
+}
+
+.sim2-boxes {
+  gap: 0.6rem !important;
+}
+
+.sim2-box {
+  min-height: 4.4rem;
+  padding: 0.7rem 0.8rem;
+}
+
+.sim2-box-label {
+  font-size: 0.84rem;
+}
+
+.sim2-box-label small {
+  font-size: 0.66rem;
+  margin-top: 0.2rem;
+}
+
+.sim2-box-diff {
+  font-size: 1.4rem;
+}
+
+.sim2-box-diff small {
+  font-size: 0.62rem;
+}
+
+/* compacto: a barra de filtros cabe em duas linhas a partir de ~1280px */
+.sim2-toolbar {
+  gap: 0.6rem 0.85rem;
+}
+
+.sim2-toolbar .sim2-chip {
+  padding: 0 0.55rem;
+}
+
+.sim2-pop-field {
+  min-width: 96px;
+}
+
+.sim2-range input {
+  width: 48px;
+}
+
+.sim2-ctl-min select {
+  width: 74px;
+}
+
+.sim2-boxes > .sim2-box {
+  flex-basis: 150px;
+}
+
+.sim2-box-label {
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.sim2-box-diff {
+  font-size: 1.3rem;
+}
+
+@media (max-height: 860px) {
+  .sim2-box {
+    min-height: 3.7rem;
+    padding: 0.55rem 0.7rem;
+  }
+  .sim2-drivers {
+    gap: 0.8rem;
+  }
+  .sim2-detail {
+    gap: 0.55rem;
+  }
+}
+
+/* compacto: a barra de filtros cabe em duas linhas a partir de ~1280px */
+.sim2-toolbar {
+  gap: 0.6rem 0.85rem;
+}
+
+.sim2-toolbar .sim2-chip {
+  padding: 0 0.55rem;
+}
+
+.sim2-pop-field {
+  min-width: 96px;
+}
+
+.sim2-range input {
+  width: 48px;
+}
+
+.sim2-ctl-min select {
+  width: 74px;
+}
+
+.sim2-boxes > .sim2-box {
+  flex-basis: 150px;
+}
+
+.sim2-box-label {
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.sim2-box-diff {
+  font-size: 1.3rem;
+}
+
+@media (max-height: 860px) {
+  .sim2-box {
+    min-height: 3.7rem;
+    padding: 0.55rem 0.7rem;
+  }
+  .sim2-drivers {
+    gap: 0.8rem;
+  }
+  .sim2-detail {
+    gap: 0.55rem;
+  }
+}
+
+.sim2-boxes {
+  display: grid !important;
+  gap: 0.6rem !important;
+}

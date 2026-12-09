@@ -100,42 +100,81 @@ function ChipToggle({
 }
 
 /** Caixinha do stat: percentil da referência e do candidato lado a lado. */
-function DriverBox({ driver, kind }: { driver: SimilarDriver; kind: "similar" | "different" }) {
+function DriverBox({
+  driver,
+  kind,
+  refName,
+  candName,
+}: {
+  driver: SimilarDriver;
+  kind: "similar" | "different";
+  refName: string;
+  candName: string;
+}) {
   const delta = driver.candidate - driver.source;
   const name = driver.detail ?? driver.label;
+  const context = driver.detail ? `${driver.label} · ${driver.unit}` : driver.unit;
+  const diffText =
+    kind === "different" ? `${delta > 0 ? "+" : "−"}${Math.abs(delta)}` : Math.abs(delta) === 0 ? "=" : `±${Math.abs(delta)}`;
   return (
-    <li className={`sim2-box is-${kind}`} title={driver.detail ? `${driver.label} · ${driver.detail} (${driver.unit})` : `${driver.label} (${driver.unit})`}>
-      <div className="sim2-box-top">
-        <span className="sim2-box-label">
-          {name}
-          <small>{driver.detail ? `${driver.label} · ${driver.unit}` : driver.unit}</small>
-        </span>
-        <span className="sim2-box-delta tabular">
-          {kind === "different" ? `${delta > 0 ? "+" : "−"}${Math.abs(delta)}` : `Δ${Math.abs(delta)}`}
-        </span>
-      </div>
-      <div className="sim2-box-vals tabular">
-        <span className="is-ref">
-          <b>{driver.source}</b>
-          <i style={{ width: `${Math.max(3, driver.source)}%` }} />
-        </span>
-        <span className="is-cand">
-          <b>{driver.candidate}</b>
-          <i style={{ width: `${Math.max(3, driver.candidate)}%` }} />
-        </span>
+    <li className={`sim2-box is-${kind}${kind === "different" ? (delta > 0 ? " is-up" : " is-down") : ""}`} tabIndex={0}>
+      <span className="sim2-box-label">
+        {name}
+        <small>{context}</small>
+      </span>
+      <span className="sim2-box-diff tabular">{diffText}</span>
+      <div className="sim2-box-tip" role="tooltip">
+        <strong>{name}</strong>
+        <small>Percentil na própria liga · {context}</small>
+        <div className="sim2-box-vals tabular">
+          <span className="is-ref">
+            <em>{refName}</em>
+            <i style={{ width: `${Math.max(3, driver.source)}%` }} />
+            <b>{driver.source}</b>
+          </span>
+          <span className="is-cand">
+            <em>{candName}</em>
+            <i style={{ width: `${Math.max(3, driver.candidate)}%` }} />
+            <b>{driver.candidate}</b>
+          </span>
+        </div>
       </div>
     </li>
   );
 }
 
-/** Caixinhas em colunas equilibradas: até 6 numa linha; acima disso, duas linhas cheias. */
-function DriverBoxes({ drivers, kind }: { drivers: SimilarDriver[]; kind: "similar" | "different" }) {
-  const n = drivers.length;
-  const cols = n <= 6 ? 6 : Math.ceil(n / 2);
+const BOX_MIN = 150;
+const BOX_GAP = 9.6;
+
+function DriverBoxes({
+  drivers,
+  kind,
+  refName,
+  candName,
+}: {
+  drivers: SimilarDriver[];
+  kind: "similar" | "different";
+  refName: string;
+  candName: string;
+}) {
+  // Colunas equilibradas pela largura real: 6 caixinhas que não cabem numa linha viram 3+3, não 5+1.
+  const ref = useRef<HTMLUListElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    setWidth(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  const n = Math.max(drivers.length, 1);
+  const perRow = width ? Math.max(1, Math.floor((width + BOX_GAP) / (BOX_MIN + BOX_GAP))) : n;
+  const cols = Math.ceil(n / Math.ceil(n / perRow));
   return (
-    <ul className={`sim2-boxes${n > cols ? " is-fill" : ""}`} style={{ ["--cols" as string]: cols }}>
+    <ul ref={ref} className="sim2-boxes" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
       {drivers.map((d) => (
-        <DriverBox key={d.key} driver={d} kind={kind} />
+        <DriverBox key={d.key} driver={d} kind={kind} refName={refName} candName={candName} />
       ))}
     </ul>
   );
@@ -206,20 +245,24 @@ function HitDetail({
         <div className="sim2-drivers">
           <section className="sim2-drv-group is-similar">
             <div className="sim2-drv-head">
-              <h5>Onde mais se parecem</h5>
-              <span className="sim2-legend">
-                Percentil na própria liga · <span className="sim2-dot is-ref" /> {reference.name}{" "}
-                <small>({reference.label})</small> <span className="sim2-dot is-cand" /> {hit.name}
-              </span>
+              <h5>
+                <i className="fa-solid fa-equals" aria-hidden /> Onde mais se parecem
+                <span className="sim2-drv-count">{hit.drivers.similar.length}</span>
+              </h5>
+              <span className="sim2-legend">diferença em percentis · passe o mouse para ver as barras</span>
             </div>
-            <DriverBoxes drivers={hit.drivers.similar} kind="similar" />
+            <DriverBoxes drivers={hit.drivers.similar} kind="similar" refName={reference.name} candName={hit.name} />
           </section>
           <section className="sim2-drv-group is-different">
             <div className="sim2-drv-head">
-              <h5>Onde mais se diferenciam</h5>
+              <h5>
+                <i className="fa-solid fa-not-equal" aria-hidden /> Onde mais se diferenciam
+                <span className="sim2-drv-count">{hit.drivers.different.length}</span>
+              </h5>
+              <span className="sim2-legend">+ = {hit.name} acima de {reference.name}</span>
             </div>
             {hit.drivers.different.length ? (
-              <DriverBoxes drivers={hit.drivers.different} kind="different" />
+              <DriverBoxes drivers={hit.drivers.different} kind="different" refName={reference.name} candName={hit.name} />
             ) : (
               <p className="sim2-drv-empty">Nenhuma diferença acima de 15 percentis.</p>
             )}
@@ -650,19 +693,37 @@ export function SimilarCrossLeagueModal({
                       {league.name}
                     </ChipToggle>
                   ))}
-                  <ChipToggle
-                    on={targets.has(ESTADUAIS_TOKEN)}
-                    onClick={() => setTargets((prev) => toggleIn(prev, ESTADUAIS_TOKEN))}
-                  >
-                    Estaduais
-                  </ChipToggle>
                   <details className="sim2-pop">
-                    <summary className="sim2-chip sim2-pop-btn">
-                      {pickedEstaduais ? `${pickedEstaduais} estaduais` : "Um a um"}{" "}
+                    <summary
+                      className={`sim2-chip sim2-pop-btn${
+                        targets.has(ESTADUAIS_TOKEN) || pickedEstaduais ? " is-on" : ""
+                      }`}
+                    >
+                      {targets.has(ESTADUAIS_TOKEN)
+                        ? "Estaduais (todos)"
+                        : pickedEstaduais
+                          ? `Estaduais (${pickedEstaduais})`
+                          : "Estaduais"}{" "}
                       <i className="fa-solid fa-chevron-down" aria-hidden />
                     </summary>
                     <div className="sim2-pop-panel">
-                      <span className="sim2-label">Estaduais um a um</span>
+                      <div className="sim2-pop-top">
+                        <span className="sim2-label">Estaduais</span>
+                        <ChipToggle
+                          on={targets.has(ESTADUAIS_TOKEN)}
+                          onClick={() =>
+                            setTargets((prev) => {
+                              const next = new Set(prev);
+                              for (const id of ESTADUAIS_LEAGUE_IDS) next.delete(id);
+                              if (prev.has(ESTADUAIS_TOKEN)) next.delete(ESTADUAIS_TOKEN);
+                              else next.add(ESTADUAIS_TOKEN);
+                              return next;
+                            })
+                          }
+                        >
+                          Todos os estaduais
+                        </ChipToggle>
+                      </div>
                       <div className="sim2-chips">
                         {ESTADUAIS_LEAGUE_IDS.map((id) => (
                           <ChipToggle
@@ -738,27 +799,25 @@ export function SimilarCrossLeagueModal({
 
               <div className="sim2-ctl">
                 <span className="sim2-label">Stats no cálculo</span>
+                <div className="sim2-stats-ctl">
+                <button
+                  type="button"
+                  className={`sim2-chip sim2-per90${onlyPer90 ? " is-on" : ""}`}
+                  aria-pressed={onlyPer90}
+                  title="Só volumes por 90: eficiências, percentuais e taxas ficam fora do cálculo."
+                  onClick={() => setOnlyPer90((v) => !v)}
+                >
+                  <i className={`fa-solid ${onlyPer90 ? "fa-square-check" : "fa-square"}`} aria-hidden /> Só por 90
+                </button>
                 <details className="sim2-pop sim2-pop-right">
                   <summary className="sim2-pop-btn sim2-pop-field">
                     {allPicked || !features.length ? "Todos" : `${effectiveFeatures.length} de ${features.length}`}
                     {usePassDistance || usePosition ? ` + ${Number(usePassDistance) + Number(usePosition)} extra` : ""}
-                    {onlyPer90 ? " · só /90" : ""}
                     <i className="fa-solid fa-chevron-down" aria-hidden />
                   </summary>
                   <div className="sim2-pop-panel sim2-stats-panel">
                     <div className="sim2-pop-top">
                       <span className="sim2-label">Stats no cálculo</span>
-                      <div className="sim2-pop-measures" title="Só por 90: eficiências, percentuais e taxas ficam fora do cálculo.">
-                        <span className="sim2-label">Medidas</span>
-                        <div className="sim2-segment">
-                          <button type="button" className={!onlyPer90 ? "is-on" : ""} onClick={() => setOnlyPer90(false)}>
-                            Todas
-                          </button>
-                          <button type="button" className={onlyPer90 ? "is-on" : ""} onClick={() => setOnlyPer90(true)}>
-                            Só por 90
-                          </button>
-                        </div>
-                      </div>
                       <button
                         type="button"
                         className="btn btn-ghost btn-sm"
@@ -824,6 +883,7 @@ export function SimilarCrossLeagueModal({
                     </div>
                   </div>
                 </details>
+                </div>
               </div>
             </div>
             {crossFamily ? <p className="sim2-hint sim2-cross-hint">{crossFamilyHint}</p> : null}
