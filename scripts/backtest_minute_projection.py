@@ -47,6 +47,8 @@ SEASONS = ("2022", "2023", "2024", "2025", "2026")
 
 # constantes de lib/minuteProjection.ts
 Z90 = 1.2815515655446004
+# faixa central do site: 25–75% (Z50); BAND_Z=1.2816 reproduz a antiga 10–90%
+Z_BAND = float(__import__("os").environ.get("BAND_Z", "0.6744897501960817"))
 MIN_GROUP = 8
 FALLBACK_N0 = 4
 K_FLOOR, K_MAX = 8, 20
@@ -55,7 +57,7 @@ TAU_CS_FLOOR_FRAC = 0.25
 STARTER = 50
 TARGET_MIN = 900
 # BAND_CALIBRATION de lib/minuteProjection.ts (faixa 10–90% alargada para cobrir 80% de fato)
-BAND_CALIBRATION = float(__import__("os").environ.get("BAND_CALIBRATION", "2.6"))
+BAND_CALIBRATION = float(__import__("os").environ.get("BAND_CALIBRATION", "2.3"))
 
 
 def clamp(v, lo, hi):
@@ -236,8 +238,8 @@ def main():
                     w = e / (e + k)
                     proj = (s["value"] * e + prior["mu"] * k) / (e + k)
                     sd = BAND_CALIBRATION * math.sqrt(max(prior["tau2"] * (1 - w), 0))
-                    lo = quantile(proj, sd, -Z90, s["kind"], s["signed"])
-                    hi = quantile(proj, sd, Z90, s["kind"], s["signed"])
+                    lo = quantile(proj, sd, -Z_BAND, s["kind"], s["signed"])
+                    hi = quantile(proj, sd, Z_BAND, s["kind"], s["signed"])
                     ref = prior["ref"]
                     scale = float(np.std(ref)) if len(ref) > 2 else 0
                     if not scale > 0:
@@ -298,7 +300,7 @@ def stats(rs):
         "corr_media_perfil": round(sum(cm) / n, 3) if n else None,
         "vies_projecao": round(float(np.mean(err(lambda r: r["proj"]))), 3),
         "vies_media_divisao": round(float(np.mean(err(lambda r: r["mu_div"]))), 3),
-        "cobertura_80": round(float(np.mean([r["lo"] <= r["y"] <= r["hi"] for r in rs])), 3),
+        "cobertura_faixa": round(float(np.mean([r["lo"] <= r["y"] <= r["hi"] for r in rs])), 3),
         "dp_percentil_projetado": round(float(np.std([r["pct_proj"] for r in rs])), 1),
         "dp_percentil_observado": round(float(np.std([r["pct_obs"] for r in rs])), 1),
         "dp_percentil_real_s1": round(float(np.std([r["pct_y"] for r in rs])), 1),
@@ -320,7 +322,7 @@ def summarize(records):
 
 def print_report(rep):
     cols = ["casos", "peso_amostra_medio", "rmse_observado", "rmse_media_divisao", "rmse_projecao",
-            "corr_observado", "corr_projecao", "corr_media_perfil", "vies_projecao", "vies_media_divisao", "cobertura_80", "dp_percentil_projetado", "dp_percentil_real_s1",
+            "corr_observado", "corr_projecao", "corr_media_perfil", "vies_projecao", "vies_media_divisao", "cobertura_faixa", "dp_percentil_projetado", "dp_percentil_real_s1",
             "erro_medio_percentil_observado", "erro_medio_percentil_projetado", "erro_medio_percentil_chute_50",
             "erro_medio_percentil_media_div"]
     for name, s in rep.items():

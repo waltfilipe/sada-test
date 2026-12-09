@@ -49,7 +49,6 @@ export type MinuteProjectionReport = {
   reliability: ProjectionReliability;
 };
 
-const Z90 = 1.2815515655446004;
 const MIN_GROUP = 8;
 const MIN_METRICS = 3;
 const FALLBACK_N0 = 4;
@@ -63,11 +62,15 @@ const N0_MAX = 20;
 const TAU_CS_FLOOR_FRAC = 0.25;
 const STARTER_MINUTES_PCT = 50;
 /**
- * Alarga a faixa pessimista/otimista. Backtest 2022–26 (scripts/backtest_minute_projection.py:
- * reserva em S que virou regular em S+1): a faixa "de 80%" sem calibração cobria só 49% dos
- * casos; com 2,6 cobre 80% (com e sem histórico).
+ * Faixa mostrada = central (25–75%): metade das vezes o atleta cai dentro dela. A 10–90% calibrada
+ * era larga demais para o analista ler (p3–p95). Backtest 2022–26 (scripts/backtest_minute_projection.py:
+ * reserva em S que virou regular em S+1): sem calibração a incerteza do modelo é otimista; com o
+ * fator 2,3 a faixa central cobre 50% dos casos de fato.
  */
-const BAND_CALIBRATION = 2.6;
+const BAND_Z = 0.6744897501960817;
+const BAND_CALIBRATION = 2.3;
+/** O botão de projeção só aparece para quem jogou menos que isto dos minutos da competição. */
+const PROJECTION_BUTTON_MAX_PCT = 40;
 /**
  * Sem histórico e com amostra abaixo deste peso médio, a projeção é a média da divisão com outro
  * nome — no backtest ela errava o percentil seguinte tanto quanto o chute "todo mundo é mediano".
@@ -173,14 +176,15 @@ const modelCache = new WeakMap<PlayerProfile[], Map<string, BuiltModel | null>>(
 
 /** Low-minute athletes: contexts that apply the projection automatically (PDF, scatter). */
 export function isProjectionEligible(player: { minutes?: number | null; minutes_pct?: number | null }): boolean {
-  return canProject(player) && (player.minutes_pct ?? 0) < STARTER_MINUTES_PCT;
+  return hasMinutes(player) && (player.minutes_pct ?? 0) < STARTER_MINUTES_PCT;
 }
 
-/**
- * Any athlete with minutes can be projected on demand — the EB weight n90/(n90+k) already decides
- * how much is pulled toward μ, so there is no cliff at 50% of the minutes.
- */
+/** On-demand projection button: athletes below 40% of the competition's minutes. */
 export function canProject(player: { minutes?: number | null; minutes_pct?: number | null }): boolean {
+  return hasMinutes(player) && (player.minutes_pct ?? 0) < PROJECTION_BUTTON_MAX_PCT;
+}
+
+function hasMinutes(player: { minutes?: number | null; minutes_pct?: number | null }): boolean {
   return (player.minutes ?? 0) > 0 && player.minutes_pct != null;
 }
 
@@ -206,7 +210,7 @@ export function realisticProjection(player: PlayerProfile, players: PlayerProfil
   return scenarioProjection(player, players, "realista");
 }
 
-/** Full scout readout: expected line plus 80% bands (pessimista / otimista) and a confidence summary. */
+/** Full scout readout: expected line plus the calibrated central band (pessimista / otimista = 25% / 75%) and a confidence summary. */
 export function minuteProjectionReport(
   player: PlayerProfile,
   players: PlayerProfile[],
@@ -248,7 +252,7 @@ function buildScenario(model: BuiltModel, player: PlayerProfile, scenario: Proje
   };
 }
 
-/** Calibrated 10–90% percentile band per metric plus the share that comes from the athlete. */
+/** Calibrated central (25–75%) percentile band per metric plus the share that comes from the athlete. */
 function projectedRanges(model: BuiltModel): Map<string, ProjectionRange> {
   const low = projectedMetrics(model, "negativa");
   const high = projectedMetrics(model, "positiva");
@@ -273,7 +277,7 @@ function usableModel(player: PlayerProfile, players: PlayerProfile[]): BuiltMode
 }
 
 function modelFor(player: PlayerProfile, players: PlayerProfile[]): BuiltModel | null {
-  if (!canProject(player)) return null;
+  if (!hasMinutes(player)) return null;
   let byPlayer = modelCache.get(players);
   if (!byPlayer) {
     byPlayer = new Map();
@@ -674,7 +678,7 @@ function projectRate(
   const weight = n90 / (n90 + k);
   if (scenario === "realista") return { value: posteriorMean, weight };
   const sd = BAND_CALIBRATION * Math.sqrt(Math.max(prior.tau2 * (1 - weight), 0));
-  return { value: posteriorQuantile(posteriorMean, sd, scenario === "negativa" ? -Z90 : Z90, kind, signed), weight };
+  return { value: posteriorQuantile(posteriorMean, sd, scenario === "negativa" ? -BAND_Z : BAND_Z, kind, signed), weight };
 }
 
 /**

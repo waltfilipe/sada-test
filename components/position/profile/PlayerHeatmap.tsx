@@ -23,16 +23,23 @@ const PITCH_RATIO = PITCH_L / PITCH_W;
 /** One density cell per metre keeps the gaussian smooth after upscaling. */
 const GRID_W = 105;
 const GRID_H = 68;
-const SIGMA = 4.6;
+const SIGMA = 2.8;
+/**
+ * Density is scaled against a high percentile of the occupied cells, not the single hottest cell:
+ * with the max, one hotspot pushed every other zone of a player who roams to ~0 and the map showed
+ * a lone blob (e.g. a box-to-box midfielder with 400+ points all over the pitch).
+ */
+const REF_QUANTILE = 0.99;
+const GAMMA = 0.75;
 
-/** Broadcast-style density: cool and quiet until the real hotspots. */
+/** SofaScore-like ramp: every visited zone tints yellow; orange/red only where he lives. */
 const RAMP: { stop: number; rgba: [number, number, number, number] }[] = [
-  { stop: 0.0, rgba: [20, 90, 160, 0] },
-  { stop: 0.28, rgba: [32, 140, 190, 0.05] },
-  { stop: 0.48, rgba: [40, 170, 120, 0.22] },
-  { stop: 0.66, rgba: [232, 196, 48, 0.5] },
-  { stop: 0.82, rgba: [230, 110, 28, 0.68] },
-  { stop: 1.0, rgba: [176, 28, 36, 0.82] },
+  { stop: 0.0, rgba: [190, 214, 70, 0] },
+  { stop: 0.07, rgba: [214, 222, 66, 0.26] },
+  { stop: 0.25, rgba: [242, 222, 60, 0.55] },
+  { stop: 0.55, rgba: [246, 160, 42, 0.68] },
+  { stop: 0.8, rgba: [232, 80, 34, 0.78] },
+  { stop: 1.0, rgba: [196, 28, 30, 0.86] },
 ];
 
 function rampColor(t: number): [number, number, number, number] {
@@ -80,9 +87,14 @@ function buildDensity(points: Point[]): Float32Array {
     if (grid[i] > max) max = grid[i];
   }
   if (max > 0) {
+    const occupied: number[] = [];
     for (let i = 0; i < grid.length; i += 1) {
-      // Slight gamma above 1 keeps low-traffic zones clear and hotspots tight.
-      grid[i] = Math.pow(grid[i] / max, 1.45);
+      if (grid[i] > max * 0.02) occupied.push(grid[i]);
+    }
+    occupied.sort((a, b) => a - b);
+    const ref = occupied.length ? occupied[Math.floor(REF_QUANTILE * (occupied.length - 1))] : max;
+    for (let i = 0; i < grid.length; i += 1) {
+      grid[i] = Math.pow(Math.min(1, grid[i] / (ref || max)), GAMMA);
     }
   }
   return grid;

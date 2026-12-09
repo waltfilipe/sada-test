@@ -29,7 +29,7 @@ export function MetricGradientBar({ score, letter, displayScore, scale = "grade"
       : sectionColor;
 
   const percentileTip = range
-    ? `faixa provável p${Math.round(range.lo)}–p${Math.round(range.hi)}`
+    ? `faixa central p${Math.round(range.lo)}–p${Math.round(range.hi)} (metade das vezes cai aqui)`
     : scale === "percent" && score != null
       ? `p${Math.round(score)}`
       : score != null

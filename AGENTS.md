@@ -113,13 +113,21 @@ Por isso:
 - `MIN_EVIDENCE_WEIGHT` (0,25): sem histórico e peso médio da amostra abaixo
   disso → não projeta (`projectionStatus` = "insufficient", chip "Sem base para
   projetar"; PDF/scatter ficam com o número real).
-- `BAND_CALIBRATION` (2,6): faixa 10–90% alargada até cobrir 80% no backtest
-  (sem ela cobria 49%). Rode o backtest de novo se mudar o modelo.
+- Faixa mostrada = central 25–75% (`BAND_Z`) × `BAND_CALIBRATION` (2,3):
+  cobre 50% no backtest. A 10–90% calibrada (fator 2,6) era larga demais para
+  leitura (p3–p95). Rode o backtest de novo se mudar o modelo.
 - Na tela a projeção é faixa de percentil + origem por métrica
   ("58% do atleta · 42% histórico do atleta"); selos nunca vêm do projetado.
-- `canProject` (botão sob demanda) vale para qualquer minutagem; o corte de 50%
-  (`isProjectionEligible`) ficou só onde a projeção é aplicada sozinha (PDF,
-  scatter).
+- Botão de projeção (`canProject`): só abaixo de 40% dos minutos
+  (`PROJECTION_BUTTON_MAX_PCT`); PDF e scatter aplicam sozinhos abaixo de 50%
+  (`isProjectionEligible`).
+
+## Heatmap (`PlayerHeatmap.tsx`)
+
+Densidade gaussiana (σ 2,8 m) normalizada pelo P99 das células ocupadas, não
+pelo máximo — com o máximo, um aglomerado apagava o resto e atletas que
+circulam viravam uma mancha só. Gama 0,75 + rampa amarelo→laranja→vermelho:
+toda zona visitada aparece, vermelho só onde ele vive (leitura do SofaScore).
 
 ## Cartão canônico (nome + foto por atleta)
 

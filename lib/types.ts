@@ -14,7 +14,7 @@ export type AspectStat = {
 
 export type AccuracyBadgeKind = "gold" | "silver" | "bronze";
 
-/** Faixa da projeção de minutos (percentis 10–90% calibrados) + de onde vem o número. */
+/** Faixa central da projeção de minutos (percentis 25–75% calibrados) + de onde vem o número. */
 export type ProjectionRange = {
   /** percentil pessimista (já invertido nas métricas adversas) */
   lo: number;

@@ -39,7 +39,7 @@ export const REPORT_COPY = {
     legendBadge:
       "Badge é o selo de destaque: o atleta supera o percentil 50 da posição em volume e em eficiência daquele bloco.",
     legendProjection:
-      "Projeção ajustada por minutos: o número menor ao lado do dado é o valor esperado; a faixa dourada no percentil é a faixa provável (acerta 80% das vezes no teste com temporadas passadas).",
+      "Projeção ajustada por minutos: o número menor ao lado do dado é o valor esperado; a faixa dourada no percentil é a faixa central: no teste com temporadas passadas, o atleta caiu dentro dela metade das vezes.",
     projectionOrigin: (own: number, history: boolean) =>
       `${own}% da projeção vem da amostra do próprio atleta; o resto, ${history ? "do histórico dele em temporadas anteriores" : "da média da divisão"}.`,
     pool: (family: string, league: string) => `${family.toLocaleLowerCase("pt-BR")} da ${league}`,
@@ -188,7 +188,7 @@ export const REPORT_COPY = {
     legendBadge:
       "A badge marks a strength: the player is above the 50th percentile for the position in both volume and efficiency of that block.",
     legendProjection:
-      "Minutes-adjusted projection: the smaller figure beside a rate is the expected value; the gold band on the percentile is the likely range (right 80% of the time when tested on past seasons).",
+      "Minutes-adjusted projection: the smaller figure beside a rate is the expected value; the gold band on the percentile is the central range: tested on past seasons, the player landed inside it half of the time.",
     projectionOrigin: (own: number, history: boolean) =>
       `${own}% of the projection comes from the player's own sample; the rest from ${history ? "their previous seasons" : "the division average"}.`,
     pool: (family: string, league: string) => `${family.toLocaleLowerCase("en-GB")} in ${league}`,
