@@ -36,21 +36,33 @@ function cacheKey(league: LeagueId, season?: string): string {
   return `${league}:${parseSeasonParam(season)}`;
 }
 
-/** Coarser touch cloud for list and compare cards. Counts stay, so hotspots do not flatten. */
+/**
+ * Coarser touch cloud for list and compare cards. Counts stay, so hotspots do not flatten.
+ * Each bin sits at the weighted centroid of its touches: snapping to the bin centre laid the
+ * points on a regular 8-unit lattice, which the narrow gaussian drew as rows of blobs (waves).
+ */
 export function compactHeatmap(heatmap: PlayerProfile["heatmap"]): PlayerProfile["heatmap"] {
   const points = heatmap?.points;
   if (!points?.length || points.length <= 90) return heatmap;
-  const bins = new Map<string, { x: number; y: number; w: number }>();
+  const bins = new Map<string, { sx: number; sy: number; w: number }>();
   for (const point of points) {
-    const x = Math.round(point.x / 8) * 8;
-    const y = Math.round(point.y / 8) * 8;
-    const key = `${x}:${y}`;
+    const key = `${Math.round(point.x / 8)}:${Math.round(point.y / 8)}`;
     const weight = point.w ?? 1;
     const prev = bins.get(key);
-    if (prev) prev.w += weight;
-    else bins.set(key, { x, y, w: weight });
+    if (prev) {
+      prev.sx += point.x * weight;
+      prev.sy += point.y * weight;
+      prev.w += weight;
+    } else bins.set(key, { sx: point.x * weight, sy: point.y * weight, w: weight });
   }
-  return { ...heatmap, points: [...bins.values()] };
+  return {
+    ...heatmap,
+    points: [...bins.values()].map((bin) => ({
+      x: Math.round((bin.sx / bin.w) * 10) / 10,
+      y: Math.round((bin.sy / bin.w) * 10) / 10,
+      w: bin.w,
+    })),
+  };
 }
 
 function resolveLeague(league?: string): LeagueId {

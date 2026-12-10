@@ -24,6 +24,8 @@ const PITCH_RATIO = PITCH_L / PITCH_W;
 const GRID_W = 105;
 const GRID_H = 68;
 const SIGMA = 3.2;
+/** List/compare cards get touches binned 8×8 (compactHeatmap): a wider kernel bridges the bins. */
+const COMPACT_SIGMA = 4.6;
 /**
  * Density is scaled against a high percentile of the occupied cells, not the single hottest cell:
  * with the max, one hotspot pushed every other zone of a player who roams to ~0 and the map showed
@@ -60,10 +62,10 @@ function rampColor(t: number): [number, number, number, number] {
   return RAMP[RAMP.length - 1].rgba;
 }
 
-function buildDensity(points: Point[]): Float32Array {
+function buildDensity(points: Point[], sigma = SIGMA): Float32Array {
   const grid = new Float32Array(GRID_W * GRID_H);
-  const radius = Math.ceil(SIGMA * 3);
-  const denom = 2 * SIGMA * SIGMA;
+  const radius = Math.ceil(sigma * 3);
+  const denom = 2 * sigma * sigma;
 
   for (const pt of points) {
     // x runs goal to goal (attack to the right), y is the width of the pitch.
@@ -156,8 +158,15 @@ function drawGrass(ctx: CanvasRenderingContext2D, r: Rect, radius: number) {
   ctx.restore();
 }
 
-function drawHeat(ctx: CanvasRenderingContext2D, r: Rect, radius: number, points: Point[], compact = false) {
-  const density = buildDensity(points);
+function drawHeat(
+  ctx: CanvasRenderingContext2D,
+  r: Rect,
+  radius: number,
+  points: Point[],
+  compact = false,
+  sigma = SIGMA,
+) {
+  const density = buildDensity(points, sigma);
 
   const off = document.createElement("canvas");
   off.width = GRID_W;
@@ -300,12 +309,13 @@ function paintPitch(
   points: Point[],
   compact: boolean,
   evenPad: boolean,
+  sigma = SIGMA,
 ) {
   const rect = pitchRect(width, height, compact, evenPad);
   if (rect.w <= 0 || rect.h <= 0) return null;
   const radius = Math.max(2, Math.min(6, rect.h * 0.02));
   drawGrass(ctx, rect, radius);
-  if (points.length) drawHeat(ctx, rect, radius, points, compact);
+  if (points.length) drawHeat(ctx, rect, radius, points, compact, sigma);
   drawLines(ctx, rect, radius, compact);
   return rect;
 }
@@ -377,7 +387,7 @@ function render(canvas: HTMLCanvasElement, points: Point[], compact = false, upr
     return;
   }
 
-  const rect = paintPitch(ctx, width, height, points, compact, false);
+  const rect = paintPitch(ctx, width, height, points, compact, false, compact ? COMPACT_SIGMA : SIGMA);
   if (rect && !compact) drawAttackHint(ctx, rect);
 }
 
