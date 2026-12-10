@@ -7,7 +7,7 @@ import { SiteLogo } from "@/components/SiteLogo";
 import { useLeagueOptional } from "@/components/LeagueProvider";
 import { getLeague, leaguePath, LEAGUES, type LeagueInfo } from "@/lib/leagues";
 import { ELENCOS_ORIGIN } from "@/lib/elencosApp";
-import { hasSeasonArchive, isBrasileiraoLeague, withSeasonQuery } from "@/lib/seasons";
+import { hasSeasonArchive, withSeasonQuery } from "@/lib/seasons";
 
 const NAV_SCOUT = [
   { key: "inicio", path: "/", label: "Início", global: true },
@@ -105,8 +105,8 @@ export function ScoutTopbar({ active, subnav, hubMode = false }: Props) {
 
   const leagueInfo = league ? getLeague(league.leagueId) : undefined;
   const showContext = !hubMode && league != null;
-  const contextLogo =
-    league != null && isBrasileiraoLeague(league.leagueId) ? leagueInfo?.logo : undefined;
+  // Logo da competição (Brasileirão e estaduais); sem arquivo, cai na sigla.
+  const contextLogo = league != null ? leagueInfo?.logo : undefined;
   // Outras séries da mesma temporada: arquivo existe nas ligas com snapshots
   // publicados (Brasileirão A/B/C + estaduais Nv1–Nv3); na atual valem todas.
   const switchOptions = league

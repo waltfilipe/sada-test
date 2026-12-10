@@ -95,7 +95,9 @@
 .scout-topbar-wrap {
   position: sticky;
   top: 0;
-  z-index: 20;
+  /* acima do hero do atleta (z 30) para o menu de ligas não ficar atrás;
+     modais e janelas (z 80+) continuam por cima */
+  z-index: 50;
 }
 
 .scout-topbar {
