@@ -134,7 +134,7 @@ def apply_run(
                 player["physical_run"] = run
             else:
                 player.pop("physical_run", None)
-            path.write_text(json.dumps(player, ensure_ascii=False, indent=2), encoding="utf-8")
+            path.write_text(json.dumps(player, ensure_ascii=False), encoding="utf-8")  # perfis são 1 linha
     elif players_blob is not None:
         # attach_* já mutou as linhas in-place; regrava o blob original.
         (data_dir / "players.json").write_text(
@@ -145,7 +145,9 @@ def apply_run(
         return filled, cleared
 
     patch_family_files(data_dir, updates)
-    patch_players_file(data_dir, updates)
+    if not profile_paths:
+        # Liga corrente lê o GPS dos perfis/famílias; players.json só nos snapshots.
+        patch_players_file(data_dir, updates)
 
     meta_path = data_dir / "meta.json"
     if meta_path.is_file():

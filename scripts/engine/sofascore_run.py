@@ -97,12 +97,19 @@ def attach_physical_run_to_players(
     rows: list[dict[str, Any]] = []
     for player in players:
         site_id = str(player["player_id"])
-        link = ss_map.get(site_id)
-        if not link:
-            continue
-        ss_id = int(link["sofascore_player_id"])
-        if ss_id not in ss_by_id.index:
-            continue
+        # O sofascore_id carimbado (stamp_sofascore_ids: clube + nome + minutos + nascimento)
+        # vale mais que o casamento por nome do CSV defensivo, que ligava homônimos do mesmo
+        # time (J. Rodríguez do Vasco recebia o GPS do Jair).
+        stamped = str(player.get("sofascore_id") or "").strip()
+        if stamped.isdigit() and int(stamped) in ss_by_id.index:
+            ss_id = int(stamped)
+        else:
+            link = ss_map.get(site_id)
+            if not link:
+                continue
+            ss_id = int(link["sofascore_player_id"])
+            if ss_id not in ss_by_id.index:
+                continue
         hit = ss_by_id.loc[ss_id]
         if isinstance(hit, pd.DataFrame):
             hit = hit.iloc[0]
