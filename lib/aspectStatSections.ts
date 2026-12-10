@@ -71,6 +71,11 @@ const LAT_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Passes Chave", "Assistências"],
   },
   {
+    title: "Cruzamentos",
+    tone: "finais",
+    labels: ["Cruzamentos"],
+  },
+  {
     title: "Ações com bola",
     tone: "dribles",
     labels: ["Disputas com Bola", "1v1 - Ofensivo", "Conduções Progressivas"],
@@ -79,11 +84,6 @@ const LAT_STAT_SECTIONS: StatSectionSpec[] = [
     title: "Ofensividade",
     tone: "ofensividade",
     labels: ["Ofensividade", "Finalizações"],
-  },
-  {
-    title: "Cruzamentos",
-    tone: "finais",
-    labels: ["Cruzamentos"],
   },
 ];
 
