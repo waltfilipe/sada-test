@@ -18,6 +18,8 @@ import {
   type ValorFactors,
 } from "./valorSada";
 import type { PlayerSummary } from "./types";
+import { sadaValueV5 } from "./valorSadaV5.server";
+import { CURRENT_SEASON } from "./seasons";
 
 const DATA_DIR = path.join(process.cwd(), "data", "cross-season");
 
@@ -135,7 +137,7 @@ function capsOf(tmId: string | null | undefined): number {
 }
 
 /**
- * Estimativa SADA em € para a linha de uma liga/temporada.
+ * Estimativa SADA v4 em € para a linha (fallback do v5 e temporadas passadas) de uma liga/temporada.
  * Devolve null sem família posicional (goleiros/linhas sem perfil).
  */
 export function sadaValue(player: PlayerSummary, league: string): number | null {
@@ -177,7 +179,15 @@ export function sadaValue(player: PlayerSummary, league: string): number | null 
   return Number.isFinite(value) ? value : null;
 }
 
-/** Injeta sada_value numa lista de players (mesma liga). */
-export function withSadaValues<T extends PlayerSummary>(players: T[], league: string): T[] {
-  return players.map((p) => ({ ...p, sada_value: sadaValue(p, league) }));
+/**
+ * Injeta sada_value numa lista de players (mesma liga). Temporada atual:
+ * Valor SADA v5 (por atleta no ano — lib/valorSadaV5.server.ts, coeficientes
+ * em data/cross-season/valor-model.json). Temporadas passadas: v4 por linha.
+ */
+export function withSadaValues<T extends PlayerSummary>(players: T[], league: string, season?: string): T[] {
+  const current = !season || season === CURRENT_SEASON;
+  return players.map((p) => ({
+    ...p,
+    sada_value: (current ? sadaValueV5(p.player_id) : null) ?? sadaValue(p, league),
+  }));
 }

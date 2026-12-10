@@ -1,4 +1,9 @@
 /**
+ * Valor SADA — temporada atual usa o v5 (lib/valorSadaV5.server.ts: atleta no
+ * ano, ridge sobre ln(TM), data/cross-season/valor-model.json, calibrado no
+ * SADA-Elencos por scripts/calibrate_valor_v5.py). Abaixo, o v4 por linha,
+ * que segue valendo para temporadas passadas e como fallback.
+ *
  * Valor SADA v4 — "espelho de mercado".
  *
  * ln(V) = 11.644 + liga + rating(rd,rd²) + idade(faixas) + 0.296·ln(min)

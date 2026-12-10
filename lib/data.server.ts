@@ -126,7 +126,7 @@ export function getPlayers(league?: string, season?: string): PlayerSummary[] {
         : withResolvedSeasonPhotos(id, season ?? CURRENT_SEASON, payload.players);
     playersCache.set(key, {
       ...payload,
-      players: withSadaValues(resolved, id).map(withDisplayName),
+      players: withSadaValues(resolved, id, parseSeasonParam(season)).map(withDisplayName),
     });
   }
   return playersCache.get(key)!.players;
@@ -254,7 +254,7 @@ export function getFamilyPlayers(family: PositionFamily, league?: string, season
       ? payload.players
       : withResolvedSeasonPhotos(id, season ?? CURRENT_SEASON, payload.players);
   const withTransfers = withPlayersDepartures(id, parseSeasonParam(season), resolved);
-  const withValues = withSadaValues(withTransfers, id).map(withDisplayName);
+  const withValues = withSadaValues(withTransfers, id, parseSeasonParam(season)).map(withDisplayName);
   familyCache.set(key, withValues);
   return withValues;
 }
