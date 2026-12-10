@@ -124,7 +124,10 @@ def ss_players(paths: list[Path]) -> pd.DataFrame:
     # partidas.jsonl primeiro: traz a nota, e o drop_duplicates abaixo fica com a 1ª linha
     for path in sorted(paths, key=lambda p: p.suffix != ".jsonl"):
         if path.suffix == ".jsonl":
-            frames.append(partidas_frame(path))
+            frame = partidas_frame(path)
+            # temporada pulada na coleta (sem escalações no SofaScore) deixa o jsonl vazio
+            if not frame.empty:
+                frames.append(frame)
             continue
         try:
             raw = pd.read_csv(path, usecols=lambda c: c in {
@@ -133,6 +136,7 @@ def ss_players(paths: list[Path]) -> pd.DataFrame:
         except Exception:
             continue
         frames.append(raw)
+    frames = [f for f in frames if not f.empty and "minutes_played" in f.columns]
     if not frames:
         return pd.DataFrame()
     raw = pd.concat(frames, ignore_index=True).drop_duplicates(["event_id", "player_id"])

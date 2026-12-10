@@ -3,6 +3,7 @@ import {
   filterPlayers,
   getFamilyPlayers,
   getMatchLog,
+  getSofascoreMatchLog,
   getMeta,
   getPlayerProfile,
   getPlayers,
@@ -14,7 +15,7 @@ import { getAveragePlayers } from "@/lib/avgPlayer.server";
 import { athleteSeasonRows } from "@/lib/athleteRows.server";
 import { findPlayerInSeason } from "@/lib/playerSeasonMatch.server";
 import { listSimilarityFeatures, rankCrossLeagueSimilarity } from "@/lib/crossLeagueSimilarity";
-import { isLeagueId, type LeagueId } from "@/lib/leagues";
+import { isLeagueId, LEAGUES, type LeagueId } from "@/lib/leagues";
 import { ESTADUAIS_LEAGUE_IDS } from "@/lib/estaduaisHub";
 import { CURRENT_SEASON, parseSeasonParam } from "@/lib/seasons";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
@@ -155,6 +156,18 @@ export async function GET(request: Request, { params }: Params) {
 
   if (resource === "match-log" && path.length === 1) {
     const tm = url.searchParams.get("tm");
+    const ss = url.searchParams.get("ss");
+    const lg = url.searchParams.get("lg");
+    if (ss && /^\d+$/.test(ss)) {
+      // histórico só pelo SofaScore (competições sem Transfermarkt)
+      const league = lg && /^[a-z0-9-]+$/.test(lg) ? lg : null;
+      const label = league ? LEAGUES.find((item) => item.id === league)?.name : undefined;
+      const log = getSofascoreMatchLog(ss, league, label);
+      if (!log) return NextResponse.json({ error: "not_found" }, { status: 404 });
+      return NextResponse.json(log, {
+        headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600" },
+      });
+    }
     if (!tm || !/^\d+$/.test(tm)) {
       return NextResponse.json({ error: "missing_params" }, { status: 400 });
     }

@@ -8,6 +8,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { flattenAspects } from "@/lib/aspectLookup";
 import { formatFoot } from "@/lib/feet";
 import type { LeagueId } from "@/lib/leagues";
+import { LEAGUE_TM_COMPS } from "@/lib/matchGrades";
 import { playerInitials } from "@/lib/scoutTheme";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 import { AddToShadowMenu } from "@/components/shadow/AddToShadowMenu";
@@ -145,6 +146,10 @@ export function PlayerHero({
   const age = player.birth_year ? new Date().getFullYear() - player.birth_year : null;
   const tm = player.transfermarkt;
   const tmId = tm?.id ?? scout.transfermarkt?.id ?? null;
+  const ssId = player.sofascore_id ?? scout.sofascore_id ?? null;
+  // competição sem Transfermarkt (Paulista A2/A3/A4, Copa Paulista) ou atleta sem tm → SofaScore
+  const logFromSofascore = Boolean(ssId) && (!tmId || LEAGUE_TM_COMPS[leagueId]?.length === 0);
+  const canOpenLog = Boolean(tmId || ssId);
   const logSeasonYear = seasonSlicer?.active ?? fichaSeason ?? CURRENT_SEASON;
 
   const months = monthsRemaining(tm?.contract_until);
@@ -199,18 +204,20 @@ export function PlayerHero({
               ) : null}
               <Tooltip
                 content={
-                  tmId
-                    ? "Minutos, gols, assistências e cartões jogo a jogo na temporada (Transfermarkt)."
-                    : "Histórico de partidas indisponível — atleta sem vínculo ao Transfermarkt."
+                  logFromSofascore
+                    ? "Minutos, notas, gols, assistências e cartões jogo a jogo na temporada (SofaScore)."
+                    : tmId
+                      ? "Minutos, gols, assistências e cartões jogo a jogo na temporada (Transfermarkt)."
+                      : "Histórico de partidas indisponível — atleta sem vínculo ao Transfermarkt ou SofaScore."
                 }
               >
                 <span className="hero-action-slot">
                   <button
                     type="button"
                     className="btn btn-ghost btn-sm hero-matchlog-btn"
-                    onClick={tmId ? () => setLogOpen(true) : undefined}
-                    disabled={!tmId}
-                    aria-disabled={!tmId}
+                    onClick={canOpenLog ? () => setLogOpen(true) : undefined}
+                    disabled={!canOpenLog}
+                    aria-disabled={!canOpenLog}
                   >
                     <i className="fa-solid fa-clock-rotate-left" aria-hidden="true" /> Histórico da Temporada
                   </button>
@@ -448,9 +455,10 @@ export function PlayerHero({
       {runOpen && scout.physical_run ? (
         <PlayerRunModal player={scout} onClose={() => setRunOpen(false)} />
       ) : null}
-      {logOpen && tmId ? (
+      {logOpen && canOpenLog ? (
         <MatchLogModal
           tmId={tmId}
+          ssId={ssId != null ? String(ssId) : null}
           playerName={player.name}
           seasonYear={logSeasonYear}
           seasonStats={{ minutes: player.minutes, goals: player.goals, assists: player.assists }}

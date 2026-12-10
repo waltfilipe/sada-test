@@ -9,6 +9,7 @@ import { POSITION_FAMILIES } from "./positions";
 import { playerStatBadges } from "./statBadges";
 import { familySectionStats } from "./scatterAxis";
 import { withResolvedSeasonPhoto, withResolvedSeasonPhotos } from "./playerPhotoLookup.server";
+import { LEAGUE_TM_COMPS } from "./matchGrades";
 import { withSadaValues } from "./valorSada.server";
 import { withPlayersDepartures } from "./transfersLookup.server";
 import type { PlayerHeatmapData, PlayerProfile, PlayerSearchRow, PlayerSummary, PositionFamily, SiteMeta } from "./types";
@@ -354,7 +355,72 @@ export type MatchLogFile = {
   fetched_at: number;
   games: MatchLogGame[];
   inj?: MatchLogInjury[];
+  /** "sofascore" quando o histórico vem só do SofaScore (sem Transfermarkt) */
+  source?: "transfermarkt" | "sofascore";
 };
+
+function sofascoreRole(hit: SofascoreGame): MatchLogSofascore {
+  const ss: MatchLogSofascore = {};
+  if (hit.r) ss.r = hit.r;
+  if (hit.role) {
+    ss.role = hit.role;
+    ss.rl = MATCH_ROLE_LABELS[hit.role] ?? hit.role;
+  }
+  if (hit.form && !hit.sub) ss.form = hit.form;
+  if (hit.x != null && hit.y != null) {
+    ss.x = hit.x;
+    ss.y = hit.y;
+  }
+  return ss;
+}
+
+/**
+ * Histórico da temporada só pelo SofaScore (data/match-ratings/{ss}.json, coleta v2 com gols, cartões
+ * e banco) — competições sem Transfermarkt (Paulista A2/A3/A4, Copa Paulista) ou atleta sem tm.
+ * Mesmo formato do match log do TM; o placar vira o do ponto de vista do time do atleta.
+ */
+export function getSofascoreMatchLog(ssId: string, league: string | null, leagueLabel?: string): MatchLogFile | null {
+  let blob: { games?: SofascoreGame[] };
+  try {
+    blob = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "match-ratings", `${ssId}.json`), "utf-8"));
+  } catch {
+    return null;
+  }
+  const games: MatchLogGame[] = [];
+  for (const hit of blob.games ?? []) {
+    if (!hit.d || (league && hit.lg !== league)) continue;
+    const [home, away] = (hit.sc ?? "").split("-");
+    const sc = home != null && away != null && hit.sc ? (hit.v === "a" ? `${away}-${home}` : `${home}-${away}`) : null;
+    const base: MatchLogGame = {
+      d: hit.d,
+      cid: hit.lg ?? null,
+      comp: leagueLabel ?? hit.lg ?? null,
+      rd: hit.rd ?? null,
+      opp: hit.opp ?? null,
+      sc,
+      v: hit.v,
+    };
+    if (hit.bench) {
+      games.push({ ...base, st: "in squad" });
+      continue;
+    }
+    const game: MatchLogGame = { ...base, st: "played", min: hit.min ?? null };
+    if (!hit.sub) game.xi = 1;
+    if (hit.sub && hit.in != null) game.in = hit.in;
+    if (hit.out != null) {
+      game.out = hit.out;
+      // titular substituído: minutos até a saída (o SofaScore soma acréscimos), como no TM
+      if (!hit.sub) game.min = hit.out;
+    }
+    for (const key of ["g", "a", "yc", "rc", "yrc"] as const) if (hit[key]) game[key] = hit[key];
+    const ss = sofascoreRole(hit);
+    if (Object.keys(ss).length) game.ss = ss;
+    games.push(game);
+  }
+  if (!games.length) return null;
+  games.sort((a, b) => a.d.localeCompare(b.d));
+  return { tm_id: `ss:${ssId}`, fetched_at: 0, games, source: "sofascore" };
+}
 
 /** Match log compacto do atleta (data/match-logs/{tm_id}.json) — montado por scripts/build_match_logs.py. */
 export function getMatchLog(tmId: string): MatchLogFile | null {
@@ -389,21 +455,34 @@ const MATCH_ROLE_LABELS: Record<string, string> = {
 type SofascoreGame = {
   d?: string;
   lg?: string;
+  season?: string;
+  rd?: number;
+  team?: string;
+  opp?: string;
+  v?: "h" | "a";
+  /** placar mandante-visitante */
+  sc?: string;
+  min?: number;
   r?: number;
   role?: string;
   form?: string;
   x?: number;
   y?: number;
   sub?: number;
+  bench?: number;
+  g?: number;
+  a?: number;
+  yc?: number;
+  rc?: number;
+  yrc?: number;
+  in?: number;
+  out?: number;
 };
 
 /** Liga do SofaScore → competições do TM em que o jogo pode estar (temporada regular + play-off). */
-const SS_LEAGUE_TM_COMPS: Record<string, ReadonlySet<string>> = {
-  "serie-a": new Set(["BRA1"]),
-  "serie-b": new Set(["BRA2", "BR2P"]),
-  "serie-c": new Set(["BRA3"]),
-  "serie-d": new Set(["BRA4", "BR4P"]),
-};
+const SS_LEAGUE_TM_COMPS: Record<string, ReadonlySet<string>> = Object.fromEntries(
+  Object.entries(LEAGUE_TM_COMPS).map(([league, comps]) => [league, new Set(comps)]),
+);
 
 let byTmCache: { mtime: number; map: Record<string, string[]> } | null = null;
 
@@ -456,19 +535,7 @@ function withMatchRatings(log: MatchLogFile): MatchLogFile {
     const key = [game.d, shiftDay(game.d, -1), shiftDay(game.d, 1)].find(fits);
     if (!key) return game;
     used.add(key);
-    const hit = byDate.get(key)!;
-    const ss: MatchLogSofascore = {};
-    if (hit.r) ss.r = hit.r;
-    if (hit.role) {
-      ss.role = hit.role;
-      ss.rl = MATCH_ROLE_LABELS[hit.role] ?? hit.role;
-    }
-    if (hit.form && !hit.sub) ss.form = hit.form;
-    if (hit.x != null && hit.y != null) {
-      ss.x = hit.x;
-      ss.y = hit.y;
-    }
-    return { ...game, ss };
+    return { ...game, ss: sofascoreRole(byDate.get(key)!) };
   });
   return { ...log, games };
 }

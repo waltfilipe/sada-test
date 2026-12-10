@@ -109,6 +109,16 @@ def read_games(league: str, year: str) -> tuple[dict[str, list[dict]], TeamShape
             }
             shapes[(ev["event_id"], team.get("name"))] = {"form": team.get("formation"), "pts": pts}
             for p in team["players"]:
+                if p.get("bench"):
+                    # no banco sem entrar: só para o histórico da temporada (sem função/nota)
+                    out[str(p["id"])].append({k: v for k, v in {
+                        "d": date, "ev": ev["event_id"], "lg": league, "season": year,
+                        "rd": ev.get("round"), "team": team.get("name"), "opp": ev[other].get("name"),
+                        "v": "h" if side == "home" else "a",
+                        "sc": f"{hs}-{as_}" if hs is not None and as_ is not None else None,
+                        "bench": 1,
+                    }.items() if v is not None})
+                    continue
                 if not p.get("min"):
                     continue
                 g = {
@@ -127,6 +137,14 @@ def read_games(league: str, year: str) -> tuple[dict[str, list[dict]], TeamShape
                     "role": roles.get(int(p["id"])),
                     "form": team.get("formation"),
                     "slot": slots.get(int(p["id"])),
+                    # coleta v2: gols, assistências, cartões e minuto de entrada/saída
+                    "g": p.get("g"),
+                    "a": p.get("a"),
+                    "yc": p.get("yc"),
+                    "rc": p.get("rc"),
+                    "yrc": p.get("yrc"),
+                    "in": p.get("in"),
+                    "out": p.get("out"),
                 }
                 if "x" in p and (p.get("pc") or 0) >= MIN_POINTS_POS:
                     g["x"], g["y"] = p["x"], p["y"]

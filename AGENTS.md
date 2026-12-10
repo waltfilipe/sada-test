@@ -430,6 +430,15 @@ Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v,
      (<6,6) que jogos A (≥7,8). Cortes: ~98 mil atuações (temporadas com 6+
      jogos de 45+ min, A/B/C 2022–26); parcelas ≈ constante 28% · picos 13% ·
      normal 38% · oscila 10% · imprevisível 10%. Recalibrar se a coleta mudar.
+   - Histórico pelo SofaScore: nas competições sem Transfermarkt
+     (`LEAGUE_TM_COMPS` vazio — Paulista A2/A3/A4, Copa Paulista) ou atleta sem
+     tm, o popup chama `/api/match-log?ss={id}&lg={liga}`
+     (`getSofascoreMatchLog`, data/match-ratings/{ss}.json): minutos, nota,
+     função, gols, assistências, cartões, entrada/saída e banco. Requer a coleta
+     v2 (`fetch_match_ratings.py`, 3 chamadas/jogo: lineups + average-positions +
+     incidents; `--atualizar` refaz jogos do formato antigo; temporada sem stats
+     é pulada após 5 jogos vazios). Estaduais com TM também ganham a letra por
+     jogo (junção TM×SofaScore por data + `LEAGUE_TM_COMPS`).
    - Totais do "Histórico da Temporada" (minutos, gols, assistências) vêm da
      ficha (Wyscout, prop `seasonStats`) quando não há filtro de competição;
      jogos, titular e cartões seguem do TM.

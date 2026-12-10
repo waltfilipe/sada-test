@@ -16,7 +16,10 @@ import { StatWindow } from "./ScoutStatsSections";
 import { BallIcon, BootIcon } from "./matchLogIcons";
 
 type Props = {
-  tmId: string;
+  /** Transfermarkt (padrão). Sem tm, ou competição fora do TM, o histórico vem do SofaScore. */
+  tmId?: string | null;
+  /** id SofaScore da linha — histórico só pelo SofaScore nas competições sem Transfermarkt */
+  ssId?: string | null;
   playerName: string;
   /** Ano da ficha exibida (ex.: "2026") — filtra os jogos do gráfico. */
   seasonYear: string;
@@ -316,7 +319,7 @@ function MedicalMark({ x, y, size = 12 }: { x: number; y: number; size?: number 
   );
 }
 
-export function MatchLogModal({ tmId, playerName, seasonYear, seasonStats, onClose }: Props) {
+export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats, onClose }: Props) {
   const [state, setState] = useState<FetchState>({ status: "loading" });
   const [compFilter, setCompFilter] = useState<string | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -325,12 +328,17 @@ export function MatchLogModal({ tmId, playerName, seasonYear, seasonStats, onClo
   const wrapRef = useRef<HTMLDivElement>(null);
   const [tipPos, setTipPos] = useState<{ x: number; flip: boolean } | null>(null);
   const { league, family } = routeContext(usePathname());
+  // competição sem Transfermarkt (ou atleta sem tm): histórico pelo SofaScore
+  const fromSofascore = Boolean(ssId) && (!tmId || (league != null && LEAGUE_TM_COMPS[league]?.length === 0));
   // histórico só da competição da ficha aberta (Série C → só jogos da Série C)
-  const leagueComps = league ? LEAGUE_TM_COMPS[league] : undefined;
+  const leagueComps = fromSofascore ? (league ? [league] : undefined) : league ? LEAGUE_TM_COMPS[league] : undefined;
+  const logUrl = fromSofascore
+    ? `/api/match-log?ss=${encodeURIComponent(String(ssId))}${league ? `&lg=${encodeURIComponent(league)}` : ""}`
+    : `/api/match-log?tm=${encodeURIComponent(String(tmId))}`;
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/match-log?tm=${encodeURIComponent(tmId)}`)
+    fetch(logUrl)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
       .then((log: MatchLogFile) => {
         if (!cancelled) setState({ status: "ok", log });
@@ -341,7 +349,7 @@ export function MatchLogModal({ tmId, playerName, seasonYear, seasonStats, onClo
     return () => {
       cancelled = true;
     };
-  }, [tmId]);
+  }, [logUrl]);
 
   const yearGames = useMemo(() => {
     if (state.status !== "ok") return [];
@@ -386,6 +394,8 @@ export function MatchLogModal({ tmId, playerName, seasonYear, seasonStats, onClo
       apps: played.length,
       xi: played.filter((game) => game.xi).length,
       minutes: wyscout?.minutes ?? played.reduce((sum, game) => sum + (game.min ?? 0), 0),
+      // média por jogo sempre pelos próprios jogos (o total do Wyscout pode incluir jogos sem registro)
+      gameMinutes: played.reduce((sum, game) => sum + (game.min ?? 0), 0),
       goals: wyscout?.goals ?? played.reduce((sum, game) => sum + (game.g ?? 0), 0),
       assists: wyscout?.assists ?? played.reduce((sum, game) => sum + (game.a ?? 0), 0),
       yellows: played.reduce((sum, game) => sum + (game.yc ?? 0), 0),
@@ -518,6 +528,8 @@ export function MatchLogModal({ tmId, playerName, seasonYear, seasonStats, onClo
               <p className="matchlog-empty">
                 {leagueComps && !leagueComps.length
                   ? "O Transfermarkt não registra partidas desta competição."
+                  : fromSofascore
+                    ? `O SofaScore não tem partidas do atleta nesta competição em ${seasonYear}.`
                   : leagueComps
                     ? `Nenhuma partida desta competição registrada em ${seasonYear}.`
                     : `Nenhuma partida registrada em ${seasonYear}.`}
@@ -540,7 +552,7 @@ export function MatchLogModal({ tmId, playerName, seasonYear, seasonStats, onClo
                     <span className="matchlog-kpi-label">Minutos</span>
                     <strong className="tabular">{totals.minutes.toLocaleString("pt-BR")}</strong>
                     <span className="matchlog-kpi-sub tabular">
-                      {totals.apps ? Math.round(totals.minutes / totals.apps) : 0} min/jogo
+                      {totals.apps ? Math.round(totals.gameMinutes / totals.apps) : 0} min/jogo
                     </span>
                   </div>
                   <div className="matchlog-kpi tone-goal">
