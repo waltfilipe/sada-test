@@ -73,6 +73,12 @@ const HEATMAP_ESTADUAIS: ReadonlySet<string> = new Set([
   "est-pernambucano",
   "est-paulista-a4",
   "est-paulista-a3",
+  "est-paulista-a1",
+  "est-gaucho",
+  "est-mineiro",
+  "est-carioca",
+  "est-catarinense",
+  "est-paranaense",
 ]);
 
 const ESTADUAIS: LeagueInfo[] =ESTADUAIS_LEVELS.flatMap((level) =>
