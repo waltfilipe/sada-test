@@ -119,7 +119,7 @@ export function ShadowPlayerMiniReport({
           {statScores.length >= 3 ? (
             <figure>
               <figcaption className="shadow-mini-report-section-label">Perfil estatístico</figcaption>
-              <SectionRadar scores={statScores} variant="screen" />
+              <SectionRadar scores={statScores} variant="screen" shape="steps" />
             </figure>
           ) : null}
         </div>

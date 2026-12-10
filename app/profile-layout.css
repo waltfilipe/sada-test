@@ -4766,6 +4766,25 @@
   opacity: 0.35;
 }
 
+/* Stepped block radar: each axis is a wedge split in 25-point bands. */
+.player-report-radar .radar-step-bg {
+  fill: rgba(186, 204, 224, 0.07);
+  stroke: #0d1b2a;
+  stroke-width: 1.5;
+}
+
+.player-report-radar .radar-step {
+  stroke: #0d1b2a;
+  stroke-width: 1.5;
+}
+
+.player-report-radar.is-steps .radar-ring.is-median {
+  fill: none;
+  stroke: rgba(226, 236, 248, 0.55);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
 .stat-radar-card .radar-label {
   transition: opacity 0.18s ease;
 }
@@ -6563,6 +6582,23 @@
   .player-report-radar .radar-score {
     font-size: 10px;
     font-weight: 800;
+  }
+
+  .player-report-radar .radar-step-bg {
+    fill: #eef2f6;
+    stroke: #fff;
+    stroke-width: 1.2;
+  }
+
+  .player-report-radar .radar-step {
+    stroke: #fff;
+    stroke-width: 1.2;
+  }
+
+  .player-report-radar.is-steps .radar-ring.is-median {
+    stroke: #64748b;
+    stroke-width: 0.9;
+    stroke-dasharray: 3 3;
   }
 
   .player-report-chart-key {

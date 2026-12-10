@@ -69,6 +69,8 @@ type ReportBlock = {
 
 type ReportSection = {
   title: string;
+  /** Título PT da seção (estável entre idiomas) — chave da paleta do radar. */
+  key?: string;
   tone: string;
   blocks: ReportBlock[];
 };
@@ -151,7 +153,7 @@ function reportSections(player: PlayerProfile, lang: ReportLang): ReportSection[
       const title = label === "Conduções Progressivas" ? "Progressão" : label;
       blocks.push(...blocksFor(item, title, lang));
     }
-    if (blocks.length) sections.push({ title: translateSection(section.title, lang), tone: section.tone, blocks });
+    if (blocks.length) sections.push({ title: translateSection(section.title, lang), key: section.title, tone: section.tone, blocks });
   }
   return sections;
 }
@@ -444,6 +446,39 @@ const TONE_COLORS: Record<string, string> = {
   eficiencia: "#4d7c0f",
 };
 
+/**
+ * Cores do radar por família de atributos: criação em azuis (passes → passes
+ * finais → cruzamentos), ataque em quentes (ações com bola → finalização →
+ * ofensividade) e defesa em verdes (defensivos, aéreo, disciplina). Blocos
+ * vizinhos da mesma família ficam em tons próximos.
+ */
+const SCREEN_SECTION_COLORS: Record<string, string> = {
+  Passes: "#38bdf8",
+  "Passes Finais": "#60a5fa",
+  Cruzamentos: "#818cf8",
+  "Ações com bola": "#fbbf24",
+  Finalização: "#fb923c",
+  Ofensividade: "#f87171",
+  Defensivos: "#34d399",
+  Aéreo: "#2dd4bf",
+  "Disciplina e Erros": "#a3e635",
+};
+
+const PRINT_SECTION_COLORS: Record<string, string> = {
+  Passes: "#0284c7",
+  "Passes Finais": "#2563eb",
+  Cruzamentos: "#4f46e5",
+  "Ações com bola": "#d97706",
+  Finalização: "#ea580c",
+  Ofensividade: "#dc2626",
+  Defensivos: "#059669",
+  Aéreo: "#0d9488",
+  "Disciplina e Erros": "#4d7c0f",
+};
+
+/** Opacidade de cada faixa de 25 pontos no radar em degraus (mais forte = faixa mais alta). */
+const STEP_OPACITY = [0.5, 0.66, 0.82, 0.97];
+
 type ReportMetric = {
   name: string;
   aspect?: string;
@@ -455,6 +490,8 @@ type ReportMetric = {
 
 export type SectionScore = {
   title: string;
+  /** Título PT do bloco — escolhe a cor da família de atributos no radar. */
+  key?: string;
   tone: string;
   score: number;
   /** Overrides the tone color (e.g. profile accent). */
@@ -495,7 +532,7 @@ function sectionScores(sections: ReportSection[]): SectionScore[] {
     );
     if (!values.length) return [];
     const score = Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
-    return [{ title: section.title, tone: section.tone, score }];
+    return [{ title: section.title, key: section.key, tone: section.tone, score }];
   });
 }
 
@@ -607,14 +644,18 @@ export function SectionRadar({
 }: {
   scores: SectionScore[];
   variant?: "print" | "screen";
-  /** "sectors" draws one wedge per axis (on-screen profile radar). */
-  shape?: "polygon" | "sectors";
+  /**
+   * "sectors" draws one wedge per axis (on-screen profile radar); "steps" fills
+   * each axis' wedge band by band (0–25–50–75–100), stronger in the higher bands.
+   */
+  shape?: "polygon" | "sectors" | "steps";
   /** Axis currently highlighted (e.g. hovered in the linked list); the others are dimmed. */
   activeTitle?: string | null;
   onHoverTitle?: (title: string | null) => void;
 }) {
   const screen = variant === "screen";
   const sectors = shapeStyle === "sectors";
+  const steps = shapeStyle === "steps";
   const width = screen ? 300 : 340;
   const height = screen ? 290 : 270;
   const cx = width / 2;
@@ -630,7 +671,21 @@ export function SectionRadar({
     scores.map((_, index) => point(index, value).map((n) => n.toFixed(1)).join(",")).join(" ");
   const shape = scores.map((item, index) => point(index, Math.max(4, item.score)).map((n) => n.toFixed(1)).join(",")).join(" ");
   const colorOf = (item: SectionScore) =>
-    item.color ?? (screen ? SCREEN_TONE_COLORS[item.tone] : TONE_COLORS[item.tone]) ?? "#0e7490";
+    item.color ??
+    (item.key ? (screen ? SCREEN_SECTION_COLORS : PRINT_SECTION_COLORS)[item.key] : undefined) ??
+    (screen ? SCREEN_TONE_COLORS[item.tone] : TONE_COLORS[item.tone]) ??
+    "#0e7490";
+  /** Annular wedge of one axis between two radii (values 0–100). */
+  const band = (index: number, from: number, to: number) => {
+    const half = Math.PI / count - 0.035;
+    const inner = 12;
+    const r0 = inner + ((radius - inner) * from) / 100;
+    const r1 = inner + ((radius - inner) * to) / 100;
+    const a0 = angle(index) - half;
+    const a1 = angle(index) + half;
+    const p = (r: number, a: number) => `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+    return `M${p(r0, a0)} L${p(r1, a0)} A${r1.toFixed(1)},${r1.toFixed(1)} 0 0 1 ${p(r1, a1)} L${p(r0, a1)} A${r0.toFixed(1)},${r0.toFixed(1)} 0 0 0 ${p(r0, a0)} Z`;
+  };
   /** Wedge from the center spanning this axis' share of the circle. */
   const sector = (index: number, value: number) => {
     const half = Math.PI / count - 0.06;
@@ -646,8 +701,32 @@ export function SectionRadar({
   };
 
   return (
-    <svg className={`player-report-radar${sectors ? " is-sectors" : ""}`} viewBox={`0 0 ${width} ${height}`} role="img" aria-hidden="true">
-      {sectors ? (
+    <svg
+      className={`player-report-radar${sectors ? " is-sectors" : ""}${steps ? " is-steps" : ""}`}
+      viewBox={`0 0 ${width} ${height}`}
+      role="img"
+      aria-hidden="true"
+    >
+      {steps ? (
+        <>
+          {scores.map((item, index) =>
+            STEP_OPACITY.map((opacity, step) => {
+              const from = step * 25;
+              const to = from + 25;
+              const filled = Math.min(Math.max(item.score, 0), to);
+              return (
+                <g key={`${item.title}-${step}`}>
+                  <path d={band(index, from, to)} className="radar-step-bg" />
+                  {filled > from ? (
+                    <path d={band(index, from, filled)} fill={colorOf(item)} fillOpacity={opacity} className="radar-step" />
+                  ) : null}
+                </g>
+              );
+            }),
+          )}
+          <circle cx={cx} cy={cy} r={12 + (radius - 12) / 2} className="radar-ring is-median" />
+        </>
+      ) : sectors ? (
         <>
           {[25, 75, 100].map((value) => (
             <circle key={value} cx={cx} cy={cy} r={(radius * value) / 100} className="radar-ring" />
@@ -744,7 +823,7 @@ export function StatProfileRadarCard({ player, bare = false }: { player: PlayerP
         </div>
       )}
       <div className="stat-radar-figure">
-        <SectionRadar scores={scores} variant="screen" />
+        <SectionRadar scores={scores} variant="screen" shape="steps" />
       </div>
       <p className="player-report-chart-key">
         <span className="is-player">{player.name}</span>
@@ -1057,7 +1136,7 @@ function RadarCard({
         <h2>{title}</h2>
         <span>{hint}</span>
       </header>
-      <SectionRadar scores={scores} shape={sectors ? "sectors" : "polygon"} />
+      <SectionRadar scores={scores} shape={sectors ? "sectors" : "steps"} />
       {legend ? (
         <p className="player-report-chart-key">
           <span className="is-player">{legend.player}</span>
@@ -1648,10 +1727,11 @@ function buildSummaryModel(rows: SummarySheetRow[], lang: ReportLang) {
     .sort((a, b) => b.share - a.share)
     .slice(0, 4);
 
-  const titles: { title: string; tone: string }[] = [];
+  const titles: { title: string; key?: string; tone: string }[] = [];
   for (const item of detail) {
     for (const score of item.scores) {
-      if (!titles.some((entry) => entry.title === score.title)) titles.push({ title: score.title, tone: score.tone });
+      if (!titles.some((entry) => entry.title === score.title))
+        titles.push({ title: score.title, key: score.key, tone: score.tone });
     }
   }
   const matrix = titles
@@ -1900,7 +1980,7 @@ export function SeasonSummarySheet({
   const heatmap = useMemo(() => mergedSummaryHeatmap(ordered), [ordered]);
   const avgRun = useMemo(() => averagePhysicalRun(ordered), [ordered]);
   const xprog = xprogView(detail.map((item) => ({ x: item.row.player.xprog, weight: item.weight })));
-  const avgScores: SectionScore[] = matrix.map((entry) => ({ title: entry.title, tone: entry.tone, score: Math.round(entry.avg) }));
+  const avgScores: SectionScore[] = matrix.map((entry) => ({ title: entry.title, key: entry.key, tone: entry.tone, score: Math.round(entry.avg) }));
   const avgProfileScores = profileScoresOf(avgMix);
   const seasonsHint = `${ordered.map((row) => row.year).join(" · ")} → ${copy.avgCol.toLocaleLowerCase(locale)}`;
 
