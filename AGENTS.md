@@ -373,6 +373,28 @@ liga/temporada (heatmap mede jogador+time). Temporadas sem heatmap: omite.
 Ref.: análise Castán — Sport B24 x=36.9 (top ~15% zagueiros da liga);
 Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
 
+## Mapa de ações (coordenadas SofaScore)
+
+1. Coleta (no `sofascore-download`, depois do `partidas.jsonl` da liga):
+   `python -u allmatch/fetch_action_coords.py --liga serie-a --anos 2026` —
+   um `rating-breakdown` por atleta com minutos → `<grupo>/<liga>/<ano>/acoes.jsonl`
+   (passes/cruzamentos e conduções com início→fim, ações defensivas e dribles).
+   Fila de todas as ligas/anos: `bash allmatch/fila_acoes.sh`. Pausa de 1 s entre
+   chamadas: com 0,3 s o SofaScore devolve **403 "challenge"** depois de ~1 h; o
+   coletor para e espera 20–60 min a cada bloqueio. Nunca rode duas coletas juntas.
+   Coleta v1 (Série A 2026, dez/2026, 357/380 jogos) **não separa certo/errado** —
+   o SofaScore omite `outcome` no erro e a v1 lia ausente como certo. Refazer com
+   `--atualizar` (v2 corrige; a linha nova é acrescentada e vale mais).
+2. `python scripts/build_action_maps.py` → `data/action-maps/{liga}-{ano}/{ss}.json`
+   (jogo a jogo) + `index.json` (`ss` → nº de jogos; `ath` → athlete_id → ss pela
+   âncora `sofascore["{liga}/{ano}"]` de athletes.json, para linha sem
+   `sofascore_id`). Rode de novo após a cadeia de identidade.
+3. Site: botão "Mapa de ações" no cartão do mapa de calor
+   (`ActionMapModal.tsx`, `/api/action-map`), só para ligas+temporadas em
+   `ACTION_MAP_SEASONS` (`lib/actionMap.ts`) — acrescente lá cada coleta nova.
+   Jogo com `no_outcome` esconde acerto e filtros certo/errado. Progressivo =
+   régua Wyscout (30/15/10 m); escanteios ficam fora de progressivo/terço final.
+
 ## Match logs por partida (Transfermarkt performance-game)
 
 `python scripts/build_match_logs.py` — baixa o histórico de partidas de cada

@@ -16,6 +16,8 @@ import {
 } from "@/lib/seasons";
 import { PlayerHero } from "./PlayerHero";
 import { PlayerHeatmap } from "./PlayerHeatmap";
+import { ActionMapModal } from "./ActionMapModal";
+import { hasActionMap } from "@/lib/actionMap";
 import { StatProfileRadarCard } from "./PlayerReport";
 import { ProfileRadarCard } from "./ProfileCard";
 import { ScoutStatsSections } from "./ScoutStatsSections";
@@ -153,6 +155,16 @@ export function PositionProfileView({ player, family, players, currentPlayers, h
   const showHeatmap =
     heatmapsEnabled && ((isCurrentSeason && !isArchiveView) || Boolean(displayPlayer?.heatmap));
 
+  // Mapa de ações: liga+temporada da ficha exibida (arquivada ou corrente)
+  const [actionMapOpen, setActionMapOpen] = useState(false);
+  const mapLeague = isArchiveView ? archive.fichaLeague : leagueId;
+  const mapSeason = isArchiveView ? fichaSeason : hubSeason;
+  const mapPlayer = displayPlayer ?? player;
+  const mapSsId = mapPlayer.sofascore_id != null ? String(mapPlayer.sofascore_id) : null;
+  const mapAthleteId = mapPlayer.athlete_id ?? player.athlete_id ?? null;
+  const showActionMap =
+    hasActionMap(mapLeague, mapSeason ? String(mapSeason) : null) && Boolean(mapSsId || mapAthleteId);
+
   return (
     <div
       className={[
@@ -231,6 +243,16 @@ export function PositionProfileView({ player, family, players, currentPlayers, h
             <div className="player-card heatmap-card profile-perfil-card-score">
               <div className="profile-card-head">
                 <h3 className="section-label">Mapa de calor</h3>
+                {showActionMap ? (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm heatmap-actions-btn"
+                    onClick={() => setActionMapOpen(true)}
+                    title="Passes, conduções, dribles e ações defensivas no campo (SofaScore)."
+                  >
+                    <i className="fa-solid fa-route" aria-hidden="true" /> Mapa de ações
+                  </button>
+                ) : null}
               </div>
               <PlayerHeatmap upright heatmap={displayPlayer.heatmap} playerName={displayPlayer.name} />
             </div>
@@ -255,6 +277,16 @@ export function PositionProfileView({ player, family, players, currentPlayers, h
         </div>
       </div>
 
+      {actionMapOpen && showActionMap ? (
+        <ActionMapModal
+          league={mapLeague}
+          season={String(mapSeason)}
+          ssId={mapSsId}
+          athleteId={mapAthleteId}
+          playerName={mapPlayer.name}
+          onClose={() => setActionMapOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }
