@@ -14,7 +14,7 @@ const NAV_SCOUT = [
   { key: "posicoes", path: "/posicao/zagueiros", label: "Posições", global: false },
   { key: "filtros", path: "/filtros", label: "Filtros", global: false },
   { key: "comparar", path: "/comparar", label: "Comparar", global: false },
-  { key: "scatter", path: "/scatter", label: "Scatter", global: false },
+  { key: "scatter", path: "/scatter", label: "Panorama", global: false },
 ] as const;
 
 // Botão único para o app SADA-Elencos (domínio próprio). O estado do time

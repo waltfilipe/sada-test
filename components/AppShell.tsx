@@ -14,7 +14,7 @@ const NAV = [
   { href: "/filtros", label: "Filtros", icon: "⌕" },
   { href: "/posicao/zagueiros", label: "Posições", icon: "◎" },
   { href: "/comparar", label: "Comparar", icon: "⇄" },
-  { href: "/scatter", label: "Scatter", icon: "◈" },
+  { href: "/scatter", label: "Panorama", icon: "◈" },
 ];
 
 const LEGACY_SCOUT_PREFIXES = ["/posicao/", "/filtros", "/comparar", "/scatter", "/elenco", "/time-sombra", "/zagueiros-v2"];

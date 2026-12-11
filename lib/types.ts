@@ -276,6 +276,29 @@ export type XProg = {
   acc_r2?: number;
 };
 
+/** Risco e valor do passe (scripts/apply_pass_value.py): xPass (acerto esperado) e xPV (valor do destino). */
+export type PassValue = {
+  passes: number;
+  minutes: number;
+  /** Acerto real e esperado pelo xPass (%). */
+  acc: number;
+  acc_exp: number;
+  /** Acerto acima do esperado (p.p.), total / curtos / longos. */
+  coe: number;
+  coe_short: number | null;
+  coe_long: number | null;
+  long_share: number;
+  /** xPV médio por passe certo (0–1) e somado por 90. */
+  xpv_pass: number | null;
+  xpv_p90: number;
+  xpv_res_p90: number;
+  impact_p90: number;
+  impact_rate: number;
+  low_sample: boolean;
+  games?: number;
+  until?: string | null;
+};
+
 /** Onde o atleta jogou, partida a partida (SofaScore) — scripts/apply_match_ratings.py. */
 export type MatchPositionRole = {
   code: string;
@@ -325,6 +348,7 @@ export type MatchPositions = {
 
 export type PlayerProfile = PlayerSummary & {
   xprog?: XProg;
+  pass_value?: PassValue;
   match_positions?: MatchPositions;
   /** id SofaScore carimbado (stamp_sofascore_ids.py) */
   sofascore_id?: string | number | null;

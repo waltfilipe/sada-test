@@ -903,7 +903,7 @@ type XProgView = {
   lowSample: boolean;
 };
 
-/** Mesmos limiares do popup "Tendências e xProg". */
+/** Mesmos limiares do popup "Raio-X do passe". */
 function xprogDir(delta: number, sd: number): InsightDir {
   if (Math.abs(delta) < Math.max(0.25, sd * 0.35)) return "even";
   return delta > 0 ? "up" : "down";
@@ -1057,7 +1057,7 @@ function XProgCard({ xprog, copy, lang }: { xprog: XProgView | null; copy: Repor
   );
 }
 
-/** "Tendências e xProg": tendências + campinho à esquerda, xProgressão à direita. */
+/** "Raio-X do passe": tendências + campinho à esquerda, xProgressão à direita. */
 function TendencyXProgSection({
   tendencies,
   xprog,

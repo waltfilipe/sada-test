@@ -10,7 +10,7 @@ const SECTIONS = [
   { path: "/posicao/zagueiros", kicker: "Dossiê", title: "Posições", text: "Perfil, heatmap e notas de cada atleta, organizados por posição." },
   { path: "/filtros", kicker: "Busca", title: "Filtros", text: "Cruze clube, idade, minutagem, pé e tendências para achar o perfil certo." },
   { path: "/comparar", kicker: "Duelo", title: "Comparar", text: "Coloque dois ou três atletas da mesma posição lado a lado." },
-  { path: "/scatter", kicker: "Mapa", title: "Scatter", text: "Veja a posição inteira num gráfico e encontre quem se destaca." },
+  { path: "/scatter", kicker: "Mapa", title: "Panorama", text: "Veja a posição inteira em dispersão, ranking, quadrantes ou enxame e encontre quem se destaca." },
   { path: "/atletas", kicker: "Atletas", title: "Atletas", text: "Ficha resumida por jogador, com temporadas 2026 (scout) e 2025 (arquivo)." },
 ] as const;
 

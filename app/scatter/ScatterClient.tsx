@@ -10,6 +10,8 @@ import { ScatterSavedChartsBar } from "@/components/scatter/ScatterSavedChartsBa
 import { ScatterPlot, type ScatterHighlight } from "@/components/scatter/ScatterPlot";
 import { ScatterPresetGallery } from "@/components/scatter/ScatterPresetGallery";
 import { ScatterQuadrants, ScatterRanking } from "@/components/scatter/ScatterAltViews";
+import { ScatterSwarm, type SwarmRow } from "@/components/scatter/ScatterSwarm";
+import { statProfileScores } from "@/components/position/profile/PlayerReport";
 import { PositionFamilyTabs } from "@/components/PositionFamilyTabs";
 import { useLeague } from "@/components/LeagueProvider";
 import { ScoutTopbar } from "@/components/ScoutTopbar";
@@ -543,7 +545,7 @@ export function ScatterClient({
   }, [maxMinutes, minMinutesTouched]);
 
   const [profileFilter, setProfileFilter] = useState<string | null>(null);
-  const [view, setView] = useState<"scatter" | "ranking" | "quads">("scatter");
+  const [view, setView] = useState<"scatter" | "ranking" | "quads" | "swarm">("scatter");
   const [focusId, setFocusId] = useState<string | null>(null);
 
   const profileOptions = useMemo(() => {
@@ -614,6 +616,27 @@ export function ScatterClient({
   const xLabel = scatterAxisLabel(poolPlayers, xKey);
   const yLabel = scatterAxisLabel(poolPlayers, yKey);
   const highlights = selected.map((slot) => ({ id: slot.id, tone: slot.tone }));
+
+  /** Enxame: os dois eixos escolhidos + os blocos do radar "Perfil estatístico". */
+  const swarmRows = useMemo<SwarmRow[]>(() => {
+    if (view !== "swarm") return [];
+    const rows: SwarmRow[] = [
+      { key: "x", title: xLabel.split("/")[0]!.trim(), hint: "eixo X · por 90", kind: "raw", values: new Map(points.map((p) => [p.player_id, p.x])) },
+      { key: "y", title: yLabel.split("/")[0]!.trim(), hint: "eixo Y · por 90", kind: "raw", values: new Map(points.map((p) => [p.player_id, p.y])) },
+    ];
+    const blocks = new Map<string, Map<string, number>>();
+    for (const player of visiblePlayers) {
+      for (const score of statProfileScores(player)) {
+        const map = blocks.get(score.title) ?? new Map<string, number>();
+        map.set(player.player_id, score.score);
+        blocks.set(score.title, map);
+      }
+    }
+    for (const [title, values] of blocks) {
+      rows.push({ key: `b:${title}`, title, hint: "bloco do radar", kind: "pct", values });
+    }
+    return rows;
+  }, [view, points, visiblePlayers, xLabel, yLabel]);
 
 
   const presets = useMemo(() => {
@@ -828,6 +851,7 @@ export function ScatterClient({
                     ["scatter", "fa-braille", "Dispersão"],
                     ["ranking", "fa-bars-staggered", "Ranking"],
                     ["quads", "fa-table-cells-large", "Quadrantes"],
+                    ["swarm", "fa-grip-lines", "Enxame na liga"],
                   ] as const
                 ).map(([key, icon, label]) => (
                   <button
@@ -1062,6 +1086,8 @@ export function ScatterClient({
                 xLabel={xLabel}
                 yLabel={yLabel}
               />
+            ) : view === "swarm" ? (
+              <ScatterSwarm points={points} rows={swarmRows} highlights={highlights} onHighlight={highlightLeader} />
             ) : view === "ranking" ? (
               <ScatterRanking
                 points={points}

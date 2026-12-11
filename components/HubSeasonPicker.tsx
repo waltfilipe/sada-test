@@ -64,7 +64,7 @@ const FEATURES: Feature[] = [
   { path: "/posicao/zagueiros", icon: "fa-file-pdf", title: "Relatório em PDF", category: "Ficha do atleta", fact: "1 página · PT/EN", isNew: true },
   { path: "/comparar", icon: "fa-scale-balanced", title: "Comparar atletas", category: "Análise", fact: "Radar lado a lado" },
   { path: "/filtros", icon: "fa-sliders", title: "Filtros avançados", category: "Busca", fact: "Idade · minutos · perfil" },
-  { path: "/scatter", icon: "fa-chart-line", title: "Scatter", category: "Análise", fact: "Quem foge da curva" },
+  { path: "/scatter", icon: "fa-chart-line", title: "Panorama", category: "Análise", fact: "Quem foge da curva" },
   { path: "/elenco", icon: "fa-people-group", title: "Elencos", category: "Clubes", fact: "App dedicado · campinho editável", elencos: true },
 ];
 

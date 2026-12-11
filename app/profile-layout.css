@@ -9765,3 +9765,61 @@
   white-space: nowrap;
   margin-left: 0.15rem;
 }
+
+/* ── Raio-X do passe: risco e valor (xPass + xPV) ─────────────────── */
+.pv-col {
+  grid-column: 1 / -1;
+}
+
+.pv-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  align-items: start;
+}
+
+.pv-panel .xp-metrics,
+.pv-panel .pv-split {
+  grid-column: 1;
+}
+
+.pv-panel .pv-chart {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+
+.pv-panel .xp-caption {
+  grid-column: 1 / -1;
+}
+
+.pv-frame {
+  fill: none;
+  stroke: rgba(147, 197, 253, 0.12);
+}
+
+.pv-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-3);
+}
+
+.pv-split b {
+  color: var(--text-2);
+  font-weight: 800;
+}
+
+.pv-split b.pv-up { color: #1be7ff; }
+.pv-split b.pv-down { color: #fbbf24; }
+
+@media (max-width: 760px) {
+  .pv-panel {
+    grid-template-columns: 1fr;
+  }
+  .pv-panel .pv-chart {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

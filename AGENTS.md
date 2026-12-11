@@ -204,7 +204,25 @@ de passes/90, % passe e passes/90 do time (proxy de posse; média ponderada por
 minutos, sem goleiros). Grava `xprog` {actual, expected, delta, delta_pct, …}
 em `family-*.json` + `profiles/` (liga corrente, sub-ligas de estaduais e
 `seasons/<ano>` de A/B/C). Casamento por (nome, clube **ou** clube do período).
-Exibido no popup "Tendências e xProg" (`PassTendencies.tsx`).
+Exibido no popup "Raio-X do passe" (`PassTendencies.tsx`, antes "Tendências e xProg").
+
+## Risco e valor do passe (xPass + xPV)
+
+`python scripts/apply_pass_value.py --engine <clone do xpv-xp_site>/backend`
+(sem `--engine` só reaplica `data/pass-value/serie-a-2026.json`). Usa os
+modelos já treinados do repositório xpv-xp_site (o app xpass-site.vercel.app
+sai do test-site-xpxpv, que só tem dados estáticos): **xPass** = chance de o
+passe chegar (logística origem/destino 12×8 + geometria, ~779 mil passes
+europeus) → "acerto acima do esperado" (real − esperado, p.p.); **xPV**
+(Model 4) = valor do destino de cada passe certo (raridade origem→destino na
+referência global europeia × progresso × acessibilidade) + passes de impacto.
+Fonte: `sofascore-download/PassBR26_updated/season_all.csv` (Série A 2026,
+235 jogos até 24/08, com certo/errado); minutos do `partidas.jsonl`. Bloco
+`pass_value` em family-*/profiles da Série A, casado por `sofascore_id`
+(50+ passes; `low_sample` abaixo de 100 passes ou 450 min). Calibração no
+Brasil: 81,6% real × 80,5% esperado. O modelo xPass foi salvo num
+scikit-learn mais novo — o script preenche `multi_class="auto"`. Seção
+"Risco e valor do passe" no popup; percentis contra a família na liga.
 
 ## Heatmaps por temporada (SofaScore)
 

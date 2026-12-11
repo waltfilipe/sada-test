@@ -239,7 +239,7 @@ export function CompararClient({
             ) : null}
 
             <Link className="btn btn-ghost btn-sm" href={href(`/scatter/${family}?a=${idA}&b=${idB}`)}>
-              <i className="fa-solid fa-chart-scatter" aria-hidden="true" /> Scatter
+              <i className="fa-solid fa-chart-scatter" aria-hidden="true" /> Panorama
             </Link>
           </div>
         </div>
