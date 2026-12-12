@@ -13,6 +13,7 @@ import {
 } from "@/lib/data.server";
 import { getAveragePlayers } from "@/lib/avgPlayer.server";
 import { athleteSeasonRows } from "@/lib/athleteRows.server";
+import { getActionMap } from "@/lib/actionMap.server";
 import { findPlayerInSeason } from "@/lib/playerSeasonMatch.server";
 import { listSimilarityFeatures, rankCrossLeagueSimilarity } from "@/lib/crossLeagueSimilarity";
 import { isLeagueId, LEAGUES, type LeagueId } from "@/lib/leagues";
@@ -174,6 +175,26 @@ export async function GET(request: Request, { params }: Params) {
     const log = getMatchLog(tm);
     if (!log) return NextResponse.json({ error: "not_found" }, { status: 404 });
     return NextResponse.json(log, {
+      headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600" },
+    });
+  }
+
+  if (resource === "action-map" && path.length === 1) {
+    const league = url.searchParams.get("league");
+    const season = url.searchParams.get("season");
+    const ss = url.searchParams.get("ss");
+    const athleteId = url.searchParams.get("athlete_id");
+    if (!league || !season || !/^[a-z0-9-]+$/.test(league) || !/^\d{4}$/.test(season)) {
+      return NextResponse.json({ error: "missing_params" }, { status: 400 });
+    }
+    const map = getActionMap(
+      league,
+      season,
+      ss && /^\d+$/.test(ss) ? ss : null,
+      athleteId && /^ath-\d+$/.test(athleteId) ? athleteId : null,
+    );
+    if (!map) return NextResponse.json({ error: "not_found" }, { status: 404 });
+    return NextResponse.json(map, {
       headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600" },
     });
   }
