@@ -441,13 +441,28 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
    no erro e a v1 lia ausente como certo. Refazer com `--atualizar` (v2 corrige; a
    linha nova é acrescentada e vale mais). Fila lenta A+B (3 s por chamada, só o
    que falta): `bash allmatch/fila_acoes_ab.sh`.
-2. `python scripts/build_action_maps.py` → `data/action-maps/{liga}-{ano}/{ss}.json`
+2. `python scripts/build_action_maps.py --engine <xpv-xp_site>/backend` → `data/action-maps/{liga}-{ano}/{ss}.json`
    (jogo a jogo) + `index.json` (`ss` → nº de jogos; `ath` → athlete_id → ss pela
    âncora `sofascore["{liga}/{ano}"]` de athletes.json, para linha sem
    `sofascore_id`). Rode de novo após a cadeia de identidade.
+   Leituras (`engine/action_insights.py`, dez/2026): cada passe ganha xPass da
+   posição, xPV (só com `--engine` e jogo v2), xKP e o padrão (0–4); cada
+   condução, o xT ganho (grade Markov top-5 16×12 interpolada,
+   `data/pass-value/models/xt-top5-16x12.json`); cada drible, o xT do local.
+   Bloco `ins` por atleta: 5 maiores padrões de passe (k-means em
+   origem+destino dos passes tentados de bola rolando, k = n/30 entre 6 e 16)
+   e números/90 (valor das conduções, conduções para a área, dribles no terço
+   final, ações defensivas, altura média) com percentil na família do xPass
+   (450+ min na liga+temporada). Passe errado com menos de 3 m = bloqueado na
+   saída (fim gravado onde parou) — fora dos destaques.
 3. Site: botão "Mapa de ações" no cartão do mapa de calor
    (`ActionMapModal.tsx`, `/api/action-map`), só para ligas+temporadas em
    `ACTION_MAP_SEASONS` (`lib/actionMap.ts`) — acrescente lá cada coleta nova.
+   Abas: Padrões de passe (5 caminhos mais repetidos), Passes em destaque
+   (mais difíceis acertados/tentados, maior valor, mais perigosos — top 10),
+   Conduções e dribles (mais valiosas, para a área, dribles em zona de valor),
+   Defesa (desarme, interceptação, rebatida, bloqueio, recuperação com
+   marcador próprio + altura média) e Todas as ações (camadas).
    Jogo com `no_outcome` esconde acerto e filtros certo/errado. Progressivo =
    régua Wyscout (30/15/10 m); escanteios ficam fora de progressivo/terço final.
 

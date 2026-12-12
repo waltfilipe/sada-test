@@ -19,8 +19,14 @@ Também grava ``index.json`` por liga+ano: ``ss`` (ss_id → nº de jogos) e ``a
 (athlete_id → ss_id pela âncora ``sofascore["{liga}/{ano}"]`` de athletes.json —
 reserva para linha sem ``sofascore_id``). Rode de novo depois da cadeia de identidade.
 
-    python scripts/build_action_maps.py            # todas as ligas+anos com acoes.jsonl
-    python scripts/build_action_maps.py --liga serie-a --ano 2026
+Leituras (``engine/action_insights.py``): cada passe ganha ``[xp, xpv, xkp, cl]`` depois
+dos bits (xPass da posição, valor do passe certo, chance de passe-chave, padrão 0–4),
+cada condução ``[cv]`` (xT ganho) e cada drible ``[zv]`` (xT do local); o arquivo ganha
+``ins`` (5 maiores padrões de passe + números por 90 com percentil na família).
+O xPV só sai com ``--engine`` (pasta backend/ do xpv-xp_site); sem ele fica null.
+
+    python scripts/build_action_maps.py --engine <xpv-xp_site>/backend   # todas as ligas+anos
+    python scripts/build_action_maps.py --liga serie-a --ano 2026 --engine <...>
 """
 
 from __future__ import annotations
@@ -29,12 +35,14 @@ import argparse
 import json
 import os
 import shutil
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "action-maps"
 SS_DIR = Path(os.environ.get("SOFASCORE_DIR") or ROOT.parent / "sofascore-download")
+sys.path.insert(0, str(ROOT / "scripts"))
 # pasta do coletor → id da liga no site
 SITE_LEAGUE = {"nacionais": lambda slug: slug, "estaduais": lambda slug: f"est-{slug}"}
 
@@ -61,7 +69,9 @@ def read_jsonl(path: Path) -> list[dict]:
     return out
 
 
-def build(acoes: Path, grupo: str, slug: str, ano: str) -> None:
+def build(acoes: Path, grupo: str, slug: str, ano: str, engine: Path | None = None) -> None:
+    from engine.action_insights import enrich_league
+
     league = SITE_LEAGUE[grupo](slug)
     matches = {int(m["event_id"]): m for m in read_jsonl(acoes.with_name("partidas.jsonl"))}
     per_player: dict[str, list[dict]] = {}
@@ -89,11 +99,15 @@ def build(acoes: Path, grupo: str, slug: str, ano: str) -> None:
             game = {
                 "e": eid, "d": date, "rd": m.get("round"), "opp": opp,
                 "v": "h" if home else "a", "sc": sc if hs is not None else None,
-                "min": p.get("min"), "a": acts,
+                "min": p.get("min"), "a": acts, "_pos": p.get("p"),
             }
             if not has_outcome:
                 game["no_outcome"] = True
             per_player.setdefault(pid, []).append(game)
+    insights = enrich_league(per_player, {}, matches, engine)
+    for games in per_player.values():
+        for g in games:
+            g.pop("_pos", None)
     dest = OUT / f"{league}-{ano}"
     if dest.exists():
         shutil.rmtree(dest)
@@ -101,7 +115,7 @@ def build(acoes: Path, grupo: str, slug: str, ano: str) -> None:
     counts = {}
     for pid, games in per_player.items():
         games.sort(key=lambda g: (g["d"] or "", g["e"]))
-        blob = {"ss": int(pid), "lg": league, "season": ano, "games": games}
+        blob = {"ss": int(pid), "lg": league, "season": ano, "ins": insights.get(pid), "games": games}
         (dest / f"{pid}.json").write_text(json.dumps(blob, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         counts[pid] = len(games)
     # athlete_id → ss pela âncora do registro (linha sem sofascore_id carimbado, ex.: Flaco López)
@@ -120,6 +134,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--liga", help="slug no coletor (serie-a, paulista-a2 …)")
     ap.add_argument("--ano")
+    ap.add_argument("--engine", type=Path, help="pasta backend/ do xpv-xp_site (xPV por passe)")
     args = ap.parse_args()
     found = 0
     for grupo in ("nacionais", "estaduais"):
@@ -127,7 +142,7 @@ def main() -> int:
             slug, ano = acoes.parent.parent.name, acoes.parent.name
             if (args.liga and slug != args.liga) or (args.ano and ano != args.ano):
                 continue
-            build(acoes, grupo, slug, ano)
+            build(acoes, grupo, slug, ano, args.engine)
             found += 1
     if not found:
         print(f"nenhum acoes.jsonl em {SS_DIR}")

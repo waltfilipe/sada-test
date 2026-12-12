@@ -4,8 +4,61 @@
  * x = direção de ataque do time do atleta (0 → 100), y = 0 direita → 100 esquerda.
  */
 
-/** [tipo, x, y, fimX|null, fimY|null, bits] — bits: 1 certo, 2 passe-chave, 4 bola longa, 8 assistência. */
-export type ActionTuple = [string, number, number, number | null, number | null, number];
+/**
+ * [tipo, x, y, fimX|null, fimY|null, bits, ...leituras] — bits: 1 certo, 2 passe-chave, 4 bola longa,
+ * 8 assistência. Leituras (scripts/engine/action_insights.py): passe/cruzamento → xPass, xPV, xKP,
+ * padrão (0–4, -1 fora); condução → xT ganho; drible → xT do local.
+ */
+export type ActionTuple = [string, number, number, number | null, number | null, number, ...(number | null)[]];
+
+export const passXp = (a: ActionTuple) => (a[6] ?? null) as number | null;
+export const passXpv = (a: ActionTuple) => (a[7] ?? null) as number | null;
+export const passXkp = (a: ActionTuple) => (a[8] ?? null) as number | null;
+export const passCluster = (a: ActionTuple) => (a[9] ?? -1) as number;
+/** Condução: xT(fim) − xT(início). Drible: xT do local. */
+export const actionXt = (a: ActionTuple) => (a[6] ?? null) as number | null;
+
+export type PassCluster = {
+  id: number;
+  n: number;
+  share: number;
+  x: number;
+  y: number;
+  ex: number;
+  ey: number;
+  from: string;
+  to: string;
+  kind: string;
+  m: number;
+  acc?: number;
+  xpv?: number;
+};
+
+export type ActionInsightMetric =
+  | "carry_xt_p90"
+  | "carry_box_p90"
+  | "carry_val_p90"
+  | "drib_ft_p90"
+  | "def_p90"
+  | "def_height";
+
+/** Leituras da temporada do atleta (percentil na família do xPass, 450+ min da liga+temporada). */
+export type ActionInsights = {
+  fam: string | null;
+  min: number;
+  carry_xt_p90: number;
+  carry_box_p90: number;
+  carry_val_p90: number;
+  drib_ft_p90: number;
+  drib_ft_ok: number | null;
+  drib_ft_n: number;
+  def_p90: number;
+  def_height: number | null;
+  def_n: Record<string, number>;
+  clusters: PassCluster[];
+  pct?: Partial<Record<ActionInsightMetric, number>>;
+  ref: number;
+};
 
 export type ActionMapGame = {
   e: number;
@@ -24,6 +77,7 @@ export type ActionMapFile = {
   ss: number;
   lg: string;
   season: string;
+  ins?: ActionInsights | null;
   games: ActionMapGame[];
 };
 
@@ -57,7 +111,7 @@ export const DEFENSIVE_LABELS: Record<string, string> = {
   rec: "Recuperação",
   tk: "Desarme",
   int: "Interceptação",
-  clr: "Corte",
+  clr: "Rebatida",
   blk: "Bloqueio",
 };
 
@@ -76,6 +130,16 @@ export function isProgressive(x: number, ex: number | null): boolean {
 /** Passe cobrado da bandeirinha (escanteio) — fica fora de progressivos/terço final. */
 export function isCornerKick(x: number, y: number): boolean {
   return x >= 99 && (y <= 1 || y >= 99);
+}
+
+/** Área adversária (16,5 m × 40,3 m em campo de 105 × 68). */
+export function inBox(x: number, y: number): boolean {
+  return x >= 100 - (16.5 / 105) * 100 && Math.abs(y - 50) <= (40.3 / 68) * 50;
+}
+
+/** Saída de bola do meio-campo. */
+export function isKickoff(x: number, y: number): boolean {
+  return Math.abs(x - 50) < 1.2 && Math.abs(y - 50) < 1.2;
 }
 
 /** Fim do lance no terço final (x ≥ 66,7) vindo de fora dele. */

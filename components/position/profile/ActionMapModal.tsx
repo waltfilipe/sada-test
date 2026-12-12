@@ -1,18 +1,28 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ACTION_ASSIST,
   ACTION_KEYPASS,
   ACTION_LONG,
   ACTION_OK,
   actionGroup,
+  actionXt,
   DEFENSIVE_LABELS,
   entersFinalThird,
+  inBox,
   isCornerKick,
+  isKickoff,
   isProgressive,
+  passCluster,
+  passXkp,
+  passXp,
+  passXpv,
   type ActionGroup,
+  type ActionInsightMetric,
+  type ActionInsights,
   type ActionMapFile,
+  type ActionMapGame,
   type ActionTuple,
 } from "@/lib/actionMap";
 import { StatWindow } from "./ScoutStatsSections";
@@ -26,7 +36,31 @@ type Props = {
   onClose: () => void;
 };
 
+type View = "patterns" | "highlights" | "carries" | "defense" | "all";
+type Highlight = "hard_ok" | "hard_try" | "value" | "danger";
+type CarryMode = "value" | "box" | "dribbles";
 type PassFilter = "all" | "ok" | "fail" | "prog" | "final3" | "key";
+
+const VIEWS: { id: View; label: string; icon: string }[] = [
+  { id: "patterns", label: "Padrões de passe", icon: "fa-diagram-project" },
+  { id: "highlights", label: "Passes em destaque", icon: "fa-star" },
+  { id: "carries", label: "Conduções e dribles", icon: "fa-person-running" },
+  { id: "defense", label: "Defesa", icon: "fa-shield-halved" },
+  { id: "all", label: "Todas as ações", icon: "fa-layer-group" },
+];
+
+const HIGHLIGHTS: { id: Highlight; label: string; needsOutcome?: boolean }[] = [
+  { id: "hard_ok", label: "Mais difíceis acertados", needsOutcome: true },
+  { id: "hard_try", label: "Mais difíceis tentados" },
+  { id: "value", label: "Maior valor", needsOutcome: true },
+  { id: "danger", label: "Mais perigosos" },
+];
+
+const CARRY_MODES: { id: CarryMode; label: string }[] = [
+  { id: "value", label: "Mais valiosas" },
+  { id: "box", label: "Para a área" },
+  { id: "dribbles", label: "Dribles em zona de valor" },
+];
 
 const PASS_FILTERS: { id: PassFilter; label: string }[] = [
   { id: "all", label: "Todos" },
@@ -44,10 +78,36 @@ const LAYERS: { id: ActionGroup; label: string; color: string }[] = [
   { id: "dribbles", label: "Dribles", color: "#ff9f43" },
 ];
 
+const CLUSTER_COLORS = ["#1be7ff", "#ff9f43", "#c77dff", "#31e981", "#fed766"];
+const DEF_STYLE: Record<string, { color: string; shape: "circle" | "triangle" | "square" | "cross" | "ring" }> = {
+  tk: { color: "#31e981", shape: "circle" },
+  int: { color: "#4ea8de", shape: "triangle" },
+  clr: { color: "#f4d35e", shape: "square" },
+  blk: { color: "#ff6b9a", shape: "cross" },
+  rec: { color: "#a3b1c2", shape: "ring" },
+};
+const DEF_ORDER = ["tk", "int", "clr", "blk", "rec"];
+const DEF_HINT: Record<string, string> = {
+  tk: "tira a bola do adversário",
+  int: "corta a linha de passe",
+  clr: "afasta a bola do perigo",
+  blk: "bloqueia passe ou chute",
+  rec: "fica com a bola solta",
+};
+const FAM_LABEL: Record<string, string> = {
+  gk: "goleiros",
+  cb: "zagueiros",
+  fb: "laterais",
+  mf: "meio-campistas",
+  fw: "atacantes",
+};
+
 const FAIL = "#fe4a49";
 const KEY = "#fed766";
+const CARRY = "#8980f5";
 const PITCH_W = 105;
 const PITCH_H = 68;
+const TOP_N = 10;
 const px = (x: number) => (x * PITCH_W) / 100;
 // y do SofaScore: 0 = direita do time → com o ataque para a direita, a esquerda fica no alto
 const py = (y: number) => ((100 - y) * PITCH_H) / 100;
@@ -56,9 +116,18 @@ function fmt(value: number, digits = 1): string {
   return value.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+function meters(a: ActionTuple): number {
+  if (a[3] == null || a[4] == null) return 0;
+  return Math.hypot((a[3] - a[1]) * 1.05, (a[4] - a[2]) * 0.68);
+}
+
 /** Sem resultado na coleta (v1), toda ação conta como tentada — nada é "errado". */
 function isOk(a: ActionTuple, known: boolean): boolean {
   return !known || Boolean(a[5] & ACTION_OK);
+}
+
+function isRestart(a: ActionTuple): boolean {
+  return isCornerKick(a[1], a[2]) || isKickoff(a[1], a[2]);
 }
 
 function passMatches(a: ActionTuple, filter: PassFilter, known: boolean): boolean {
@@ -72,18 +141,277 @@ function passMatches(a: ActionTuple, filter: PassFilter, known: boolean): boolea
   return true;
 }
 
-function gameLabel(g: ActionMapFile["games"][number]): string {
+function gameLabel(g: ActionMapGame): string {
   const where = g.v === "h" ? "(c)" : "(f)";
   const rd = g.rd ? `R${g.rd} · ` : "";
   return `${rd}${g.opp ?? "?"} ${where}${g.sc ? ` ${g.sc}` : ""}`;
 }
 
+function shortGame(g: ActionMapGame): string {
+  return `${g.rd ? `R${g.rd} ` : ""}${g.opp ?? "?"} ${g.v === "h" ? "(c)" : "(f)"}`;
+}
+
+type Item = { a: ActionTuple; g: ActionMapGame };
+
+/** Polígono de seta afilada (haste que engrossa + ponta) em metros do campo. */
+function arrowPoints(x1: number, y1: number, x2: number, y2: number, w: number): string {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 0.001;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const head = Math.min(len * 0.45, w * 3.2);
+  const hw = w * 1.45;
+  const bx = x2 - ux * head;
+  const by = y2 - uy * head;
+  const w0 = w * 0.18;
+  const w1 = w * 0.5;
+  const pts = [
+    [x1 + nx * w0, y1 + ny * w0],
+    [bx + nx * w1, by + ny * w1],
+    [bx + nx * hw, by + ny * hw],
+    [x2, y2],
+    [bx - nx * hw, by - ny * hw],
+    [bx - nx * w1, by - ny * w1],
+    [x1 - nx * w0, y1 - ny * w0],
+  ];
+  return pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
+}
+
+/** Seta de destaque: afilada, contorno escuro e brilho suave. */
+function Arrow({
+  a,
+  color,
+  width,
+  opacity = 1,
+  glow = false,
+  title,
+}: {
+  a: ActionTuple;
+  color: string;
+  width: number;
+  opacity?: number;
+  glow?: boolean;
+  title?: string;
+}) {
+  if (a[3] == null || a[4] == null) return null;
+  return (
+    <polygon
+      className="am-arrow"
+      points={arrowPoints(px(a[1]), py(a[2]), px(a[3]), py(a[4]), width)}
+      fill={color}
+      fillOpacity={opacity}
+      strokeOpacity={opacity}
+      filter={glow ? "url(#am-glow)" : undefined}
+    >
+      {title ? <title>{title}</title> : null}
+    </polygon>
+  );
+}
+
+/** Traço de volume (muitas ações): cometa que engrossa até o destino, com ponto final. */
+function Comet({
+  a,
+  color,
+  width,
+  opacity,
+  dashed,
+  failed,
+  title,
+}: {
+  a: ActionTuple;
+  color: string;
+  width: number;
+  opacity: number;
+  dashed?: boolean;
+  failed?: boolean;
+  title?: string;
+}) {
+  if (a[3] == null || a[4] == null) return null;
+  const x1 = px(a[1]);
+  const y1 = py(a[2]);
+  const x2 = px(a[3]);
+  const y2 = py(a[4]);
+  const len = Math.hypot(x2 - x1, y2 - y1) || 0.001;
+  const nx = -(y2 - y1) / len;
+  const ny = (x2 - x1) / len;
+  return (
+    <g opacity={opacity}>
+      {dashed ? (
+        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width * 0.9} strokeDasharray="0.9 0.7" strokeLinecap="round" />
+      ) : (
+        <polygon points={`${x1},${y1} ${x2 + nx * width},${y2 + ny * width} ${x2 - nx * width},${y2 - ny * width}`} fill={color} />
+      )}
+      {failed ? (
+        <path
+          d={`M${x2 - 0.7},${y2 - 0.7} L${x2 + 0.7},${y2 + 0.7} M${x2 + 0.7},${y2 - 0.7} L${x2 - 0.7},${y2 + 0.7}`}
+          stroke={color}
+          strokeWidth={0.32}
+        />
+      ) : (
+        <circle cx={x2} cy={y2} r={width * 1.25} fill={color} />
+      )}
+      {title ? <title>{title}</title> : null}
+    </g>
+  );
+}
+
+function Badge({ x, y, n, color, active }: { x: number; y: number; n: number; color: string; active?: boolean }) {
+  return (
+    <g className="am-badge" transform={`translate(${px(x)} ${py(y)})`}>
+      <circle r={active ? 2.5 : 2.05} fill={color} stroke="#06101c" strokeWidth={0.45} filter="url(#am-shadow)" />
+      <text y={0.78} textAnchor="middle">
+        {n}
+      </text>
+    </g>
+  );
+}
+
+function DefMark({ a, known, size = 1 }: { a: ActionTuple; known: boolean; size?: number }) {
+  const style = DEF_STYLE[a[0]] ?? DEF_STYLE.rec;
+  const x = px(a[1]);
+  const y = py(a[2]);
+  const ok = isOk(a, known);
+  const fill = ok ? style.color : "none";
+  const label = `${DEFENSIVE_LABELS[a[0]] ?? a[0]}${known && !ok ? " (sem sucesso)" : ""}`;
+  const r = 1.15 * size;
+  if (style.shape === "triangle") {
+    return (
+      <path d={`M${x},${y - r * 1.2} L${x + r * 1.1},${y + r * 0.8} L${x - r * 1.1},${y + r * 0.8} Z`} fill={fill} fillOpacity={0.95} stroke={ok ? "#06101c" : style.color} strokeWidth={ok ? 0.22 : 0.32}>
+        <title>{label}</title>
+      </path>
+    );
+  }
+  if (style.shape === "square") {
+    return (
+      <rect x={x - r * 0.9} y={y - r * 0.9} width={r * 1.8} height={r * 1.8} fill={fill} fillOpacity={0.95} stroke={ok ? "#06101c" : style.color} strokeWidth={ok ? 0.22 : 0.32}>
+        <title>{label}</title>
+      </rect>
+    );
+  }
+  if (style.shape === "cross") {
+    return (
+      <path d={`M${x - r},${y - r} L${x + r},${y + r} M${x + r},${y - r} L${x - r},${y + r}`} stroke={style.color} strokeWidth={0.5}>
+        <title>{label}</title>
+      </path>
+    );
+  }
+  if (style.shape === "ring") {
+    return (
+      <circle cx={x} cy={y} r={r * 0.75} fill="none" stroke={style.color} strokeOpacity={0.75} strokeWidth={0.3}>
+        <title>{label}</title>
+      </circle>
+    );
+  }
+  return (
+    <circle cx={x} cy={y} r={r} fill={fill} fillOpacity={0.95} stroke={ok ? "#06101c" : style.color} strokeWidth={ok ? 0.22 : 0.32}>
+      <title>{label}</title>
+    </circle>
+  );
+}
+
+function DefLegendIcon({ type }: { type: string }) {
+  const s = DEF_STYLE[type] ?? DEF_STYLE.rec;
+  return (
+    <svg className="am-def-icon" viewBox="-2 -2 4 4" aria-hidden="true">
+      {s.shape === "triangle" ? <path d="M0,-1.4 L1.3,1 L-1.3,1 Z" fill={s.color} /> : null}
+      {s.shape === "square" ? <rect x={-1.1} y={-1.1} width={2.2} height={2.2} fill={s.color} /> : null}
+      {s.shape === "cross" ? <path d="M-1.2,-1.2 L1.2,1.2 M1.2,-1.2 L-1.2,1.2" stroke={s.color} strokeWidth={0.6} /> : null}
+      {s.shape === "ring" ? <circle r={1} fill="none" stroke={s.color} strokeWidth={0.45} /> : null}
+      {s.shape === "circle" ? <circle r={1.2} fill={s.color} /> : null}
+    </svg>
+  );
+}
+
+function Pitch({ children, label, caption }: { children: ReactNode; label: string; caption: ReactNode }) {
+  return (
+    <figure className="action-map-pitch">
+      <svg viewBox={`-3 -2 ${PITCH_W + 6} ${PITCH_H + 4}`} role="img" aria-label={label}>
+        <defs>
+          <filter id="am-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="0.55" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="am-shadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="0.25" stdDeviation="0.35" floodColor="#000" floodOpacity="0.6" />
+          </filter>
+          <linearGradient id="am-turf" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#0d2a24" />
+            <stop offset="1" stopColor="#0a211d" />
+          </linearGradient>
+        </defs>
+        <rect x={0} y={0} width={PITCH_W} height={PITCH_H} fill="url(#am-turf)" />
+        {Array.from({ length: 12 }, (_, i) =>
+          i % 2 ? <rect key={i} x={(PITCH_W / 12) * i} y={0} width={PITCH_W / 12} height={PITCH_H} className="am-stripe" /> : null,
+        )}
+        <g className="action-map-lines">
+          <rect x="0" y="0" width={PITCH_W} height={PITCH_H} />
+          <line x1={PITCH_W / 2} y1="0" x2={PITCH_W / 2} y2={PITCH_H} />
+          <circle cx={PITCH_W / 2} cy={PITCH_H / 2} r="9.15" />
+          <rect x="0" y="13.85" width="16.5" height="40.3" />
+          <rect x={PITCH_W - 16.5} y="13.85" width="16.5" height="40.3" />
+          <rect x="0" y="24.85" width="5.5" height="18.3" />
+          <rect x={PITCH_W - 5.5} y="24.85" width="5.5" height="18.3" />
+          <path d={`M16.5,${PITCH_H / 2 - 7.3} A9.15,9.15 0 0 1 16.5,${PITCH_H / 2 + 7.3}`} />
+          <path d={`M${PITCH_W - 16.5},${PITCH_H / 2 - 7.3} A9.15,9.15 0 0 0 ${PITCH_W - 16.5},${PITCH_H / 2 + 7.3}`} />
+          <rect x={-1.6} y={PITCH_H / 2 - 3.66} width={1.6} height={7.32} />
+          <rect x={PITCH_W} y={PITCH_H / 2 - 3.66} width={1.6} height={7.32} />
+          <line className="action-map-third" x1={PITCH_W * (2 / 3)} y1="0" x2={PITCH_W * (2 / 3)} y2={PITCH_H} />
+        </g>
+        <g className="am-spots">
+          <circle cx={PITCH_W / 2} cy={PITCH_H / 2} r={0.35} />
+          <circle cx={11} cy={PITCH_H / 2} r={0.3} />
+          <circle cx={PITCH_W - 11} cy={PITCH_H / 2} r={0.3} />
+        </g>
+        {children}
+      </svg>
+      <figcaption>
+        <span>Ataque →</span>
+        <span>{caption}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function PctTag({ ins, metric }: { ins: ActionInsights | null | undefined; metric: ActionInsightMetric }) {
+  const pct = ins?.pct?.[metric];
+  if (pct == null) return null;
+  const tone = pct >= 65 ? "up" : pct <= 35 ? "down" : "mid";
+  return (
+    <span className={`am-pct is-${tone}`} title={`Percentil entre ${FAM_LABEL[ins?.fam ?? ""] ?? "a posição"} da liga com 450+ min (${ins?.ref ?? 0} atletas)`}>
+      P{pct}
+    </span>
+  );
+}
+
+function SideStat({ label, value, sub, pct }: { label: string; value: string; sub?: string; pct?: ReactNode }) {
+  return (
+    <div className="am-stat">
+      <span className="am-stat-label">{label}</span>
+      <span className="am-stat-value">
+        {value} {pct}
+      </span>
+      {sub ? <span className="am-stat-sub">{sub}</span> : null}
+    </div>
+  );
+}
+
 export function ActionMapModal({ league, season, ssId, athleteId, playerName, onClose }: Props) {
   const [data, setData] = useState<ActionMapFile | null>(null);
   const [status, setStatus] = useState<"loading" | "ok" | "empty">("loading");
+  const [view, setView] = useState<View>("patterns");
+  const [highlight, setHighlight] = useState<Highlight>("hard_try");
+  const [carryMode, setCarryMode] = useState<CarryMode>("value");
+  const [defTypes, setDefTypes] = useState<Set<string>>(() => new Set(["tk", "int", "clr", "blk"]));
   const [layers, setLayers] = useState<Set<ActionGroup>>(() => new Set<ActionGroup>(["passes"]));
   const [passFilter, setPassFilter] = useState<PassFilter>("all");
   const [game, setGame] = useState<string>("all");
+  const [focus, setFocus] = useState<number | null>(null);
 
   useEffect(() => {
     const qs = new URLSearchParams({ league, season });
@@ -105,25 +433,73 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
     };
   }, [league, season, ssId, athleteId]);
 
-  const games = useMemo(
-    () => (data?.games ?? []).filter((g) => game === "all" || String(g.e) === game),
-    [data, game],
-  );
+  useEffect(() => setFocus(null), [view, highlight, carryMode, game]);
 
-  const actions = useMemo(() => games.flatMap((g) => g.a), [games]);
+  const ins = data?.ins ?? null;
+  const hasScores = Boolean(ins);
+  const games = useMemo(() => (data?.games ?? []).filter((g) => game === "all" || String(g.e) === game), [data, game]);
+  const items = useMemo<Item[]>(() => games.flatMap((g) => g.a.map((a) => ({ a, g }))), [games]);
+  const actions = useMemo(() => items.map((it) => it.a), [items]);
   const minutes = useMemo(() => games.reduce((sum, g) => sum + (g.min ?? 0), 0), [games]);
   // certo/errado só quando todos os jogos do recorte vêm da coleta com resultado
   const known = useMemo(() => games.length > 0 && games.every((g) => !g.no_outcome), [games]);
+  const per90 = (n: number) => (minutes > 0 ? (n * 90) / minutes : 0);
 
+  useEffect(() => {
+    if (!known && HIGHLIGHTS.find((h) => h.id === highlight)?.needsOutcome) setHighlight("hard_try");
+    if (!known && (passFilter === "ok" || passFilter === "fail")) setPassFilter("all");
+  }, [known, highlight, passFilter]);
+
+  // ── passes em destaque ──
+  const top = useMemo<Item[]>(() => {
+    // passe errado com menos de 3 m = bloqueado na saída (a coleta grava o fim onde parou): sem destino real
+    const passes = items.filter(
+      (it) => (it.a[0] === "p" || it.a[0] === "c") && it.a[3] != null && !isRestart(it.a) && meters(it.a) >= 3,
+    );
+    let pool: Item[] = [];
+    if (highlight === "hard_ok") pool = passes.filter((it) => passXp(it.a) != null && isOk(it.a, known));
+    if (highlight === "hard_try") pool = passes.filter((it) => passXp(it.a) != null);
+    if (highlight === "value") pool = passes.filter((it) => passXpv(it.a) != null);
+    if (highlight === "danger") pool = passes.filter((it) => passXkp(it.a) != null && (!known || isOk(it.a, known)));
+    const key = (it: Item) =>
+      highlight === "hard_ok" || highlight === "hard_try" ? passXp(it.a) ?? 1 : -(highlight === "value" ? passXpv(it.a) ?? 0 : passXkp(it.a) ?? 0);
+    return [...pool].sort((x, y) => key(x) - key(y)).slice(0, TOP_N);
+  }, [items, highlight, known]);
+
+  // ── conduções e dribles ──
+  const carries = useMemo(() => items.filter((it) => it.a[0] === "bc" && it.a[3] != null), [items]);
+  const topCarries = useMemo(
+    () => [...carries].filter((it) => (actionXt(it.a) ?? 0) > 0).sort((x, y) => (actionXt(y.a) ?? 0) - (actionXt(x.a) ?? 0)).slice(0, TOP_N),
+    [carries],
+  );
+  const boxCarries = useMemo(
+    () => carries.filter((it) => inBox(it.a[3] as number, it.a[4] as number) && !inBox(it.a[1], it.a[2])),
+    [carries],
+  );
+  const dribbles = useMemo(() => items.filter((it) => it.a[0] === "dr"), [items]);
+  const valueDribbles = useMemo(() => dribbles.filter((it) => it.a[1] >= 66.7), [dribbles]);
+
+  // ── defesa ──
+  const defItems = useMemo(() => items.filter((it) => DEF_STYLE[it.a[0]]), [items]);
+  const defCount = useMemo(() => {
+    const out: Record<string, { n: number; ok: number }> = {};
+    for (const it of defItems) {
+      const c = (out[it.a[0]] ??= { n: 0, ok: 0 });
+      c.n += 1;
+      if (isOk(it.a, known)) c.ok += 1;
+    }
+    return out;
+  }, [defItems, known]);
+  const defHeight = useMemo(() => {
+    const xs = defItems.filter((it) => defTypes.has(it.a[0])).map((it) => it.a[1] * 1.05);
+    return xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : null;
+  }, [defItems, defTypes]);
+
+  // ── todas as ações (camadas) ──
   const summary = useMemo(() => {
     const passes = actions.filter((a) => actionGroup(a[0]) === "passes");
     const okPasses = passes.filter((a) => isOk(a, known));
     const openPlay = okPasses.filter((a) => !isCornerKick(a[1], a[2]));
-    const carries = actions.filter((a) => a[0] === "bc");
-    const def = actions.filter((a) => actionGroup(a[0]) === "defensive");
-    const dribbles = actions.filter((a) => a[0] === "dr");
-    const defByType: Record<string, number> = {};
-    for (const a of def) defByType[a[0]] = (defByType[a[0]] ?? 0) + 1;
     return {
       passes: passes.length,
       passPct: known && passes.length ? (okPasses.length / passes.length) * 100 : null,
@@ -131,23 +507,8 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
       final3: openPlay.filter((a) => entersFinalThird(a[1], a[3])).length,
       key: passes.filter((a) => a[5] & (ACTION_KEYPASS | ACTION_ASSIST)).length,
       long: passes.filter((a) => a[5] & ACTION_LONG).length,
-      corners: passes.filter((a) => isCornerKick(a[1], a[2])).length,
-      carries: carries.length,
-      progCarries: carries.filter((a) => isProgressive(a[1], a[3])).length,
-      def: def.length,
-      defByType,
-      dribbles: dribbles.length,
-      dribblesOk: dribbles.filter((a) => isOk(a, known)).length,
     };
   }, [actions, known]);
-
-  const passFilters = known ? PASS_FILTERS : PASS_FILTERS.filter((item) => item.id !== "ok" && item.id !== "fail");
-  useEffect(() => {
-    if (!known && (passFilter === "ok" || passFilter === "fail")) setPassFilter("all");
-  }, [known, passFilter]);
-
-  const per90 = (n: number) => (minutes > 0 ? (n * 90) / minutes : 0);
-
   const drawn = useMemo(() => {
     const out: { a: ActionTuple; group: ActionGroup }[] = [];
     for (const a of actions) {
@@ -158,43 +519,362 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
     }
     return out;
   }, [actions, layers, passFilter, known]);
-
-  // muitas setas na temporada inteira → traço mais fino e transparente
   const dense = drawn.length > 250;
   const lineOpacity = drawn.length > 900 ? 0.32 : dense ? 0.5 : 0.85;
 
-  const toggleLayer = (id: ActionGroup) => {
-    setLayers((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        if (next.size > 1) next.delete(id);
-      } else next.add(id);
-      return next;
-    });
+  const toggle = <T,>(set: Set<T>, id: T, keepOne = true) => {
+    const next = new Set(set);
+    if (next.has(id)) {
+      if (!keepOne || next.size > 1) next.delete(id);
+    } else next.add(id);
+    return next;
   };
+
+  const clusters = ins?.clusters ?? [];
+  const clusterItems = useMemo(
+    () => items.filter((it) => it.a[0] === "p" && passCluster(it.a) >= 0),
+    [items],
+  );
+
+  const famLabel = FAM_LABEL[ins?.fam ?? ""] ?? "posição";
+
+  function renderPitch() {
+    if (view === "patterns") {
+      return (
+        <Pitch label="Cinco padrões de passe mais frequentes" caption={`${clusterItems.length} passes nos 5 padrões · ${minutes.toLocaleString("pt-BR")} min`}>
+          {clusterItems.map(({ a }, i) => {
+            const c = passCluster(a);
+            const dim = focus != null && focus !== c;
+            return (
+              <Comet key={i} a={a} color={CLUSTER_COLORS[c]} width={0.32} opacity={dim ? 0.04 : focus === c ? 0.6 : 0.2} />
+            );
+          })}
+          {clusters.map((c) => {
+            const dim = focus != null && focus !== c.id;
+            return (
+              <g key={c.id} opacity={dim ? 0.2 : 1}>
+                <Arrow a={["p", c.x, c.y, c.ex, c.ey, 1]} color={CLUSTER_COLORS[c.id]} width={focus === c.id ? 1.25 : 1} glow />
+                <Badge x={c.x} y={c.y} n={c.id + 1} color={CLUSTER_COLORS[c.id]} active={focus === c.id} />
+              </g>
+            );
+          })}
+        </Pitch>
+      );
+    }
+    if (view === "highlights") {
+      return (
+        <Pitch label="Passes em destaque" caption={`${top.length} passes em destaque · ${minutes.toLocaleString("pt-BR")} min`}>
+          {top.map((it, i) => {
+            const ok = isOk(it.a, known);
+            const color = highlight === "danger" ? KEY : highlight === "value" ? "#31e981" : ok ? "#1be7ff" : FAIL;
+            const dim = focus != null && focus !== i;
+            return (
+              <g key={i} opacity={dim ? 0.15 : 1}>
+                <Arrow a={it.a} color={color} width={focus === i ? 0.95 : 0.72} glow={focus === i} />
+                <Badge x={it.a[1]} y={it.a[2]} n={i + 1} color={color} active={focus === i} />
+              </g>
+            );
+          })}
+        </Pitch>
+      );
+    }
+    if (view === "carries") {
+      if (carryMode === "dribbles") {
+        return (
+          <Pitch label="Dribles" caption={`${valueDribbles.length} dribles no terço final · ${dribbles.length} no total`}>
+            <rect className="am-zone" x={PITCH_W * (2 / 3)} y={0} width={PITCH_W / 3} height={PITCH_H} />
+            {dribbles.map(({ a }, i) => {
+              const hot = a[1] >= 66.7;
+              const ok = isOk(a, known);
+              const s = hot ? 0.9 + Math.min(1.6, (actionXt(a) ?? 0) * 18) : 0.7;
+              return (
+                <rect
+                  key={i}
+                  x={px(a[1]) - s}
+                  y={py(a[2]) - s}
+                  width={s * 2}
+                  height={s * 2}
+                  transform={`rotate(45 ${px(a[1])} ${py(a[2])})`}
+                  fill={ok ? "#ff9f43" : "none"}
+                  fillOpacity={hot ? 0.95 : 0.25}
+                  stroke="#ff9f43"
+                  strokeOpacity={hot ? 1 : 0.35}
+                  strokeWidth={0.3}
+                >
+                  <title>
+                    Drible{known ? (ok ? " certo" : " errado") : ""} · valor da zona {fmt((actionXt(a) ?? 0) * 100, 1)}
+                  </title>
+                </rect>
+              );
+            })}
+          </Pitch>
+        );
+      }
+      const list = carryMode === "value" ? topCarries : boxCarries;
+      return (
+        <Pitch label="Conduções" caption={`${list.length} conduções · ${carries.length} no total`}>
+          {carryMode === "box" ? <rect className="am-zone" x={PITCH_W - 16.5} y={13.85} width={16.5} height={40.3} /> : null}
+          {carries.map(({ a }, i) => (
+            <Comet key={`b${i}`} a={a} color={CARRY} width={0.22} opacity={0.14} dashed />
+          ))}
+          {list.map((it, i) => {
+            const dim = focus != null && focus !== i;
+            return (
+              <g key={i} opacity={dim ? 0.15 : 1}>
+                <Arrow a={it.a} color={CARRY} width={focus === i ? 0.95 : 0.72} glow={focus === i} />
+                {carryMode === "value" ? <Badge x={it.a[1]} y={it.a[2]} n={i + 1} color={CARRY} active={focus === i} /> : null}
+              </g>
+            );
+          })}
+        </Pitch>
+      );
+    }
+    if (view === "defense") {
+      const shown = defItems.filter((it) => defTypes.has(it.a[0]));
+      return (
+        <Pitch label="Ações defensivas por tipo" caption={`${shown.length} ações defensivas · ${minutes.toLocaleString("pt-BR")} min`}>
+          {defHeight != null ? (
+            <g className="am-height">
+              <line x1={defHeight} x2={defHeight} y1={0} y2={PITCH_H} />
+              <text x={defHeight + 0.8} y={3}>
+                altura média {fmt(defHeight, 0)} m
+              </text>
+            </g>
+          ) : null}
+          {shown.map((it, i) => (
+            <DefMark key={i} a={it.a} known={known} />
+          ))}
+        </Pitch>
+      );
+    }
+    return (
+      <Pitch label="Campo com as ações; o time ataca para a direita" caption={`${drawn.length.toLocaleString("pt-BR")} ações no campo · ${minutes.toLocaleString("pt-BR")} min`}>
+        {drawn.map(({ a, group }, i) => {
+          const [t, x, y, ex, ey, f] = a;
+          const ok = isOk(a, known);
+          const result = known ? (ok ? " certo" : " errado") : "";
+          if (group === "passes" && ex != null && ey != null) {
+            const key = Boolean(f & (ACTION_KEYPASS | ACTION_ASSIST));
+            const color = key ? KEY : ok ? "#1be7ff" : FAIL;
+            const title = `${isCornerKick(x, y) ? "Escanteio" : t === "c" ? "Cruzamento" : "Passe"}${result}${
+              f & ACTION_ASSIST ? " · assistência" : f & ACTION_KEYPASS ? " · passe-chave" : ""
+            }${f & ACTION_LONG ? " · bola longa" : ""}`;
+            return key ? (
+              <Arrow key={i} a={a} color={color} width={0.5} glow title={title} />
+            ) : (
+              <Comet key={i} a={a} color={color} width={dense ? 0.3 : 0.4} opacity={lineOpacity} failed={!ok} title={title} />
+            );
+          }
+          if (group === "carries") return <Comet key={i} a={a} color={CARRY} width={dense ? 0.3 : 0.4} opacity={lineOpacity} dashed title="Condução" />;
+          if (group === "dribbles") {
+            const s = 1.1;
+            return (
+              <rect key={i} x={px(x) - s} y={py(y) - s} width={s * 2} height={s * 2} transform={`rotate(45 ${px(x)} ${py(y)})`} fill={ok ? "#ff9f43" : "none"} stroke="#ff9f43" strokeWidth={0.3}>
+                <title>Drible{result}</title>
+              </rect>
+            );
+          }
+          if (group === "defensive") return <DefMark key={i} a={a} known={known} size={dense ? 0.8 : 1} />;
+          return null;
+        })}
+      </Pitch>
+    );
+  }
+
+  function renderSide() {
+    if (!hasScores && view !== "all" && view !== "defense") {
+      return <p className="action-map-note">Leituras ainda não calculadas para esta temporada.</p>;
+    }
+    if (view === "patterns") {
+      return (
+        <>
+          <p className="am-side-intro">
+            Os 5 caminhos de passe que o atleta mais repete na temporada (agrupamento por origem e destino). Passe o mouse para isolar um.
+          </p>
+          {clusters.length === 0 ? <p className="action-map-note">Poucos passes para encontrar padrões (mínimo 40).</p> : null}
+          {clusters.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={`am-card${focus === c.id ? " is-focus" : ""}`}
+              style={{ "--c": CLUSTER_COLORS[c.id] } as React.CSSProperties}
+              onMouseEnter={() => setFocus(c.id)}
+              onMouseLeave={() => setFocus(null)}
+              onClick={() => setFocus(focus === c.id ? null : c.id)}
+            >
+              <span className="am-card-n">{c.id + 1}</span>
+              <span className="am-card-body">
+                <b>{c.kind}</b>
+                <span>
+                  {c.from} → {c.to}
+                </span>
+                <small>
+                  {fmt(c.share, 0)}% dos passes · {c.n} · {fmt(c.m, 0)} m
+                  {c.acc != null ? ` · acerto ${fmt(c.acc, 0)}%` : ""}
+                  {c.xpv != null ? ` · valor ${fmt(c.xpv, 2)}` : ""}
+                </small>
+              </span>
+            </button>
+          ))}
+        </>
+      );
+    }
+    if (view === "highlights") {
+      const intro: Record<Highlight, string> = {
+        hard_ok: "Passes certos com menor chance de chegar, pelo xPass da posição.",
+        hard_try: "Passes tentados com menor chance de chegar — certos em azul, errados em vermelho.",
+        value: "Passes certos que levaram a bola às zonas mais valiosas (xPV).",
+        danger: "Passes com maior chance de virar finalização (xKP).",
+      };
+      return (
+        <>
+          <p className="am-side-intro">{intro[highlight]}</p>
+          {top.length === 0 ? <p className="action-map-note">Sem passes neste recorte.</p> : null}
+          <ol className="am-list">
+            {top.map((it, i) => {
+              const ok = isOk(it.a, known);
+              const metric =
+                highlight === "hard_ok" || highlight === "hard_try"
+                  ? `${fmt((passXp(it.a) ?? 0) * 100, 0)}% de chance`
+                  : highlight === "value"
+                    ? `valor ${fmt(passXpv(it.a) ?? 0, 2)}`
+                    : `${fmt((passXkp(it.a) ?? 0) * 100, 0)}% de virar finalização`;
+              return (
+                <li key={i} className={focus === i ? "is-focus" : ""} onMouseEnter={() => setFocus(i)} onMouseLeave={() => setFocus(null)}>
+                  <span className="am-list-n">{i + 1}</span>
+                  <span className="am-list-body">
+                    <b>
+                      {metric}
+                      {known && highlight === "hard_try" ? <em className={ok ? "is-ok" : "is-fail"}>{ok ? "certo" : "errado"}</em> : null}
+                      {it.a[5] & ACTION_ASSIST ? <em className="is-key">assistência</em> : it.a[5] & ACTION_KEYPASS ? <em className="is-key">passe-chave</em> : null}
+                    </b>
+                    <small>
+                      {shortGame(it.g)} · {it.a[0] === "c" ? "cruzamento" : "passe"} de {fmt(meters(it.a), 0)} m
+                    </small>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </>
+      );
+    }
+    if (view === "carries") {
+      const ftOk = valueDribbles.filter((it) => isOk(it.a, known)).length;
+      return (
+        <>
+          <div className="am-stats">
+            <SideStat
+              label="Valor das conduções"
+              value={`${fmt((ins?.carry_xt_p90 ?? 0) * 100, 1)}/90`}
+              sub="ameaça (xT) ganha conduzindo, ×100"
+              pct={<PctTag ins={ins} metric="carry_xt_p90" />}
+            />
+            <SideStat label="Conduções para a área" value={`${fmt(ins?.carry_box_p90 ?? 0, 2)}/90`} sub={`${boxCarries.length} no recorte`} pct={<PctTag ins={ins} metric="carry_box_p90" />} />
+            <SideStat
+              label="Dribles no terço final"
+              value={`${fmt(ins?.drib_ft_p90 ?? 0, 2)}/90`}
+              sub={known ? `${ftOk}/${valueDribbles.length} certos no recorte` : `${valueDribbles.length} no recorte`}
+              pct={<PctTag ins={ins} metric="drib_ft_p90" />}
+            />
+          </div>
+          {carryMode === "value" ? (
+            <ol className="am-list">
+              {topCarries.map((it, i) => (
+                <li key={i} className={focus === i ? "is-focus" : ""} onMouseEnter={() => setFocus(i)} onMouseLeave={() => setFocus(null)}>
+                  <span className="am-list-n">{i + 1}</span>
+                  <span className="am-list-body">
+                    <b>+{fmt((actionXt(it.a) ?? 0) * 100, 1)} de ameaça</b>
+                    <small>
+                      {shortGame(it.g)} · {fmt(meters(it.a), 0)} m{inBox(it.a[3] as number, it.a[4] as number) ? " · até a área" : ""}
+                    </small>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="am-side-intro">
+              {carryMode === "box"
+                ? "Conduções que começam fora e terminam dentro da área adversária."
+                : "Dribles no terço final em destaque (maior = zona mais perigosa); preenchido = certo."}
+            </p>
+          )}
+        </>
+      );
+    }
+    if (view === "defense") {
+      return (
+        <>
+          <div className="am-stats">
+            <SideStat label="Ações defensivas" value={`${fmt(per90(defItems.length), 1)}/90`} sub={`${defItems.length} no recorte`} pct={<PctTag ins={ins} metric="def_p90" />} />
+            {defHeight != null ? (
+              <SideStat
+                label="Altura média"
+                value={`${fmt(defHeight, 0)} m`}
+                sub={`do próprio gol · tipos marcados`}
+                pct={<PctTag ins={ins} metric="def_height" />}
+              />
+            ) : null}
+          </div>
+          <div className="am-def-list">
+            {DEF_ORDER.map((t) => {
+              const c = defCount[t];
+              const on = defTypes.has(t);
+              return (
+                <button key={t} type="button" className={`am-def-row${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => setDefTypes(toggle(defTypes, t))}>
+                  <DefLegendIcon type={t} />
+                  <span className="am-def-name">
+                    <b>{DEFENSIVE_LABELS[t]}</b>
+                    <small>{DEF_HINT[t]}</small>
+                  </span>
+                  <span className="am-def-n">
+                    {c?.n ?? 0}
+                    {known && t === "tk" && c ? <small> {c.ok} certos</small> : <small> {fmt(per90(c?.n ?? 0), 1)}/90</small>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="am-side-intro">Clique nos tipos para mostrar ou esconder. Altura e percentis contra {famLabel} da liga.</p>
+        </>
+      );
+    }
+    return (
+      <div className="am-stats">
+        <SideStat label="Passes" value={`${summary.passes}`} sub={`${fmt(per90(summary.passes))}/90${summary.passPct != null ? ` · acerto ${fmt(summary.passPct, 0)}%` : ""}`} />
+        <SideStat label="Progressivos" value={`${summary.prog}`} sub={`${fmt(per90(summary.prog))}/90`} />
+        <SideStat label="Ao terço final" value={`${summary.final3}`} sub={`${fmt(per90(summary.final3))}/90`} />
+        <SideStat label="Passes-chave" value={`${summary.key}`} sub={`${summary.long} bolas longas`} />
+      </div>
+    );
+  }
+
+  const subChips =
+    view === "highlights"
+      ? HIGHLIGHTS.filter((h) => known || !h.needsOutcome).map((h) => ({ id: h.id, label: h.label, on: highlight === h.id, set: () => setHighlight(h.id) }))
+      : view === "carries"
+        ? CARRY_MODES.map((m) => ({ id: m.id, label: m.label, on: carryMode === m.id, set: () => setCarryMode(m.id) }))
+        : view === "all" && layers.has("passes")
+          ? (known ? PASS_FILTERS : PASS_FILTERS.filter((f) => f.id !== "ok" && f.id !== "fail")).map((f) => ({
+              id: f.id,
+              label: f.label,
+              on: passFilter === f.id,
+              set: () => setPassFilter(f.id),
+            }))
+          : [];
 
   return (
     <StatWindow title={`Mapa de ações · ${playerName}`} onClose={onClose}>
       <div className="action-map">
         {status === "loading" ? <p className="action-map-note">Carregando ações…</p> : null}
-        {status === "empty" ? (
-          <p className="action-map-note">Sem coordenadas de ações para este atleta nesta temporada.</p>
-        ) : null}
+        {status === "empty" ? <p className="action-map-note">Sem coordenadas de ações para este atleta nesta temporada.</p> : null}
         {status === "ok" && data ? (
           <>
             <div className="action-map-controls">
-              <div className="action-map-chips" role="group" aria-label="Camadas">
-                {LAYERS.map((layer) => (
-                  <button
-                    key={layer.id}
-                    type="button"
-                    className={`action-map-chip${layers.has(layer.id) ? " is-on" : ""}`}
-                    style={{ "--chip": layer.color } as React.CSSProperties}
-                    aria-pressed={layers.has(layer.id)}
-                    onClick={() => toggleLayer(layer.id)}
-                  >
-                    <span className="action-map-chip-dot" aria-hidden="true" />
-                    {layer.label}
+              <div className="am-tabs" role="tablist" aria-label="Leitura">
+                {VIEWS.map((v) => (
+                  <button key={v.id} type="button" role="tab" aria-selected={view === v.id} className={view === v.id ? "is-active" : ""} onClick={() => setView(v.id)}>
+                    <i className={`fa-solid ${v.icon}`} aria-hidden="true" /> {v.label}
                   </button>
                 ))}
               </div>
@@ -211,241 +891,44 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
               </label>
             </div>
 
-            {layers.has("passes") ? (
-              <div className="action-map-chips action-map-filters" role="group" aria-label="Filtro de passes">
-                {passFilters.map((item) => (
+            {view === "all" ? (
+              <div className="action-map-chips" role="group" aria-label="Camadas">
+                {LAYERS.map((layer) => (
                   <button
-                    key={item.id}
+                    key={layer.id}
                     type="button"
-                    className={`action-map-filter${passFilter === item.id ? " is-on" : ""}`}
-                    aria-pressed={passFilter === item.id}
-                    onClick={() => setPassFilter(item.id)}
+                    className={`action-map-chip${layers.has(layer.id) ? " is-on" : ""}`}
+                    style={{ "--chip": layer.color } as React.CSSProperties}
+                    aria-pressed={layers.has(layer.id)}
+                    onClick={() => setLayers(toggle(layers, layer.id))}
                   >
-                    {item.label}
+                    <span className="action-map-chip-dot" aria-hidden="true" />
+                    {layer.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {subChips.length ? (
+              <div className="action-map-chips action-map-filters" role="group" aria-label="Recorte">
+                {subChips.map((c) => (
+                  <button key={c.id} type="button" className={`action-map-filter${c.on ? " is-on" : ""}`} aria-pressed={c.on} onClick={c.set}>
+                    {c.label}
                   </button>
                 ))}
               </div>
             ) : null}
 
             <div className="action-map-body">
-              <figure className="action-map-pitch">
-                <svg viewBox={`-2 -2 ${PITCH_W + 4} ${PITCH_H + 4}`} role="img" aria-label="Campo com as ações; o time ataca para a direita">
-                  <defs>
-                    {[
-                      ["ok", "#1be7ff"],
-                      ["fail", FAIL],
-                      ["key", KEY],
-                      ["carry", "#8980f5"],
-                    ].map(([id, color]) => (
-                      <marker
-                        key={id}
-                        id={`am-arrow-${id}`}
-                        viewBox="0 0 6 6"
-                        refX="5"
-                        refY="3"
-                        markerWidth="4"
-                        markerHeight="4"
-                        orient="auto-start-reverse"
-                      >
-                        <path d="M0,0 L6,3 L0,6 z" fill={color} />
-                      </marker>
-                    ))}
-                  </defs>
-                  <g className="action-map-lines">
-                    <rect x="0" y="0" width={PITCH_W} height={PITCH_H} />
-                    <line x1={PITCH_W / 2} y1="0" x2={PITCH_W / 2} y2={PITCH_H} />
-                    <circle cx={PITCH_W / 2} cy={PITCH_H / 2} r="9.15" />
-                    <rect x="0" y="13.85" width="16.5" height="40.3" />
-                    <rect x={PITCH_W - 16.5} y="13.85" width="16.5" height="40.3" />
-                    <rect x="0" y="24.85" width="5.5" height="18.3" />
-                    <rect x={PITCH_W - 5.5} y="24.85" width="5.5" height="18.3" />
-                    <line className="action-map-third" x1={PITCH_W * (2 / 3)} y1="0" x2={PITCH_W * (2 / 3)} y2={PITCH_H} />
-                  </g>
-                  {drawn.map(({ a, group }, i) => {
-                    const [t, x, y, ex, ey, f] = a;
-                    const ok = isOk(a, known);
-                    const result = known ? (ok ? " certo" : " errado") : "";
-                    if (group === "passes" && ex != null && ey != null) {
-                      const key = Boolean(f & (ACTION_KEYPASS | ACTION_ASSIST));
-                      const kind = key ? "key" : ok ? "ok" : "fail";
-                      const color = key ? KEY : ok ? "#1be7ff" : FAIL;
-                      return (
-                        <line
-                          key={i}
-                          x1={px(x)}
-                          y1={py(y)}
-                          x2={px(ex)}
-                          y2={py(ey)}
-                          stroke={color}
-                          strokeWidth={dense ? 0.28 : 0.4}
-                          strokeOpacity={key ? 1 : lineOpacity}
-                          markerEnd={`url(#am-arrow-${kind})`}
-                        >
-                          <title>
-                            {isCornerKick(x, y) ? "Escanteio" : t === "c" ? "Cruzamento" : "Passe"}
-                            {result}
-                            {f & ACTION_ASSIST ? " · assistência" : f & ACTION_KEYPASS ? " · passe-chave" : ""}
-                            {f & ACTION_LONG ? " · bola longa" : ""}
-                          </title>
-                        </line>
-                      );
-                    }
-                    if (group === "carries" && ex != null && ey != null) {
-                      return (
-                        <line
-                          key={i}
-                          x1={px(x)}
-                          y1={py(y)}
-                          x2={px(ex)}
-                          y2={py(ey)}
-                          stroke="#8980f5"
-                          strokeWidth={dense ? 0.3 : 0.42}
-                          strokeDasharray="1 0.7"
-                          strokeOpacity={lineOpacity}
-                          markerEnd="url(#am-arrow-carry)"
-                        >
-                          <title>Condução</title>
-                        </line>
-                      );
-                    }
-                    if (group === "dribbles") {
-                      const s = 1.1;
-                      return (
-                        <rect
-                          key={i}
-                          x={px(x) - s}
-                          y={py(y) - s}
-                          width={s * 2}
-                          height={s * 2}
-                          transform={`rotate(45 ${px(x)} ${py(y)})`}
-                          fill={ok ? "#ff9f43" : "none"}
-                          stroke="#ff9f43"
-                          strokeWidth={0.3}
-                        >
-                          <title>Drible{result}</title>
-                        </rect>
-                      );
-                    }
-                    if (group === "defensive") {
-                      return (
-                        <circle
-                          key={i}
-                          cx={px(x)}
-                          cy={py(y)}
-                          r={dense ? 0.85 : 1.05}
-                          fill={ok ? "#31e981" : "none"}
-                          fillOpacity={0.85}
-                          stroke="#31e981"
-                          strokeWidth={0.3}
-                        >
-                          <title>
-                            {DEFENSIVE_LABELS[t] ?? t}
-                            {known && !ok ? " (sem sucesso)" : ""}
-                          </title>
-                        </circle>
-                      );
-                    }
-                    return null;
-                  })}
-                </svg>
-                <figcaption>
-                  <span>Ataque →</span>
-                  <span>
-                    {drawn.length.toLocaleString("pt-BR")} ações no campo · {minutes.toLocaleString("pt-BR")} min
-                  </span>
-                </figcaption>
-              </figure>
-
-              <aside className="action-map-summary" aria-label="Resumo">
-                <section>
-                  <h4>Passes</h4>
-                  <dl>
-                    <div>
-                      <dt>Total</dt>
-                      <dd>
-                        {summary.passes} <small>{fmt(per90(summary.passes))}/90</small>
-                      </dd>
-                    </div>
-                    {summary.passPct != null ? (
-                      <div>
-                        <dt>Acerto</dt>
-                        <dd>{fmt(summary.passPct, 0)}%</dd>
-                      </div>
-                    ) : null}
-                    <div>
-                      <dt>Progressivos</dt>
-                      <dd>
-                        {summary.prog} <small>{fmt(per90(summary.prog))}/90</small>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Ao terço final</dt>
-                      <dd>
-                        {summary.final3} <small>{fmt(per90(summary.final3))}/90</small>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Passes-chave</dt>
-                      <dd>{summary.key}</dd>
-                    </div>
-                    <div>
-                      <dt>Bolas longas</dt>
-                      <dd>{summary.long}</dd>
-                    </div>
-                    {summary.corners ? (
-                      <div>
-                        <dt>Escanteios</dt>
-                        <dd>{summary.corners}</dd>
-                      </div>
-                    ) : null}
-                  </dl>
-                </section>
-                <section>
-                  <h4>Conduções</h4>
-                  <dl>
-                    <div>
-                      <dt>Total</dt>
-                      <dd>
-                        {summary.carries} <small>{fmt(per90(summary.carries))}/90</small>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Progressivas</dt>
-                      <dd>
-                        {summary.progCarries} <small>{fmt(per90(summary.progCarries))}/90</small>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{known ? "Dribles certos" : "Dribles"}</dt>
-                      <dd>{known ? `${summary.dribblesOk}/${summary.dribbles}` : summary.dribbles}</dd>
-                    </div>
-                  </dl>
-                </section>
-                <section>
-                  <h4>Defensivas</h4>
-                  <dl>
-                    <div>
-                      <dt>Total</dt>
-                      <dd>
-                        {summary.def} <small>{fmt(per90(summary.def))}/90</small>
-                      </dd>
-                    </div>
-                    {Object.entries(DEFENSIVE_LABELS).map(([code, label]) =>
-                      summary.defByType[code] ? (
-                        <div key={code}>
-                          <dt>{label}</dt>
-                          <dd>{summary.defByType[code]}</dd>
-                        </div>
-                      ) : null,
-                    )}
-                  </dl>
-                </section>
+              {renderPitch()}
+              <aside className="action-map-summary" aria-label="Leitura">
+                {renderSide()}
               </aside>
             </div>
             <p className="action-map-note">
-              Coordenadas do SofaScore. Progressivo: avança 30 m no campo de defesa, 15 m cruzando o meio ou 10 m no
-              campo de ataque (escanteios fora). Linha tracejada vertical = início do terço final.
-              {known ? "" : " Certo/errado indisponível nesta coleta — os números contam as ações tentadas."}
+              Coordenadas do SofaScore. Chance de chegar = xPass da posição; valor = xPV (destino do passe certo); perigo = xKP
+              (chance de virar finalização); ameaça das conduções = xT ganho (grade Markov europeia). Percentis contra {famLabel} da
+              liga com 450+ min.
+              {known ? "" : " Certo/errado indisponível em parte desta coleta — os números contam as ações tentadas."}
             </p>
           </>
         ) : null}
