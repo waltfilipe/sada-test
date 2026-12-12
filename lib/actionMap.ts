@@ -35,6 +35,7 @@ export const ACTION_ASSIST = 8;
 /** Ligas+temporadas com coordenadas coletadas (allmatch/fetch_action_coords.py). */
 export const ACTION_MAP_SEASONS: Record<string, string[]> = {
   "serie-a": ["2026"],
+  "serie-b": ["2026"],
 };
 
 export function hasActionMap(league: string | null | undefined, season: string | null | undefined): boolean {

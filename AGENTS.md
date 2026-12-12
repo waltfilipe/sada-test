@@ -382,9 +382,11 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
    Fila de todas as ligas/anos: `bash allmatch/fila_acoes.sh`. Pausa de 1 s entre
    chamadas: com 0,3 s o SofaScore devolve **403 "challenge"** depois de ~1 h; o
    coletor para e espera 20–60 min a cada bloqueio. Nunca rode duas coletas juntas.
-   Coleta v1 (Série A 2026, dez/2026, 357/380 jogos) **não separa certo/errado** —
-   o SofaScore omite `outcome` no erro e a v1 lia ausente como certo. Refazer com
-   `--atualizar` (v2 corrige; a linha nova é acrescentada e vale mais).
+   Coletado: Série A 2026 (380 jogos — 355 ainda v1) e Série B 2026 (380 de 384,
+   v2), dez/2026. A v1 **não separa certo/errado** — o SofaScore omite `outcome`
+   no erro e a v1 lia ausente como certo. Refazer com `--atualizar` (v2 corrige; a
+   linha nova é acrescentada e vale mais). Fila lenta A+B (3 s por chamada, só o
+   que falta): `bash allmatch/fila_acoes_ab.sh`.
 2. `python scripts/build_action_maps.py` → `data/action-maps/{liga}-{ano}/{ss}.json`
    (jogo a jogo) + `index.json` (`ss` → nº de jogos; `ath` → athlete_id → ss pela
    âncora `sofascore["{liga}/{ano}"]` de athletes.json, para linha sem
