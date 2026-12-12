@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLoading } from "@/components/LoadingProvider";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { flattenAspects } from "@/lib/aspectLookup";
@@ -364,14 +364,8 @@ function BandBar({
         <circle className="pv-band-dot" cx={x(value)} cy="5" r="2.2" />
       </svg>
       <span>
-        faixa provável <b className="tabular">{fmt(lo)}</b> a <b className="tabular">{fmt(hi)}</b>
+        faixa <b className="tabular">{fmt(lo)}</b> a <b className="tabular">{fmt(hi)}</b>
         {unit}
-        {pos != null ? (
-          <>
-            {" "}· média da posição <b className="tabular">{fmt(pos)}</b>
-            {unit}
-          </>
-        ) : null}
       </span>
     </div>
   );
@@ -473,17 +467,24 @@ function PassValuePanel({ player, pool }: { player: PlayerProfile; pool: PlayerP
   const pp = (x: number) => fmtSigned(x);
   const modelLabel = v.xpass_family ? XPASS_FAMILY_LABEL[v.xpass_family] : null;
   return (
-    <div className="xp-panel pv-panel">
-      <div className="xp-metrics">
+    <div className="xr-pv">
+      <div className="xr-pv-chart">
+        {peers.length >= 8 ? <PassValueChart me={v} pool={peers} /> : null}
+        <p className="xr-chart-note">
+          Cada ponto é um atleta da posição. O seu está em destaque; o traço vertical é a faixa provável do valor.
+        </p>
+      </div>
+      <div className="xr-pv-side">
         <XProgMetric
           label="Acerto acima do esperado"
           tip={`Acerto real comparado ao esperado pela dificuldade de cada passe (xPass: chance de o passe chegar pela origem, destino, distância e direção, num modelo próprio da posição${modelLabel ? ` — ${modelLabel}` : ""}). Cruzamentos ficam fora. O número é encolhido para a média da posição conforme o tamanho da amostra; a faixa mostra onde o valor real deve estar (80%).`}
-          actual={fmt1(v.acc)}
-          expected={fmt1(v.acc_exp)}
-          delta={fmtSigned(coe)}
+          actual={fmtSigned(coe)}
+          expected={v.coe_pos != null ? fmtSigned(v.coe_pos) : "–"}
+          delta={POS_VERDICT[coeDir]}
           dir={coeDir}
-          suffix="%"
-          deltaUnit={`p.p. · ${POS_VERDICT[coeDir]}`}
+          suffix=" p.p."
+          expLabel="média da posição"
+          deltaUnit=""
           band={
             v.coe_lo != null && v.coe_hi != null ? (
               <BandBar value={coe} lo={v.coe_lo} hi={v.coe_hi} pos={v.coe_pos ?? null} scale={range(coeVals, [v.coe_lo, v.coe_hi])} fmt={pp} unit=" p.p." />
@@ -496,11 +497,11 @@ function PassValuePanel({ player, pool }: { player: PlayerProfile; pool: PlayerP
             tip="Valor médio de cada passe certo (xPV, 0 a 1): quão raro e perigoso é chegar àquele destino saindo daquela origem, com peso para o avanço e para a facilidade de receber. Passe para trás ou no próprio campo vale pouco. Encolhido para a média da posição conforme a amostra."
             actual={fmt3(xpv)}
             expected={v.xpv_pos != null ? fmt3(v.xpv_pos) : "–"}
-            delta={xpvPct != null ? `P${xpvPct}` : "–"}
+            delta={xpvPct != null ? `P${xpvPct} · ${POS_VERDICT[xpvDir]}` : POS_VERDICT[xpvDir]}
             dir={xpvDir}
             suffix=""
             expLabel="média da posição"
-            deltaUnit={POS_VERDICT[xpvDir]}
+            deltaUnit=""
             band={
               v.xpv_lo != null && v.xpv_hi != null ? (
                 <BandBar value={xpv} lo={v.xpv_lo} hi={v.xpv_hi} pos={v.xpv_pos ?? null} scale={range(xpvVals, [v.xpv_lo, v.xpv_hi])} fmt={fmt3} unit="" />
@@ -508,68 +509,80 @@ function PassValuePanel({ player, pool }: { player: PlayerProfile; pool: PlayerP
             }
           />
         ) : null}
-        <XProgMetric
-          label="Passes de impacto"
-          tip="Passes certos que avançam e chegam a destinos de alto valor, bem acima do esperado para a distância (regra do xPV). Por 90 minutos."
-          actual={fmt2(v.impact_p90)}
-          expected={impMed != null ? fmt2(impMed) : "–"}
-          delta={`P${impPct}`}
-          dir={impDir}
-          suffix=" /90"
-          expLabel="mediana da posição"
-          deltaUnit={`${fmt1(v.impact_rate)}% dos passes certos`}
-        />
-        {hasCross ? (
-          <XProgMetric
-            label="Acerto no cruzamento"
-            tip="Cruzamentos certos sobre o total, à parte do acerto esperado (o modelo de passe não serve para cruzamento: na Série A só ~22% chegam). Comparado à média da posição; a faixa (80%) mostra a incerteza — com poucos cruzamentos ela é larga."
-            actual={fmt1(v.cross_acc as number)}
-            expected={v.cross_pos != null ? fmt1(v.cross_pos) : "–"}
-            delta={`${v.cross_n}`}
-            dir={crossDir}
-            suffix="%"
-            expLabel="média da posição"
-            deltaUnit={`cruzamentos · ${POS_VERDICT[crossDir]}`}
-            band={
-              <BandBar
-                value={v.cross_acc as number}
-                lo={v.cross_lo as number}
-                hi={v.cross_hi as number}
-                pos={v.cross_pos ?? null}
-                scale={[0, Math.max(60, ...crossVals, v.cross_hi as number)]}
-                fmt={fmt1}
-                unit="%"
-              />
-            }
+        <div className="xr-minis">
+          <MiniStat
+            label="Passes de impacto"
+            tip="Passes certos que avançam e chegam a destinos de alto valor, bem acima do esperado para a distância (regra do xPV). Por 90 minutos, contra a mediana da posição."
+            value={`${fmt2(v.impact_p90)}`}
+            unit="/90"
+            sub={`P${impPct} · mediana ${impMed != null ? fmt2(impMed) : "–"}`}
+            dir={impDir}
           />
-        ) : null}
+          {hasCross ? (
+            <MiniStat
+              label="Cruzamento"
+              tip={`Acerto nos cruzamentos, à parte do acerto esperado (só ~22% chegam na Série A). Faixa provável ${fmt1(v.cross_lo as number)}% a ${fmt1(v.cross_hi as number)}% em ${v.cross_n} cruzamentos; média da posição ${v.cross_pos != null ? fmt1(v.cross_pos) : "–"}%.`}
+              value={fmt1(v.cross_acc as number)}
+              unit="%"
+              sub={`${v.cross_n} cruz. · posição ${v.cross_pos != null ? fmt1(v.cross_pos) : "–"}%`}
+              dir={crossDir}
+            />
+          ) : null}
+          <MiniStat
+            label="Risco"
+            tip="Dificuldade média dos passes que o atleta tenta (100 − acerto esperado), em percentil na posição. Alto = arrisca mais."
+            value={`P${riskPct}`}
+            unit=""
+            sub={`acerto ${fmt1(v.acc)}% · esperado ${fmt1(v.acc_exp)}%`}
+            dir="neutral"
+          />
+          {v.coe_short != null || v.coe_long != null ? (
+            <MiniStat
+              label="Curto × longo"
+              tip="Acerto acima do esperado separado em passes até 30 m e acima de 30 m (sem encolhimento)."
+              value={v.coe_long != null ? fmtSigned(v.coe_long) : "–"}
+              unit=" longos"
+              sub={v.coe_short != null ? `curtos ${fmtSigned(v.coe_short)} p.p.` : ""}
+              dir={v.coe_long != null ? accDirection(v.coe_long) : "neutral"}
+            />
+          ) : null}
+        </div>
       </div>
-      <p className="pv-split">
-        {v.coe_short != null ? (
-          <span>
-            Curtos <b className={`tabular pv-${accDirection(v.coe_short)}`}>{fmtSigned(v.coe_short)} p.p.</b>
-          </span>
-        ) : null}
-        {v.coe_long != null ? (
-          <span>
-            Longos <b className={`tabular pv-${accDirection(v.coe_long)}`}>{fmtSigned(v.coe_long)} p.p.</b>
-          </span>
-        ) : null}
-        <span>
-          Risco <b className="tabular">P{riskPct}</b> na posição
-        </span>
-        <span>
-          <b className="tabular">{v.passes}</b> passes
-        </span>
-      </p>
-      {peers.length >= 8 ? <PassValueChart me={v} pool={peers} /> : null}
-      <p className="xp-caption">
-        xPass com um modelo por posição, treinado em ~2,8 mi de passes europeus (zagueiro × lateral pela origem dos
-        passes); cruzamentos à parte. Números encolhidos para a média da posição conforme a amostra; faixa = 80%.
-        {v.until ? ` Jogos até ${v.until.split("-").reverse().join("/")}${v.games ? ` (${v.games} partidas)` : ""}.` : ""}
+      <p className="xp-caption xr-pv-caption">
+        {v.passes} passes{v.until ? ` até ${v.until.split("-").reverse().join("/")}` : ""}. xPass com um modelo por posição
+        (~2,8 mi de passes europeus); números encolhidos para a média da posição conforme a amostra; faixa = 80%.
         {v.low_sample ? " Amostra curta (menos de 100 passes ou 450 minutos)." : ""}
       </p>
     </div>
+  );
+}
+
+function MiniStat({
+  label,
+  tip,
+  value,
+  unit,
+  sub,
+  dir,
+}: {
+  label: string;
+  tip: string;
+  value: string;
+  unit: string;
+  sub: string;
+  dir: Direction;
+}) {
+  return (
+    <Tooltip content={tip}>
+      <div className={`xr-mini xp-${dir}`} tabIndex={0}>
+        <span className="xr-mini-label">{label}</span>
+        <strong className="tabular">
+          {value}
+          <small>{unit}</small>
+        </strong>
+        <span className="xr-mini-sub">{sub}</span>
+      </div>
+    </Tooltip>
   );
 }
 
@@ -658,12 +671,120 @@ function PassDistanceCard({ player, pool }: { player: PlayerProfile; pool: Playe
   );
 }
 
+type TabKey = "value" | "prog" | "style";
+
+const TABS: { key: TabKey; icon: string; label: string; hint: string }[] = [
+  { key: "value", icon: "fa-bullseye", label: "Risco e valor", hint: "dificuldade e destino de cada passe" },
+  { key: "prog", icon: "fa-forward", label: "Progressão", hint: "passes progressivos × esperado" },
+  { key: "style", icon: "fa-ruler-horizontal", label: "Estilo", hint: "curto ou longo, cruzamentos" },
+];
+
+type Verdict = { key: TabKey; label: string; word: string; sub: string; dir: Direction };
+
+/** Quatro leituras em uma linha cada, e a frase-resumo que junta as que fogem da média. */
+function PassSummary({
+  player,
+  longRow,
+  onPick,
+  active,
+}: {
+  player: PlayerProfile;
+  longRow: TendencyRow | null;
+  onPick: (key: TabKey) => void;
+  active: TabKey;
+}) {
+  const verdicts: Verdict[] = [];
+  const phrases: string[] = [];
+  if (longRow) {
+    const d = direction(longRow.value, longRow.average, longRow.unit);
+    verdicts.push({
+      key: "style",
+      label: "Estilo",
+      word: d === "up" ? "Mais longo" : d === "down" ? "Mais curto" : "Equilibrado",
+      sub: `${format(longRow.value, "pct")} de passes longos · posição ${format(longRow.average, "pct")}`,
+      dir: "neutral",
+    });
+    if (d === "up") phrases.push("joga mais longo que a posição");
+    if (d === "down") phrases.push("prefere o passe curto");
+  }
+  if (player.xprog) {
+    const d = xprogDirection(player.xprog);
+    verdicts.push({
+      key: "prog",
+      label: "Progressão",
+      word: d === "up" ? "Acima" : d === "down" ? "Abaixo" : "No esperado",
+      sub: `${fmt1(player.xprog.actual)} progressivos/90 · esperado ${fmt1(player.xprog.expected)}`,
+      dir: d,
+    });
+    if (d === "up") phrases.push("progride mais do que o esperado");
+    if (d === "down") phrases.push("progride menos do que o esperado");
+  }
+  const v = player.pass_value;
+  if (v) {
+    const cd = bandDirection(v.coe_lo, v.coe_hi, v.coe_pos);
+    verdicts.push({
+      key: "value",
+      label: "Precisão",
+      word: cd === "up" ? "Acima" : cd === "down" ? "Abaixo" : "Na média",
+      sub: `${fmtSigned(v.coe_adj ?? v.coe)} p.p. sobre o esperado · posição ${v.coe_pos != null ? fmtSigned(v.coe_pos) : "–"}`,
+      dir: cd,
+    });
+    if (cd === "up") phrases.push("acerta mais do que a dificuldade dos passes sugere");
+    if (cd === "down") phrases.push("erra mais do que a dificuldade dos passes sugere");
+    const xd = bandDirection(v.xpv_lo, v.xpv_hi, v.xpv_pos);
+    const xpv = v.xpv_adj ?? v.xpv_pass;
+    if (xpv != null) {
+      verdicts.push({
+        key: "value",
+        label: "Valor",
+        word: xd === "up" ? "Alto" : xd === "down" ? "Baixo" : "Na média",
+        sub: `${fmt3(xpv)} por passe certo · posição ${v.xpv_pos != null ? fmt3(v.xpv_pos) : "–"}`,
+        dir: xd,
+      });
+      if (xd === "up") phrases.push("leva a bola a zonas valiosas");
+      if (xd === "down") phrases.push("circula mais do que agrega");
+    }
+  }
+  const first = (player.name || "").trim();
+  const sentence = phrases.length
+    ? `${first} ${phrases.length > 1 ? `${phrases.slice(0, -1).join(", ")} e ${phrases[phrases.length - 1]}` : phrases[0]}.`
+    : `${first} tem um passe dentro do padrão da posição em todas as leituras.`;
+  return (
+    <header className="xr-summary">
+      <p className="xr-headline">{sentence}</p>
+      <div className="xr-verdicts">
+        {verdicts.map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            className={`xr-verdict xp-${item.dir}${active === item.key ? " is-active" : ""}`}
+            onClick={() => onPick(item.key)}
+          >
+            <span className="xr-verdict-label">{item.label}</span>
+            <strong>
+              {item.dir !== "neutral" ? (
+                <i className={`fa-solid ${item.dir === "up" ? "fa-arrow-up" : "fa-arrow-down"}`} aria-hidden="true" />
+              ) : null}
+              {item.word}
+            </strong>
+            <span className="xr-verdict-sub">{item.sub}</span>
+          </button>
+        ))}
+      </div>
+    </header>
+  );
+}
+
 export function PassTendencies({ player, players }: { player: PlayerProfile; players: PlayerProfile[] }) {
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<TabKey>(player.pass_value ? "value" : "prog");
   const { beginLoad, endLoad } = useLoading();
+  const pool = players.length ? players : [player];
 
   useEffect(() => {
     setOpen(false);
+    setTab(player.pass_value ? "value" : player.xprog ? "prog" : "style");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao trocar de atleta
   }, [player.player_id]);
 
   const reading = useMemo(() => {
@@ -728,51 +849,42 @@ export function PassTendencies({ player, players }: { player: PlayerProfile; pla
       </Tooltip>
       {open ? (
         <StatWindow title="Raio-X do passe" onClose={() => setOpen(false)}>
-          <div className="tendency-modal xp-modal">
-            <section className="xp-col">
-              <h3 className="xp-col-title">Tendências de passe</h3>
-              {reading.rows.length || player.pass_distance_m != null ? (
-                <div className="tend-grid">
-                  {!reading.rows.some((row) => row.key === "long") ? (
-                    <PassDistanceCard player={player} pool={players.length ? players : [player]} />
-                  ) : null}
-                  {reading.rows.map((row) => (
-                    <Fragment key={row.key}>
-                      <TendencyCard row={row} />
-                      {row.key === "long" ? (
-                        <PassDistanceCard player={player} pool={players.length ? players : [player]} />
-                      ) : null}
-                    </Fragment>
-                  ))}
-                </div>
-              ) : (
-                <p className="pass-tendencies-note">Sem amostra de passes para esta posição.</p>
-              )}
+          <div className="xr-modal">
+            <PassSummary player={player} longRow={reading.rows.find((r) => r.key === "long") ?? null} onPick={setTab} active={tab} />
+            <div className="xr-tabs" role="tablist" aria-label="Partes do Raio-X do passe">
+              {TABS.filter((t) => t.key !== "value" || player.pass_value).map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.key}
+                  className={`xr-tab${tab === t.key ? " is-active" : ""}`}
+                  onClick={() => setTab(t.key)}
+                >
+                  <i className={`fa-solid ${t.icon}`} aria-hidden="true" />
+                  <span>{t.label}</span>
+                  <small>{t.hint}</small>
+                </button>
+              ))}
+            </div>
+            <section className="xr-panel" role="tabpanel">
+              {tab === "style" ? (
+                reading.rows.length || player.pass_distance_m != null ? (
+                  <div className="xr-style">
+                    <PassDistanceCard player={player} pool={pool} />
+                    <div className="tend-grid">
+                      {reading.rows.map((row) => (
+                        <TendencyCard key={row.key} row={row} />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="pass-tendencies-note">Sem amostra de passes para esta posição.</p>
+                )
+              ) : null}
+              {tab === "prog" ? <XProgPanel player={player} pool={pool} /> : null}
+              {tab === "value" && player.pass_value ? <PassValuePanel player={player} pool={pool} /> : null}
             </section>
-            <section className="xp-col">
-              <h3 className="xp-col-title">
-                xProgressão
-                <Tooltip content="Passes progressivos/90 esperados para o volume de passes, a precisão e o estilo do time do atleta (regressão por posição e série). O resíduo mostra quem progride além do esperado.">
-                  <button type="button" className="tendency-info-btn" aria-label="Mais informações">
-                    <i className="fa-solid fa-circle-info" aria-hidden="true" />
-                  </button>
-                </Tooltip>
-              </h3>
-              <XProgPanel player={player} pool={players.length ? players : [player]} />
-            </section>
-            {player.pass_value ? (
-              <section className="xp-col pv-col">
-                <h3 className="xp-col-title">
-                  Risco e valor do passe
-                  <Tooltip content="xPass: chance de cada passe chegar, pela dificuldade (origem, destino, distância). xPV: quanto vale o destino de cada passe certo. Juntos mostram quem acerta passes difíceis e quem leva a bola a lugares perigosos.">
-                    <button type="button" className="tendency-info-btn" aria-label="Mais informações">
-                      <i className="fa-solid fa-circle-info" aria-hidden="true" />
-                    </button>
-                  </Tooltip>
-                </h3>
-                <PassValuePanel player={player} pool={players.length ? players : [player]} />
-              </section>
-            ) : null}
           </div>
         </StatWindow>
       ) : null}
