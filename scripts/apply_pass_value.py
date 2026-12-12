@@ -8,7 +8,12 @@
   esperado" e viram um número à parte (acerto no cruzamento × média da posição).
 - **xPV** (valor do destino de cada passe certo): Model 4 do xpv-xp_site
   (raridade origem→destino na referência global europeia × progresso ×
-  acessibilidade) + passes de impacto. Precisa do clone do xpv-xp_site.
+  acessibilidade). Precisa do clone do xpv-xp_site.
+- **Passe de perigo** (substitui os "passes de impacto"): passe certo com xKP
+  (chance de virar passe-chave, ``scripts/train_xkp.py``) ≥ corte fixo europeu
+  (P96). Também: tentativas de perigo/90 (com as erradas) e o acerto nelas
+  (encolhido), soma de xKP/90 (valor contínuo) e progressão difícil/90
+  (avança 20 m+ com xPass < 0,85 — leitura dos zagueiros). Bola rolando.
 - **Encolhimento para a média da posição** (bayes empírico, por família do
   site): valor ajustado = média + peso × (bruto − média), peso = τ² / (τ² + se²),
   com τ² = variância real entre atletas da posição (variância observada − ruído
@@ -52,6 +57,9 @@ MIN_PASSES = 50          # abaixo disso não grava
 FULL_PASSES = 100        # amostra completa (régua do xpv-xp_site)
 FULL_MINUTES = 450
 MIN_CROSSES = 5
+HARD_PROG_M = 20.0       # progressão difícil: avança 20 m+ …
+HARD_PROG_XPASS = 0.85   # … com chance abaixo de 85% de chegar
+MIN_DANGER_TRIES = 5
 Z80 = 1.2816
 
 
@@ -105,6 +113,13 @@ def build(engine: Path) -> dict:
         if mask.any():
             model = joblib.load(MODELS / f"xpass-{fam}.joblib")
             season.loc[mask, "xpass"] = model.predict_proba(design_matrix(season.loc[mask]))[:, 1]
+    # xKP (chance de virar passe-chave) no destino de toda tentativa, como se o passe chegasse
+    from engine.xkp import design_matrix as xkp_matrix
+
+    xkp_meta = json.loads((MODELS / "xkp-meta.json").read_text(encoding="utf-8"))
+    danger_cut = float(xkp_meta["danger_cut"])
+    season["xkp"] = joblib.load(MODELS / "xkp.joblib").predict_proba(xkp_matrix(season))[:, 1]
+    season["live"] = ~season["is_restart"].astype(bool) if "is_restart" in season else True
     mins = minutes_by_player(set(frame.event_id.astype(int)))
 
     players: dict[str, dict] = {}
@@ -125,8 +140,12 @@ def build(engine: Path) -> dict:
         crosses = grp[grp["cross"]]
         comp = grp[grp["is_won"] & grp["has_end"]]
         xpv = comp[xe.XP_COL].to_numpy(float)
-        impact = int(comp[xe.THREAT_COL].sum())
         p90 = 90.0 / minutes
+        live = grp[grp["live"]]
+        tries = live[live["xkp"] >= danger_cut]
+        danger = tries[tries["is_won"]]
+        live_won = live[live["is_won"]]
+        hard = live_won[~live_won["cross"] & (live_won["progress_m"] >= HARD_PROG_M) & (live_won["xpass"] < HARD_PROG_XPASS)]
         fam = att["family"].mode()
         players[pid] = {
             "passes": n,
@@ -146,8 +165,14 @@ def build(engine: Path) -> dict:
             "xpv_n": int(len(xpv)),
             "xpv_p90": round(float(xpv.sum()) * p90, 2),
             "xpv_res_p90": round(float(comp[xe.XP_RESIDUAL_COL].sum()) * p90, 2),
-            "impact_p90": round(impact * p90, 2),
-            "impact_rate": round(impact / max(len(comp), 1) * 100, 1),
+            "danger_n": int(len(danger)),
+            "danger_p90": round(len(danger) * p90, 2),
+            "danger_try_n": int(len(tries)),
+            "danger_try_p90": round(len(tries) * p90, 2),
+            "danger_acc": round(float(tries["is_won"].mean() * 100), 1) if len(tries) else None,
+            "xkp_p90": round(float(live_won["xkp"].sum()) * p90, 3),
+            "hard_prog_n": int(len(hard)),
+            "hard_prog_p90": round(len(hard) * p90, 2),
             "low_sample": bool(n < FULL_PASSES or minutes < FULL_MINUTES),
         }
     live = season[~season["cross"] & season["xpass"].notna()]
@@ -172,9 +197,10 @@ def build(engine: Path) -> dict:
         "cross_acc": round(float(crosses_all["is_won"].mean() * 100), 1),
         "by_family": by_family,
         "xpv_pass": round(float(completed[xe.XP_COL].mean()), 3),
-        "impact_rate": round(float(completed[xe.THREAT_COL].mean() * 100), 1),
+        "danger_cut": round(danger_cut, 5),
+        "danger_rate": round(float((completed["xkp"] >= danger_cut)[completed["live"]].mean() * 100), 2),
         "last_date": str(frame["match_date"].max())[:10] if "match_date" in frame else None,
-        "source": "xPass por posição (data/pass-value/models) + xPV xpv-xp_site (xp_m4, referência global europeia)",
+        "source": "xPass por posição + xKP/passe de perigo (data/pass-value/models) + xPV xpv-xp_site (xp_m4, referência global europeia)",
     }
     print(json.dumps(meta, ensure_ascii=False), flush=True)
     blob = {"_meta": meta, "players": players}
@@ -237,6 +263,14 @@ def enrich_family(rows: list[dict], mapping: dict) -> dict[str, dict]:
         if n >= MIN_CROSSES:
             cross[i] = (acc, *wilson(acc / 100, n))
     cross_mean = tot_won / tot_n * 100 if tot_n else float("nan")
+    # Acerto nas tentativas de perigo oscila muito entre metades (confiab. ~0,37): encolhe para a posição
+    dz_rows = []
+    for i in ids:
+        n, acc = mapping[i].get("danger_try_n") or 0, mapping[i].get("danger_acc")
+        if n >= MIN_DANGER_TRIES and acc is not None:
+            p = min(max(acc / 100, 0.03), 0.97)
+            dz_rows.append((i, acc, math.sqrt(p * (1 - p) / n) * 100))
+    dz, dz_mean = shrink(dz_rows, {i for i, _a, _s in dz_rows if mapping[i]["danger_try_n"] >= 15})
 
     def r(x, d):
         return round(x, d) if x is not None and not math.isnan(x) else None
@@ -253,6 +287,9 @@ def enrich_family(rows: list[dict], mapping: dict) -> dict[str, dict]:
         if i in cross:
             v["cross_adj"], v["cross_lo"], v["cross_hi"] = (r(x, 1) for x in cross[i])
         v["cross_pos"] = r(cross_mean, 1)
+        if i in dz:
+            v["danger_acc_adj"], v["danger_acc_lo"], v["danger_acc_hi"] = (r(x, 1) for x in dz[i])
+        v["danger_acc_pos"] = r(dz_mean, 1)
         out[i] = v
     return out
 

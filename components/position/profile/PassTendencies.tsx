@@ -334,7 +334,6 @@ function median(values: number[]): number | null {
 const fmt3 = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const fmt2 = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/** Risco (dificuldade média pelo xPass) × valor (xPV por passe certo) contra a posição. */
 /** Faixa de 80% do valor ajustado contra a média da posição, na escala do grupo. */
 function BandBar({
   value,
@@ -393,42 +392,294 @@ const XPASS_FAMILY_LABEL: Record<string, string> = {
   fw: "atacantes",
 };
 
-/** Risco (dificuldade média pelo xPass) × valor (xPV ajustado por passe certo) contra a posição. */
-function PassValueChart({ me, pool }: { me: PassValue; pool: PassValue[] }) {
-  const val = (p: PassValue) => p.xpv_adj ?? p.xpv_pass;
-  const pts = pool.filter((p) => val(p) != null).map((p) => ({ x: 100 - p.acc_exp, y: val(p) as number }));
-  const mine = { x: 100 - me.acc_exp, y: val(me) ?? 0 };
-  const xs = [...pts.map((p) => p.x), mine.x];
-  const ys = [...pts.map((p) => p.y), mine.y];
-  const pad = (lo: number, hi: number) => [lo - (hi - lo) * 0.08, hi + (hi - lo) * 0.08] as const;
-  const [x0, x1] = pad(Math.min(...xs), Math.max(...xs));
-  const [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
-  const W = 300, H = 230, L = 38, T = 10, R = 10, B = 34;
+
+type PvItem = { id: string; name: string; team: string; v: PassValue; me: boolean };
+
+type ScatterPreset = {
+  key: string;
+  label: string;
+  x: (v: PassValue) => number | null;
+  y: (v: PassValue) => number | null;
+  xLabel: string;
+  yLabel: string;
+  fx: (n: number) => string;
+  fy: (n: number) => string;
+  quads: { tl: string; tr: string; bl: string; br: string };
+};
+
+const SCATTER_PRESETS: ScatterPreset[] = [
+  {
+    key: "risk",
+    label: "Risco × valor",
+    x: (v) => 100 - v.acc_exp,
+    y: (v) => v.xpv_adj ?? v.xpv_pass,
+    xLabel: "Risco do passe (dificuldade média, %)",
+    yLabel: "Valor por passe certo (xPV)",
+    fx: (n) => fmt1(n),
+    fy: (n) => fmt3(n),
+    quads: { tl: "Valor sem risco", tr: "Arrisca e agrega", bl: "Circulação segura", br: "Arrisca sem retorno" },
+  },
+  {
+    key: "danger",
+    label: "Perigo × precisão",
+    x: (v) => v.danger_p90 ?? null,
+    y: (v) => v.coe_adj ?? v.coe,
+    xLabel: "Passes de perigo por 90",
+    yLabel: "Acerto acima do esperado (p.p.)",
+    fx: (n) => fmt2(n),
+    fy: (n) => fmtSigned(n),
+    quads: { tl: "Preciso, pouco perigo", tr: "Cria e acerta", bl: "Discreto", br: "Cria arriscando" },
+  },
+  {
+    key: "tries",
+    label: "Tentativas × acerto",
+    x: (v) => v.danger_try_p90 ?? null,
+    y: (v) => v.danger_acc_adj ?? v.danger_acc ?? null,
+    xLabel: "Tentativas de perigo por 90",
+    yLabel: "Acerto nas tentativas (%, ajustado)",
+    fx: (n) => fmt2(n),
+    fy: (n) => fmt1(n),
+    quads: { tl: "Escolhe bem", tr: "Tenta muito e acerta", bl: "Pouca criação", br: "Tenta muito, erra muito" },
+  },
+];
+
+function niceTicks(lo: number, hi: number, count = 4): number[] {
+  const span = hi - lo || 1;
+  const raw = span / count;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw;
+  const out: number[] = [];
+  for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) out.push(Number(t.toFixed(6)));
+  return out;
+}
+
+/** Dispersão da posição com três leituras, quadrantes pela mediana e rótulos dos extremos. */
+function PassScatter({ items, preset }: { items: PvItem[]; preset: ScatterPreset }) {
+  const [hover, setHover] = useState<string | null>(null);
+  const pts = items
+    .map((it) => ({ ...it, x: preset.x(it.v), y: preset.y(it.v) }))
+    .filter((p): p is PvItem & { x: number; y: number } => p.x != null && p.y != null && Number.isFinite(p.x) && Number.isFinite(p.y));
+  const me = pts.find((p) => p.me);
+  if (pts.length < 8 || !me) return <p className="pass-tendencies-note">Amostra curta para esta leitura.</p>;
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const padR = (lo: number, hi: number) => [lo - (hi - lo) * 0.06, hi + (hi - lo) * 0.06] as const;
+  const [x0, x1] = padR(Math.min(...xs), Math.max(...xs));
+  const [y0, y1] = padR(Math.min(...ys), Math.max(...ys));
+  const W = 560, H = 400, L = 52, T = 16, R = 16, B = 44;
   const pw = W - L - R, ph = H - T - B;
   const sx = (v: number) => L + ((v - x0) / ((x1 - x0) || 1)) * pw;
   const sy = (v: number) => T + ph - ((v - y0) / ((y1 - y0) || 1)) * ph;
-  const mx = median(pts.map((p) => p.x)) ?? mine.x;
-  const my = median(pts.map((p) => p.y)) ?? mine.y;
+  const mx = median(xs.filter((_, i) => !pts[i].me)) ?? me.x;
+  const my = median(ys.filter((_, i) => !pts[i].me)) ?? me.y;
+  // rótulos: atleta + o mais distante da mediana em cada quadrante
+  const zx = (p: { x: number }) => (p.x - mx) / ((x1 - x0) || 1);
+  const zy = (p: { y: number }) => (p.y - my) / ((y1 - y0) || 1);
+  const labeled = new Set<string>();
+  for (const [sxn, syn] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const q = pts.filter((p) => !p.me && Math.sign(zx(p)) === sxn && Math.sign(zy(p)) === syn);
+    q.sort((a, b) => Math.hypot(zx(b), zy(b)) - Math.hypot(zx(a), zy(a)));
+    if (q[0]) labeled.add(q[0].id);
+  }
+  const hov = hover ? pts.find((p) => p.id === hover) : null;
+  const xt = niceTicks(x0, x1);
+  const yt = niceTicks(y0, y1);
   return (
-    <svg className="xp-chart pv-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Risco do passe contra valor do passe">
-      <rect className="pv-frame" x={L} y={T} width={pw} height={ph} />
-      <line className="xp-diagonal" x1={sx(mx)} x2={sx(mx)} y1={T} y2={T + ph} />
-      <line className="xp-diagonal" x1={L} x2={L + pw} y1={sy(my)} y2={sy(my)} />
-      {pts.map((p, i) => (
-        <circle key={i} className="xp-dot" cx={sx(p.x)} cy={sy(p.y)} r={2.6} />
-      ))}
-      {me.xpv_lo != null && me.xpv_hi != null ? (
-        <line className="pv-chart-band" x1={sx(mine.x)} x2={sx(mine.x)} y1={sy(me.xpv_lo)} y2={sy(me.xpv_hi)} />
+    <div className="xr-scatter">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${preset.label}: ${me.name} contra a posição`}>
+        <rect className="xr-q xr-q-tr" x={sx(mx)} y={T} width={L + pw - sx(mx)} height={sy(my) - T} />
+        <rect className="xr-q xr-q-bl" x={L} y={sy(my)} width={sx(mx) - L} height={T + ph - sy(my)} />
+        {xt.map((t) => (
+          <g key={`x${t}`}>
+            <line className="xr-grid" x1={sx(t)} x2={sx(t)} y1={T} y2={T + ph} />
+            <text className="xr-tick" x={sx(t)} y={T + ph + 14} textAnchor="middle">{preset.fx(t)}</text>
+          </g>
+        ))}
+        {yt.map((t) => (
+          <g key={`y${t}`}>
+            <line className="xr-grid" x1={L} x2={L + pw} y1={sy(t)} y2={sy(t)} />
+            <text className="xr-tick" x={L - 6} y={sy(t) + 3} textAnchor="end">{preset.fy(t)}</text>
+          </g>
+        ))}
+        <rect className="xr-frame" x={L} y={T} width={pw} height={ph} />
+        <line className="xr-median" x1={sx(mx)} x2={sx(mx)} y1={T} y2={T + ph} />
+        <line className="xr-median" x1={L} x2={L + pw} y1={sy(my)} y2={sy(my)} />
+        <text className="xr-quad" x={L + 8} y={T + 14}>{preset.quads.tl}</text>
+        <text className="xr-quad" x={L + pw - 8} y={T + 14} textAnchor="end">{preset.quads.tr}</text>
+        <text className="xr-quad" x={L + 8} y={T + ph - 8}>{preset.quads.bl}</text>
+        <text className="xr-quad" x={L + pw - 8} y={T + ph - 8} textAnchor="end">{preset.quads.br}</text>
+        {pts.filter((p) => !p.me).map((p) => (
+          <circle
+            key={p.id}
+            className={`xr-dot${hover === p.id ? " is-hover" : ""}`}
+            cx={sx(p.x)}
+            cy={sy(p.y)}
+            r={hover === p.id ? 5 : 3.4}
+            onMouseEnter={() => setHover(p.id)}
+            onMouseLeave={() => setHover(null)}
+          />
+        ))}
+        {pts.filter((p) => labeled.has(p.id)).map((p) => (
+          <text key={`l${p.id}`} className="xr-peer-label" x={sx(p.x) + (zx(p) > 0 ? -7 : 7)} y={Math.min(T + ph - 22, Math.max(T + 30, sy(p.y) - 7))} textAnchor={zx(p) > 0 ? "end" : "start"}>
+            {p.name}
+          </text>
+        ))}
+        {preset.key === "risk" && me.v.xpv_lo != null && me.v.xpv_hi != null ? (
+          <line className="xr-me-band" x1={sx(me.x)} x2={sx(me.x)} y1={sy(me.v.xpv_lo)} y2={sy(me.v.xpv_hi)} />
+        ) : null}
+        <circle className="xr-me-ring" cx={sx(me.x)} cy={sy(me.y)} r={11} />
+        <circle className="xr-me" cx={sx(me.x)} cy={sy(me.y)} r={6} />
+        <text className="xr-me-label" x={sx(me.x) + (sx(me.x) > L + pw * 0.7 ? -14 : 14)} y={sy(me.y) + 4} textAnchor={sx(me.x) > L + pw * 0.7 ? "end" : "start"}>
+          {me.name}
+        </text>
+        <text className="xr-axis" x={L + pw / 2} y={H - 6} textAnchor="middle">{preset.xLabel} →</text>
+        <text className="xr-axis" transform={`translate(13 ${T + ph / 2}) rotate(-90)`} textAnchor="middle">{preset.yLabel} →</text>
+      </svg>
+      {hov ? (
+        <div className="xr-hover" style={{ left: `${(sx(hov.x) / W) * 100}%`, top: `${(sy(hov.y) / H) * 100}%` }}>
+          <b>{hov.name}</b>
+          <span>{hov.team}</span>
+          <span>
+            {preset.fx(hov.x)} · {preset.fy(hov.y)}
+          </span>
+        </div>
       ) : null}
-      <circle className="xp-me-ring" cx={sx(mine.x)} cy={sy(mine.y)} r={9} />
-      <circle className="xp-me" cx={sx(mine.x)} cy={sy(mine.y)} r={5.2} />
-      <text className="xp-zone-label" x={L + 5} y={T + 12}>Valor sem risco</text>
-      <text className="xp-zone-label" x={L + pw - 5} y={T + 12} textAnchor="end">Arrisca e agrega</text>
-      <text className="xp-zone-label" x={L + 5} y={T + ph - 6}>Circulação segura</text>
-      <text className="xp-zone-label" x={L + pw - 5} y={T + ph - 6} textAnchor="end">Arrisca sem retorno</text>
-      <text className="xp-axis" x={L + pw / 2} y={H - 6} textAnchor="middle">Risco do passe (dificuldade média) →</text>
-      <text className="xp-axis" transform={`translate(12 ${T + ph / 2}) rotate(-90)`} textAnchor="middle">Valor do passe →</text>
-    </svg>
+    </div>
+  );
+}
+
+type SwarmMetric = { key: string; label: string; get: (v: PassValue) => number | null | undefined; fmt: (n: number) => string; hint: string };
+
+const SWARM_METRICS: SwarmMetric[] = [
+  { key: "coe", label: "Acerto acima do esperado", get: (v) => v.coe_adj ?? v.coe, fmt: (n) => `${fmtSigned(n)} p.p.`, hint: "encolhido para a posição" },
+  { key: "xpv", label: "Valor do passe", get: (v) => v.xpv_adj ?? v.xpv_pass, fmt: fmt3, hint: "xPV por passe certo" },
+  { key: "danger", label: "Passes de perigo", get: (v) => v.danger_p90, fmt: (n) => `${fmt2(n)}/90`, hint: "chance ≥ 13,6% de finalização" },
+  { key: "tries", label: "Tentativas de perigo", get: (v) => v.danger_try_p90, fmt: (n) => `${fmt2(n)}/90`, hint: "inclui as erradas" },
+  { key: "dacc", label: "Acerto nas tentativas", get: (v) => v.danger_acc_adj ?? null, fmt: (n) => `${fmt1(n)}%`, hint: "encolhido para a posição" },
+  { key: "xkp", label: "Criação esperada", get: (v) => v.xkp_p90, fmt: (n) => `${fmt2(n)}/90`, hint: "soma das chances de finalização" },
+  { key: "hard", label: "Progressão difícil", get: (v) => v.hard_prog_p90, fmt: (n) => `${fmt2(n)}/90`, hint: "avança 20 m+ com xPass < 85%" },
+  { key: "risk", label: "Risco do passe", get: (v) => 100 - v.acc_exp, fmt: (n) => `${fmt1(n)}%`, hint: "dificuldade média" },
+];
+
+function beeswarm(xs: { id: string; x: number }[], r: number, maxDy: number) {
+  const placed: { id: string; x: number; y: number }[] = [];
+  const gap = r * 2 + 0.5;
+  for (const item of [...xs].sort((a, b) => a.x - b.x)) {
+    const near = placed.filter((p) => Math.abs(p.x - item.x) < gap);
+    let y = 0;
+    for (let step = 0; step < 40; step += 1) {
+      const dy = step === 0 ? 0 : Math.ceil(step / 2) * gap * 0.6 * (step % 2 ? -1 : 1);
+      if (Math.abs(dy) > maxDy) break;
+      y = dy;
+      if (near.every((p) => Math.hypot(p.x - item.x, p.y - dy) >= gap)) break;
+    }
+    placed.push({ ...item, y });
+  }
+  return placed;
+}
+
+/** Enxame na liga: uma faixa por métrica, o atleta em destaque, mediana tracejada e posição no ranking. */
+function PassSwarm({ items }: { items: PvItem[] }) {
+  const [hover, setHover] = useState<{ id: string; row: string } | null>(null);
+  const W = 560, ROW = 50, LBL = 168, RK = 74, r = 3;
+  const track = W - LBL - RK - 16;
+  const rows = SWARM_METRICS.map((m) => {
+    const vals = items.map((it) => ({ id: it.id, x: m.get(it.v) })).filter((e): e is { id: string; x: number } => e.x != null && Number.isFinite(e.x));
+    const me = items.find((it) => it.me);
+    const mine = me ? m.get(me.v) : null;
+    if (vals.length < 8 || mine == null) return null;
+    const lo = Math.min(...vals.map((e) => e.x));
+    const hi = Math.max(...vals.map((e) => e.x));
+    const px = (v: number) => LBL + 8 + ((v - lo) / ((hi - lo) || 1)) * track;
+    const laid = beeswarm(vals.map((e) => ({ id: e.id, x: px(e.x) })), r, ROW / 2 - 6);
+    const rank = vals.filter((e) => e.x > mine).length + 1;
+    return { m, laid, mine, mx: px(mine), med: px(median(vals.map((e) => e.x)) ?? mine), rank, n: vals.length, vals: new Map(vals.map((e) => [e.id, e.x])) };
+  }).filter((x): x is NonNullable<typeof x> => x != null);
+  const names = new Map(items.map((it) => [it.id, it]));
+  const meId = items.find((it) => it.me)?.id;
+  const H = rows.length * ROW + 8;
+  const hv = hover ? rows.find((row) => row.m.key === hover.row) : null;
+  const hItem = hover ? names.get(hover.id) : null;
+  return (
+    <div className="xr-swarm">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Enxame da posição na liga, métrica a métrica">
+        {rows.map((row, i) => {
+          const cy = 4 + i * ROW + ROW / 2;
+          return (
+            <g key={row.m.key}>
+              {i > 0 ? <line className="xr-swarm-sep" x1={0} x2={W} y1={cy - ROW / 2} y2={cy - ROW / 2} /> : null}
+              <text className="xr-swarm-title" x={0} y={cy - 3}>{row.m.label}</text>
+              <text className="xr-swarm-hint" x={0} y={cy + 11}>{row.m.hint}</text>
+              <line className="xr-median" x1={row.med} x2={row.med} y1={cy - ROW / 2 + 5} y2={cy + ROW / 2 - 5} />
+              {row.laid.filter((p) => p.id !== meId).map((p) => (
+                <circle
+                  key={p.id}
+                  className={`xr-dot${hover?.id === p.id ? " is-hover" : ""}`}
+                  cx={p.x}
+                  cy={cy + p.y}
+                  r={hover?.id === p.id ? 4.5 : r}
+                  onMouseEnter={() => setHover({ id: p.id, row: row.m.key })}
+                  onMouseLeave={() => setHover(null)}
+                />
+              ))}
+              <circle className="xr-me-ring" cx={row.mx} cy={cy} r={9} />
+              <circle className="xr-me" cx={row.mx} cy={cy} r={5} />
+              <text className="xr-swarm-val" x={W - RK + 6} y={cy - 2}>{row.m.fmt(row.mine)}</text>
+              <text className="xr-swarm-rank" x={W - RK + 6} y={cy + 12}>{row.rank}º de {row.n}</text>
+            </g>
+          );
+        })}
+      </svg>
+      {hv && hItem ? (
+        <div className="xr-hover is-static">
+          <b>{hItem.name}</b>
+          <span>{hItem.team}</span>
+          <span>
+            {hv.m.label}: {hv.m.fmt(hv.vals.get(hItem.id) as number)}
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Área do gráfico: dispersão (três leituras) ou enxame na liga. */
+function PassValueChart({ player, pool }: { player: PlayerProfile; pool: PlayerProfile[] }) {
+  const [view, setView] = useState<"scatter" | "swarm">("scatter");
+  const [presetKey, setPresetKey] = useState("risk");
+  const items: PvItem[] = pool
+    .filter((p) => p.pass_value && (p.player_id === player.player_id || !p.pass_value.low_sample))
+    .map((p) => ({ id: p.player_id, name: p.name, team: p.club, v: p.pass_value as PassValue, me: p.player_id === player.player_id }));
+  if (!items.some((it) => it.me) && player.pass_value) {
+    items.push({ id: player.player_id, name: player.name, team: player.club, v: player.pass_value, me: true });
+  }
+  const preset = SCATTER_PRESETS.find((p) => p.key === presetKey) ?? SCATTER_PRESETS[0];
+  return (
+    <div className="xr-chart-card">
+      <div className="xr-chart-bar">
+        <div className="xr-seg" role="tablist" aria-label="Tipo de gráfico">
+          <button type="button" className={view === "scatter" ? "is-active" : ""} onClick={() => setView("scatter")}>
+            <i className="fa-solid fa-braille" aria-hidden="true" /> Dispersão
+          </button>
+          <button type="button" className={view === "swarm" ? "is-active" : ""} onClick={() => setView("swarm")}>
+            <i className="fa-solid fa-grip-lines" aria-hidden="true" /> Enxame na liga
+          </button>
+        </div>
+        {view === "scatter" ? (
+          <div className="xr-chips">
+            {SCATTER_PRESETS.map((p) => (
+              <button key={p.key} type="button" className={p.key === preset.key ? "is-active" : ""} onClick={() => setPresetKey(p.key)}>
+                {p.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+      {view === "scatter" ? <PassScatter items={items} preset={preset} /> : <PassSwarm items={items} />}
+      <p className="xr-chart-note">
+        {items.length} atletas da posição com amostra completa. Linhas tracejadas = mediana; passe o mouse para ver os nomes.
+      </p>
+    </div>
   );
 }
 
@@ -452,10 +703,15 @@ function PassValuePanel({ player, pool }: { player: PlayerProfile; pool: PlayerP
   const xpvDir = bandDirection(v.xpv_lo, v.xpv_hi, v.xpv_pos);
   const xpvVals = all.map((p) => p.xpv_adj ?? p.xpv_pass).filter((x): x is number => x != null);
   const xpvPct = xpv != null ? pctRank(peers.map((p) => p.xpv_adj ?? p.xpv_pass).filter((x): x is number => x != null), xpv) : null;
-  const impPeers = peers.map((p) => p.impact_p90);
-  const impMed = median(impPeers);
-  const impPct = pctRank(impPeers, v.impact_p90);
-  const impDir: Direction = impPct >= 65 ? "up" : impPct <= 35 ? "down" : "neutral";
+  const pctDir = (pct: number): Direction => (pct >= 65 ? "up" : pct <= 35 ? "down" : "neutral");
+  const dangerPeers = peers.map((p) => p.danger_p90).filter((x): x is number => x != null);
+  const dangerPct = v.danger_p90 != null ? pctRank(dangerPeers, v.danger_p90) : null;
+  const triesPeers = peers.map((p) => p.danger_try_p90).filter((x): x is number => x != null);
+  const triesPct = v.danger_try_p90 != null ? pctRank(triesPeers, v.danger_try_p90) : null;
+  const daccDir = bandDirection(v.danger_acc_lo, v.danger_acc_hi, v.danger_acc_pos);
+  const hardPeers = peers.map((p) => p.hard_prog_p90).filter((x): x is number => x != null);
+  const hardPct = v.hard_prog_p90 != null ? pctRank(hardPeers, v.hard_prog_p90) : null;
+  const showHard = player.position_family === "zagueiros" || player.position_family === "laterais";
   const riskPct = pctRank(peers.map((p) => 100 - p.acc_exp), 100 - v.acc_exp);
   const hasCross = v.cross_adj != null && v.cross_lo != null && v.cross_hi != null;
   const crossDir = bandDirection(v.cross_lo, v.cross_hi, v.cross_pos);
@@ -469,10 +725,7 @@ function PassValuePanel({ player, pool }: { player: PlayerProfile; pool: PlayerP
   return (
     <div className="xr-pv">
       <div className="xr-pv-chart">
-        {peers.length >= 8 ? <PassValueChart me={v} pool={peers} /> : null}
-        <p className="xr-chart-note">
-          Cada ponto é um atleta da posição. O seu está em destaque; o traço vertical é a faixa provável do valor.
-        </p>
+        <PassValueChart player={player} pool={pool} />
       </div>
       <div className="xr-pv-side">
         <XProgMetric
@@ -510,14 +763,36 @@ function PassValuePanel({ player, pool }: { player: PlayerProfile; pool: PlayerP
           />
         ) : null}
         <div className="xr-minis">
-          <MiniStat
-            label="Passes de impacto"
-            tip="Passes certos que avançam e chegam a destinos de alto valor, bem acima do esperado para a distância (regra do xPV). Por 90 minutos, contra a mediana da posição."
-            value={`${fmt2(v.impact_p90)}`}
-            unit="/90"
-            sub={`P${impPct} · mediana ${impMed != null ? fmt2(impMed) : "–"}`}
-            dir={impDir}
-          />
+          {v.danger_p90 != null && dangerPct != null ? (
+            <MiniStat
+              label="Passes de perigo"
+              tip={`Passes certos com chance de 13,6% ou mais de virar finalização (modelo xKP, treinado em 2,3 mi de passes europeus; corte fixo = top 4% da Europa). ${v.danger_n ?? 0} na temporada. Criação esperada: ${fmt2(v.xkp_p90 ?? 0)} finalizações geradas por 90 se cada passe virasse chute na taxa média.`}
+              value={fmt2(v.danger_p90)}
+              unit="/90"
+              sub={`P${dangerPct} · ${v.danger_n ?? 0} passes · xKP ${fmt2(v.xkp_p90 ?? 0)}/90`}
+              dir={pctDir(dangerPct)}
+            />
+          ) : null}
+          {v.danger_try_p90 != null && triesPct != null ? (
+            <MiniStat
+              label="Tentativas de perigo"
+              tip={`Passes tentados para destinos de perigo, contando os errados — o número mais estável do estudo (mede intenção e visão). Acerto nelas: ${v.danger_acc != null ? fmt1(v.danger_acc) : "–"}% bruto${v.danger_acc_adj != null ? `, ${fmt1(v.danger_acc_adj)}% ajustado (faixa ${fmt1(v.danger_acc_lo as number)}–${fmt1(v.danger_acc_hi as number)}%)` : ""}; média da posição ${v.danger_acc_pos != null ? fmt1(v.danger_acc_pos) : "–"}%. O acerto oscila muito entre jogos, por isso é encolhido para a média.`}
+              value={fmt2(v.danger_try_p90)}
+              unit="/90"
+              sub={`P${triesPct} · acerto ${v.danger_acc_adj != null ? fmt1(v.danger_acc_adj) : "–"}% (posição ${v.danger_acc_pos != null ? fmt1(v.danger_acc_pos) : "–"}%)`}
+              dir={daccDir === "neutral" ? pctDir(triesPct) : daccDir}
+            />
+          ) : null}
+          {showHard && v.hard_prog_p90 != null && hardPct != null ? (
+            <MiniStat
+              label="Progressão difícil"
+              tip="Passes certos que avançam 20 m ou mais com chance abaixo de 85% de chegar — o progressivo que exige qualidade. Para zagueiros é mais estável que os antigos passes de impacto."
+              value={fmt2(v.hard_prog_p90)}
+              unit="/90"
+              sub={`P${hardPct} · ${v.hard_prog_n ?? 0} passes`}
+              dir={pctDir(hardPct)}
+            />
+          ) : null}
           {hasCross ? (
             <MiniStat
               label="Cruzamento"

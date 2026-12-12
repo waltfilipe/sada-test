@@ -228,15 +228,31 @@ Exibido no popup "Raio-X do passe" (`PassTendencies.tsx`, antes "Tendências e x
      quase só ruído).
    - **xPV** (Model 4 do xpv-xp_site): valor do destino de cada passe certo
      (raridade origem→destino na referência global europeia × progresso ×
-     acessibilidade) + passes de impacto.
+     acessibilidade).
+   - **Passe de perigo** (substituiu os "passes de impacto" em dez/2026):
+     passe certo com xKP ≥ corte fixo europeu (P96 ≈ 0,136). xKP = chance de
+     o passe virar passe-chave, `python scripts/train_xkp.py --engine …`
+     (`engine/xkp.py`, ~2,3 mi de passes certos europeus, AUC 0,96 em 20% dos
+     jogos) → `models/xkp.joblib` + `xkp-meta.json` (corte). Estudo (Série A
+     235 jogos + Série B 380 jogos 2026): 42–44% viram finalização (impacto:
+     5–6%), pega 60–62% dos passes-chave (15–17%) e 83% das assistências
+     (20%); prevê os passes-chave da outra metade da temporada com r≈0,69
+     (impacto: ≈0). O impacto antigo media progressão no meio-campo e tinha
+     corte relativo (~7% em qualquer liga). Também no bloco: tentativas de
+     perigo/90 com as erradas (o número mais estável, r≈0,82) e o acerto nelas
+     encolhido para a posição (oscila, r≈0,37), soma de xKP/90 e progressão
+     difícil/90 (avança 20 m+ com xPass < 0,85; leitura dos zagueiros, mais
+     estável que o impacto para eles). Tudo com bola rolando.
    - **Encolhimento** (bayes empírico por família do site): ajustado =
      média + τ²/(τ²+se²)·(bruto − média), faixa 80%. O rótulo
      "acima/abaixo da média da posição" só aparece quando a faixa inteira
      fica de um lado; senão "na média da posição".
    Bloco `pass_value` em family-*/profiles da Série A, casado por
    `sofascore_id` (50+ passes; `low_sample` abaixo de 100 passes ou 450 min).
-   Seção "Risco e valor do passe" no popup
-   "Raio-X do passe" (`PassTendencies.tsx`).
+   No popup "Raio-X do passe" (`PassTendencies.tsx`): aba "Risco e valor"
+   com gráfico em dispersão (leituras Risco × valor, Perigo × precisão,
+   Tentativas × acerto; quadrantes pela mediana, extremos rotulados, nome no
+   hover) ou enxame na liga (8 métricas, ranking na posição).
 
 ## Heatmaps por temporada (SofaScore)
 

@@ -292,9 +292,23 @@ export type PassValue = {
   xpv_pass: number | null;
   xpv_p90: number;
   xpv_res_p90: number;
-  impact_p90: number;
-  impact_rate: number;
   low_sample: boolean;
+  /** Passe de perigo: passe certo com xKP (chance de virar passe-chave) ≥ corte fixo europeu (P96). */
+  danger_n?: number;
+  danger_p90?: number;
+  /** Tentativas de perigo (inclui as erradas) e o acerto nelas — bruto e encolhido para a posição. */
+  danger_try_n?: number;
+  danger_try_p90?: number;
+  danger_acc?: number | null;
+  danger_acc_adj?: number;
+  danger_acc_lo?: number;
+  danger_acc_hi?: number;
+  danger_acc_pos?: number | null;
+  /** Soma de xKP dos passes certos por 90 (valor contínuo, "assistência esperada sem o chute"). */
+  xkp_p90?: number;
+  /** Progressão difícil: avança 20 m+ com xPass < 0,85 (leitura dos zagueiros). */
+  hard_prog_n?: number;
+  hard_prog_p90?: number;
   /** Família do modelo xPass usada (gk/cb/fb/mf/fw — zagueiro × lateral pela origem dos passes). */
   xpass_family?: string | null;
   /** Encolhido para a média da posição (bayes empírico) + faixa de 80% e média da posição. */
