@@ -247,7 +247,13 @@ Exibido no popup "Raio-X do passe" (`PassTendencies.tsx`, antes "Tendências e x
      média + τ²/(τ²+se²)·(bruto − média), faixa 80%. O rótulo
      "acima/abaixo da média da posição" só aparece quando a faixa inteira
      fica de um lado; senão "na média da posição".
-   Bloco `pass_value` em family-*/profiles da Série A, casado por
+   - **Série B 2026** (`--league serie-b`; sem `--league` roda as duas): os
+     passes saem da coleta de coordenadas v2 (`nacionais/serie-b/2026/acoes.jsonl`,
+     só jogos v2, que separam certo/errado; minutos do `partidas.jsonl`) →
+     `data/pass-value/serie-b-2026.json`. A Série A segue no `season_all.csv`
+     até a coleta dela ser refeita em v2 (355 jogos ainda v1). Liga nova = uma
+     entrada em `LEAGUES` no script.
+   Bloco `pass_value` em family-*/profiles da Série A e da Série B, casado por
    `sofascore_id` (50+ passes; `low_sample` abaixo de 100 passes ou 450 min).
    No popup "Raio-X do passe" (`PassTendencies.tsx`): aba "Risco e valor"
    com gráfico em dispersão (leituras Risco × valor, Perigo × precisão,

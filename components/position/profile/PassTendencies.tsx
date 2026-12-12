@@ -688,7 +688,7 @@ function PassValuePanel({ player, pool }: { player: PlayerProfile; pool: PlayerP
   if (!v) {
     return (
       <p className="pass-tendencies-note">
-        Sem dados de risco e valor do passe para esta temporada (por enquanto só Série A 2026, com 50+ passes).
+        Sem dados de risco e valor do passe para esta temporada (por enquanto Série A e Série B 2026, com 50+ passes).
       </p>
     );
   }
@@ -796,7 +796,7 @@ function PassValuePanel({ player, pool }: { player: PlayerProfile; pool: PlayerP
           {hasCross ? (
             <MiniStat
               label="Cruzamento"
-              tip={`Acerto nos cruzamentos, à parte do acerto esperado (só ~22% chegam na Série A). Faixa provável ${fmt1(v.cross_lo as number)}% a ${fmt1(v.cross_hi as number)}% em ${v.cross_n} cruzamentos; média da posição ${v.cross_pos != null ? fmt1(v.cross_pos) : "–"}%.`}
+              tip={`Acerto nos cruzamentos, à parte do acerto esperado (só ~22% chegam no Brasileirão). Faixa provável ${fmt1(v.cross_lo as number)}% a ${fmt1(v.cross_hi as number)}% em ${v.cross_n} cruzamentos; média da posição ${v.cross_pos != null ? fmt1(v.cross_pos) : "–"}%.`}
               value={fmt1(v.cross_acc as number)}
               unit="%"
               sub={`${v.cross_n} cruz. · posição ${v.cross_pos != null ? fmt1(v.cross_pos) : "–"}%`}

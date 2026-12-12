@@ -1,4 +1,4 @@
-"""Risco e valor do passe (xPass + xPV) por atleta — Série A 2026.
+"""Risco e valor do passe (xPass + xPV) por atleta — Série A e Série B 2026.
 
 - **xPass** (chance de o passe chegar): um modelo por posição do passador
   (goleiros, zagueiros, laterais, meio-campistas, atacantes), treinado em ~2,9 mi
@@ -23,19 +23,27 @@
   Wilson 80% + média da posição. O rótulo
   "acima/abaixo" compara a faixa com a média da posição.
 
-Uso:
-  python scripts/apply_pass_value.py --engine <xpv-xp_site>/backend
-      → recalcula a partir de PassBR26_updated/season_all.csv, grava
-        data/pass-value/serie-a-2026.json e aplica nas linhas.
-  python scripts/apply_pass_value.py
-      → só reaplica o json (encolhimento recalculado contra as famílias do site).
+Fonte dos passes por liga (``LEAGUES``):
+  - Série A: ``PassBR26_updated/season_all.csv`` (arquivo de passes do
+    xpv-xp_site; a coleta de coordenadas da A ainda tem jogos v1 sem certo/errado).
+  - Série B: ``nacionais/serie-b/2026/acoes.jsonl`` (coleta de coordenadas v2,
+    ``fetch_action_coords.py``; só jogos v2, que separam certo/errado). Bola
+    parada sai pela origem do passe (mesma regra do xpv-xp_site nas duas fontes).
 
-Bloco ``pass_value`` em family-*.json + profiles/ da Série A, casado por
+Uso:
+  python scripts/apply_pass_value.py --engine <xpv-xp_site>/backend [--league serie-b]
+      → recalcula, grava data/pass-value/{liga}-2026.json e aplica nas linhas.
+  python scripts/apply_pass_value.py [--league serie-b]
+      → só reaplica o json (encolhimento recalculado contra as famílias do site).
+  Sem --league: todas as ligas de ``LEAGUES``.
+
+Bloco ``pass_value`` em family-*.json + profiles/ da liga, casado por
 ``sofascore_id``. Exibido no pop-up "Raio-X do passe" (``PassTendencies.tsx``).
 """
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import json
 import math
 import os
@@ -47,10 +55,12 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 SS_DIR = Path(os.environ.get("SOFASCORE_DIR", ROOT.parent / "sofascore-download"))
-SRC = SS_DIR / "PassBR26_updated" / "season_all.csv"
-MATCHES = SS_DIR / "nacionais" / "serie-a" / "2026" / "partidas.jsonl"
-LEAGUE_DIR = ROOT / "data" / "serie-a"
-OUT = ROOT / "data" / "pass-value" / "serie-a-2026.json"
+SEASON = "2026"
+# liga → fonte dos passes ("csv" = arquivo de passes do xpv-xp_site, "acoes" = coleta de coordenadas v2)
+LEAGUES = {
+    "serie-a": ("csv", SS_DIR / "PassBR26_updated" / "season_all.csv"),
+    "serie-b": ("acoes", SS_DIR / "nacionais" / "serie-b" / SEASON / "acoes.jsonl"),
+}
 MODELS = ROOT / "data" / "pass-value" / "models"
 FAMILIES = ("zagueiros", "laterais", "meio-campistas", "extremos", "atacantes")
 MIN_PASSES = 50          # abaixo disso não grava
@@ -63,9 +73,66 @@ MIN_DANGER_TRIES = 5
 Z80 = 1.2816
 
 
-def minutes_by_player(event_ids: set[int]) -> dict[str, int]:
+def matches_path(league: str) -> Path:
+    return SS_DIR / "nacionais" / league / SEASON / "partidas.jsonl"
+
+
+def out_path(league: str) -> Path:
+    return ROOT / "data" / "pass-value" / f"{league}-{SEASON}.json"
+
+
+def acoes_frame(league: str, src: Path):
+    """Passes e cruzamentos da coleta de coordenadas (v2) no formato do arquivo de passes."""
+    import pandas as pd
+
+    matches = {}
+    for line in matches_path(league).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            m = json.loads(line)
+            matches[int(m["event_id"])] = m
+    latest: dict[int, dict] = {}
+    for line in src.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            latest[int(r["event_id"])] = r  # a linha mais nova do jogo vale
+    rows, skipped = [], 0
+    for eid, r in latest.items():
+        m = matches.get(eid)
+        if not m:
+            continue
+        if int(r.get("v") or 1) < 2:  # v1 não separa certo/errado
+            skipped += 1
+            continue
+        info = {}
+        for side in ("home", "away"):
+            for p in m[side]["players"]:
+                info[str(p["id"])] = (p.get("p") or "M", p.get("n"), side == "home")
+        for pid, acts in r["players"].items():
+            if pid not in info:
+                continue
+            pos, name, home = info[pid]
+            for a in acts:
+                # [tipo, x0, y0, x1, y1, flags]: p = passe, c = cruzamento; flags 1 = certo, 2 = passe-chave
+                if a[0] not in ("p", "c") or a[3] is None:
+                    continue
+                f = a[5] or 0
+                rows.append((
+                    "passes", "cross" if a[0] == "c" else "pass", home, str(bool(f & 1)), str(bool(f & 2)),
+                    a[1], a[2], a[3], a[4], int(pid), name, pos, pos, eid,
+                    m["home"]["name"], m["away"]["name"],
+                    datetime.fromtimestamp(m["ts"], timezone.utc).strftime("%Y-%m-%d") if m.get("ts") else "",
+                ))
+    if skipped:
+        print(f"  {skipped} jogos v1 (sem certo/errado) fora", flush=True)
+    return pd.DataFrame(rows, columns=[
+        "category", "eventActionType", "isHome", "outcome", "keypass", "start_x", "start_y", "end_x", "end_y",
+        "player_id", "player_name", "position_raw", "position", "event_id", "home_team", "away_team", "match_date",
+    ])
+
+
+def minutes_by_player(league: str, event_ids: set[int]) -> dict[str, int]:
     out: dict[str, int] = {}
-    for line in MATCHES.read_text(encoding="utf-8").splitlines():
+    for line in matches_path(league).read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         match = json.loads(line)
@@ -90,7 +157,7 @@ def _pos_raw(position: str) -> str:
     return "M"
 
 
-def build(engine: Path) -> dict:
+def build(engine: Path, league: str) -> dict:
     import joblib
     import pandas as pd
 
@@ -99,9 +166,10 @@ def build(engine: Path) -> dict:
     sys.path.insert(0, str(engine))
     import xp_engine as xe  # noqa: E402
 
-    frame = pd.read_csv(SRC, low_memory=False)
+    kind, src = LEAGUES[league]
+    frame = pd.read_csv(src, low_memory=False) if kind == "csv" else acoes_frame(league, src)
     frame["league_source"] = "brasileirao"
-    print(f"Série A 2026: {len(frame)} passes, {frame.event_id.nunique()} jogos", flush=True)
+    print(f"{league} {SEASON}: {len(frame)} passes, {frame.event_id.nunique()} jogos ({kind})", flush=True)
     season = xe._build_season_passes_from_frame(frame, blend_league_reference=False, refit_artifacts=False)
     season = season[season["has_end"]].copy()
     season["pos_raw"] = season["position"].map(_pos_raw)
@@ -120,7 +188,7 @@ def build(engine: Path) -> dict:
     danger_cut = float(xkp_meta["danger_cut"])
     season["xkp"] = joblib.load(MODELS / "xkp.joblib").predict_proba(xkp_matrix(season))[:, 1]
     season["live"] = ~season["is_restart"].astype(bool) if "is_restart" in season else True
-    mins = minutes_by_player(set(frame.event_id.astype(int)))
+    mins = minutes_by_player(league, set(frame.event_id.astype(int)))
 
     players: dict[str, dict] = {}
     for pid, grp in season.groupby("player_id", sort=False):
@@ -187,8 +255,8 @@ def build(engine: Path) -> dict:
     }
     crosses_all = season[season["cross"]]
     meta = {
-        "league": "serie-a",
-        "season": "2026",
+        "league": league,
+        "season": SEASON,
         "games": int(frame.event_id.nunique()),
         "passes": int(len(live)),
         "acc": round(float(live["is_won"].mean() * 100), 1),
@@ -199,14 +267,15 @@ def build(engine: Path) -> dict:
         "xpv_pass": round(float(completed[xe.XP_COL].mean()), 3),
         "danger_cut": round(danger_cut, 5),
         "danger_rate": round(float((completed["xkp"] >= danger_cut)[completed["live"]].mean() * 100), 2),
-        "last_date": str(frame["match_date"].max())[:10] if "match_date" in frame else None,
+        "last_date": (str(frame["match_date"].max())[:10] or None) if "match_date" in frame else None,
         "source": "xPass por posição + xKP/passe de perigo (data/pass-value/models) + xPV xpv-xp_site (xp_m4, referência global europeia)",
     }
     print(json.dumps(meta, ensure_ascii=False), flush=True)
     blob = {"_meta": meta, "players": players}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(blob, ensure_ascii=False, indent=0), encoding="utf-8")
-    print(f"{len(players)} atletas → {OUT.relative_to(ROOT)}", flush=True)
+    out = out_path(league)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(blob, ensure_ascii=False, indent=0), encoding="utf-8")
+    print(f"{len(players)} atletas → {out.relative_to(ROOT)}", flush=True)
     return blob
 
 
@@ -306,9 +375,10 @@ def patch_row(row: dict, block: dict | None, meta: dict) -> bool:
 
 def apply(blob: dict) -> None:
     mapping, meta = blob["players"], blob["_meta"]
+    league_dir = ROOT / "data" / meta["league"]
     written = 0
     for family in FAMILIES:
-        path = LEAGUE_DIR / f"family-{family}.json"
+        path = league_dir / f"family-{family}.json"
         if not path.is_file():
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -321,22 +391,24 @@ def apply(blob: dict) -> None:
                 dirty = True
             if row.get("pass_value"):
                 written += 1
-            pp = LEAGUE_DIR / "profiles" / f"{row.get('player_id')}.json"
+            pp = league_dir / "profiles" / f"{row.get('player_id')}.json"
             if pp.is_file():
                 prof = json.loads(pp.read_text(encoding="utf-8"))
                 if patch_row(prof, block, meta):
                     pp.write_text(json.dumps(prof, ensure_ascii=False), encoding="utf-8")
         if dirty:
             path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    print(f"pass_value em {written} linhas da Série A 2026", flush=True)
+    print(f"pass_value em {written} linhas de {meta['league']} {meta['season']}", flush=True)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--engine", type=Path, help="pasta backend/ do xpv-xp_site (recalcula)")
+    ap.add_argument("--league", action="append", choices=sorted(LEAGUES), help="liga (repetível); padrão: todas")
     args = ap.parse_args()
-    blob = build(args.engine) if args.engine else json.loads(OUT.read_text(encoding="utf-8"))
-    apply(blob)
+    for league in args.league or list(LEAGUES):
+        blob = build(args.engine, league) if args.engine else json.loads(out_path(league).read_text(encoding="utf-8"))
+        apply(blob)
 
 
 if __name__ == "__main__":
