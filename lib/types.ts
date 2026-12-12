@@ -295,6 +295,27 @@ export type PassValue = {
   impact_p90: number;
   impact_rate: number;
   low_sample: boolean;
+  /** Família do modelo xPass usada (gk/cb/fb/mf/fw — zagueiro × lateral pela origem dos passes). */
+  xpass_family?: string | null;
+  /** Encolhido para a média da posição (bayes empírico) + faixa de 80% e média da posição. */
+  coe_se?: number;
+  coe_adj?: number;
+  coe_lo?: number;
+  coe_hi?: number;
+  coe_pos?: number | null;
+  xpv_se?: number | null;
+  xpv_n?: number;
+  xpv_adj?: number;
+  xpv_lo?: number;
+  xpv_hi?: number;
+  xpv_pos?: number | null;
+  /** Cruzamentos fora do acerto esperado: acerto real, faixa de Wilson 80% e média da posição. */
+  cross_n?: number;
+  cross_acc?: number | null;
+  cross_adj?: number;
+  cross_lo?: number;
+  cross_hi?: number;
+  cross_pos?: number | null;
   games?: number;
   until?: string | null;
 };

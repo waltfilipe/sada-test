@@ -1,0 +1,122 @@
+{
+ "version": "xpass_pos_v1",
+ "c": 0.08,
+ "fb_lateral_m": 23.0,
+ "leagues": [
+  "premier_league",
+  "italia_seriea",
+  "laliga",
+  "bundesliga",
+  "ligue1",
+  "belgian",
+  "eredivisie",
+  "greek",
+  "portugal",
+  "turkey",
+  "worldcup"
+ ],
+ "crosses": "excluídos do treino",
+ "holdout": "20% dos jogos",
+ "families": {
+  "gk": {
+   "label": "goleiros",
+   "passes": 213708,
+   "holdout_new": {
+    "n": 43021,
+    "auc": 0.8937,
+    "brier": 0.1167,
+    "logloss": 0.3544,
+    "real": 67.13,
+    "expected": 67.07
+   },
+   "holdout_old": {
+    "n": 43021,
+    "auc": 0.8776,
+    "brier": 0.1314,
+    "logloss": 0.4083,
+    "real": 67.13,
+    "expected": 62.23
+   }
+  },
+  "cb": {
+   "label": "zagueiros",
+   "passes": 730936,
+   "holdout_new": {
+    "n": 144186,
+    "auc": 0.9032,
+    "brier": 0.0675,
+    "logloss": 0.2281,
+    "real": 87.88,
+    "expected": 88.16
+   },
+   "holdout_old": {
+    "n": 144186,
+    "auc": 0.8989,
+    "brier": 0.0705,
+    "logloss": 0.2446,
+    "real": 87.88,
+    "expected": 83.6
+   }
+  },
+  "fb": {
+   "label": "laterais",
+   "passes": 477966,
+   "holdout_new": {
+    "n": 96934,
+    "auc": 0.8781,
+    "brier": 0.0969,
+    "logloss": 0.3126,
+    "real": 81.94,
+    "expected": 82.15
+   },
+   "holdout_old": {
+    "n": 96934,
+    "auc": 0.8756,
+    "brier": 0.0977,
+    "logloss": 0.3168,
+    "real": 81.94,
+    "expected": 80.13
+   }
+  },
+  "mf": {
+   "label": "meio-campistas",
+   "passes": 1084762,
+   "holdout_new": {
+    "n": 215200,
+    "auc": 0.8561,
+    "brier": 0.0986,
+    "logloss": 0.3219,
+    "real": 82.97,
+    "expected": 83.06
+   },
+   "holdout_old": {
+    "n": 215200,
+    "auc": 0.8553,
+    "brier": 0.099,
+    "logloss": 0.323,
+    "real": 82.97,
+    "expected": 83.35
+   }
+  },
+  "fw": {
+   "label": "atacantes",
+   "passes": 300217,
+   "holdout_new": {
+    "n": 59870,
+    "auc": 0.8076,
+    "brier": 0.1385,
+    "logloss": 0.4358,
+    "real": 74.94,
+    "expected": 75.01
+   },
+   "holdout_old": {
+    "n": 59870,
+    "auc": 0.8003,
+    "brier": 0.1459,
+    "logloss": 0.4695,
+    "real": 74.94,
+    "expected": 81.59
+   }
+  }
+ }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLoading } from "@/components/LoadingProvider";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { flattenAspects } from "@/lib/aspectLookup";
@@ -236,6 +236,7 @@ function XProgMetric({
   suffix,
   deltaUnit,
   expLabel = "esperado",
+  band,
 }: {
   label: string;
   tip: string;
@@ -246,6 +247,7 @@ function XProgMetric({
   suffix: string;
   deltaUnit: string;
   expLabel?: string;
+  band?: ReactNode;
 }) {
   return (
     <div className={`xp-metric xp-${dir}`}>
@@ -273,6 +275,7 @@ function XProgMetric({
         ) : null}
         <b className="tabular">{delta}</b> {deltaUnit}
       </span>
+      {band}
     </div>
   );
 }
@@ -332,9 +335,75 @@ const fmt3 = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 3
 const fmt2 = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Risco (dificuldade média pelo xPass) × valor (xPV por passe certo) contra a posição. */
+/** Faixa de 80% do valor ajustado contra a média da posição, na escala do grupo. */
+function BandBar({
+  value,
+  lo,
+  hi,
+  pos,
+  scale,
+  fmt,
+  unit,
+}: {
+  value: number;
+  lo: number;
+  hi: number;
+  pos: number | null;
+  scale: [number, number];
+  fmt: (v: number) => string;
+  unit: string;
+}) {
+  const [a, b] = scale;
+  const x = (v: number) => Math.max(0, Math.min(100, ((v - a) / ((b - a) || 1)) * 100));
+  return (
+    <div className="pv-band">
+      <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        <line className="pv-band-axis" x1="0" x2="100" y1="5" y2="5" />
+        <rect className="pv-band-range" x={x(lo)} y="2" width={Math.max(0.8, x(hi) - x(lo))} height="6" rx="2" />
+        {pos != null ? <line className="pv-band-pos" x1={x(pos)} x2={x(pos)} y1="0" y2="10" /> : null}
+        <circle className="pv-band-dot" cx={x(value)} cy="5" r="2.2" />
+      </svg>
+      <span>
+        faixa provável <b className="tabular">{fmt(lo)}</b> a <b className="tabular">{fmt(hi)}</b>
+        {unit}
+        {pos != null ? (
+          <>
+            {" "}· média da posição <b className="tabular">{fmt(pos)}</b>
+            {unit}
+          </>
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
+/** Acima/abaixo só quando a faixa de 80% inteira fica de um lado da média da posição. */
+function bandDirection(lo: number | undefined, hi: number | undefined, pos: number | null | undefined): Direction {
+  if (lo == null || hi == null || pos == null) return "neutral";
+  if (lo > pos) return "up";
+  if (hi < pos) return "down";
+  return "neutral";
+}
+
+const POS_VERDICT: Record<Direction, string> = {
+  up: "acima da média da posição",
+  down: "abaixo da média da posição",
+  neutral: "na média da posição",
+};
+
+const XPASS_FAMILY_LABEL: Record<string, string> = {
+  gk: "goleiros",
+  cb: "zagueiros",
+  fb: "laterais",
+  mf: "meio-campistas",
+  fw: "atacantes",
+};
+
+/** Risco (dificuldade média pelo xPass) × valor (xPV ajustado por passe certo) contra a posição. */
 function PassValueChart({ me, pool }: { me: PassValue; pool: PassValue[] }) {
-  const pts = pool.filter((p) => p.xpv_pass != null).map((p) => ({ x: 100 - p.acc_exp, y: p.xpv_pass as number }));
-  const mine = { x: 100 - me.acc_exp, y: me.xpv_pass ?? 0 };
+  const val = (p: PassValue) => p.xpv_adj ?? p.xpv_pass;
+  const pts = pool.filter((p) => val(p) != null).map((p) => ({ x: 100 - p.acc_exp, y: val(p) as number }));
+  const mine = { x: 100 - me.acc_exp, y: val(me) ?? 0 };
   const xs = [...pts.map((p) => p.x), mine.x];
   const ys = [...pts.map((p) => p.y), mine.y];
   const pad = (lo: number, hi: number) => [lo - (hi - lo) * 0.08, hi + (hi - lo) * 0.08] as const;
@@ -354,6 +423,9 @@ function PassValueChart({ me, pool }: { me: PassValue; pool: PassValue[] }) {
       {pts.map((p, i) => (
         <circle key={i} className="xp-dot" cx={sx(p.x)} cy={sy(p.y)} r={2.6} />
       ))}
+      {me.xpv_lo != null && me.xpv_hi != null ? (
+        <line className="pv-chart-band" x1={sx(mine.x)} x2={sx(mine.x)} y1={sy(me.xpv_lo)} y2={sy(me.xpv_hi)} />
+      ) : null}
       <circle className="xp-me-ring" cx={sx(mine.x)} cy={sy(mine.y)} r={9} />
       <circle className="xp-me" cx={sx(mine.x)} cy={sy(mine.y)} r={5.2} />
       <text className="xp-zone-label" x={L + 5} y={T + 12}>Valor sem risco</text>
@@ -378,41 +450,62 @@ function PassValuePanel({ player, pool }: { player: PlayerProfile; pool: PlayerP
   const peers = pool
     .filter((p) => p.player_id !== player.player_id && p.pass_value && !p.pass_value.low_sample)
     .map((p) => p.pass_value as PassValue);
-  const coeDir = accDirection(v.coe);
-  const xpvPeers = peers.map((p) => p.xpv_pass).filter((x): x is number => x != null);
-  const xpvMed = median(xpvPeers);
-  const xpvPct = v.xpv_pass != null ? pctRank(xpvPeers, v.xpv_pass) : null;
-  const xpvDir: Direction = xpvPct == null ? "neutral" : xpvPct >= 65 ? "up" : xpvPct <= 35 ? "down" : "neutral";
+  const all = [...peers, v];
+  const coe = v.coe_adj ?? v.coe;
+  const coeDir = bandDirection(v.coe_lo, v.coe_hi, v.coe_pos);
+  const coeVals = all.map((p) => p.coe_adj ?? p.coe);
+  const xpv = v.xpv_adj ?? v.xpv_pass;
+  const xpvDir = bandDirection(v.xpv_lo, v.xpv_hi, v.xpv_pos);
+  const xpvVals = all.map((p) => p.xpv_adj ?? p.xpv_pass).filter((x): x is number => x != null);
+  const xpvPct = xpv != null ? pctRank(peers.map((p) => p.xpv_adj ?? p.xpv_pass).filter((x): x is number => x != null), xpv) : null;
   const impPeers = peers.map((p) => p.impact_p90);
   const impMed = median(impPeers);
   const impPct = pctRank(impPeers, v.impact_p90);
   const impDir: Direction = impPct >= 65 ? "up" : impPct <= 35 ? "down" : "neutral";
   const riskPct = pctRank(peers.map((p) => 100 - p.acc_exp), 100 - v.acc_exp);
-  const pctText = (pct: number | null) => (pct == null ? "" : `melhor que ${pct}% da posição`);
+  const hasCross = v.cross_adj != null && v.cross_lo != null && v.cross_hi != null;
+  const crossDir = bandDirection(v.cross_lo, v.cross_hi, v.cross_pos);
+  const crossVals = all.map((p) => p.cross_acc).filter((x): x is number => x != null && Number.isFinite(x));
+  const range = (vals: number[], extra: number[]): [number, number] => {
+    const xs = [...vals, ...extra].filter((x) => Number.isFinite(x));
+    return [Math.min(...xs), Math.max(...xs)];
+  };
+  const pp = (x: number) => fmtSigned(x);
+  const modelLabel = v.xpass_family ? XPASS_FAMILY_LABEL[v.xpass_family] : null;
   return (
     <div className="xp-panel pv-panel">
       <div className="xp-metrics">
         <XProgMetric
           label="Acerto acima do esperado"
-          tip="Acerto real comparado ao esperado pela dificuldade de cada passe (xPass: chance de o passe chegar, pela origem, destino, distância e direção). Positivo = acerta mais do que os passes que tenta permitiriam."
+          tip={`Acerto real comparado ao esperado pela dificuldade de cada passe (xPass: chance de o passe chegar pela origem, destino, distância e direção, num modelo próprio da posição${modelLabel ? ` — ${modelLabel}` : ""}). Cruzamentos ficam fora. O número é encolhido para a média da posição conforme o tamanho da amostra; a faixa mostra onde o valor real deve estar (80%).`}
           actual={fmt1(v.acc)}
           expected={fmt1(v.acc_exp)}
-          delta={fmtSigned(v.coe)}
+          delta={fmtSigned(coe)}
           dir={coeDir}
           suffix="%"
-          deltaUnit={`p.p. ${XPROG_VERDICT[coeDir]}`}
+          deltaUnit={`p.p. · ${POS_VERDICT[coeDir]}`}
+          band={
+            v.coe_lo != null && v.coe_hi != null ? (
+              <BandBar value={coe} lo={v.coe_lo} hi={v.coe_hi} pos={v.coe_pos ?? null} scale={range(coeVals, [v.coe_lo, v.coe_hi])} fmt={pp} unit=" p.p." />
+            ) : null
+          }
         />
-        {v.xpv_pass != null ? (
+        {xpv != null ? (
           <XProgMetric
             label="Valor do passe"
-            tip="Valor médio de cada passe certo (xPV, 0 a 1): quão raro e perigoso é chegar àquele destino saindo daquela origem, com peso para o avanço e para a facilidade de receber. Passe para trás ou no próprio campo vale pouco."
-            actual={fmt3(v.xpv_pass)}
-            expected={xpvMed != null ? fmt3(xpvMed) : "–"}
+            tip="Valor médio de cada passe certo (xPV, 0 a 1): quão raro e perigoso é chegar àquele destino saindo daquela origem, com peso para o avanço e para a facilidade de receber. Passe para trás ou no próprio campo vale pouco. Encolhido para a média da posição conforme a amostra."
+            actual={fmt3(xpv)}
+            expected={v.xpv_pos != null ? fmt3(v.xpv_pos) : "–"}
             delta={xpvPct != null ? `P${xpvPct}` : "–"}
             dir={xpvDir}
             suffix=""
-            expLabel="mediana da posição"
-            deltaUnit={pctText(xpvPct)}
+            expLabel="média da posição"
+            deltaUnit={POS_VERDICT[xpvDir]}
+            band={
+              v.xpv_lo != null && v.xpv_hi != null ? (
+                <BandBar value={xpv} lo={v.xpv_lo} hi={v.xpv_hi} pos={v.xpv_pos ?? null} scale={range(xpvVals, [v.xpv_lo, v.xpv_hi])} fmt={fmt3} unit="" />
+              ) : null
+            }
           />
         ) : null}
         <XProgMetric
@@ -424,8 +517,32 @@ function PassValuePanel({ player, pool }: { player: PlayerProfile; pool: PlayerP
           dir={impDir}
           suffix=" /90"
           expLabel="mediana da posição"
-          deltaUnit={`${pctText(impPct)} · ${fmt1(v.impact_rate)}% dos certos`}
+          deltaUnit={`${fmt1(v.impact_rate)}% dos passes certos`}
         />
+        {hasCross ? (
+          <XProgMetric
+            label="Acerto no cruzamento"
+            tip="Cruzamentos certos sobre o total, à parte do acerto esperado (o modelo de passe não serve para cruzamento: na Série A só ~22% chegam). Comparado à média da posição; a faixa (80%) mostra a incerteza — com poucos cruzamentos ela é larga."
+            actual={fmt1(v.cross_acc as number)}
+            expected={v.cross_pos != null ? fmt1(v.cross_pos) : "–"}
+            delta={`${v.cross_n}`}
+            dir={crossDir}
+            suffix="%"
+            expLabel="média da posição"
+            deltaUnit={`cruzamentos · ${POS_VERDICT[crossDir]}`}
+            band={
+              <BandBar
+                value={v.cross_acc as number}
+                lo={v.cross_lo as number}
+                hi={v.cross_hi as number}
+                pos={v.cross_pos ?? null}
+                scale={[0, Math.max(60, ...crossVals, v.cross_hi as number)]}
+                fmt={fmt1}
+                unit="%"
+              />
+            }
+          />
+        ) : null}
       </div>
       <p className="pv-split">
         {v.coe_short != null ? (
@@ -447,8 +564,9 @@ function PassValuePanel({ player, pool }: { player: PlayerProfile; pool: PlayerP
       </p>
       {peers.length >= 8 ? <PassValueChart me={v} pool={peers} /> : null}
       <p className="xp-caption">
-        Modelos treinados em ~779 mil passes de ligas europeias (SofaScore); na Série A o acerto esperado bate com o
-        real (80,5% × 81,6%).{v.until ? ` Jogos até ${v.until.split("-").reverse().join("/")}${v.games ? ` (${v.games} partidas)` : ""}.` : ""}
+        xPass com um modelo por posição, treinado em ~2,8 mi de passes europeus (zagueiro × lateral pela origem dos
+        passes); cruzamentos à parte. Números encolhidos para a média da posição conforme a amostra; faixa = 80%.
+        {v.until ? ` Jogos até ${v.until.split("-").reverse().join("/")}${v.games ? ` (${v.games} partidas)` : ""}.` : ""}
         {v.low_sample ? " Amostra curta (menos de 100 passes ou 450 minutos)." : ""}
       </p>
     </div>
