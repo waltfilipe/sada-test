@@ -286,7 +286,7 @@ def enrich_league(per_player: dict[str, list[dict]], pos_by_pid: dict[str, str],
         cv_sum = box = prog_val = 0.0
         prog_d: list[float] = []  # distância (m) das conduções progressivas
         prog_gain = 0.0  # metros ganhos rumo ao gol nelas
-        drib_ft = drib_ft_ok = 0
+        drib_ft = drib_ft_ok = drib_all = 0
         def_x: list[float] = []
         def_n = {t: 0 for t in DEF_TYPES}
         for g in games:
@@ -306,6 +306,7 @@ def enrich_league(per_player: dict[str, list[dict]], pos_by_pid: dict[str, str],
                         prog_gain += (ex - x) * 1.05
                 elif t == "dr":
                     a[6:] = [round(float(xt_at(x, y)), 4)]
+                    drib_all += 1
                     if x >= FINAL_THIRD:
                         drib_ft += 1
                         drib_ft_ok += int(bool(a[5] & 1))
@@ -326,6 +327,7 @@ def enrich_league(per_player: dict[str, list[dict]], pos_by_pid: dict[str, str],
             "drib_ft_p90": round(drib_ft * p90, 2),
             "drib_ft_ok": drib_ft_ok if known else None,
             "drib_ft_n": drib_ft,
+            "drib_n": drib_all,
             "def_p90": round(sum(def_n.values()) * p90, 2),
             "def_height": round(float(np.mean(def_x)) * 1.05, 1) if len(def_x) >= 10 else None,
             "def_n": def_n,

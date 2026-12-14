@@ -69,6 +69,78 @@ def read_jsonl(path: Path) -> list[dict]:
     return out
 
 
+def _norm(value: object) -> str:
+    return str(value or "").strip().casefold()
+
+
+def receptions_by_ss(league: str, ano: str) -> dict[str, float]:
+    """ss_id → passes recebidos/90 (Wyscout da temporada corrente), casando a planilha com
+    as linhas do site por (nome, clube) e a linha com o mapa pelo sofascore_id carimbado
+    (ou athlete_id → âncora do registro). Liga/temporada sem planilha: vazio."""
+    from engine.leagues import LEAGUES
+    from engine.load_data import load_players_dataframe
+
+    league_dir = ROOT / "data" / league
+    meta = league_dir / "meta.json"
+    season = str(json.loads(meta.read_text(encoding="utf-8")).get("season") or "") if meta.is_file() else ""
+    if league not in LEAGUES or season != ano:
+        return {}
+    try:
+        df = load_players_dataframe(league)
+    except Exception as exc:  # planilha ausente: segue sem a leitura
+        print(f"  passes recebidos indisponíveis ({exc})")
+        return {}
+    if "Passes recebidos/90" not in df.columns or "Jogador" not in df.columns or "Equipe" not in df.columns:
+        return {}
+    rec = {}
+    for name, club, value in zip(df["Jogador"], df["Equipe"], df["Passes recebidos/90"]):
+        try:
+            v = float(value)
+        except (TypeError, ValueError):
+            continue
+        if v > 0:
+            rec[(_norm(name), _norm(club))] = v
+    anchor = {aid: str((r.get("sofascore") or {}).get(f"{league}/{ano}") or "") for aid, r in athletes().items()}
+    out: dict[str, float] = {}
+    for fam in league_dir.glob("family-*.json"):
+        blob = json.loads(fam.read_text(encoding="utf-8"))
+        for row in blob.get("players") if isinstance(blob, dict) else blob:
+            v = rec.get((_norm(row.get("name")), _norm(row.get("club"))))
+            ss = str(row.get("sofascore_id") or "") or anchor.get(str(row.get("athlete_id") or ""), "")
+            if v and ss:
+                out.setdefault(ss, v)
+    return out
+
+
+def attach_reception_rates(insights: dict[str, dict], rec90: dict[str, float]) -> None:
+    """Dribles e conduções progressivas por 100 passes recebidos (o que o atleta faz quando a
+    bola chega nele, sem o efeito do volume), com percentil na família do xPass (450+ min)."""
+    from engine.action_insights import REF_MINUTES
+
+    metrics = ("drib_rec100", "carry_prog_rec100")
+    for ss, s in insights.items():
+        r = rec90.get(ss)
+        s["rec_p90"] = round(r, 1) if r else None
+        if not r or not s.get("min"):
+            s["drib_rec100"] = s["carry_prog_rec100"] = None
+            continue
+        drib90 = (s.get("drib_n") or 0) * 90 / s["min"]
+        s["drib_rec100"] = round(drib90 / r * 100, 2)
+        s["carry_prog_rec100"] = round((s.get("carry_prog_p90") or 0) / r * 100, 2)
+    for fam in {s.get("fam") for s in insights.values()}:
+        ref = [s for s in insights.values() if s.get("fam") == fam and s["min"] >= REF_MINUTES]
+        for m in metrics:
+            vals = sorted(s[m] for s in ref if s.get(m) is not None)
+            if len(vals) < 8:
+                continue
+            for s in insights.values():
+                if s.get("fam") != fam or s.get(m) is None:
+                    continue
+                below = sum(1 for v in vals if v < s[m])
+                ties = sum(1 for v in vals if v == s[m])
+                s.setdefault("pct", {})[m] = int(round((below + 0.5 * ties) / len(vals) * 100))
+
+
 def build(acoes: Path, grupo: str, slug: str, ano: str, engine: Path | None = None) -> None:
     from engine.action_insights import enrich_league
 
@@ -105,6 +177,7 @@ def build(acoes: Path, grupo: str, slug: str, ano: str, engine: Path | None = No
                 game["no_outcome"] = True
             per_player.setdefault(pid, []).append(game)
     insights = enrich_league(per_player, {}, matches, engine)
+    attach_reception_rates(insights, receptions_by_ss(league, ano))
     for games in per_player.values():
         for g in games:
             g.pop("_pos", None)

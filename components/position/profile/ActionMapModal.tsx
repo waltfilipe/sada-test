@@ -761,6 +761,15 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
               ins={ins}
               metric="carry_prog_p90"
             />
+            {ins?.carry_prog_rec100 != null ? (
+              <SideStat
+                label="Progressivas por 100 recebidos"
+                value={fmt(ins.carry_prog_rec100, 1)}
+                sub={`o que faz quando a bola chega · ${fmt(ins.rec_p90 ?? 0, 1)} passes recebidos/90`}
+                ins={ins}
+                metric="carry_prog_rec100"
+              />
+            ) : null}
             <SideStat
               label="Distância média"
               value={ins?.carry_prog_m != null ? `${fmt(ins.carry_prog_m, 1)} m` : "—"}
@@ -783,6 +792,15 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
               metric="carry_xt_p90"
             />
             <SideStat label="Conduções para a área" value={`${fmt(ins?.carry_box_p90 ?? 0, 2)}/90`} sub={`${boxCarries.length} no recorte`} ins={ins} metric="carry_box_p90" />
+            {ins?.drib_rec100 != null ? (
+              <SideStat
+                label="Dribles por 100 recebidos"
+                value={fmt(ins.drib_rec100, 1)}
+                sub={`${fmt(((ins.drib_n ?? 0) * 90) / Math.max(ins.min, 1), 1)} dribles/90 · todos os dribles`}
+                ins={ins}
+                metric="drib_rec100"
+              />
+            ) : null}
             <SideStat
               label="Dribles no terço final"
               value={`${fmt(ins?.drib_ft_p90 ?? 0, 2)}/90`}

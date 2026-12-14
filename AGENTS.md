@@ -490,7 +490,12 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
    Abas: Padrões de passe (5 caminhos mais repetidos), Passes em destaque
    (mais difíceis acertados/tentados, maior valor, mais perigosos — top 10),
    Conduções e dribles (progressivas — com /90, distância média e metros rumo ao
-   gol/90 no `ins` —, mais valiosas, para a área, dribles em zona de valor),
+   gol/90 no `ins` —, mais valiosas, para a área, dribles em zona de valor;
+   dribles e conduções progressivas **por 100 passes recebidos** — o que o
+   atleta faz quando a bola chega, sem o efeito do volume —, com os passes
+   recebidos/90 do Wyscout da temporada corrente casados por nome+clube →
+   `sofascore_id` em `build_action_maps.py#receptions_by_ss`; temporada sem
+   planilha fica sem a leitura),
    Defesa (desarme, interceptação, rebatida, bloqueio, recuperação com
    marcador próprio + altura média) e Todas as ações (camadas).
    Jogo com `no_outcome` esconde acerto e filtros certo/errado. Progressivo =
