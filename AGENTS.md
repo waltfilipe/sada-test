@@ -221,7 +221,8 @@ Exibido no popup "Raio-X do passe" (`PassTendencies.tsx`, antes "Tendências e x
    `data/pass-value/models/` (+ `xpass-meta.json`).
 2. `python scripts/apply_pass_value.py --engine <...>/backend` (sem `--engine`
    só reaplica `data/pass-value/serie-a-2026.json`) — Série A 2026
-   (`PassBR26_updated/season_all.csv`, minutos do `partidas.jsonl`):
+   (coleta de coordenadas v2 `nacionais/serie-a/2026/acoes.jsonl`, minutos do
+   `partidas.jsonl`; até dez/2026 vinha do `PassBR26_updated/season_all.csv`):
    - **Acerto acima do esperado** = real − xPass da posição, **sem
      cruzamentos**; cruzamento vira card à parte (acerto real, faixa de
      Wilson 80% e média da posição — não encolhe, a variação entre atletas é
@@ -250,9 +251,10 @@ Exibido no popup "Raio-X do passe" (`PassTendencies.tsx`, antes "Tendências e x
    - **Série B 2026** (`--league serie-b`; sem `--league` roda as duas): os
      passes saem da coleta de coordenadas v2 (`nacionais/serie-b/2026/acoes.jsonl`,
      só jogos v2, que separam certo/errado; minutos do `partidas.jsonl`) →
-     `data/pass-value/serie-b-2026.json`. A Série A segue no `season_all.csv`
-     até a coleta dela ser refeita em v2 (355 jogos ainda v1). Liga nova = uma
-     entrada em `LEAGUES` no script.
+     `data/pass-value/serie-b-2026.json`. A Série A usa a mesma fonte desde a
+     recoleta v2 (dez/2026: correlação 0,88–0,99 com o `season_all.csv` antigo
+     em todas as métricas, 593 atletas contra 509). Liga nova = uma entrada em
+     `LEAGUES` no script.
    Bloco `pass_value` em family-*/profiles da Série A e da Série B, casado por
    `sofascore_id` (50+ passes; `low_sample` abaixo de 100 passes ou 450 min).
    No popup "Raio-X do passe" (`PassTendencies.tsx`): aba "Risco e valor"
@@ -449,8 +451,8 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
    Fila de todas as ligas/anos: `bash allmatch/fila_acoes.sh`. Pausa de 1 s entre
    chamadas: com 0,3 s o SofaScore devolve **403 "challenge"** depois de ~1 h; o
    coletor para e espera 20–60 min a cada bloqueio. Nunca rode duas coletas juntas.
-   Coletado: Série A 2026 (380 jogos — 355 ainda v1) e Série B 2026 (380 de 384,
-   v2), dez/2026. A v1 **não separa certo/errado** — o SofaScore omite `outcome`
+   Coletado: Série A 2026 (380 jogos, v2 — recoleta concluída em 14/12/2026) e
+   Série B 2026 (380 de 384, v2), dez/2026. A v1 **não separa certo/errado** — o SofaScore omite `outcome`
    no erro e a v1 lia ausente como certo. Refazer com `--atualizar` (v2 corrige; a
    linha nova é acrescentada e vale mais). Fila lenta A+B (3 s por chamada, só o
    que falta): `bash allmatch/fila_acoes_ab.sh`.

@@ -24,9 +24,7 @@
   "acima/abaixo" compara a faixa com a média da posição.
 
 Fonte dos passes por liga (``LEAGUES``):
-  - Série A: ``PassBR26_updated/season_all.csv`` (arquivo de passes do
-    xpv-xp_site; a coleta de coordenadas da A ainda tem jogos v1 sem certo/errado).
-  - Série B: ``nacionais/serie-b/2026/acoes.jsonl`` (coleta de coordenadas v2,
+  - Série A e Série B: ``nacionais/<liga>/2026/acoes.jsonl`` (coleta de coordenadas v2,
     ``fetch_action_coords.py``; só jogos v2, que separam certo/errado). Bola
     parada sai pela origem do passe (mesma regra do xpv-xp_site nas duas fontes).
 
@@ -58,7 +56,7 @@ SS_DIR = Path(os.environ.get("SOFASCORE_DIR", ROOT.parent / "sofascore-download"
 SEASON = "2026"
 # liga → fonte dos passes ("csv" = arquivo de passes do xpv-xp_site, "acoes" = coleta de coordenadas v2)
 LEAGUES = {
-    "serie-a": ("csv", SS_DIR / "PassBR26_updated" / "season_all.csv"),
+    "serie-a": ("acoes", SS_DIR / "nacionais" / "serie-a" / SEASON / "acoes.jsonl"),
     "serie-b": ("acoes", SS_DIR / "nacionais" / "serie-b" / SEASON / "acoes.jsonl"),
 }
 MODELS = ROOT / "data" / "pass-value" / "models"
