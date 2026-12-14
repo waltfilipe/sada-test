@@ -38,7 +38,7 @@ type Props = {
 
 type View = "patterns" | "highlights" | "carries" | "defense" | "all";
 type Highlight = "hard_ok" | "hard_try" | "value" | "danger";
-type CarryMode = "value" | "box" | "dribbles";
+type CarryMode = "prog" | "value" | "box" | "dribbles";
 type PassFilter = "all" | "ok" | "fail" | "prog" | "final3" | "key";
 
 const VIEWS: { id: View; label: string; icon: string }[] = [
@@ -57,6 +57,7 @@ const HIGHLIGHTS: { id: Highlight; label: string; needsOutcome?: boolean }[] = [
 ];
 
 const CARRY_MODES: { id: CarryMode; label: string }[] = [
+  { id: "prog", label: "Progressivas" },
   { id: "value", label: "Mais valiosas" },
   { id: "box", label: "Para a área" },
   { id: "dribbles", label: "Dribles em zona de valor" },
@@ -153,65 +154,43 @@ function shortGame(g: ActionMapGame): string {
 
 type Item = { a: ActionTuple; g: ActionMapGame };
 
-/** Polígono de seta afilada (haste que engrossa + ponta) em metros do campo. */
-function arrowPoints(x1: number, y1: number, x2: number, y2: number, w: number): string {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.hypot(dx, dy) || 0.001;
-  const ux = dx / len;
-  const uy = dy / len;
-  const nx = -uy;
-  const ny = ux;
-  const head = Math.min(len * 0.45, w * 3.2);
-  const hw = w * 1.45;
-  const bx = x2 - ux * head;
-  const by = y2 - uy * head;
-  const w0 = w * 0.18;
-  const w1 = w * 0.5;
-  const pts = [
-    [x1 + nx * w0, y1 + ny * w0],
-    [bx + nx * w1, by + ny * w1],
-    [bx + nx * hw, by + ny * hw],
-    [x2, y2],
-    [bx - nx * hw, by - ny * hw],
-    [bx - nx * w1, by - ny * w1],
-    [x1 - nx * w0, y1 - ny * w0],
-  ];
-  return pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
-}
-
-/** Seta de destaque: afilada, contorno escuro e brilho suave. */
+/** Seta de destaque: haste fina + ponta pequena (metros do campo). */
 function Arrow({
   a,
   color,
   width,
   opacity = 1,
-  glow = false,
   title,
 }: {
   a: ActionTuple;
   color: string;
   width: number;
   opacity?: number;
-  glow?: boolean;
   title?: string;
 }) {
   if (a[3] == null || a[4] == null) return null;
+  const x1 = px(a[1]);
+  const y1 = py(a[2]);
+  const x2 = px(a[3]);
+  const y2 = py(a[4]);
+  const len = Math.hypot(x2 - x1, y2 - y1) || 0.001;
+  const ux = (x2 - x1) / len;
+  const uy = (y2 - y1) / len;
+  const head = Math.min(len * 0.4, 1.1 + width * 1.6);
+  const hw = head * 0.42;
+  const bx = x2 - ux * head;
+  const by = y2 - uy * head;
   return (
-    <polygon
-      className="am-arrow"
-      points={arrowPoints(px(a[1]), py(a[2]), px(a[3]), py(a[4]), width)}
-      fill={color}
-      fillOpacity={opacity}
-      strokeOpacity={opacity}
-      filter={glow ? "url(#am-glow)" : undefined}
-    >
+    <g className="am-arrow" opacity={opacity}>
+      <line x1={x1} y1={y1} x2={bx + ux * 0.1} y2={by + uy * 0.1} stroke={color} strokeWidth={width} strokeLinecap="round" />
+      <path d={`M${x2},${y2} L${bx - uy * hw},${by + ux * hw} L${bx + uy * hw},${by - ux * hw} Z`} fill={color} />
+      <circle cx={x1} cy={y1} r={width * 0.9} fill={color} />
       {title ? <title>{title}</title> : null}
-    </polygon>
+    </g>
   );
 }
 
-/** Traço de volume (muitas ações): cometa que engrossa até o destino, com ponto final. */
+/** Traço de volume (muitas ações): linha fina com ponto no destino. */
 function Comet({
   a,
   color,
@@ -234,24 +213,26 @@ function Comet({
   const y1 = py(a[2]);
   const x2 = px(a[3]);
   const y2 = py(a[4]);
-  const len = Math.hypot(x2 - x1, y2 - y1) || 0.001;
-  const nx = -(y2 - y1) / len;
-  const ny = (x2 - x1) / len;
   return (
     <g opacity={opacity}>
-      {dashed ? (
-        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width * 0.9} strokeDasharray="0.9 0.7" strokeLinecap="round" />
-      ) : (
-        <polygon points={`${x1},${y1} ${x2 + nx * width},${y2 + ny * width} ${x2 - nx * width},${y2 - ny * width}`} fill={color} />
-      )}
+      <line
+        x1={x1}
+        y1={y1}
+        x2={x2}
+        y2={y2}
+        stroke={color}
+        strokeWidth={width * 0.6}
+        strokeDasharray={dashed ? "0.8 0.6" : undefined}
+        strokeLinecap="round"
+      />
       {failed ? (
         <path
-          d={`M${x2 - 0.7},${y2 - 0.7} L${x2 + 0.7},${y2 + 0.7} M${x2 + 0.7},${y2 - 0.7} L${x2 - 0.7},${y2 + 0.7}`}
+          d={`M${x2 - 0.5},${y2 - 0.5} L${x2 + 0.5},${y2 + 0.5} M${x2 + 0.5},${y2 - 0.5} L${x2 - 0.5},${y2 + 0.5}`}
           stroke={color}
-          strokeWidth={0.32}
+          strokeWidth={0.25}
         />
       ) : (
-        <circle cx={x2} cy={y2} r={width * 1.25} fill={color} />
+        <circle cx={x2} cy={y2} r={width * 0.85} fill={color} />
       )}
       {title ? <title>{title}</title> : null}
     </g>
@@ -261,8 +242,8 @@ function Comet({
 function Badge({ x, y, n, color, active }: { x: number; y: number; n: number; color: string; active?: boolean }) {
   return (
     <g className="am-badge" transform={`translate(${px(x)} ${py(y)})`}>
-      <circle r={active ? 2.5 : 2.05} fill={color} stroke="#06101c" strokeWidth={0.45} filter="url(#am-shadow)" />
-      <text y={0.78} textAnchor="middle">
+      <circle r={active ? 1.75 : 1.45} fill={color} stroke="#0a211d" strokeWidth={0.3} />
+      <text y={0.6} textAnchor="middle">
         {n}
       </text>
     </g>
@@ -330,16 +311,6 @@ function Pitch({ children, label, caption }: { children: ReactNode; label: strin
     <figure className="action-map-pitch">
       <svg viewBox={`-3 -2 ${PITCH_W + 6} ${PITCH_H + 4}`} role="img" aria-label={label}>
         <defs>
-          <filter id="am-glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="0.55" result="b" />
-            <feMerge>
-              <feMergeNode in="b" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          <filter id="am-shadow" x="-50%" y="-50%" width="200%" height="200%">
-            <feDropShadow dx="0" dy="0.25" stdDeviation="0.35" floodColor="#000" floodOpacity="0.6" />
-          </filter>
           <linearGradient id="am-turf" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor="#0d2a24" />
             <stop offset="1" stopColor="#0a211d" />
@@ -378,24 +349,39 @@ function Pitch({ children, label, caption }: { children: ReactNode; label: strin
   );
 }
 
-function PctTag({ ins, metric }: { ins: ActionInsights | null | undefined; metric: ActionInsightMetric }) {
-  const pct = ins?.pct?.[metric];
-  if (pct == null) return null;
-  const tone = pct >= 65 ? "up" : pct <= 35 ? "down" : "mid";
+/** Linha de número: rótulo + valor à direita e, com percentil, barra fina da posição na liga. */
+function SideStat({
+  label,
+  value,
+  sub,
+  ins,
+  metric,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  ins?: ActionInsights | null;
+  metric?: ActionInsightMetric;
+}) {
+  const pct = metric ? ins?.pct?.[metric] : undefined;
+  const tone = pct == null ? "" : pct >= 65 ? " is-up" : pct <= 35 ? " is-down" : "";
   return (
-    <span className={`am-pct is-${tone}`} title={`Percentil entre ${FAM_LABEL[ins?.fam ?? ""] ?? "a posição"} da liga com 450+ min (${ins?.ref ?? 0} atletas)`}>
-      P{pct}
-    </span>
-  );
-}
-
-function SideStat({ label, value, sub, pct }: { label: string; value: string; sub?: string; pct?: ReactNode }) {
-  return (
-    <div className="am-stat">
-      <span className="am-stat-label">{label}</span>
-      <span className="am-stat-value">
-        {value} {pct}
-      </span>
+    <div className={`am-stat${tone}`}>
+      <div className="am-stat-head">
+        <span className="am-stat-label">{label}</span>
+        <span className="am-stat-value">{value}</span>
+      </div>
+      {pct != null ? (
+        <div
+          className="am-stat-bar"
+          title={`Percentil ${pct} entre ${FAM_LABEL[ins?.fam ?? ""] ?? "a posição"} da liga com 450+ min (${ins?.ref ?? 0} atletas)`}
+        >
+          <span className="am-stat-track">
+            <span style={{ width: `${Math.max(3, pct)}%` }} />
+          </span>
+          <b>P{pct}</b>
+        </div>
+      ) : null}
       {sub ? <span className="am-stat-sub">{sub}</span> : null}
     </div>
   );
@@ -406,7 +392,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
   const [status, setStatus] = useState<"loading" | "ok" | "empty">("loading");
   const [view, setView] = useState<View>("patterns");
   const [highlight, setHighlight] = useState<Highlight>("hard_try");
-  const [carryMode, setCarryMode] = useState<CarryMode>("value");
+  const [carryMode, setCarryMode] = useState<CarryMode>("prog");
   const [defTypes, setDefTypes] = useState<Set<string>>(() => new Set(["tk", "int", "clr", "blk"]));
   const [layers, setLayers] = useState<Set<ActionGroup>>(() => new Set<ActionGroup>(["passes"]));
   const [passFilter, setPassFilter] = useState<PassFilter>("all");
@@ -475,6 +461,11 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
   const boxCarries = useMemo(
     () => carries.filter((it) => inBox(it.a[3] as number, it.a[4] as number) && !inBox(it.a[1], it.a[2])),
     [carries],
+  );
+  const progCarries = useMemo(() => carries.filter((it) => isProgressive(it.a[1], it.a[3])), [carries]);
+  const progMeters = useMemo(
+    () => (progCarries.length ? progCarries.reduce((sum, it) => sum + meters(it.a), 0) / progCarries.length : null),
+    [progCarries],
   );
   const dribbles = useMemo(() => items.filter((it) => it.a[0] === "dr"), [items]);
   const valueDribbles = useMemo(() => dribbles.filter((it) => it.a[1] >= 66.7), [dribbles]);
@@ -546,14 +537,14 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
             const c = passCluster(a);
             const dim = focus != null && focus !== c;
             return (
-              <Comet key={i} a={a} color={CLUSTER_COLORS[c]} width={0.32} opacity={dim ? 0.04 : focus === c ? 0.6 : 0.2} />
+              <Comet key={i} a={a} color={CLUSTER_COLORS[c]} width={0.3} opacity={dim ? 0.03 : focus === c ? 0.5 : 0.16} />
             );
           })}
           {clusters.map((c) => {
             const dim = focus != null && focus !== c.id;
             return (
               <g key={c.id} opacity={dim ? 0.2 : 1}>
-                <Arrow a={["p", c.x, c.y, c.ex, c.ey, 1]} color={CLUSTER_COLORS[c.id]} width={focus === c.id ? 1.25 : 1} glow />
+                <Arrow a={["p", c.x, c.y, c.ex, c.ey, 1]} color={CLUSTER_COLORS[c.id]} width={focus === c.id ? 0.7 : 0.55} />
                 <Badge x={c.x} y={c.y} n={c.id + 1} color={CLUSTER_COLORS[c.id]} active={focus === c.id} />
               </g>
             );
@@ -570,7 +561,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
             const dim = focus != null && focus !== i;
             return (
               <g key={i} opacity={dim ? 0.15 : 1}>
-                <Arrow a={it.a} color={color} width={focus === i ? 0.95 : 0.72} glow={focus === i} />
+                <Arrow a={it.a} color={color} width={focus === i ? 0.5 : 0.36} />
                 <Badge x={it.a[1]} y={it.a[2]} n={i + 1} color={color} active={focus === i} />
               </g>
             );
@@ -610,7 +601,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
           </Pitch>
         );
       }
-      const list = carryMode === "value" ? topCarries : boxCarries;
+      const list = carryMode === "value" ? topCarries : carryMode === "prog" ? progCarries : boxCarries;
       return (
         <Pitch label="Conduções" caption={`${list.length} conduções · ${carries.length} no total`}>
           {carryMode === "box" ? <rect className="am-zone" x={PITCH_W - 16.5} y={13.85} width={16.5} height={40.3} /> : null}
@@ -621,7 +612,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
             const dim = focus != null && focus !== i;
             return (
               <g key={i} opacity={dim ? 0.15 : 1}>
-                <Arrow a={it.a} color={CARRY} width={focus === i ? 0.95 : 0.72} glow={focus === i} />
+                <Arrow a={it.a} color={CARRY} width={focus === i ? 0.5 : 0.36} />
                 {carryMode === "value" ? <Badge x={it.a[1]} y={it.a[2]} n={i + 1} color={CARRY} active={focus === i} /> : null}
               </g>
             );
@@ -660,7 +651,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
               f & ACTION_ASSIST ? " · assistência" : f & ACTION_KEYPASS ? " · passe-chave" : ""
             }${f & ACTION_LONG ? " · bola longa" : ""}`;
             return key ? (
-              <Arrow key={i} a={a} color={color} width={0.5} glow title={title} />
+              <Arrow key={i} a={a} color={color} width={0.32} title={title} />
             ) : (
               <Comet key={i} a={a} color={color} width={dense ? 0.3 : 0.4} opacity={lineOpacity} failed={!ok} title={title} />
             );
@@ -760,22 +751,44 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
       );
     }
     if (view === "carries") {
-      const ftOk = valueDribbles.filter((it) => isOk(it.a, known)).length;
       return (
         <>
           <div className="am-stats">
             <SideStat
+              label="Conduções progressivas"
+              value={`${fmt(ins?.carry_prog_p90 ?? 0, 1)}/90`}
+              sub={`${progCarries.length} no recorte · régua 30/15/10 m`}
+              ins={ins}
+              metric="carry_prog_p90"
+            />
+            <SideStat
+              label="Distância média"
+              value={ins?.carry_prog_m != null ? `${fmt(ins.carry_prog_m, 1)} m` : "—"}
+              sub={progMeters != null && game !== "all" ? `${fmt(progMeters, 1)} m neste jogo` : "das progressivas (8+ na temporada)"}
+              ins={ins}
+              metric="carry_prog_m"
+            />
+            <SideStat
+              label="Metros rumo ao gol"
+              value={`${fmt(ins?.carry_prog_gain_p90 ?? 0, 0)} m/90`}
+              sub="avanço somado nas progressivas"
+              ins={ins}
+              metric="carry_prog_gain_p90"
+            />
+            <SideStat
               label="Valor das conduções"
               value={`${fmt((ins?.carry_xt_p90 ?? 0) * 100, 1)}/90`}
               sub="ameaça (xT) ganha conduzindo, ×100"
-              pct={<PctTag ins={ins} metric="carry_xt_p90" />}
+              ins={ins}
+              metric="carry_xt_p90"
             />
-            <SideStat label="Conduções para a área" value={`${fmt(ins?.carry_box_p90 ?? 0, 2)}/90`} sub={`${boxCarries.length} no recorte`} pct={<PctTag ins={ins} metric="carry_box_p90" />} />
+            <SideStat label="Conduções para a área" value={`${fmt(ins?.carry_box_p90 ?? 0, 2)}/90`} sub={`${boxCarries.length} no recorte`} ins={ins} metric="carry_box_p90" />
             <SideStat
               label="Dribles no terço final"
               value={`${fmt(ins?.drib_ft_p90 ?? 0, 2)}/90`}
-              sub={known ? `${ftOk}/${valueDribbles.length} certos no recorte` : `${valueDribbles.length} no recorte`}
-              pct={<PctTag ins={ins} metric="drib_ft_p90" />}
+              sub={known ? `${valueDribbles.filter((it) => isOk(it.a, known)).length}/${valueDribbles.length} certos no recorte` : `${valueDribbles.length} no recorte`}
+              ins={ins}
+              metric="drib_ft_p90"
             />
           </div>
           {carryMode === "value" ? (
@@ -794,7 +807,9 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
             </ol>
           ) : (
             <p className="am-side-intro">
-              {carryMode === "box"
+              {carryMode === "prog"
+                ? "Conduções que avançam 30 m no próprio campo, 15 m cruzando o meio ou 10 m no campo de ataque (régua do Wyscout)."
+                : carryMode === "box"
                 ? "Conduções que começam fora e terminam dentro da área adversária."
                 : "Dribles no terço final em destaque (maior = zona mais perigosa); preenchido = certo."}
             </p>
@@ -806,13 +821,13 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
       return (
         <>
           <div className="am-stats">
-            <SideStat label="Ações defensivas" value={`${fmt(per90(defItems.length), 1)}/90`} sub={`${defItems.length} no recorte`} pct={<PctTag ins={ins} metric="def_p90" />} />
+            <SideStat label="Ações defensivas" value={`${fmt(per90(defItems.length), 1)}/90`} sub={`${defItems.length} no recorte`} ins={ins} metric="def_p90" />
             {defHeight != null ? (
               <SideStat
                 label="Altura média"
                 value={`${fmt(defHeight, 0)} m`}
                 sub={`do próprio gol · tipos marcados`}
-                pct={<PctTag ins={ins} metric="def_height" />}
+                ins={ins} metric="def_height"
               />
             ) : null}
           </div>
@@ -870,59 +885,61 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
         {status === "empty" ? <p className="action-map-note">Sem coordenadas de ações para este atleta nesta temporada.</p> : null}
         {status === "ok" && data ? (
           <>
-            <div className="action-map-controls">
-              <div className="am-tabs" role="tablist" aria-label="Leitura">
-                {VIEWS.map((v) => (
-                  <button key={v.id} type="button" role="tab" aria-selected={view === v.id} className={view === v.id ? "is-active" : ""} onClick={() => setView(v.id)}>
-                    <i className={`fa-solid ${v.icon}`} aria-hidden="true" /> {v.label}
-                  </button>
-                ))}
-              </div>
-              <label className="action-map-select">
-                <span>Jogo</span>
-                <select value={game} onChange={(event) => setGame(event.target.value)}>
-                  <option value="all">Temporada inteira ({data.games.length} jogos)</option>
-                  {data.games.map((g) => (
-                    <option key={g.e} value={String(g.e)}>
-                      {gameLabel(g)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            {view === "all" ? (
-              <div className="action-map-chips" role="group" aria-label="Camadas">
-                {LAYERS.map((layer) => (
-                  <button
-                    key={layer.id}
-                    type="button"
-                    className={`action-map-chip${layers.has(layer.id) ? " is-on" : ""}`}
-                    style={{ "--chip": layer.color } as React.CSSProperties}
-                    aria-pressed={layers.has(layer.id)}
-                    onClick={() => setLayers(toggle(layers, layer.id))}
-                  >
-                    <span className="action-map-chip-dot" aria-hidden="true" />
-                    {layer.label}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-            {subChips.length ? (
-              <div className="action-map-chips action-map-filters" role="group" aria-label="Recorte">
-                {subChips.map((c) => (
-                  <button key={c.id} type="button" className={`action-map-filter${c.on ? " is-on" : ""}`} aria-pressed={c.on} onClick={c.set}>
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-
-            <div className="action-map-body">
-              {renderPitch()}
-              <aside className="action-map-summary" aria-label="Leitura">
-                {renderSide()}
+            <div className="am-layout">
+              <aside className="am-rail" aria-label="Tipo de ação e leitura">
+                <label className="am-game">
+                  <span>Jogo</span>
+                  <select value={game} onChange={(event) => setGame(event.target.value)}>
+                    <option value="all">Temporada inteira ({data.games.length} jogos)</option>
+                    {data.games.map((g) => (
+                      <option key={g.e} value={String(g.e)}>
+                        {gameLabel(g)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <nav className="am-nav" role="tablist" aria-label="Tipo de ação">
+                  {VIEWS.map((v) => {
+                    const active = view === v.id;
+                    return (
+                      <div key={v.id} className={`am-nav-item${active ? " is-active" : ""}`}>
+                        <button type="button" role="tab" aria-selected={active} onClick={() => setView(v.id)}>
+                          <i className={`fa-solid ${v.icon}`} aria-hidden="true" />
+                          <span>{v.label}</span>
+                        </button>
+                        {active && v.id === "all" ? (
+                          <div className="am-sub" role="group" aria-label="Camadas">
+                            {LAYERS.map((layer) => (
+                              <button
+                                key={layer.id}
+                                type="button"
+                                className={`am-sub-opt is-check${layers.has(layer.id) ? " is-on" : ""}`}
+                                style={{ "--chip": layer.color } as React.CSSProperties}
+                                aria-pressed={layers.has(layer.id)}
+                                onClick={() => setLayers(toggle(layers, layer.id))}
+                              >
+                                <span className="am-sub-dot" aria-hidden="true" />
+                                {layer.label}
+                              </button>
+                            ))}
+                          </div>
+                        ) : null}
+                        {active && subChips.length ? (
+                          <div className="am-sub" role="group" aria-label="Recorte">
+                            {subChips.map((c) => (
+                              <button key={c.id} type="button" className={`am-sub-opt${c.on ? " is-on" : ""}`} aria-pressed={c.on} onClick={c.set}>
+                                {c.label}
+                              </button>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </nav>
+                <div className="am-readout">{renderSide()}</div>
               </aside>
+              <div className="am-stage">{renderPitch()}</div>
             </div>
             <p className="action-map-note">
               Coordenadas do SofaScore. Chance de chegar = xPass da posição; valor = xPV (destino do passe certo); perigo = xKP

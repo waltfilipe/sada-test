@@ -17,6 +17,7 @@ const PLAIN_LABELS = new Set([
   "erros totais",
   "eficiência de finalização",
   "faltas por 90",
+  "distância da condução progressiva",
 ]);
 
 export function isSeasonTotalLabel(label: string): boolean {

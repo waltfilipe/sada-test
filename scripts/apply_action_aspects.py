@@ -4,6 +4,11 @@
 - **Conduções para Área** (/90): condução que começa fora e termina dentro da área
   adversária. Só meias ofensivos (extremos) e atacantes; na ficha vira a 2ª linha do
   cartão "Progressão", abaixo de "Conduções Progressivas".
+- **Distância da Condução Progressiva** (m): distância média das conduções
+  progressivas (régua do Wyscout 30/15/10 m, mesma de ``isProgressive``), com 8+ na
+  temporada. Todas as famílias de linha; na ficha vira mais uma linha do cartão
+  "Progressão". Quem só conduz no próprio campo precisa de 30 m para contar — a média
+  de zagueiros tende a ser maior pela régua, por isso o percentil é na família.
 - **1v1 Ofensivo no Terço Final** (/90 + % certos): dribles tentados no terço final
   (x ≥ 66,7). Entra logo abaixo de "1v1 - Ofensivo" (laterais, meio-campistas, meias
   ofensivos e atacantes — zagueiros não). O % de certos usa só jogos da
@@ -21,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,12 +43,27 @@ KNOWN_SHARE = 0.7
 
 BOX_LABEL = "Conduções para Área"
 DRIB_LABEL = "1v1 Ofensivo no Terço Final"
-ANCHORS = {BOX_LABEL: "Conduções Progressivas", DRIB_LABEL: "1v1 - Ofensivo"}
+DIST_LABEL = "Distância da Condução Progressiva"
+MIN_PROG_CARRIES = 8
+ANCHORS = {BOX_LABEL: "Conduções Progressivas", DIST_LABEL: "Conduções Progressivas", DRIB_LABEL: "1v1 - Ofensivo"}
 # famílias do site que recebem cada stat
 STAT_FAMILIES = {
     BOX_LABEL: {"extremos", "atacantes"},
     DRIB_LABEL: {"laterais", "meio-campistas", "extremos", "atacantes"},
+    DIST_LABEL: set(FAMILIES),
 }
+
+
+def is_progressive(x: float, ex: float | None) -> bool:
+    """Régua do Wyscout (30/15/10 m; 1 un. = 1,05 m) — igual a isProgressive em lib/actionMap.ts."""
+    if ex is None or ex <= x:
+        return False
+    gain = ex - x
+    if x < 50 and ex < 50:
+        return gain >= 28.5
+    if x < 50:
+        return gain >= 14.3
+    return gain >= 9.5
 
 
 def in_box(x: float, y: float) -> bool:
@@ -65,14 +86,18 @@ def season_stats(path: Path) -> dict:
     games = blob.get("games") or []
     minutes = sum(g.get("min") or 0 for g in games)
     box = drib = 0
+    prog_d: list[float] = []
     k_games = k_drib = k_ok = 0
     for g in games:
         known = not g.get("no_outcome")
         k_games += int(known)
         for a in g["a"]:
             t, x, y, ex, ey, f = a[0], a[1], a[2], a[3], a[4], a[5]
-            if t == "bc" and ex is not None and ey is not None and in_box(ex, ey) and not in_box(x, y):
-                box += 1
+            if t == "bc" and ex is not None and ey is not None:
+                if in_box(ex, ey) and not in_box(x, y):
+                    box += 1
+                if is_progressive(x, ex):
+                    prog_d.append(math.hypot((ex - x) * 1.05, (ey - y) * 0.68))
             elif t == "dr" and x >= FINAL_THIRD:
                 drib += 1
                 if known:
@@ -81,7 +106,8 @@ def season_stats(path: Path) -> dict:
     acc = None
     if games and k_games / len(games) >= KNOWN_SHARE and k_drib >= MIN_DRIBBLES_ACC:
         acc = k_ok / k_drib * 100
-    return {"min": minutes, "box": box, "drib": drib, "drib_acc": acc}
+    dist = sum(prog_d) / len(prog_d) if len(prog_d) >= MIN_PROG_CARRIES else None
+    return {"min": minutes, "box": box, "drib": drib, "drib_acc": acc, "prog_dist": dist}
 
 
 def pct_rank(values: list[float], v: float) -> float:
@@ -146,6 +172,7 @@ def apply_league(league: str) -> None:
         box_ref = [s["box"] * 90 / s["min"] for s in ref]
         drib_ref = [s["drib"] * 90 / s["min"] for s in ref]
         acc_ref = [s["drib_acc"] for s in ref if s["drib_acc"] is not None]
+        dist_ref = [s["prog_dist"] for s in ref if s["prog_dist"] is not None]
         for row in rows:
             aspects = row.get("aspects")
             if not isinstance(aspects, dict):
@@ -165,6 +192,10 @@ def apply_league(league: str) -> None:
                     item["efficiency_pct"] = pct_rank(acc_ref, s["drib_acc"])
                     item["efficiency_value"] = f"{round(s['drib_acc'])}%"
                 items.append(item)
+                if s["prog_dist"] is not None and len(dist_ref) >= 8:
+                    pct = pct_rank(dist_ref, s["prog_dist"])
+                    items.append({"label": DIST_LABEL, "kind": "metric", "grade": grade(pct), "percentile": pct,
+                                  "stats": [], "display_value": f"{fmt(s['prog_dist'])} m"})
                 total += 1
             targets = [aspects]
             prof = league_dir / "profiles" / f"{row['player_id']}.json"

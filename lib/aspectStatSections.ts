@@ -203,21 +203,27 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
 
 const PROGRESSION_LABEL = "Conduções Progressivas";
 const BOX_CARRIES_LABEL = "Conduções para Área";
+const PROG_DISTANCE_LABEL = "Distância da Condução Progressiva";
+/** Linhas extras do cartão "Progressão", na ordem em que aparecem (tiradas do mapa de ações). */
+const PROGRESSION_EXTRAS = [PROG_DISTANCE_LABEL, BOX_CARRIES_LABEL];
 
 /**
- * Cartão "Progressão": com "Conduções para Área" (meias ofensivos e atacantes, do mapa de
- * ações), o item de conduções progressivas vira grupo de duas linhas.
+ * Cartão "Progressão": com as leituras do mapa de ações (distância média das conduções
+ * progressivas em todas as famílias de linha; "Conduções para Área" em meias ofensivos e
+ * atacantes), o item de conduções progressivas vira grupo de várias linhas.
  */
 export function withProgressionGroup(item: AspectItem | undefined, all: AspectItem[]): AspectItem | undefined {
   if (!item || item.label !== PROGRESSION_LABEL || item.sub_metrics?.length) return item;
-  const box = all.find((row) => row.label === BOX_CARRIES_LABEL);
-  if (!box) return item;
+  const extras = PROGRESSION_EXTRAS.map((label) => all.find((row) => row.label === label)).filter(
+    (row): row is AspectItem => Boolean(row),
+  );
+  if (!extras.length) return item;
   return {
     ...item,
     kind: "metric_group",
     sub_metrics: [
       { label: PROGRESSION_LABEL, percentile: item.percentile ?? 0, display_value: item.display_value, projection: item.projection },
-      { label: BOX_CARRIES_LABEL, percentile: box.percentile ?? 0, display_value: box.display_value, projection: box.projection },
+      ...extras.map((row) => ({ label: row.label, percentile: row.percentile ?? 0, display_value: row.display_value, projection: row.projection })),
     ],
   };
 }

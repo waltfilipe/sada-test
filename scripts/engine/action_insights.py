@@ -64,6 +64,18 @@ def xt_at(x, y) -> np.ndarray:
     return top * (1 - fy) + bot * fy
 
 
+def is_progressive(x, ex) -> bool:
+    """Régua do Wyscout (30/15/10 m, 1 un. = 1,05 m) — igual a isProgressive em lib/actionMap.ts."""
+    if ex is None or ex <= x:
+        return False
+    gain = ex - x
+    if x < 50 and ex < 50:
+        return gain >= 28.5
+    if x < 50:
+        return gain >= 14.3
+    return gain >= 9.5
+
+
 def in_box(x, y) -> bool:
     return x >= BOX_X and BOX_Y0 <= y <= BOX_Y1
 
@@ -272,6 +284,8 @@ def enrich_league(per_player: dict[str, list[dict]], pos_by_pid: dict[str, str],
         minutes = sum(g.get("min") or 0 for g in games)
         known = all(not g.get("no_outcome") for g in games)
         cv_sum = box = prog_val = 0.0
+        prog_d: list[float] = []  # distância (m) das conduções progressivas
+        prog_gain = 0.0  # metros ganhos rumo ao gol nelas
         drib_ft = drib_ft_ok = 0
         def_x: list[float] = []
         def_n = {t: 0 for t in DEF_TYPES}
@@ -287,6 +301,9 @@ def enrich_league(per_player: dict[str, list[dict]], pos_by_pid: dict[str, str],
                         box += 1
                     if cv >= 0.01:
                         prog_val += 1
+                    if is_progressive(x, ex):
+                        prog_d.append(math.hypot((ex - x) * 1.05, (ey - y) * 0.68))
+                        prog_gain += (ex - x) * 1.05
                 elif t == "dr":
                     a[6:] = [round(float(xt_at(x, y)), 4)]
                     if x >= FINAL_THIRD:
@@ -302,6 +319,10 @@ def enrich_league(per_player: dict[str, list[dict]], pos_by_pid: dict[str, str],
             "carry_xt_p90": round(cv_sum * p90, 3),
             "carry_box_p90": round(box * p90, 2),
             "carry_val_p90": round(prog_val * p90, 2),
+            "carry_prog_p90": round(len(prog_d) * p90, 2),
+            "carry_prog_m": round(float(np.mean(prog_d)), 1) if len(prog_d) >= 8 else None,
+            "carry_prog_gain_p90": round(prog_gain * p90, 1),
+            "carry_prog_n": len(prog_d),
             "drib_ft_p90": round(drib_ft * p90, 2),
             "drib_ft_ok": drib_ft_ok if known else None,
             "drib_ft_n": drib_ft,
@@ -312,7 +333,8 @@ def enrich_league(per_player: dict[str, list[dict]], pos_by_pid: dict[str, str],
         }
 
     # percentil na família (referência: 450+ min na liga+temporada)
-    metrics = ("carry_xt_p90", "carry_box_p90", "carry_val_p90", "drib_ft_p90", "def_p90", "def_height")
+    metrics = ("carry_xt_p90", "carry_box_p90", "carry_val_p90", "carry_prog_p90", "carry_prog_m",
+               "carry_prog_gain_p90", "drib_ft_p90", "def_p90", "def_height")
     for fam in {s["fam"] for s in stats.values()}:
         ref = [s for s in stats.values() if s["fam"] == fam and s["min"] >= REF_MINUTES]
         for m in metrics:

@@ -473,6 +473,8 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
 2.5 `python scripts/apply_action_aspects.py` — stats da ficha tirados do mapa
    (Série A e B 2026): "Conduções para Área" (/90, fora → dentro da área; só
    meias ofensivos e atacantes — na tela vira a 2ª linha do cartão "Progressão",
+   junto de "Distância da Condução Progressiva" (m, média das conduções
+   progressivas pela régua 30/15/10 m, 8+ na temporada, todas as famílias de linha),
    `withProgressionGroup` em `lib/aspectStatSections.ts`, usado na ficha, nas
    comparações e no PDF) e "1v1 Ofensivo no Terço Final" (/90 + % certos como
    eficiência, abaixo de "1v1 - Ofensivo"; sem zagueiros; certos só de jogos v2,
@@ -482,9 +484,13 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
 3. Site: botão "Mapa de ações" no cartão do mapa de calor
    (`ActionMapModal.tsx`, `/api/action-map`), só para ligas+temporadas em
    `ACTION_MAP_SEASONS` (`lib/actionMap.ts`) — acrescente lá cada coleta nova.
+   Layout (dez/2026): coluna à esquerda com o jogo, os tipos (com os recortes
+   aninhados no tipo ativo) e os números (linha + barra de percentil); campo à
+   direita; setas finas (haste + ponta pequena, sem brilho).
    Abas: Padrões de passe (5 caminhos mais repetidos), Passes em destaque
    (mais difíceis acertados/tentados, maior valor, mais perigosos — top 10),
-   Conduções e dribles (mais valiosas, para a área, dribles em zona de valor),
+   Conduções e dribles (progressivas — com /90, distância média e metros rumo ao
+   gol/90 no `ins` —, mais valiosas, para a área, dribles em zona de valor),
    Defesa (desarme, interceptação, rebatida, bloqueio, recuperação com
    marcador próprio + altura média) e Todas as ações (camadas).
    Jogo com `no_outcome` esconde acerto e filtros certo/errado. Progressivo =

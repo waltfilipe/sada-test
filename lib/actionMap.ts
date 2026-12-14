@@ -38,6 +38,9 @@ export type ActionInsightMetric =
   | "carry_xt_p90"
   | "carry_box_p90"
   | "carry_val_p90"
+  | "carry_prog_p90"
+  | "carry_prog_m"
+  | "carry_prog_gain_p90"
   | "drib_ft_p90"
   | "def_p90"
   | "def_height";
@@ -49,6 +52,11 @@ export type ActionInsights = {
   carry_xt_p90: number;
   carry_box_p90: number;
   carry_val_p90: number;
+  /** Conduções progressivas (régua Wyscout) por 90, distância média (m, 8+) e metros ganhos rumo ao gol por 90. */
+  carry_prog_p90?: number;
+  carry_prog_m?: number | null;
+  carry_prog_gain_p90?: number;
+  carry_prog_n?: number;
   drib_ft_p90: number;
   drib_ft_ok: number | null;
   drib_ft_n: number;
