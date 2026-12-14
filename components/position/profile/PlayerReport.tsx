@@ -147,9 +147,14 @@ function reportSections(player: PlayerProfile, lang: ReportLang): ReportSection[
   const sections: ReportSection[] = [];
   for (const section of statSectionsForFamily(player.position_family)) {
     const blocks: ReportBlock[] = [];
-    for (const label of section.labels) {
-      const item = withProgressionGroup(findAspect(all, label), all);
+    const items = section.labels.map((label) => [label, withProgressionGroup(findAspect(all, label), all)] as const);
+    // Métrica avulsa que já aparece como linha de um grupo da seção (ex.: "Gols" e "Gols e xG · Gols") sai do PDF.
+    const groupedLines = new Set(
+      items.flatMap(([, item]) => (item?.sub_metrics ?? []).map((sub) => `${sub.label}|${sub.display_value ?? ""}`)),
+    );
+    for (const [label, item] of items) {
       if (!item) continue;
+      if (!item.sub_metrics?.length && groupedLines.has(`${item.label}|${item.display_value ?? ""}`)) continue;
       const title = label === "Conduções Progressivas" ? "Progressão" : label;
       blocks.push(...blocksFor(item, title, lang));
     }

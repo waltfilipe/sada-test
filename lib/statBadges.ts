@@ -125,7 +125,7 @@ export const METRIC_BADGE_CATALOG: Record<string, Omit<StatMetricBadge, "key">> 
   },
   Gols: {
     label: "Gols",
-    icon: "fa-bullseye-arrow",
+    icon: "fa-trophy",
     title: "Gols — total na temporada acima de P50",
   },
   "Gols e xG": {
