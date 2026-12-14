@@ -56,7 +56,7 @@ def grade(pct: float) -> str:
     return "D"
 
 
-def fmt(value: float, digits: int = 2) -> str:
+def fmt(value: float, digits: int = 1) -> str:
     return f"{value:.{digits}f}".replace(".", ",")
 
 
