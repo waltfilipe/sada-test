@@ -412,6 +412,8 @@ export const STAT_HINTS: Record<string, string> = {
   "1v1 - Ofensivo": "Dribles e duelos 1 contra 1 vencidos com a bola",
   "Disputas com Bola": "Disputas pela posse vencidas quando está com a bola",
   "Conduções Progressivas": "Vezes que leva a bola para frente em direção ao gol",
+  "Conduções para Área": "Conduções que começam fora e terminam dentro da área adversária",
+  "1v1 Ofensivo no Terço Final": "Dribles tentados no último terço do campo (e % de certos)",
   "Passes Progressivos": "Passes que avançam o time em direção ao gol",
   "Passes para Terço Final": "Passes certos que chegam ao último terço do campo",
   "Passes Longos": "Passes longos certos",

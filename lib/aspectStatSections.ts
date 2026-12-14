@@ -40,7 +40,7 @@ const ZAG_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Conduções Progressivas"],
+    labels: ["Disputas com Bola", "Conduções Progressivas", "Conduções para Área"],
   },
 ];
 
@@ -78,7 +78,7 @@ const LAT_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "1v1 - Ofensivo", "Conduções Progressivas"],
+    labels: ["Disputas com Bola", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final", "Conduções Progressivas", "Conduções para Área"],
   },
   {
     title: "Ofensividade",
@@ -116,7 +116,7 @@ const MC_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Faltas Sofridas", "Conduções Progressivas", "1v1 - Ofensivo"],
+    labels: ["Disputas com Bola", "Faltas Sofridas", "Conduções Progressivas", "Conduções para Área", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
   },
   {
     title: "Ofensividade",
@@ -144,7 +144,7 @@ const EX_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Conduções Progressivas", "1v1 - Ofensivo"],
+    labels: ["Disputas com Bola", "Conduções Progressivas", "Conduções para Área", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
   },
   {
     title: "Finalização",
@@ -192,7 +192,7 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Conduções Progressivas", "1v1 - Ofensivo"],
+    labels: ["Disputas com Bola", "Conduções Progressivas", "Conduções para Área", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
   },
   {
     title: "Ofensividade",

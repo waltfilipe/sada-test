@@ -328,6 +328,8 @@ const EN_LABELS: Record<string, string> = {
   "Ações Terminais": "Final Actions",
   Aéreo: "Aerial",
   "Conduções Progressivas": "Progressive Carries",
+  "Conduções para Área": "Carries into Box",
+  "1v1 Ofensivo no Terço Final": "Final-Third Dribbles",
   Cruzamentos: "Crosses",
   "Disciplina defensiva": "Defensive Discipline",
   "Disputas com Bola": "Offensive Duels",
