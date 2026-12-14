@@ -456,11 +456,13 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
    (450+ min na liga+temporada). Passe errado com menos de 3 m = bloqueado na
    saída (fim gravado onde parou) — fora dos destaques.
 2.5 `python scripts/apply_action_aspects.py` — stats da ficha tirados do mapa
-   (Série A e B 2026): "Conduções para Área" (/90, fora → dentro da área,
-   abaixo de "Conduções Progressivas") e "1v1 Ofensivo no Terço Final" (/90 +
-   % certos como eficiência, abaixo de "1v1 - Ofensivo"; certos só de jogos v2,
+   (Série A e B 2026): "Conduções para Área" (/90, fora → dentro da área; só
+   meias ofensivos e atacantes — na tela vira a 2ª linha do cartão "Progressão",
+   `withProgressionGroup` em `lib/aspectStatSections.ts`, usado na ficha, nas
+   comparações e no PDF) e "1v1 Ofensivo no Terço Final" (/90 + % certos como
+   eficiência, abaixo de "1v1 - Ofensivo"; sem zagueiros; certos só de jogos v2,
    exige 70%+ dos jogos do atleta em v2 e 8+ dribles). Percentil na família do
-   site (450+ min). Rótulos em `lib/aspectStatSections.ts`. Rode após rebuilds
+   site (450+ min). Rode após rebuilds
    de dados ou do mapa (o builder não gera esses itens).
 3. Site: botão "Mapa de ações" no cartão do mapa de calor
    (`ActionMapModal.tsx`, `/api/action-map`), só para ligas+temporadas em

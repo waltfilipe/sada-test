@@ -2,9 +2,11 @@
 """Stats da ficha tirados do mapa de ações (coordenadas SofaScore) — Série A e Série B 2026.
 
 - **Conduções para Área** (/90): condução que começa fora e termina dentro da área
-  adversária. Entra logo abaixo de "Conduções Progressivas".
+  adversária. Só meias ofensivos (extremos) e atacantes; na ficha vira a 2ª linha do
+  cartão "Progressão", abaixo de "Conduções Progressivas".
 - **1v1 Ofensivo no Terço Final** (/90 + % certos): dribles tentados no terço final
-  (x ≥ 66,7). Entra logo abaixo de "1v1 - Ofensivo". O % de certos usa só jogos da
+  (x ≥ 66,7). Entra logo abaixo de "1v1 - Ofensivo" (laterais, meio-campistas, meias
+  ofensivos e atacantes — zagueiros não). O % de certos usa só jogos da
   coleta v2 (a v1 não separa certo/errado) e só aparece quando eles cobrem 70%+ dos
   jogos do atleta e há 8+ dribles neles.
 
@@ -36,6 +38,11 @@ KNOWN_SHARE = 0.7
 BOX_LABEL = "Conduções para Área"
 DRIB_LABEL = "1v1 Ofensivo no Terço Final"
 ANCHORS = {BOX_LABEL: "Conduções Progressivas", DRIB_LABEL: "1v1 - Ofensivo"}
+# famílias do site que recebem cada stat
+STAT_FAMILIES = {
+    BOX_LABEL: {"extremos", "atacantes"},
+    DRIB_LABEL: {"laterais", "meio-campistas", "extremos", "atacantes"},
+}
 
 
 def in_box(x: float, y: float) -> bool:
@@ -164,6 +171,7 @@ def apply_league(league: str) -> None:
             p = json.loads(prof.read_text(encoding="utf-8")) if prof.is_file() else None
             if p is not None and isinstance(p.get("aspects"), dict):
                 targets.append(p["aspects"])
+            items = [it for it in items if family in STAT_FAMILIES[it["label"]]]
             for asp in targets:
                 drop(asp)
                 for it in items:

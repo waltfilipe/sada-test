@@ -10,7 +10,7 @@ import { findAspect, flattenAspects, visibleSubMetrics } from "@/lib/aspectLooku
 import { crossingReading, crossingVolumePer90, formatPer90 } from "@/lib/crossingTendency";
 import { statRowLabel } from "@/lib/seasonTotals";
 import { centeredTendencyPosition } from "@/lib/tendencyScale";
-import { statSectionsForFamily } from "@/lib/aspectStatSections";
+import { statSectionsForFamily, withProgressionGroup } from "@/lib/aspectStatSections";
 import { formatFoot } from "@/lib/feet";
 import { getLeague } from "@/lib/leagues";
 import { familyBySlug } from "@/lib/positions";
@@ -148,7 +148,7 @@ function reportSections(player: PlayerProfile, lang: ReportLang): ReportSection[
   for (const section of statSectionsForFamily(player.position_family)) {
     const blocks: ReportBlock[] = [];
     for (const label of section.labels) {
-      const item = findAspect(all, label);
+      const item = withProgressionGroup(findAspect(all, label), all);
       if (!item) continue;
       const title = label === "Conduções Progressivas" ? "Progressão" : label;
       blocks.push(...blocksFor(item, title, lang));

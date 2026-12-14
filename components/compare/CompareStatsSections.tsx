@@ -7,7 +7,7 @@ import {
 } from "@/components/position/profile/StatBadgeStrip";
 import { MetricGradientBar } from "@/components/ui/MetricGradientBar";
 import { findAspect, flattenAspects, visibleSubMetrics } from "@/lib/aspectLookup";
-import { statSectionsForFamily, type StatSectionTone } from "@/lib/aspectStatSections";
+import { statSectionsForFamily, withProgressionGroup, type StatSectionTone } from "@/lib/aspectStatSections";
 import { aspectDisplayLabel, statRowLabel } from "@/lib/seasonTotals";
 import { earnedStatBadges, statBadgeForMetric } from "@/lib/statBadges";
 import type { StatMetricBadge } from "@/lib/statBadges";
@@ -282,8 +282,8 @@ export function CompareStatsSections({ playerA, playerB, family }: Props) {
               {entry.metrics.map(({ label, groupTitle }) => (
                 <CompareAspectBlock
                   key={label}
-                  itemA={findAspect(aspectsA, label)}
-                  itemB={findAspect(aspectsB, label)}
+                  itemA={withProgressionGroup(findAspect(aspectsA, label), aspectsA)}
+                  itemB={withProgressionGroup(findAspect(aspectsB, label), aspectsB)}
                   groupTitle={groupTitle}
                   tone={entry.tone}
                 />

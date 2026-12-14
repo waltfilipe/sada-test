@@ -1,4 +1,4 @@
-import type { PositionFamily } from "@/lib/types";
+import type { AspectItem, PositionFamily } from "@/lib/types";
 
 export type StatSectionTone =
   | "defensivos"
@@ -40,7 +40,7 @@ const ZAG_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Conduções Progressivas", "Conduções para Área"],
+    labels: ["Disputas com Bola", "Conduções Progressivas"],
   },
 ];
 
@@ -78,7 +78,7 @@ const LAT_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final", "Conduções Progressivas", "Conduções para Área"],
+    labels: ["Disputas com Bola", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final", "Conduções Progressivas"],
   },
   {
     title: "Ofensividade",
@@ -116,7 +116,7 @@ const MC_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Faltas Sofridas", "Conduções Progressivas", "Conduções para Área", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
+    labels: ["Disputas com Bola", "Faltas Sofridas", "Conduções Progressivas", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
   },
   {
     title: "Ofensividade",
@@ -144,7 +144,7 @@ const EX_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Conduções Progressivas", "Conduções para Área", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
+    labels: ["Disputas com Bola", "Conduções Progressivas", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
   },
   {
     title: "Finalização",
@@ -192,7 +192,7 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Conduções Progressivas", "Conduções para Área", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
+    labels: ["Disputas com Bola", "Conduções Progressivas", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
   },
   {
     title: "Ofensividade",
@@ -200,6 +200,27 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Ações Terminais", "Verticalidade"],
   },
 ];
+
+const PROGRESSION_LABEL = "Conduções Progressivas";
+const BOX_CARRIES_LABEL = "Conduções para Área";
+
+/**
+ * Cartão "Progressão": com "Conduções para Área" (meias ofensivos e atacantes, do mapa de
+ * ações), o item de conduções progressivas vira grupo de duas linhas.
+ */
+export function withProgressionGroup(item: AspectItem | undefined, all: AspectItem[]): AspectItem | undefined {
+  if (!item || item.label !== PROGRESSION_LABEL || item.sub_metrics?.length) return item;
+  const box = all.find((row) => row.label === BOX_CARRIES_LABEL);
+  if (!box) return item;
+  return {
+    ...item,
+    kind: "metric_group",
+    sub_metrics: [
+      { label: PROGRESSION_LABEL, percentile: item.percentile ?? 0, display_value: item.display_value, projection: item.projection },
+      { label: BOX_CARRIES_LABEL, percentile: box.percentile ?? 0, display_value: box.display_value, projection: box.projection },
+    ],
+  };
+}
 
 export function statSectionsForFamily(family: PositionFamily): StatSectionSpec[] {
   if (family === "laterais") return LAT_STAT_SECTIONS;

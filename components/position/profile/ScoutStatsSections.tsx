@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { MetricGradientBar } from "@/components/ui/MetricGradientBar";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { findAspect, flattenAspects, visibleSubMetrics } from "@/lib/aspectLookup";
-import { statSectionsForFamily, type StatSectionTone } from "@/lib/aspectStatSections";
+import { statSectionsForFamily, withProgressionGroup, type StatSectionTone } from "@/lib/aspectStatSections";
 import { canProject, projectionStatus, realisticProjection } from "@/lib/minuteProjection";
 import { aspectDisplayLabel, statRowLabel } from "@/lib/seasonTotals";
 import { STAT_TOOLTIPS } from "@/lib/statTooltips";
@@ -234,7 +234,7 @@ function sectionEntries(player: PlayerProfile, family: PositionFamily, pool?: Pl
     const metrics: SectionEntry["metrics"] = [];
     const titleByItem = new Map<string, string>();
     for (const label of section.labels) {
-      const item = findAspect(all, label);
+      const item = withProgressionGroup(findAspect(all, label), all);
       if (!item) continue;
       // Meias ofensivos: "Ações Defensivas" vira o total (inclui duelos).
       if (meiasOfensivos && section.tone === "defensivos" && item.label === "Ações Defensivas") continue;
@@ -340,7 +340,11 @@ export function StatSectionPanel({
     return peerAspects.map((aspects) => {
       const item = findAspect(aspects, itemLabel);
       if (!item) return null;
-      if (subLabel) return item.sub_metrics?.find((sub) => sub.label === subLabel)?.percentile ?? null;
+      if (subLabel) {
+        const sub = item.sub_metrics?.find((row) => row.label === subLabel);
+        // grupo montado na tela (ex.: Progressão): a linha é um item próprio do par
+        return sub?.percentile ?? findAspect(aspects, subLabel)?.percentile ?? null;
+      }
       if (kind === "efficiency") return item.efficiency_pct ?? null;
       return item.percentile ?? null;
     });

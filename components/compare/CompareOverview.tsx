@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { StatBadgeStrip, StatMedalCount } from "@/components/position/profile/StatBadgeStrip";
 import { GradeBadge } from "@/components/ui/GradeBadge";
 import { findAspect, flattenAspects } from "@/lib/aspectLookup";
-import { statSectionsForFamily } from "@/lib/aspectStatSections";
+import { statSectionsForFamily, withProgressionGroup } from "@/lib/aspectStatSections";
 import { earnedStatBadges } from "@/lib/statBadges";
 import { buildSectionGradeLookup, getPlayerSectionGrade, playerSectionScore } from "@/lib/sectionGrades";
 import { formatRating } from "@/lib/scoutTheme";
@@ -54,8 +54,8 @@ export function CompareOverview({ playerA, playerB, family, players, verdict }: 
       const itemsB: AspectItem[] = [];
 
       for (const label of section.labels) {
-        const itemA = findAspect(aspectsA, label);
-        const itemB = findAspect(aspectsB, label);
+        const itemA = withProgressionGroup(findAspect(aspectsA, label), aspectsA);
+        const itemB = withProgressionGroup(findAspect(aspectsB, label), aspectsB);
         if (!itemA && !itemB) continue;
         const groupTitle = label === "Conduções Progressivas" ? "Progressão" : undefined;
         if (itemA) {
