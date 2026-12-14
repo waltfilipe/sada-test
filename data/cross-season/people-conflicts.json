@@ -1,57 +1,5 @@
 [
  {
-  "person_key": "name:pablo|1991|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "1991-06-21",
-   "1992-06-23"
-  ],
-  "rows": [
-   {
-    "league": "serie-a",
-    "season": "2022",
-    "player_id": "pablo-athletico-paranaense-203",
-    "club": "Athletico Paranaense"
-   },
-   {
-    "league": "serie-a",
-    "season": "2022",
-    "player_id": "pablo-flamengo-124",
-    "club": "Flamengo"
-   },
-   {
-    "league": "serie-a",
-    "season": "2023",
-    "player_id": "pablo-athletico-paranaense-221",
-    "club": "Athletico Paranaense"
-   },
-   {
-    "league": "serie-a",
-    "season": "2023",
-    "player_id": "pablo-flamengo-477",
-    "club": "Flamengo"
-   },
-   {
-    "league": "serie-a",
-    "season": "2024",
-    "player_id": "pablo-athletico-paranaense-171",
-    "club": "Athletico Paranaense"
-   },
-   {
-    "league": "serie-a",
-    "season": "2025",
-    "player_id": "pablo-sport-recife-299",
-    "club": "Sport Recife"
-   },
-   {
-    "league": "serie-b",
-    "season": "2026",
-    "player_id": "serie-b-pablo-oper-rio-pr-127",
-    "club": "Operário PR"
-   }
-  ]
- },
- {
   "person_key": "name:david|1994|0",
   "type": "birth_date_conflict",
   "birth_dates": [
@@ -702,6 +650,46 @@
   ]
  },
  {
+  "person_key": "name:nathan|1995|0",
+  "type": "tm_id_conflict",
+  "tm_ids": [
+   [
+    "294798",
+    2
+   ],
+   [
+    "339711",
+    1
+   ]
+  ],
+  "rows": [
+   {
+    "league": "serie-a",
+    "season": "2022",
+    "player_id": "nathan-fluminense-323",
+    "club": "Fluminense"
+   },
+   {
+    "league": "serie-a",
+    "season": "2023",
+    "player_id": "nathan-gr-mio-369",
+    "club": "Grêmio"
+   },
+   {
+    "league": "serie-a",
+    "season": "2024",
+    "player_id": "nathan-gr-mio-510",
+    "club": "Grêmio"
+   },
+   {
+    "league": "serie-a",
+    "season": "2025",
+    "player_id": "nathan-gr-mio-649",
+    "club": "Grêmio"
+   }
+  ]
+ },
+ {
   "person_key": "name:pedrinho|1996|0",
   "type": "birth_date_conflict",
   "birth_dates": [
@@ -932,54 +920,12 @@
  },
  {
   "person_key": "name:bruno henrique|1989|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "1989-10-21",
-   "1990-12-26"
-  ],
-  "rows": [
-   {
-    "league": "serie-a",
-    "season": "2022",
-    "player_id": "bruno-henrique-flamengo-320",
-    "club": "Flamengo"
-   },
-   {
-    "league": "serie-a",
-    "season": "2023",
-    "player_id": "bruno-henrique-flamengo-320",
-    "club": "Flamengo"
-   },
-   {
-    "league": "serie-a",
-    "season": "2023",
-    "player_id": "bruno-henrique-internacional-169",
-    "club": "Internacional"
-   },
-   {
-    "league": "serie-a",
-    "season": "2024",
-    "player_id": "bruno-henrique-flamengo-320",
-    "club": "Flamengo"
-   },
-   {
-    "league": "serie-a",
-    "season": "2024",
-    "player_id": "bruno-henrique-internacional-169",
-    "club": "Internacional"
-   },
-   {
-    "league": "serie-a",
-    "season": "2025",
-    "player_id": "bruno-henrique-flamengo-320",
-    "club": "Flamengo"
-   },
-   {
-    "league": "serie-a",
-    "season": "2026",
-    "player_id": "bruno-henrique-flamengo-320",
-    "club": "Flamengo"
-   }
+  "type": "heatmap_team_mismatch",
+  "season": "2022",
+  "player_id": "bruno-henrique-flamengo-320",
+  "sofascore_team": "Internacional",
+  "person_clubs": [
+   "Flamengo"
   ]
  },
  {
@@ -992,6 +938,46 @@
    "América Mineiro",
    "Juventude",
    "Vila Nova"
+  ]
+ },
+ {
+  "person_key": "name:warley|1999|0",
+  "type": "tm_id_conflict",
+  "tm_ids": [
+   [
+    "681627",
+    3
+   ],
+   [
+    "637995",
+    1
+   ]
+  ],
+  "rows": [
+   {
+    "league": "serie-a",
+    "season": "2022",
+    "player_id": "warley-coritiba-439",
+    "club": "Coritiba"
+   },
+   {
+    "league": "serie-b",
+    "season": "2023",
+    "player_id": "serie-b-warley-cear-121",
+    "club": "Ceará"
+   },
+   {
+    "league": "serie-b",
+    "season": "2024",
+    "player_id": "serie-b-warley-mirassol-313",
+    "club": "Mirassol"
+   },
+   {
+    "league": "serie-b",
+    "season": "2026",
+    "player_id": "serie-b-warley-atl-tico-go-357",
+    "club": "Atlético GO"
+   }
   ]
  },
  {
@@ -1017,20 +1003,8 @@
    {
     "league": "serie-b",
     "season": "2024",
-    "player_id": "serie-b-marcinho-chapecoense-72",
-    "club": "Chapecoense"
-   },
-   {
-    "league": "serie-b",
-    "season": "2024",
     "player_id": "serie-b-marcinho-ituano-156",
     "club": "Ituano"
-   },
-   {
-    "league": "serie-b",
-    "season": "2025",
-    "player_id": "serie-b-marcinho-chapecoense-75",
-    "club": "Chapecoense"
    },
    {
     "league": "serie-b",
@@ -1094,75 +1068,6 @@
   ]
  },
  {
-  "person_key": "name:ruan|2004|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "2003-03-22",
-   "2005-05-03"
-  ],
-  "rows": [
-   {
-    "league": "serie-a",
-    "season": "2022",
-    "player_id": "ruan-juventude-566",
-    "club": "Juventude"
-   },
-   {
-    "league": "serie-b",
-    "season": "2022",
-    "player_id": "serie-b-ruan-oper-rio-pr-799",
-    "club": "Operário PR"
-   },
-   {
-    "league": "serie-b",
-    "season": "2023",
-    "player_id": "serie-b-ruan-juventude-303",
-    "club": "Juventude"
-   },
-   {
-    "league": "serie-a",
-    "season": "2024",
-    "player_id": "ruan-juventude-591",
-    "club": "Juventude"
-   }
-  ]
- },
- {
-  "person_key": "name:ruan|2004|0",
-  "type": "sofascore_conflict",
-  "season": "2022",
-  "ss_ids": [
-   "1400494",
-   "1427113"
-  ],
-  "rows": [
-   {
-    "league": "serie-a",
-    "season": "2022",
-    "player_id": "ruan-juventude-566",
-    "club": "Juventude"
-   },
-   {
-    "league": "serie-b",
-    "season": "2022",
-    "player_id": "serie-b-ruan-oper-rio-pr-799",
-    "club": "Operário PR"
-   },
-   {
-    "league": "serie-b",
-    "season": "2023",
-    "player_id": "serie-b-ruan-juventude-303",
-    "club": "Juventude"
-   },
-   {
-    "league": "serie-a",
-    "season": "2024",
-    "player_id": "ruan-juventude-591",
-    "club": "Juventude"
-   }
-  ]
- },
- {
   "person_key": "name:marquinhos|1997|0",
   "type": "heatmap_team_mismatch",
   "season": "2023",
@@ -1211,87 +1116,6 @@
     "season": "2026",
     "player_id": "lucas-silva-vit-ria-565",
     "club": "Vitória"
-   }
-  ]
- },
- {
-  "person_key": "name:joao lucas|1998|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "1998-03-09",
-   "2000-08-18"
-  ],
-  "rows": [
-   {
-    "league": "serie-a",
-    "season": "2022",
-    "player_id": "jo-o-lucas-cuiab-93",
-    "club": "Cuiabá"
-   },
-   {
-    "league": "serie-a",
-    "season": "2023",
-    "player_id": "jo-o-lucas-santos-353",
-    "club": "Santos"
-   },
-   {
-    "league": "serie-c",
-    "season": "2023",
-    "player_id": "serie-c-jo-o-lucas-manaus-425",
-    "club": "Manaus"
-   },
-   {
-    "league": "serie-a",
-    "season": "2025",
-    "player_id": "jo-o-lucas-gr-mio-463",
-    "club": "Grêmio"
-   },
-   {
-    "league": "serie-a",
-    "season": "2026",
-    "player_id": "jo-o-lucas-remo-408",
-    "club": "Remo"
-   }
-  ]
- },
- {
-  "person_key": "name:joao lucas|1998|0",
-  "type": "sofascore_conflict",
-  "season": "2023",
-  "ss_ids": [
-   "1126214",
-   "981019"
-  ],
-  "rows": [
-   {
-    "league": "serie-a",
-    "season": "2022",
-    "player_id": "jo-o-lucas-cuiab-93",
-    "club": "Cuiabá"
-   },
-   {
-    "league": "serie-a",
-    "season": "2023",
-    "player_id": "jo-o-lucas-santos-353",
-    "club": "Santos"
-   },
-   {
-    "league": "serie-c",
-    "season": "2023",
-    "player_id": "serie-c-jo-o-lucas-manaus-425",
-    "club": "Manaus"
-   },
-   {
-    "league": "serie-a",
-    "season": "2025",
-    "player_id": "jo-o-lucas-gr-mio-463",
-    "club": "Grêmio"
-   },
-   {
-    "league": "serie-a",
-    "season": "2026",
-    "player_id": "jo-o-lucas-remo-408",
-    "club": "Remo"
    }
   ]
  },
@@ -1481,6 +1305,12 @@
    },
    {
     "league": "serie-a",
+    "season": "2024",
+    "player_id": "ramon-cuiab-39",
+    "club": "Cuiabá"
+   },
+   {
+    "league": "serie-a",
     "season": "2025",
     "player_id": "ramon-vit-ria-42",
     "club": "Vitória"
@@ -1525,6 +1355,12 @@
     "season": "2023",
     "player_id": "serie-b-ramon-abc-102",
     "club": "ABC"
+   },
+   {
+    "league": "serie-a",
+    "season": "2024",
+    "player_id": "ramon-cuiab-39",
+    "club": "Cuiabá"
    },
    {
     "league": "serie-a",
@@ -1966,6 +1802,40 @@
   ]
  },
  {
+  "person_key": "name:pablo|1991|0",
+  "type": "birth_date_conflict",
+  "birth_dates": [
+   "1991-06-21",
+   "1992-06-23"
+  ],
+  "rows": [
+   {
+    "league": "serie-a",
+    "season": "2022",
+    "player_id": "pablo-flamengo-124",
+    "club": "Flamengo"
+   },
+   {
+    "league": "serie-a",
+    "season": "2023",
+    "player_id": "pablo-flamengo-477",
+    "club": "Flamengo"
+   },
+   {
+    "league": "serie-a",
+    "season": "2025",
+    "player_id": "pablo-sport-recife-299",
+    "club": "Sport Recife"
+   },
+   {
+    "league": "serie-b",
+    "season": "2026",
+    "player_id": "serie-b-pablo-oper-rio-pr-127",
+    "club": "Operário PR"
+   }
+  ]
+ },
+ {
   "person_key": "name:david braz|1987|0",
   "type": "heatmap_team_mismatch",
   "season": "2026",
@@ -2238,6 +2108,12 @@
     "club": "Corinthians"
    },
    {
+    "league": "serie-a",
+    "season": "2025",
+    "player_id": "ryan-corinthians-450",
+    "club": "Corinthians"
+   },
+   {
     "league": "serie-b",
     "season": "2026",
     "player_id": "serie-b-ryan-n-utico-430",
@@ -2304,6 +2180,46 @@
    "Alverca",
    "Cruzeiro",
    "Ferroviária"
+  ]
+ },
+ {
+  "person_key": "name:ronald|2002|2",
+  "type": "tm_id_conflict",
+  "tm_ids": [
+   [
+    "959092",
+    3
+   ],
+   [
+    "688684",
+    1
+   ]
+  ],
+  "rows": [
+   {
+    "league": "serie-a",
+    "season": "2023",
+    "player_id": "ronald-gr-mio-469",
+    "club": "Grêmio"
+   },
+   {
+    "league": "serie-a",
+    "season": "2024",
+    "player_id": "ronald-gr-mio-598",
+    "club": "Grêmio"
+   },
+   {
+    "league": "serie-a",
+    "season": "2025",
+    "player_id": "ronald-gr-mio-571",
+    "club": "Grêmio"
+   },
+   {
+    "league": "serie-b",
+    "season": "2026",
+    "player_id": "serie-b-ronald-fortaleza-381",
+    "club": "Fortaleza"
+   }
   ]
  },
  {
@@ -2693,121 +2609,6 @@
   ]
  },
  {
-  "person_key": "name:ramon|2000|1",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "2000-07-12",
-   "2001-03-12"
-  ],
-  "rows": [
-   {
-    "league": "serie-a",
-    "season": "2024",
-    "player_id": "ramon-cuiab-39",
-    "club": "Cuiabá"
-   },
-   {
-    "league": "serie-b",
-    "season": "2026",
-    "player_id": "serie-b-ramon-cuiab-626",
-    "club": "Cuiabá"
-   }
-  ]
- },
- {
-  "person_key": "name:joao lucas|1998|1",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "1998-03-09",
-   "2000-08-18"
-  ],
-  "rows": [
-   {
-    "league": "serie-b",
-    "season": "2022",
-    "player_id": "serie-b-jo-o-lucas-vila-nova-666",
-    "club": "Vila Nova"
-   },
-   {
-    "league": "serie-b",
-    "season": "2023",
-    "player_id": "serie-b-jo-o-lucas-vila-nova-652",
-    "club": "Vila Nova"
-   },
-   {
-    "league": "serie-a",
-    "season": "2024",
-    "player_id": "jo-o-lucas-juventude-43",
-    "club": "Juventude"
-   },
-   {
-    "league": "serie-b",
-    "season": "2024",
-    "player_id": "serie-b-jo-o-lucas-vila-nova-356",
-    "club": "Vila Nova"
-   },
-   {
-    "league": "serie-c",
-    "season": "2025",
-    "player_id": "serie-c-jo-o-lucas-figueirense-144",
-    "club": "Figueirense"
-   },
-   {
-    "league": "serie-c",
-    "season": "2026",
-    "player_id": "serie-c-jo-o-lucas-caxias-298",
-    "club": "Caxias"
-   }
-  ]
- },
- {
-  "person_key": "name:joao lucas|1998|1",
-  "type": "sofascore_conflict",
-  "season": "2024",
-  "ss_ids": [
-   "1126214",
-   "981019"
-  ],
-  "rows": [
-   {
-    "league": "serie-b",
-    "season": "2022",
-    "player_id": "serie-b-jo-o-lucas-vila-nova-666",
-    "club": "Vila Nova"
-   },
-   {
-    "league": "serie-b",
-    "season": "2023",
-    "player_id": "serie-b-jo-o-lucas-vila-nova-652",
-    "club": "Vila Nova"
-   },
-   {
-    "league": "serie-a",
-    "season": "2024",
-    "player_id": "jo-o-lucas-juventude-43",
-    "club": "Juventude"
-   },
-   {
-    "league": "serie-b",
-    "season": "2024",
-    "player_id": "serie-b-jo-o-lucas-vila-nova-356",
-    "club": "Vila Nova"
-   },
-   {
-    "league": "serie-c",
-    "season": "2025",
-    "player_id": "serie-c-jo-o-lucas-figueirense-144",
-    "club": "Figueirense"
-   },
-   {
-    "league": "serie-c",
-    "season": "2026",
-    "player_id": "serie-c-jo-o-lucas-caxias-298",
-    "club": "Caxias"
-   }
-  ]
- },
- {
   "person_key": "name:iago|1996|0",
   "type": "birth_date_conflict",
   "birth_dates": [
@@ -2846,12 +2647,6 @@
     "club": "Bahia"
    },
    {
-    "league": "serie-c",
-    "season": "2025",
-    "player_id": "serie-c-iago-caxias-65",
-    "club": "Caxias"
-   },
-   {
     "league": "serie-a",
     "season": "2026",
     "player_id": "iago-s-o-paulo-355",
@@ -2897,65 +2692,6 @@
     "season": "2025",
     "player_id": "iago-bahia-427",
     "club": "Bahia"
-   },
-   {
-    "league": "serie-c",
-    "season": "2025",
-    "player_id": "serie-c-iago-caxias-65",
-    "club": "Caxias"
-   },
-   {
-    "league": "serie-a",
-    "season": "2026",
-    "player_id": "iago-s-o-paulo-355",
-    "club": "São Paulo"
-   }
-  ]
- },
- {
-  "person_key": "name:iago|1996|0",
-  "type": "sofascore_conflict",
-  "season": "2025",
-  "ss_ids": [
-   "844536",
-   "869644"
-  ],
-  "rows": [
-   {
-    "league": "serie-c",
-    "season": "2022",
-    "player_id": "serie-c-iago-campinense-610",
-    "club": "Campinense"
-   },
-   {
-    "league": "serie-c",
-    "season": "2023",
-    "player_id": "serie-c-iago-am-rica-rn-396",
-    "club": "América RN"
-   },
-   {
-    "league": "serie-a",
-    "season": "2024",
-    "player_id": "iago-bahia-479",
-    "club": "Bahia"
-   },
-   {
-    "league": "serie-c",
-    "season": "2024",
-    "player_id": "serie-c-iago-abc-406",
-    "club": "ABC"
-   },
-   {
-    "league": "serie-a",
-    "season": "2025",
-    "player_id": "iago-bahia-427",
-    "club": "Bahia"
-   },
-   {
-    "league": "serie-c",
-    "season": "2025",
-    "player_id": "serie-c-iago-caxias-65",
-    "club": "Caxias"
    },
    {
     "league": "serie-a",
@@ -3111,46 +2847,6 @@
   ]
  },
  {
-  "person_key": "name:reginaldo|1992|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "1992-07-08",
-   "1993-02-22"
-  ],
-  "rows": [
-   {
-    "league": "serie-b",
-    "season": "2022",
-    "player_id": "serie-b-reginaldo-crb-151",
-    "club": "CRB"
-   },
-   {
-    "league": "serie-b",
-    "season": "2023",
-    "player_id": "serie-b-reginaldo-juventude-46",
-    "club": "Juventude"
-   },
-   {
-    "league": "serie-c",
-    "season": "2024",
-    "player_id": "serie-c-reginaldo-athletic-club-482",
-    "club": "Athletic Club"
-   },
-   {
-    "league": "serie-a",
-    "season": "2025",
-    "player_id": "reginaldo-juventude-269",
-    "club": "Juventude"
-   },
-   {
-    "league": "serie-b",
-    "season": "2026",
-    "player_id": "serie-b-reginaldo-n-utico-170",
-    "club": "Náutico"
-   }
-  ]
- },
- {
   "person_key": "name:joao pedro chermont|2006|0",
   "type": "heatmap_team_mismatch",
   "season": "2026",
@@ -3208,49 +2904,6 @@
     "season": "2026",
     "player_id": "a-rodr-guez-rosario-central-518",
     "club": "Rosario Central"
-   }
-  ]
- },
- {
-  "person_key": "name:ryan|2002|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "2001-08-27",
-   "2002-05-14",
-   "2003-04-29",
-   "2003-07-15",
-   "2004-08-25"
-  ],
-  "rows": [
-   {
-    "league": "serie-b",
-    "season": "2022",
-    "player_id": "serie-b-ryan-chapecoense-680",
-    "club": "Chapecoense"
-   },
-   {
-    "league": "serie-c",
-    "season": "2023",
-    "player_id": "serie-c-ryan-ec-s-o-jos-147",
-    "club": "EC São José"
-   },
-   {
-    "league": "serie-b",
-    "season": "2024",
-    "player_id": "serie-b-ryan-crb-267",
-    "club": "CRB"
-   },
-   {
-    "league": "serie-a",
-    "season": "2025",
-    "player_id": "ryan-corinthians-450",
-    "club": "Corinthians"
-   },
-   {
-    "league": "serie-c",
-    "season": "2026",
-    "player_id": "serie-c-ryan-brusque-51",
-    "club": "Brusque"
    }
   ]
  },
@@ -3394,44 +3047,22 @@
     "club": "Chapecoense"
    },
    {
-    "league": "serie-a",
-    "season": "2026",
-    "player_id": "marcinho-chapecoense-173",
-    "club": "Chapecoense"
-   }
-  ]
- },
- {
-  "person_key": "name:italo|2001|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "2002-03-22",
-   "2002-10-13"
-  ],
-  "rows": [
-   {
-    "league": "serie-b",
-    "season": "2023",
-    "player_id": "serie-b-talo-sport-recife-572",
-    "club": "Sport Recife"
-   },
-   {
     "league": "serie-b",
     "season": "2024",
-    "player_id": "serie-b-italo-chapecoense-378",
+    "player_id": "serie-b-marcinho-chapecoense-72",
     "club": "Chapecoense"
    },
    {
     "league": "serie-b",
     "season": "2025",
-    "player_id": "serie-b-italo-chapecoense-231",
+    "player_id": "serie-b-marcinho-chapecoense-75",
     "club": "Chapecoense"
    },
    {
     "league": "serie-a",
     "season": "2026",
-    "player_id": "italo-jeonbuk-motors-325",
-    "club": "Jeonbuk Motors"
+    "player_id": "marcinho-chapecoense-173",
+    "club": "Chapecoense"
    }
   ]
  },
@@ -3743,46 +3374,6 @@
   ]
  },
  {
-  "person_key": "name:luizinho|1996|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "1996-01-07",
-   "1996-12-02"
-  ],
-  "rows": [
-   {
-    "league": "serie-b",
-    "season": "2022",
-    "player_id": "serie-b-luizinho-chapecoense-390",
-    "club": "Chapecoense"
-   },
-   {
-    "league": "serie-c",
-    "season": "2022",
-    "player_id": "serie-c-luizinho-figueirense-457",
-    "club": "Figueirense"
-   },
-   {
-    "league": "serie-c",
-    "season": "2023",
-    "player_id": "serie-c-luizinho-volta-redonda-355",
-    "club": "Volta Redonda"
-   },
-   {
-    "league": "serie-c",
-    "season": "2023",
-    "player_id": "serie-c-luizinho-brusque-611",
-    "club": "Brusque"
-   },
-   {
-    "league": "serie-c",
-    "season": "2025",
-    "player_id": "serie-c-luizinho-brusque-584",
-    "club": "Brusque"
-   }
-  ]
- },
- {
   "person_key": "name:igor henrique|1992|0",
   "type": "heatmap_team_mismatch",
   "season": "2026",
@@ -4042,30 +3633,37 @@
   ]
  },
  {
-  "person_key": "name:lucas mendes|1991|0",
+  "person_key": "name:ryan|2002|0",
   "type": "birth_date_conflict",
   "birth_dates": [
-   "1991-02-28",
-   "1992-02-19"
+   "2001-08-27",
+   "2003-04-29",
+   "2004-08-25"
   ],
   "rows": [
    {
     "league": "serie-b",
     "season": "2022",
-    "player_id": "serie-b-lucas-mendes-oper-rio-pr-302",
-    "club": "Operário PR"
-   },
-   {
-    "league": "serie-b",
-    "season": "2023",
-    "player_id": "serie-b-lucas-mendes-londrina-456",
-    "club": "Londrina"
+    "player_id": "serie-b-ryan-chapecoense-680",
+    "club": "Chapecoense"
    },
    {
     "league": "serie-c",
-    "season": "2024",
-    "player_id": "serie-c-lucas-mendes-confian-a-83",
-    "club": "Confiança"
+    "season": "2023",
+    "player_id": "serie-c-ryan-ec-s-o-jos-147",
+    "club": "EC São José"
+   },
+   {
+    "league": "serie-b",
+    "season": "2025",
+    "player_id": "serie-b-ryan-oper-rio-pr-668",
+    "club": "Operário PR"
+   },
+   {
+    "league": "serie-c",
+    "season": "2026",
+    "player_id": "serie-c-ryan-brusque-51",
+    "club": "Brusque"
    }
   ]
  },
@@ -4148,87 +3746,6 @@
    "Birkirkara",
    "Chapecoense",
    "Ituano"
-  ]
- },
- {
-  "person_key": "name:carlao|2000|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "2000-07-23",
-   "2001-03-12"
-  ],
-  "rows": [
-   {
-    "league": "serie-b",
-    "season": "2022",
-    "player_id": "serie-b-carl-o-n-utico-342",
-    "club": "Náutico"
-   },
-   {
-    "league": "serie-b",
-    "season": "2024",
-    "player_id": "serie-b-carl-o-paysandu-386",
-    "club": "Paysandu"
-   },
-   {
-    "league": "serie-b",
-    "season": "2025",
-    "player_id": "serie-b-carl-o-botafogo-sp-504",
-    "club": "Botafogo SP"
-   },
-   {
-    "league": "serie-b",
-    "season": "2026",
-    "player_id": "serie-b-carl-o-botafogo-sp-531",
-    "club": "Botafogo SP"
-   },
-   {
-    "league": "serie-c",
-    "season": "2026",
-    "player_id": "serie-c-carl-o-ferrovi-ria-375",
-    "club": "Ferroviária"
-   }
-  ]
- },
- {
-  "person_key": "name:carlao|2000|0",
-  "type": "sofascore_conflict",
-  "season": "2026",
-  "ss_ids": [
-   "1017246",
-   "1022676"
-  ],
-  "rows": [
-   {
-    "league": "serie-b",
-    "season": "2022",
-    "player_id": "serie-b-carl-o-n-utico-342",
-    "club": "Náutico"
-   },
-   {
-    "league": "serie-b",
-    "season": "2024",
-    "player_id": "serie-b-carl-o-paysandu-386",
-    "club": "Paysandu"
-   },
-   {
-    "league": "serie-b",
-    "season": "2025",
-    "player_id": "serie-b-carl-o-botafogo-sp-504",
-    "club": "Botafogo SP"
-   },
-   {
-    "league": "serie-b",
-    "season": "2026",
-    "player_id": "serie-b-carl-o-botafogo-sp-531",
-    "club": "Botafogo SP"
-   },
-   {
-    "league": "serie-c",
-    "season": "2026",
-    "player_id": "serie-c-carl-o-ferrovi-ria-375",
-    "club": "Ferroviária"
-   }
   ]
  },
  {
@@ -4404,40 +3921,6 @@
   ]
  },
  {
-  "person_key": "name:juninho|2004|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "2003-03-29",
-   "2004-06-15"
-  ],
-  "rows": [
-   {
-    "league": "serie-b",
-    "season": "2023",
-    "player_id": "serie-b-juninho-mirassol-735",
-    "club": "Mirassol"
-   },
-   {
-    "league": "serie-c",
-    "season": "2024",
-    "player_id": "serie-c-juninho-aparecidense-433",
-    "club": "Aparecidense"
-   },
-   {
-    "league": "serie-b",
-    "season": "2025",
-    "player_id": "serie-b-juninho-ava-714",
-    "club": "Avaí"
-   },
-   {
-    "league": "serie-c",
-    "season": "2026",
-    "player_id": "serie-c-juninho-paysandu-202",
-    "club": "Paysandu"
-   }
-  ]
- },
- {
   "person_key": "name:wenderson|1998|0",
   "type": "birth_date_conflict",
   "birth_dates": [
@@ -4452,56 +3935,10 @@
     "club": "Guarani"
    },
    {
-    "league": "serie-c",
-    "season": "2025",
-    "player_id": "serie-c-wenderson-n-utico-235",
-    "club": "Náutico"
-   },
-   {
     "league": "serie-b",
     "season": "2026",
     "player_id": "serie-b-wenderson-ava-312",
     "club": "Avaí"
-   }
-  ]
- },
- {
-  "person_key": "name:cristiano|1999|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "1999-04-03",
-   "2000-02-20"
-  ],
-  "rows": [
-   {
-    "league": "serie-c",
-    "season": "2022",
-    "player_id": "serie-c-cristiano-ec-s-o-jos-243",
-    "club": "EC São José"
-   },
-   {
-    "league": "serie-b",
-    "season": "2023",
-    "player_id": "serie-b-cristiano-vila-nova-327",
-    "club": "Vila Nova"
-   },
-   {
-    "league": "serie-b",
-    "season": "2024",
-    "player_id": "serie-b-cristiano-vila-nova-36",
-    "club": "Vila Nova"
-   },
-   {
-    "league": "serie-c",
-    "season": "2025",
-    "player_id": "serie-c-cristiano-ypiranga-erechim-146",
-    "club": "Ypiranga Erechim"
-   },
-   {
-    "league": "serie-b",
-    "season": "2026",
-    "player_id": "serie-b-cristiano-atl-tico-go-119",
-    "club": "Atlético GO"
    }
   ]
  },
@@ -4973,6 +4410,34 @@
     "season": "2026",
     "player_id": "serie-b-joao-gabriel-cear-59",
     "club": "Ceará"
+   }
+  ]
+ },
+ {
+  "person_key": "name:juninho|2004|1",
+  "type": "birth_date_conflict",
+  "birth_dates": [
+   "2003-03-29",
+   "2004-06-15"
+  ],
+  "rows": [
+   {
+    "league": "serie-c",
+    "season": "2024",
+    "player_id": "serie-c-juninho-aparecidense-433",
+    "club": "Aparecidense"
+   },
+   {
+    "league": "serie-b",
+    "season": "2025",
+    "player_id": "serie-b-juninho-ava-714",
+    "club": "Avaí"
+   },
+   {
+    "league": "serie-c",
+    "season": "2026",
+    "player_id": "serie-c-juninho-paysandu-202",
+    "club": "Paysandu"
    }
   ]
  },
@@ -5583,34 +5048,6 @@
   ]
  },
  {
-  "person_key": "name:cesinha|2000|0",
-  "type": "birth_date_conflict",
-  "birth_dates": [
-   "1999-04-25",
-   "2000-10-03"
-  ],
-  "rows": [
-   {
-    "league": "serie-c",
-    "season": "2022",
-    "player_id": "serie-c-cesinha-ypiranga-erechim-161",
-    "club": "Ypiranga Erechim"
-   },
-   {
-    "league": "serie-c",
-    "season": "2023",
-    "player_id": "serie-c-cesinha-figueirense-224",
-    "club": "Figueirense"
-   },
-   {
-    "league": "serie-c",
-    "season": "2023",
-    "player_id": "serie-c-cesinha-confian-a-335",
-    "club": "Confiança"
-   }
-  ]
- },
- {
   "person_key": "name:joao pedro|1996|1",
   "type": "birth_date_conflict",
   "birth_dates": [
@@ -5783,6 +5220,28 @@
     "season": "2025",
     "player_id": "serie-c-roger-figueirense-658",
     "club": "Figueirense"
+   }
+  ]
+ },
+ {
+  "person_key": "name:lucas mendes|1991|1",
+  "type": "birth_date_conflict",
+  "birth_dates": [
+   "1991-02-28",
+   "1992-02-19"
+  ],
+  "rows": [
+   {
+    "league": "serie-c",
+    "season": "2023",
+    "player_id": "serie-c-lucas-mendes-remo-274",
+    "club": "Remo"
+   },
+   {
+    "league": "serie-c",
+    "season": "2024",
+    "player_id": "serie-c-lucas-mendes-confian-a-83",
+    "club": "Confiança"
    }
   ]
  },
