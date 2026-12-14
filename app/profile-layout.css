@@ -8459,6 +8459,46 @@
     line-height: 1.25;
   }
 
+  .fit-fm {
+    color: var(--r-muted);
+    font-size: 6.8px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  .fit-scheme .fit-fm {
+    margin-top: -1.6mm;
+  }
+
+  .fit-oop {
+    padding: 1mm 1.6mm;
+    border-radius: 1.2mm;
+    background: #f8fafc;
+    color: var(--r-text);
+    font-size: 7.6px !important;
+    line-height: 1.35 !important;
+  }
+
+  .fit-oop b {
+    margin-right: 0.8mm;
+    color: var(--tone);
+    font-size: 6.6px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .fit-role-text .fit-oop {
+    padding: 0;
+    background: none;
+  }
+
+  .fit-oop em {
+    color: var(--r-muted);
+    font-style: normal;
+    font-size: 6.8px;
+  }
+
   .fit-scheme > p {
     color: var(--r-text);
     font-size: 8.6px;
@@ -8538,7 +8578,7 @@
 
   .fit-roles {
     display: grid;
-    gap: 3.4mm;
+    gap: 2.4mm;
   }
 
   .fit-role {
@@ -8548,7 +8588,7 @@
     grid-template-columns: 8mm minmax(0, 1.5fr) minmax(0, 1.1fr) 30mm;
     gap: 3.4mm;
     align-items: center;
-    padding: 4.6mm 4.4mm;
+    padding: 3mm 4.4mm;
     border: 1px solid var(--r-line);
     border-left: 0.9mm solid var(--tone);
     border-radius: var(--r-radius);

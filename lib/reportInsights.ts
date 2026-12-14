@@ -300,6 +300,13 @@ export function physicalReading(
         `Contained physical profile: peak of ${t} and few sprints (${sp}). His game rests on positioning and reading, not explosiveness; open-space roles will expose him.`,
       ],
     },
+    "lo-mid": {
+      label: ["Pico baixo", "Low peak"],
+      text: [
+        `Velocidade de pico abaixo da posição (${t}), com sprints na média (${sp}): compensa a falta de arranque com posicionamento e leitura.`,
+        `Top speed below the position (${t}) with average sprint repetition (${sp}): makes up for the lack of burst with positioning and reading.`,
+      ],
+    },
     "mid-hi": {
       label: ["Repetidor de sprints", "Repeats sprints"],
       text: [

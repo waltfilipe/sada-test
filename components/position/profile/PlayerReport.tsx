@@ -2606,7 +2606,14 @@ function FitSchemeCard({ item, best, copy }: { item: FitScheme; best: boolean; c
       </div>
       <span className="fit-scheme-tag">{item.tag}</span>
       <h3>{item.slot}</h3>
+      {item.fm ? <span className="fit-fm">FM27 · {item.fm}</span> : null}
       <p>{item.why}</p>
+      {item.oop ? (
+        <p className="fit-oop">
+          <b>{copy.fitOop}</b> {item.oop.name}
+          {item.oop.fm ? <em> · {item.oop.fm}</em> : null}
+        </p>
+      ) : null}
       <FitEvidence items={item.evidence} />
       <span className="fit-meter" aria-hidden="true">
         <i style={{ width: `${Math.max(6, item.score)}%` }} />
@@ -2615,13 +2622,22 @@ function FitSchemeCard({ item, best, copy }: { item: FitScheme; best: boolean; c
   );
 }
 
-function FitRoleRow({ item, index }: { item: FitRole; index: number }) {
+function FitRoleRow({ item, index, copy }: { item: FitRole; index: number; copy: ReportCopy }) {
   return (
     <li className={`fit-role ${item.cross ? "is-cross" : fitTone(item.score)}${item.main ? " is-main" : ""}`}>
       <span className="fit-role-n">{item.cross ? <i className="fa-solid fa-right-left" aria-hidden="true" /> : index + 1}</span>
       <div className="fit-role-text">
-        <h3>{item.name}</h3>
+        <h3>
+          {item.name}
+          {item.fm ? <span className="fit-fm"> · {item.fm}</span> : null}
+        </h3>
         <p>{item.blurb}</p>
+        {item.oop ? (
+          <p className="fit-oop">
+            <b>{copy.fitOop}</b> {item.oop.name}
+            {item.oop.fm ? <em> · {item.oop.fm}</em> : null}
+          </p>
+        ) : null}
       </div>
       <FitEvidence items={item.evidence} />
       <div className="fit-role-meter">
@@ -3012,7 +3028,7 @@ export function AnalystSheet({
                 <h2 className="player-report-heading">{copy.fitRoles}</h2>
                 <ol className="fit-roles">
                   {fit.roles.map((item, index) => (
-                    <FitRoleRow key={item.name} item={item} index={index} />
+                    <FitRoleRow key={item.name} item={item} index={index} copy={copy} />
                   ))}
                 </ol>
               </section>

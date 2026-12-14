@@ -364,8 +364,12 @@ A4 no fim do relatório (por isso `totalPages = ... + 2`): (1) resumo do analist
 temporada) e (2) "Encaixe tático". A síntese vem de `lib/reportInsights.ts`
 (`story` = manchete + parágrafos com `**destaque**`; a redação varia de forma
 estável por atleta via seed do nome). O encaixe vem de `lib/tacticalFit.ts`,
-modelo em duas camadas: **funções** (roles com nomes de scout — "Primeiro
-volante", "Líbero", "Extremo de ruptura", "Falso 9"...) pontuadas por afinidade
+modelo em duas camadas: **funções** com os nomes das funções **com bola do
+Football Manager 27** (PT traduzido + `fm` = nome oficial em inglês, mostrado
+ao lado no PDF: "Zagueiro construtor · Ball-Playing Centre-Back", "Volante
+entre zagueiros · Half Back", "Ponta invertido · Inside Forward", "Atacante
+de corredor · Channel Forward"...; o FM27 não tem Líbero — o central do trio
+é o "Advanced Centre-Back") pontuadas por afinidade
 de perfil + percentis por bloco + percentis de métricas específicas + GPS; e
 **slots por esquema** (4-3-3 / 4-2-3-1 / 4-4-2 / 3-5-2 / 3-4-3 / 4-1-2-1-2 /
 3-4-2-1), cada um listando as funções que cabem nele — o card mostra a função
@@ -377,6 +381,15 @@ volante; atacante driblador → atacante pelo lado): só entram se o critério
 (percentis/altura) passa e o score ≥ `CROSS_MIN`; aparecem no máximo 1× entre
 os esquemas (card âmbar "Adaptação") e 1× entre as funções. `move` = movimento
 típico da função (delta no campinho) → seta tracejada no card + legenda.
+**Sem bola (FM27)**: cada slot tem um tipo de vaga (`oop`: cb, wcb, fb, wb, dm,
+cm, am, w, wm, st) e `OOP_ROLES` lista as funções sem bola do FM27 por vaga
+(pressão, cobertura, proteção, recompõe, "saída" para o contra-ataque); o card
+e cada função da lista mostram "Sem bola · …" com a de maior leitura. Peso
+negativo = leitura inversa (funções de saída pedem pouco volume defensivo);
+função sem nenhum dado do atleta não concorre (atacantes não têm bloco
+defensivo: decidem finalização, drible, aéreo e GPS). Fonte dos nomes:
+listas FM27 (footballgpt.co/fm/fm27/roles, dez/2026) — confira no jogo se
+algum nome mudar em patch.
 Métricas casam por `aspect` (rótulo PT do aspecto, estável entre idiomas);
 `buildInsights` filtra aspectos fora da família avaliada (temporadas curtas em
 outra posição não contaminam). A síntese usa `ACTIONS` (aspecto → ação em

@@ -61,6 +61,11 @@ PLAYER_POSITION_OVERRIDES: dict[str, str] = {
     "Nicolás Acevedo": "Meio-campista",
     "N. Acevedo": "Meio-campista",
 }
+# Nome comum: só vale no clube indicado (Wyscout "Equipe"), para não mover homônimos.
+PLAYER_POSITION_OVERRIDES_BY_CLUB: dict[tuple[str, str], str] = {
+    ("Lucas Rodrigues", "Goiás"): "Meio-campista",
+    ("Lucas Rodrigues", "Goiás U20"): "Meio-campista",
+}
 
 
 def _existing_player_ids(league_id: str) -> dict[tuple[str, str], list[str]]:
@@ -357,6 +362,11 @@ def load_players_dataframe(
         mask = df["Jogador"].astype(str).str.strip() == name
         if mask.any():
             df.loc[mask, "Posição"] = position
+    if "Equipe" in df.columns:
+        for (name, club), position in PLAYER_POSITION_OVERRIDES_BY_CLUB.items():
+            mask = (df["Jogador"].astype(str).str.strip() == name) & (df["Equipe"].astype(str).str.strip() == club)
+            if mask.any():
+                df.loc[mask, "Posição"] = position
     if "Idade" in df.columns:
         df["Nascimento"] = age_reference_year - pd.to_numeric(df["Idade"], errors="coerce")
     elif "Nascimento" not in df.columns:
