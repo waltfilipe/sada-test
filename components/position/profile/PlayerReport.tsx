@@ -12,7 +12,8 @@ import { statRowLabel } from "@/lib/seasonTotals";
 import { centeredTendencyPosition } from "@/lib/tendencyScale";
 import { statSectionsForFamily, withProgressionGroup } from "@/lib/aspectStatSections";
 import { formatFoot } from "@/lib/feet";
-import { getLeague } from "@/lib/leagues";
+import { getLeague, lowerLeagueOf } from "@/lib/leagues";
+import type { SimilarPlayerHit } from "@/lib/crossLeagueSimilarity";
 import { familyBySlug } from "@/lib/positions";
 import { profileMetaForFamily } from "@/lib/profileMeta";
 import { activeProfileKeys, archetypeGrade, archetypeRank, gradeApplies, profileAccent, sortedProfileShareRows } from "@/lib/profileShares";
@@ -3052,6 +3053,238 @@ export function AnalystSheet({
   );
 }
 
+// ── Página de similares (PDF) ─────────────────────────────────────────────
+const SIMILAR_MIN = 75;
+const SIMILAR_LIMIT = 6;
+
+type SimilarSheetData = {
+  hits: SimilarPlayerHit[];
+  leagues: string[];
+  season: string;
+  sourceValue: number | null;
+};
+
+function eurShort(value: number | null | undefined, lang: ReportLang, estimate = false): string {
+  if (value == null || !Number.isFinite(value)) return "—";
+  const star = estimate ? "*" : "";
+  if (lang === "en") {
+    if (value >= 1_000_000) return `€${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}m${star}`;
+    return `€${Math.round(value / 1_000)}k${star}`;
+  }
+  if (value >= 1_000_000) return `€ ${(value / 1_000_000).toFixed(1).replace(".", ",").replace(/,0$/, "")} mi${star}`;
+  return `€ ${Math.round(value / 1_000)} mil${star}`;
+}
+
+function SimilarityRing({ value }: { value: number }) {
+  const r = 15.5;
+  const circ = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(100, value));
+  return (
+    <svg className="sim-ring" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r={r} className="sim-ring-track" />
+      <circle
+        cx="20"
+        cy="20"
+        r={r}
+        className="sim-ring-fill"
+        strokeDasharray={`${(pct / 100) * circ} ${circ}`}
+        transform="rotate(-90 20 20)"
+      />
+      <text x="20" y="22.6" textAnchor="middle" className="sim-ring-text">
+        {Math.round(pct)}
+        <tspan className="sim-ring-unit">%</tspan>
+      </text>
+    </svg>
+  );
+}
+
+export function SimilarSheet({
+  player,
+  family,
+  lang,
+  data,
+  pageNumber,
+  totalPages,
+}: {
+  player: PlayerProfile;
+  family: PositionFamily;
+  lang: ReportLang;
+  data: SimilarSheetData;
+  pageNumber: number;
+  totalPages: number;
+}) {
+  const en = lang === "en";
+  const copy: ReportCopy = REPORT_COPY[lang];
+  const locale = reportLocale(lang);
+  const generated = copy.generated(new Date().toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }));
+  const familyLabel = translateLabel(familyBySlug(family).label, lang);
+  const leagueNames = data.leagues.map((id) => getLeague(id)?.name ?? id);
+  const tm = player.transfermarkt;
+  const refValue = data.sourceValue;
+  const refEstimate = tm?.market_value_eur == null && player.sada_value != null;
+  const values = data.hits.map((hit) => hit.info?.market_value_eur).filter((v): v is number => v != null);
+  const avgValue = values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+  const avgSim = data.hits.reduce((sum, hit) => sum + hit.similarity, 0) / (data.hits.length || 1);
+  const seasonYear = Number(data.season) || new Date().getFullYear();
+  const refProfile = player.cluster?.archetype_label ?? player.profile;
+
+  const criteria = [
+    en ? `Similarity ≥ ${SIMILAR_MIN}%` : `Similaridade ≥ ${SIMILAR_MIN}%`,
+    leagueNames.join(en ? " and " : " e "),
+    en ? `Season ${data.season}` : `Temporada ${data.season}`,
+    refValue != null ? (en ? `Value up to ${eurShort(refValue, lang, refEstimate)}` : `Valor até ${eurShort(refValue, lang, refEstimate)}`) : null,
+  ].filter(Boolean) as string[];
+
+  return (
+    <article className="player-report player-report-similar" lang={en ? "en" : "pt-BR"}>
+      <div className="player-report-page">
+        <ReportBanner
+          kicker={en ? "Similar players" : "Atletas similares"}
+          league={leagueNames[0] ?? ""}
+          family={familyLabel}
+          season={data.season}
+          seasonTag={copy.seasonTag}
+        />
+        <div className="player-report-body sim-body">
+          <section className="sim-ref">
+            <PlayerPhoto
+              src={tm?.photo}
+              alt=""
+              className="sim-ref-photo"
+              fallback={<span className="sim-ref-photo sim-photo-fallback">{playerInitials(player.name)}</span>}
+            />
+            <div className="sim-ref-who">
+              <p className="sim-eyebrow">{en ? "Reference" : "Referência"}</p>
+              <h1>{player.name}</h1>
+              <p className="sim-ref-club">
+                <ClubLogo club={player.display_club ?? player.club} size={14} />
+                <span>{player.display_club ?? player.club}</span>
+                {refProfile ? <em>{translateLabel(refProfile, lang)}</em> : null}
+              </p>
+            </div>
+            <dl className="sim-ref-kpis">
+              <div>
+                <dt>{copy.marketValue}</dt>
+                <dd>{eurShort(refValue, lang, refEstimate)}</dd>
+              </div>
+              <div>
+                <dt>{en ? "Matches" : "Encontrados"}</dt>
+                <dd>{data.hits.length}</dd>
+              </div>
+              <div>
+                <dt>{en ? "Avg. similarity" : "Similaridade média"}</dt>
+                <dd>{Math.round(avgSim)}%</dd>
+              </div>
+              <div>
+                <dt>{en ? "Avg. value" : "Valor médio"}</dt>
+                <dd>{eurShort(avgValue, lang)}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <ul className="sim-criteria">
+            {criteria.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+
+          <ol className="sim-list">
+            {data.hits.map((hit, index) => {
+              const info = hit.info ?? {};
+              const age = hit.birth_year ? seasonYear - hit.birth_year : null;
+              const foot = formatFoot(info.foot);
+              const value = info.market_value_eur ?? null;
+              const ratio = value != null && refValue ? Math.round((value / refValue) * 100) : null;
+              const contract = formatIso(info.contract_until, lang);
+              const leagueName = hit.competition ?? getLeague(hit.league ?? "")?.name ?? hit.league ?? "";
+              const facts = [
+                { label: en ? "Age" : "Idade", value: age != null ? String(age) : "—" },
+                { label: en ? "Height" : "Altura", value: info.height ? `${info.height} cm` : "—" },
+                { label: en ? "Foot" : "Pé", value: foot ? translateLabel(foot, lang) : "—" },
+                { label: en ? "Nationality" : "Nacionalidade", value: translateNationality(info.nationality, lang) ?? "—" },
+                {
+                  label: en ? "Minutes" : "Minutos",
+                  value: (hit.minutes ?? 0).toLocaleString(locale),
+                  sub: info.minutes_pct != null ? `${Math.round(info.minutes_pct)}%` : null,
+                },
+                { label: en ? "Goals · Ast." : "Gols · Assist.", value: `${info.goals ?? 0} · ${info.assists ?? 0}` },
+                { label: en ? "Rating" : "Nota", value: fmtNum(hit.rating, 1, lang) },
+              ];
+              return (
+                <li key={`${hit.league}|${hit.season}|${hit.player_id}`} className="sim-card">
+                  <div className="sim-rank">
+                    <span>{index + 1}</span>
+                    <SimilarityRing value={hit.similarity} />
+                    <small>{en ? "similar" : "similar"}</small>
+                  </div>
+                  <PlayerPhoto
+                    src={hit.photo}
+                    alt=""
+                    className="sim-photo"
+                    fallback={<span className="sim-photo sim-photo-fallback">{playerInitials(hit.name)}</span>}
+                  />
+                  <div className="sim-who">
+                    <h2>{hit.name}</h2>
+                    <p className="sim-club">
+                      <ClubLogo club={hit.club} size={12} />
+                      <span>{hit.club}</span>
+                    </p>
+                    <p className="sim-tags">
+                      <span className="sim-tag sim-tag-league">
+                        {leagueName} · {hit.season}
+                      </span>
+                      {info.position ? <span className="sim-tag">{translateLabel(info.position, lang)}</span> : null}
+                      {info.archetype ? (
+                        <span className="sim-tag sim-tag-profile">
+                          {translateLabel(info.archetype, lang)}
+                          {info.archetype_badge ? ` · ${translateLabel(info.archetype_badge, lang)}` : ""}
+                        </span>
+                      ) : null}
+                    </p>
+                  </div>
+                  <dl className="sim-facts">
+                    {facts.map((fact) => (
+                      <div key={fact.label}>
+                        <dt>{fact.label}</dt>
+                        <dd>
+                          {fact.value}
+                          {fact.sub ? <small>{fact.sub}</small> : null}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="sim-value">
+                    <span className="sim-value-label">{copy.marketValue}</span>
+                    <strong>{eurShort(value, lang, info.value_is_estimate)}</strong>
+                    {ratio != null ? (
+                      <span className="sim-value-bar">
+                        <i style={{ width: `${Math.max(3, Math.min(100, ratio))}%` }} />
+                      </span>
+                    ) : null}
+                    <small>
+                      {ratio != null ? (en ? `${ratio}% of the reference` : `${ratio}% do valor de referência`) : ""}
+                      {contract ? <>{ratio != null ? <br /> : null}{en ? `Contract until ${contract}` : `Contrato até ${contract}`}</> : null}
+                    </small>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+
+          <footer className="player-report-foot">
+            <p className="player-report-avg-note">
+              {en
+                ? "Similarity = style and level in the season (same model as the Similar players tool), athletes with 600+ minutes. Value: Transfermarkt; * SADA estimate when Transfermarkt has none."
+                : "Similaridade = estilo e nível na temporada (mesmo modelo da ferramenta Similares), atletas com 600+ minutos. Valor: Transfermarkt; * estimativa SADA quando o Transfermarkt não tem."}
+            </p>
+            <ReportColophon generated={generated} page={copy.page(pageNumber, totalPages)} />
+          </footer>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 type ReportSheetSpec = {
   player: PlayerProfile;
   /** Season year evaluated on this sheet (for the summary page and the banner). */
@@ -3097,6 +3330,7 @@ export function PlayerReportButton({
     { player, seasonYear: "", leagueName: "", skipProjection: false },
   ]);
   const [includeArchive, setIncludeArchive] = useState<Record<string, boolean>>({});
+  const [similarData, setSimilarData] = useState<SimilarSheetData | null>(null);
   const [registryRows, setRegistryRows] = useState<{ league: string; season: string; competition?: string | null; minutes?: number }[] | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -3222,6 +3456,34 @@ export function PlayerReportButton({
     return { profile, competition: row.competition ?? profile.competition ?? null };
   }
 
+  // Página de similares: mesma liga + divisão de baixo, ≥75% e valor ≤ o do atleta.
+  async function fetchSimilarPage(league: string, season: string): Promise<SimilarSheetData | null> {
+    const leagues = [league, lowerLeagueOf(league)].filter((id): id is NonNullable<typeof id> => Boolean(id));
+    const sourceValue = player.transfermarkt?.market_value_eur ?? player.sada_value ?? null;
+    const qs = new URLSearchParams({
+      from: league,
+      to: leagues.join(","),
+      playerId: player.player_id,
+      family,
+      limit: String(SIMILAR_LIMIT),
+      mode: "nivel",
+      targetSeason: season,
+      minMinutes: "600",
+      minSimilarity: String(SIMILAR_MIN),
+    });
+    if (season !== currentSeason) qs.set("season", season);
+    if (sourceValue != null) qs.set("maxValue", String(sourceValue));
+    try {
+      const res = await fetch(`/api/similar?${qs}`);
+      if (!res.ok) return null;
+      const data = (await res.json()) as { matches?: SimilarPlayerHit[]; source_value?: number | null };
+      const hits = data.matches ?? [];
+      return hits.length ? { hits, leagues, season, sourceValue: data.source_value ?? sourceValue } : null;
+    } catch {
+      return null;
+    }
+  }
+
   async function exportPdf(next: ReportLang) {
     setMenuOpen(false);
     setLang(next);
@@ -3254,12 +3516,14 @@ export function PlayerReportButton({
       }
     }
     setReportSheets(sheets);
+    setSimilarData(await fetchSimilarPage(primaryRow?.league ?? leagueId, primaryArchiveLabel ?? currentSeason));
     endLoad();
     setPrintRequest((value) => value + 1);
   }
 
   const copy = REPORT_COPY[lang];
-  const totalPages = reportSheets.length * 2 + (reportSheets.length > 1 ? 2 : 0) + 2;
+  const similarPages = similarData ? 1 : 0;
+  const totalPages = reportSheets.length * 2 + (reportSheets.length > 1 ? 2 : 0) + 2 + similarPages;
   const summaryRows = useMemo(
     () =>
       reportSheets.map((sheet) => ({
@@ -3380,7 +3644,17 @@ export function PlayerReportButton({
                 />
               ) : null}
               {reportSheets[0]?.seasonYear ? (
-                <AnalystSheet rows={summaryRows} family={family} lang={lang} pageNumber={totalPages - 1} totalPages={totalPages} />
+                <AnalystSheet rows={summaryRows} family={family} lang={lang} pageNumber={totalPages - 1 - similarPages} totalPages={totalPages} />
+              ) : null}
+              {similarData ? (
+                <SimilarSheet
+                  player={player}
+                  family={family}
+                  lang={lang}
+                  data={similarData}
+                  pageNumber={totalPages}
+                  totalPages={totalPages}
+                />
               ) : null}
             </>,
             document.body,

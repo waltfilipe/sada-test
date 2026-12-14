@@ -33,6 +33,24 @@ export type SimilarDriver = {
   candidate: number;
 };
 
+export type SimilarHitInfo = {
+  position?: string;
+  height?: number | null;
+  foot?: string | null;
+  nationality?: string | null;
+  minutes_pct?: number | null;
+  goals?: number | null;
+  assists?: number | null;
+  archetype?: string | null;
+  archetype_badge?: string | null;
+  market_value?: string | null;
+  /** Valor TM em euros; sem TM, o valor SADA (``value_is_estimate``). */
+  market_value_eur?: number | null;
+  value_is_estimate?: boolean;
+  contract_until?: string | null;
+  athlete_id?: string | null;
+};
+
 export type SimilarPlayerHit = {
   player_id: string;
   name: string;
@@ -57,6 +75,8 @@ export type SimilarPlayerHit = {
   unit_key?: string;
   /** Candidato agregado (carreira): temporadas e competições somadas. */
   career?: { seasons: string[]; leagues: LeagueId[]; rows: number };
+  /** Ficha resumida do candidato (API /similar), para cards fora do modal. */
+  info?: SimilarHitInfo;
   debugInfo?: unknown;
 };
 

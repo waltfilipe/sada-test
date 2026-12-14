@@ -377,8 +377,13 @@ function similarPayload(url: URL) {
   const groupCandidates: "row" | "athlete" =
     groupParam === "athlete" || groupParam === "row" ? groupParam : sourceCareer ? "athlete" : "row";
 
-  const matches = rankCrossLeagueSimilarity(source, targetPool, {
-    limit,
+  // Filtros do PDF: similaridade mínima e teto de valor de mercado (TM; sem TM, valor SADA).
+  const minSimilarity = Number(url.searchParams.get("minSimilarity") ?? "");
+  const maxValue = Number(url.searchParams.get("maxValue") ?? "");
+  const filtered = (Number.isFinite(minSimilarity) && minSimilarity > 0) || (Number.isFinite(maxValue) && maxValue > 0);
+  const valueOf = (p: PlayerProfile | undefined) => p?.transfermarkt?.market_value_eur ?? p?.sada_value ?? null;
+  const ranked = rankCrossLeagueSimilarity(source, targetPool, {
+    limit: filtered ? 400 : limit,
     minMinutes: Number.isFinite(minMinutes) ? minMinutes : 300,
     family: positionFamily,
     sourceCareer,
@@ -398,14 +403,42 @@ function similarPayload(url: URL) {
     const pooled = targetPool.find(
       (p) => p.player_id === hit.player_id && leagueByPlayer.get(p) === hit.league && seasonByPlayer.get(p) === hit.season,
     );
+    const tm = pooled?.transfermarkt;
     return {
       ...hit,
-      photo:
-        pooled?.transfermarkt?.photo ??
-        getPlayerProfile(hit.player_id, hit.league, hit.season)?.transfermarkt?.photo ??
-        null,
+      photo: tm?.photo ?? getPlayerProfile(hit.player_id, hit.league, hit.season)?.transfermarkt?.photo ?? null,
+      info: pooled
+        ? {
+            position: pooled.position,
+            height: pooled.height ?? null,
+            foot: pooled.foot ?? null,
+            nationality: pooled.nationality ?? null,
+            minutes_pct: pooled.minutes_pct ?? null,
+            goals: pooled.goals ?? null,
+            assists: pooled.assists ?? null,
+            archetype: pooled.cluster?.archetype_label ?? pooled.profile ?? null,
+            archetype_badge: (pooled.cluster as { hybrid_badge?: string | null } | undefined)?.hybrid_badge ?? null,
+            market_value: tm?.market_value ?? null,
+            market_value_eur: valueOf(pooled),
+            value_is_estimate: tm?.market_value_eur == null && pooled.sada_value != null,
+            contract_until: tm?.contract_until ?? null,
+            athlete_id: pooled.athlete_id ?? null,
+          }
+        : undefined,
     };
   });
+  const sourceValue = valueOf(source);
+  const matches = filtered
+    ? ranked
+        .filter((hit) => !(Number.isFinite(minSimilarity) && minSimilarity > 0) || hit.similarity >= minSimilarity)
+        .filter((hit) => !(source.athlete_id && hit.info?.athlete_id === source.athlete_id))
+        .filter((hit) => {
+          if (!(Number.isFinite(maxValue) && maxValue > 0)) return true;
+          const value = hit.info?.market_value_eur;
+          return value != null && value <= maxValue;
+        })
+        .slice(0, limit)
+    : ranked;
 
   return NextResponse.json({
     from: fromLeague,
@@ -416,6 +449,7 @@ function similarPayload(url: URL) {
     pool_size: targetPool.length,
     career_rows: sourceCareer?.rows.length ?? 0,
     group: groupCandidates,
+    source_value: sourceValue,
     matches,
   });
 }

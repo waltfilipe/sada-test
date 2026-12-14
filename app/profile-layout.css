@@ -10194,3 +10194,317 @@
 .xr-swarm-rank { fill: var(--text-3); font-size: 10px; }
 
 .xr-chart-note { margin: 0; font-size: 0.64rem; color: var(--text-3); text-align: left; }
+
+/* ── PDF · Atletas similares ─────────────────────────────────────── */
+@media print {
+  .sim-body {
+    gap: 4.2mm;
+  }
+
+  .sim-ref {
+    display: grid;
+    grid-template-columns: 19mm 1fr auto;
+    align-items: center;
+    gap: 5mm;
+    padding: 4mm 5mm;
+    border-radius: var(--r-radius);
+    background: linear-gradient(120deg, var(--r-navy) 0%, #12304d 100%);
+    color: #fff;
+  }
+
+  .sim-ref-photo {
+    width: 19mm;
+    height: 19mm;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 0.6mm solid rgba(255, 255, 255, 0.85);
+    background: #fff;
+  }
+
+  .sim-photo-fallback {
+    display: grid;
+    place-items: center;
+    background: var(--r-soft);
+    color: var(--r-muted);
+    font-weight: 800;
+  }
+
+  .sim-eyebrow {
+    color: #7dd3fc;
+    font-size: 6.6px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .sim-ref-who h1 {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .sim-ref-club {
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+    margin-top: 1mm !important;
+    color: #cbd5e1;
+    font-size: 8px;
+  }
+
+  .sim-ref-club em {
+    padding: 0.4mm 1.8mm;
+    border-radius: 99px;
+    background: rgba(125, 211, 252, 0.16);
+    color: #bae6fd;
+    font-size: 6.8px;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .sim-ref-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 0 6mm;
+    margin: 0;
+  }
+
+  .sim-ref-kpis dt {
+    color: #94a3b8;
+    font-size: 6px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .sim-ref-kpis dd {
+    margin: 0.6mm 0 0;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sim-criteria {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6mm;
+  }
+
+  .sim-criteria li {
+    padding: 0.8mm 2.4mm;
+    border: 0.25mm solid var(--r-line);
+    border-radius: 99px;
+    background: var(--r-soft);
+    color: var(--r-text);
+    font-size: 6.8px;
+    font-weight: 700;
+  }
+
+  .sim-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.6mm;
+  }
+
+  .sim-card {
+    display: grid;
+    grid-template-columns: 15mm 15mm minmax(0, 1fr) 62mm 31mm;
+    align-items: center;
+    gap: 3.4mm;
+    padding: 3mm 4mm 3mm 3mm;
+    border: 0.25mm solid var(--r-line);
+    border-left: 1mm solid var(--r-accent);
+    border-radius: var(--r-radius);
+    background: #fff;
+    break-inside: avoid;
+  }
+
+  .sim-rank {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sim-rank > span {
+    position: absolute;
+    top: -1.4mm;
+    left: -0.4mm;
+    display: grid;
+    place-items: center;
+    width: 4.2mm;
+    height: 4.2mm;
+    border-radius: 50%;
+    background: var(--r-navy);
+    color: #fff;
+    font-size: 6.4px;
+    font-weight: 800;
+  }
+
+  .sim-rank small {
+    color: var(--r-faint);
+    font-size: 5.6px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .sim-ring {
+    width: 14mm;
+    height: 14mm;
+  }
+
+  .sim-ring-track {
+    fill: none;
+    stroke: var(--r-hair);
+    stroke-width: 4;
+  }
+
+  .sim-ring-fill {
+    fill: none;
+    stroke: var(--r-accent);
+    stroke-linecap: round;
+    stroke-width: 4;
+  }
+
+  .sim-ring-text {
+    fill: var(--r-ink);
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+
+  .sim-ring-unit {
+    font-size: 6px;
+    font-weight: 700;
+  }
+
+  .sim-photo {
+    width: 15mm;
+    height: 15mm;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 0.3mm solid var(--r-line);
+    background: var(--r-soft);
+  }
+
+  .sim-who h2 {
+    color: var(--r-ink);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .sim-club {
+    display: flex;
+    align-items: center;
+    gap: 1.2mm;
+    margin-top: 0.6mm !important;
+    color: var(--r-muted);
+    font-size: 7.4px;
+  }
+
+  .sim-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm;
+    margin-top: 1.4mm !important;
+  }
+
+  .sim-tag {
+    padding: 0.3mm 1.6mm;
+    border-radius: 99px;
+    background: var(--r-soft);
+    color: var(--r-text);
+    font-size: 6.2px;
+    font-weight: 700;
+  }
+
+  .sim-tag-league {
+    background: #e0f2fe;
+    color: #075985;
+  }
+
+  .sim-tag-profile {
+    background: #ecfdf5;
+    color: #047857;
+  }
+
+  .sim-facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.8mm 2.4mm;
+    margin: 0;
+    padding-left: 3.4mm;
+    border-left: 0.25mm solid var(--r-hair);
+  }
+
+  .sim-facts dt {
+    color: var(--r-faint);
+    font-size: 5.6px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .sim-facts dd {
+    margin: 0.3mm 0 0;
+    color: var(--r-ink);
+    font-size: 8.2px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .sim-facts dd small {
+    margin-left: 0.8mm;
+    color: var(--r-muted);
+    font-size: 6.2px;
+    font-weight: 600;
+  }
+
+  .sim-value {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8mm;
+    padding: 2.2mm 2.6mm;
+    border-radius: 1.8mm;
+    background: var(--r-soft);
+  }
+
+  .sim-value-label {
+    color: var(--r-faint);
+    font-size: 5.6px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .sim-value strong {
+    color: var(--r-ink);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .sim-value-bar {
+    display: block;
+    height: 1.2mm;
+    border-radius: 99px;
+    background: var(--r-line);
+    overflow: hidden;
+  }
+
+  .sim-value-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--r-high);
+  }
+
+  .sim-value small {
+    color: var(--r-muted);
+    font-size: 6px;
+    line-height: 1.35;
+  }
+}

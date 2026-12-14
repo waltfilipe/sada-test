@@ -112,6 +112,17 @@ export function getLeague(id: string): LeagueInfo | undefined {
   return LEAGUES.find((league) => league.id === id);
 }
 
+const LOWER_LEAGUE: Partial<Record<LeagueId, LeagueId>> = {
+  "serie-a": "serie-b",
+  "serie-b": "serie-c",
+  "serie-c": "serie-d",
+};
+
+/** Divisão imediatamente abaixo (similares "mais baratos" no PDF). Estaduais: nenhuma. */
+export function lowerLeagueOf(id: string): LeagueId | null {
+  return LOWER_LEAGUE[id as LeagueId] ?? null;
+}
+
 /** Prefix internal app paths with the active league segment. */
 export function leaguePath(league: LeagueId, path: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
