@@ -624,6 +624,52 @@ function profileWeights(
   return raw.map((w) => w * k);
 }
 
+/**
+ * Mesma stat em dois cards do dossiê (ex.: "Gols · volume/90" e "Gols e xG · Gols") entraria
+ * duas vezes no modelo e puxaria a similaridade para ela. Fica a primeira (ordem do dossiê):
+ * fora a feature cujo valor coincide com outra já no modelo em 95%+ das linhas.
+ */
+const DUPLICATE_SHARE = 0.95;
+
+function dropDuplicateFeatures(featureIds: string[], blocks: ModelBlock[], raws: Map<string, number>[]): void {
+  for (let i = featureIds.length - 1; i > 0; i--) {
+    for (let j = 0; j < i; j++) {
+      let both = 0;
+      let same = 0;
+      for (const r of raws) {
+        const a = r.get(featureIds[i]!);
+        const b = r.get(featureIds[j]!);
+        if (a == null || b == null) continue;
+        both++;
+        if (Math.abs(a - b) < 1e-6) same++;
+      }
+      if (both > 10 && same / both >= DUPLICATE_SHARE) {
+        const fid = featureIds[i]!;
+        featureIds.splice(i, 1);
+        for (const block of blocks) block.featureIds = block.featureIds.filter((f) => f !== fid);
+        break;
+      }
+    }
+  }
+  for (let b = blocks.length - 1; b >= 0; b--) if (!blocks[b]!.featureIds.length) blocks.splice(b, 1);
+}
+
+/**
+ * Assinatura do atleta de referência: pesa mais o que o afasta do típico da posição — peso
+ * 1 no P50, 2 no P30/P70, 3 no P10/P90 (percentil já encolhido pelos minutos, então amostra
+ * curta tem assinatura fraca). Multiplica o peso do perfil e renormaliza para média w² = 1
+ * (a banda do kernel segue valendo). Ex.: Kaio Jorge (P96 em gols, P83 em conduções, P22
+ * no aéreo) deixa de ter centroavante de área entre os parecidos só por fazer gol.
+ */
+const SIGNATURE_SPREAD = 0.2;
+
+function signatureWeights(base: number[], sourceVec: number[]): number[] {
+  const raw = base.map((w, i) => w * (1 + Math.abs((sourceVec[i] ?? 0.5) - 0.5) / SIGNATURE_SPREAD));
+  const meanSq = raw.reduce((s, w) => s + w * w, 0) / (raw.length || 1);
+  const k = meanSq > 0 ? 1 / Math.sqrt(meanSq) : 1;
+  return raw.map((w) => w * k);
+}
+
 function round1(n: number) {
   return Math.round(n * 10) / 10;
 }
@@ -746,6 +792,7 @@ export function rankCrossLeagueSimilarity(
     blocks.push({ title: block.title, tone: block.tone, featureIds: fresh });
     featureIds.push(...fresh);
   }
+  dropDuplicateFeatures(featureIds, blocks, candidates.map(rawOf));
   if (!featureIds.length) return [];
   const size = featureIds.length;
 
@@ -812,9 +859,10 @@ export function rankCrossLeagueSimilarity(
   const sourceShrunk = shrinkVector(sourceUnit.vec, sourceMinutes);
 
   // Pesos do perfil só fazem sentido na própria família (perfis são por família).
-  const weights = crossFamily
-    ? Array<number>(size).fill(1)
-    : profileWeights(source.profile, units, shrunk, size);
+  const weights = signatureWeights(
+    crossFamily ? Array<number>(size).fill(1) : profileWeights(source.profile, units, shrunk, size),
+    sourceShrunk,
+  );
 
   const project = mode === "estilo" ? centerVector : (v: number[]) => v;
   const vectors = new Map<Unit, number[]>();

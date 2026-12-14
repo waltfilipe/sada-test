@@ -584,3 +584,14 @@ Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v,
      + `pts` (posição média de cada vaga do time nesses jogos). O PDF desenha o
      esquema limpo da formação (`formationLayout`) com a vaga do atleta em
      destaque; sem `shapes` cai nos cards por função.
+
+## Similaridade (`lib/crossLeagueSimilarity.ts`)
+
+Percentis por liga+temporada → distância de Mahalanobis (covariância do pool) com
+encolhimento por minutos. Pesos por métrica = peso do perfil (grupo do mesmo
+arquétipo) × **assinatura do atleta de referência** (1 no P50, 2 no P30/P70, 3 no
+P10/P90; `signatureWeights`), renormalizados para média w² = 1. Feature com o
+mesmo valor de outra em 95%+ das linhas sai do modelo (`dropDuplicateFeatures` —
+ex.: "Gols · volume/90" = "Gols e xG · Gols"). Testado (dez/2026) e descartado:
+z-score no lugar do percentil (amplia gols/xG e puxa centroavantes de área para
+atacantes móveis). A assinatura é assimétrica: pondera o que marca a referência.
