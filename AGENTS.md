@@ -585,6 +585,27 @@ Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v,
      esquema limpo da formação (`formationLayout`) com a vaga do atleta em
      destaque; sem `shapes` cai nos cards por função.
 
+## Rating e perfis (dez/2026)
+
+- **Perfis dos atacantes** (`engine/at_hierarchy.py`), no desenho por eixos das
+  outras famílias: Finalizador (toques na área, xG/90, finalizações/90), Alvo
+  (duelos aéreos **ganhos**/90) e Móvel (acelerações, corridas progressivas,
+  dribles, recepções em profundidade); z de cada eixo re-padronizado; 2 eixos
+  com z ≥ 0,75 = Híbrido com selo do par ("Finalizador Móvel", "Finalizador de
+  Área", "Referência Móvel"); parcelas = softmax(z × 1,6). Eficiência de gol e
+  criação ficam fora dos eixos (qualidade, não estilo). O modelo antigo
+  (índice + 2 normalizado, rótulo por 3 pontos) deixava parcelas ~42/35/23 e
+  30% dos atacantes com margem < 5 pontos.
+- **Rating** (`engine/profile_z_rating.py`): média dos z de cada perfil
+  **ponderada pelas parcelas** (antes: só o perfil do rótulo — trocar de
+  rótulo por 1 ponto mudava a nota em até 2) e ações certas no lugar de volume
+  (duelos defensivos/aéreos ganhos, dribles certos, cruzamentos certos,
+  finalizações no gol, passes certos; "A*B" em `METRIC_TO_COLUMNS`).
+- `python scripts/apply_rating_profiles.py` regrava perfil + rating em todas
+  as ligas/temporadas/estaduais sem rebuild (casando por `player_id` + nome +
+  clube; o resto da linha fica). `--compare x.csv` = antigo × novo sem gravar.
+  Depois: `apply_hist_profile_grades.py`.
+
 ## Similaridade (`lib/crossLeagueSimilarity.ts`)
 
 Percentis por liga+temporada → distância de Mahalanobis (covariância do pool) com

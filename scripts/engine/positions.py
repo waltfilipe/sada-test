@@ -19,6 +19,7 @@ from .normalize import (
 from .pool_reference import distribution, reference_mask, reference_pool, zscore_against, zscore_by_season
 from .profiles import FAMILY_PROFILE_CONFIG, profile_ratings_from_row, profile_ranks_from_row, profile_shares_from_row
 from .at_tri_composite_config import AT_TRI_COMPOSITE_CONFIG, apply_at_tri_composite_ratings
+from .at_hierarchy import apply_at_hierarchical_clusters
 from .ex_hierarchy import apply_ex_hierarchical_clusters
 from .ex_tri_composite_config import EX_TRI_COMPOSITE_CONFIG, apply_ex_tri_composite_ratings
 from .lat_hierarchy import apply_lat_hierarchical_clusters
@@ -965,11 +966,10 @@ def _compute_ex_indices(pool: pd.DataFrame) -> pd.DataFrame:
 
 
 def _compute_at_indices(pool: pd.DataFrame) -> pd.DataFrame:
+    # índices antigos seguem só para as tendências (blk_*); perfil e parcelas vêm dos eixos
     out = FAMILY_PROFILE_CONFIG["atacantes"].compute_indices(pool)
-    out["cluster_archetype"] = out["perfil"]
-    out["cluster_archetype_label"] = out["perfil"]
-    for key in ("finalizador", "alvo", "movel"):
-        out[f"cluster_share_{key}"] = pd.to_numeric(out.get(f"pct_idx_{key}", 0), errors="coerce").fillna(0) * 100
+    out = apply_at_hierarchical_clusters(out)
+    out["perfil"] = out["cluster_archetype"]
     out = apply_at_tri_composite_ratings(out)
 
     out["n_construcao"] = percentile_rank(out.get("blk_criacao", out["Cond.Prog"]), ascending=True)
@@ -2584,8 +2584,8 @@ def build_player_payload(row: pd.Series, family_key: str, pool_size: int) -> dic
                 "family": "atacantes",
                 "archetype": str(archetype),
                 "archetype_label": str(label if pd.notna(label) and label else archetype),
-                "hybrid_badge": None,
-                "hybrid_badge_short": None,
+                "hybrid_badge": str(row.get("cluster_hybrid_badge")) if pd.notna(row.get("cluster_hybrid_badge")) and row.get("cluster_hybrid_badge") else None,
+                "hybrid_badge_short": str(row.get("cluster_hybrid_badge_short")) if pd.notna(row.get("cluster_hybrid_badge_short")) and row.get("cluster_hybrid_badge_short") else None,
                 "shares": {
                     "finalizador": float(row.get("cluster_share_finalizador") or 0),
                     "alvo": float(row.get("cluster_share_alvo") or 0),

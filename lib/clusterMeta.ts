@@ -648,33 +648,33 @@ export const AT_ARCHETYPE_META: {
   {
     archetype: "Alvo",
     tone: "alvo",
-    description: "Referência aérea: duelos de cabeça e presença na área.",
+    description: "Referência aérea: ganha duelos de cabeça e segura a bola de costas.",
     traits: [
-      { label: "Duelos Aéreos", direction: "up" },
-      { label: "Gols de Cabeça", direction: "up" },
-      { label: "Toques na Área", direction: "up" },
+      { label: "Duelos Aéreos Ganhos", direction: "up" },
+      { label: "Altura", direction: "up" },
+      { label: "Acelerações", direction: "down" },
       { label: "Dribles", direction: "down" },
     ],
   },
   {
     archetype: "Finalizador",
     tone: "finalizador",
-    description: "Referência em finalização: volume de chutes e xG.",
+    description: "Vive na área: toques na área, volume de finalização e xG.",
     traits: [
+      { label: "Toques na Área", direction: "up" },
       { label: "Finalizações", direction: "up" },
       { label: "xG", direction: "up" },
-      { label: "Gols", direction: "up" },
-      { label: "Passes Criativos", direction: "down" },
+      { label: "Conduções Progressivas", direction: "down" },
     ],
   },
   {
     archetype: "Móvel",
     tone: "movel",
-    description: "Atacante de movimento: dribles, conduções progressivas e passes.",
+    description: "Atacante de movimento: acelera, conduz, dribla e ataca a profundidade.",
     traits: [
-      { label: "Dribles", direction: "up" },
+      { label: "Acelerações", direction: "up" },
       { label: "Conduções Progressivas", direction: "up" },
-      { label: "Passes Progressivos", direction: "up" },
+      { label: "Recepção em Profundidade", direction: "up" },
       { label: "Duelos Aéreos", direction: "down" },
     ],
   },
@@ -690,6 +690,8 @@ export const AT_ARCHETYPE_META: {
     ],
   },
 ];
+
+export const AT_HYBRID_BADGES = ["Finalizador Móvel", "Finalizador de Área", "Referência Móvel", "Atacante Completo"] as const;
 
 export function atArchetypeTone(archetype: AtArchetype): string {
   return AT_ARCHETYPE_META.find((item) => item.archetype === archetype)?.tone ?? "finalizador";

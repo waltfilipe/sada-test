@@ -26,7 +26,7 @@ AT_PROFILES: tuple[ProfileCompositeSpec, ...] = (
         nota_col="nota_finalizador",
         share_col="cluster_share_finalizador",
         raw_col="comp_finalizador_raw",
-        metric_cols=("finalizacoes", "ofensividade"),
+        metric_cols=("finalizacoes", "ofensividade", "efetividade_gol"),
     ),
     ProfileCompositeSpec(
         slug="alvo",

@@ -428,9 +428,9 @@ def profile_shares_from_row(row: pd.Series, family_key: str) -> dict[str, float]
         }
     if family_key == "atacantes":
         return {
-            "finalizador": round(float(row.get("cluster_share_finalizador") or row.get("pct_idx_finalizador", 0) * 100), 0),
-            "alvo": round(float(row.get("cluster_share_alvo") or row.get("pct_idx_alvo", 0) * 100), 0),
-            "movel": round(float(row.get("cluster_share_movel") or row.get("pct_idx_movel", 0) * 100), 0),
+            "finalizador": round(float(row.get("cluster_share_finalizador") or 0), 0),
+            "alvo": round(float(row.get("cluster_share_alvo") or 0), 0),
+            "movel": round(float(row.get("cluster_share_movel") or 0), 0),
         }
     config = FAMILY_PROFILE_CONFIG[family_key]
     shares: dict[str, float] = {}
