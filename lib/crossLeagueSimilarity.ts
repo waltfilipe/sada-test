@@ -77,6 +77,9 @@ export type SimilarPlayerHit = {
   career?: { seasons: string[]; leagues: LeagueId[]; rows: number };
   /** Ficha resumida do candidato (API /similar), para cards fora do modal. */
   info?: SimilarHitInfo;
+  /** Candidato do outro site SADA: nome do site e URL absoluta da ficha. */
+  site?: string;
+  external_url?: string | null;
   debugInfo?: unknown;
 };
 
@@ -156,6 +159,14 @@ function lookupAspect(items: AspectItem[], label: string): AspectItem | undefine
 
 /** Posicionamento médio (heatmap): x = direção de ataque 0→100, y = largura. */
 function positionFeatures(player: PlayerProfile): { key: string; value: number }[] {
+  // Linha vinda do outro site SADA: heatmap fica de fora, o resumo vem pronto.
+  const ready = (player as { position_features?: { key: string; value: number }[] }).position_features;
+  if (!player.heatmap && ready?.length) return ready;
+  return positionFeatureValues(player);
+}
+
+/** Leitura do heatmap usada no modelo (exportada para o pool de outro site). */
+export function positionFeatureValues(player: PlayerProfile): { key: string; value: number }[] {
   const points = player.heatmap?.points;
   if (!points || points.length < POSITION_MIN_POINTS) return [];
   let wSum = 0;

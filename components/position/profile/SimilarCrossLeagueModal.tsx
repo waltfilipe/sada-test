@@ -18,6 +18,7 @@ import { POSITION_FAMILIES } from "@/lib/positions";
 import { playerInitials } from "@/lib/scoutTheme";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 import type { AthleteSeasonRow } from "@/lib/athleteRows.server";
+import { isPeerToken, PEER_PREFIX, type PeerLeague } from "@/lib/peerSite";
 import { ClubLogo } from "@/components/ClubLogo";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 
@@ -60,8 +61,12 @@ function careerSpan(hit: SimilarPlayerHit): string | null {
   return `${span} · ${hit.career.rows} temp. · ${leagues}`;
 }
 
+/** Nomes das ligas do outro site SADA (carregados pelo modal). */
+const peerLeagueNames = new Map<string, string>();
+
 function leagueName(id: string | undefined): string {
   if (!id) return "";
+  if (isPeerToken(id)) return peerLeagueNames.get(id) ?? id.slice(PEER_PREFIX.length);
   return LEAGUES.find((l) => l.id === id)?.name ?? id;
 }
 
@@ -190,7 +195,7 @@ function HitDetail({
   onClose: () => void;
 }) {
   const family = hit.family ?? "zagueiros";
-  const href = hit.league
+  const href = hit.league && !hit.site
     ? leaguePath(
         hit.league,
         withSeasonQuery(`/posicao/${family}?atleta=${encodeURIComponent(hit.player_id)}`, hit.season ?? CURRENT_SEASON),
@@ -207,9 +212,12 @@ function HitDetail({
           />
         </span>
         <div className="sim2-detail-id">
-          <strong>{hit.name}</strong>
+          <strong>
+            {hit.name}
+            {hit.site ? <em className="sim2-site">{hit.site}</em> : null}
+          </strong>
           <span>
-            <ClubLogo club={hit.club} size={14} /> {hit.club} · {leagueName(hit.league)} {hit.season}
+            <ClubLogo club={hit.club} size={14} /> {hit.club} · {hit.competition ?? leagueName(hit.league)} {hit.season}
           </span>
           {careerSpan(hit) ? <span>Carreira no filtro: {careerSpan(hit)}</span> : null}
           <span>
@@ -222,7 +230,13 @@ function HitDetail({
           <span className={`sim2-score ${scoreTone(hit.similarity)}`}>
             {hit.similarity}%<small>similar</small>
           </span>
-          {href ? (
+          {hit.site ? (
+            hit.external_url ? (
+              <a href={hit.external_url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm sim2-open">
+                Abrir no {hit.site} <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden />
+              </a>
+            ) : null
+          ) : href ? (
             <Link href={href} className="btn btn-ghost btn-sm sim2-open" onClick={onClose}>
               Abrir ficha <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden />
             </Link>
@@ -361,6 +375,23 @@ export function SimilarCrossLeagueModal({
     () => new Set([isEstadualSource ? ESTADUAIS_TOKEN : currentLeagueId]),
   );
   const [seasons, setSeasons] = useState<ReadonlySet<string>>(() => new Set([CURRENT_SEASON]));
+  // Ligas do outro site SADA (similares entre os sites).
+  const [peer, setPeer] = useState<{ site: string; leagues: PeerLeague[] } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/similar-peer-leagues")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { site?: string; leagues?: PeerLeague[] } | null) => {
+        if (cancelled || !data?.leagues?.length) return;
+        for (const league of data.leagues) peerLeagueNames.set(`${PEER_PREFIX}${league.id}`, league.name);
+        setPeer({ site: data.site ?? "", leagues: data.leagues });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const pickedPeer = peer ? peer.leagues.filter((l) => targets.has(`${PEER_PREFIX}${l.id}`)).length : 0;
   const [minMinutes, setMinMinutes] = useState(600);
   const [ageMin, setAgeMin] = useState("");
   const [ageMax, setAgeMax] = useState("");
@@ -747,6 +778,37 @@ export function SimilarCrossLeagueModal({
                       </div>
                     </div>
                   </details>
+                  {peer ? (
+                    <details className="sim2-pop">
+                      <summary className={`sim2-chip sim2-pop-btn${pickedPeer ? " is-on" : ""}`}>
+                        {pickedPeer ? `${peer.site} (${pickedPeer})` : peer.site}{" "}
+                        <i className="fa-solid fa-chevron-down" aria-hidden />
+                      </summary>
+                      <div className="sim2-pop-panel">
+                        {[...new Set(peer.leagues.map((l) => l.group))].map((group) => (
+                          <div key={group} className="sim2-pop-group">
+                            <span className="sim2-label">{group}</span>
+                            <div className="sim2-chips">
+                              {peer.leagues
+                                .filter((l) => l.group === group)
+                                .map((l) => (
+                                  <ChipToggle
+                                    key={l.id}
+                                    on={targets.has(`${PEER_PREFIX}${l.id}`)}
+                                    onClick={() => setTargets((prev) => toggleIn(prev, `${PEER_PREFIX}${l.id}`))}
+                                  >
+                                    {l.name.startsWith(`${group} · `) ? l.name.slice(group.length + 3) : l.name}
+                                  </ChipToggle>
+                                ))}
+                            </div>
+                          </div>
+                        ))}
+                        <p className="sim2-muted sim2-pop-note">
+                          Atletas do {peer.site}: percentis na própria liga, mesma régua. A ficha abre no outro site.
+                        </p>
+                      </div>
+                    </details>
+                  ) : null}
                 </div>
               </div>
 
@@ -927,7 +989,10 @@ export function SimilarCrossLeagueModal({
                             />
                           </span>
                           <span className="sim2-row-id">
-                            <strong>{hit.name}</strong>
+                            <strong>
+                              {hit.name}
+                              {hit.site ? <em className="sim2-site">{hit.site}</em> : null}
+                            </strong>
                             <span>
                               {careerSpan(hit) ?? `${hit.club} · ${hit.competition ?? leagueName(hit.league)} ${hit.season}`}
                             </span>

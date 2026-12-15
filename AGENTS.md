@@ -618,3 +618,21 @@ mesmo valor de outra em 95%+ das linhas sai do modelo (`dropDuplicateFeatures` �
 ex.: "Gols · volume/90" = "Gols e xG · Gols"). Testado (dez/2026) e descartado:
 z-score no lugar do percentil (amplia gols/xG e puxa centroavantes de área para
 atacantes móveis). A assinatura é assimétrica: pondera o que marca a referência.
+
+## Similares entre os sites SADA (Brasil ↔ Latam)
+
+O modal de Similares busca também nas ligas do outro site (sada-test ↔
+sada-latinoamerica). Cada site exporta o pool de uma posição + liga + temporada em
+`/api/similar-pool?family=&league=&season=` (linha sem heatmap/cross_season/
+match_positions e outros campos pesados; posicionamento do heatmap pré-calculado em
+`position_features`, foto e ficha com URL absoluta) e a lista de ligas em
+`/api/similar-pool?list=1`. No `/api/similar`, ligas `peer:<id>` no `to` buscam esse
+pool (`lib/peerPool.server.ts`, cache de 6 h, 1 nova tentativa) e entram no ranking com
+as ligas daqui — percentis na própria liga+temporada, mesma régua. `athlete_id`/
+`person_key` remotos ganham prefixo `peer:` (registros independentes) e o próprio
+atleta sai pelo id Transfermarkt. Hit remoto traz `site` + `external_url` (o modal
+abre a ficha no outro site). Temporada que o outro site não tem = pool vazio.
+Config (`lib/peerSite.ts`): `NEXT_PUBLIC_SADA_PEER_ORIGIN` = origem do outro site
+(inlined no build — redeploy ao mudar); opcional `SADA_PEER_TOKEN` igual nos dois
+(header `x-sada-peer`). Ligas exportadas: `exportLeagues()` em `peerPool.server.ts`.
+Teste local: dois `next dev` (3311/3312) com a env apontando um para o outro.

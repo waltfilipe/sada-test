@@ -19,6 +19,8 @@ import { listSimilarityFeatures, rankCrossLeagueSimilarity } from "@/lib/crossLe
 import { isLeagueId, LEAGUES, type LeagueId } from "@/lib/leagues";
 import { ESTADUAIS_LEAGUE_IDS } from "@/lib/estaduaisHub";
 import { CURRENT_SEASON, parseSeasonParam } from "@/lib/seasons";
+import { exportLeagues, exportSimilarPool, fetchPeerLeagues, fetchPeerPool } from "@/lib/peerPool.server";
+import { isPeerToken, PEER_NAME, PEER_ORIGIN, peerLeagueId, SITE_NAME } from "@/lib/peerSite";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 
 type Params = { params: Promise<{ path: string[] }> };
@@ -119,6 +121,30 @@ export async function GET(request: Request, { params }: Params) {
 
   if (resource === "similar" && path.length === 1) {
     return similarPayload(url);
+  }
+
+  // Pool exportado para o outro site SADA (similares entre os sites).
+  if (resource === "similar-pool" && path.length === 1) {
+    const token = process.env.SADA_PEER_TOKEN;
+    if (token && request.headers.get("x-sada-peer") !== token) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
+    const cacheHeaders = { "Cache-Control": "public, max-age=300, s-maxage=21600, stale-while-revalidate=86400" };
+    if (url.searchParams.get("list") === "1") {
+      return NextResponse.json({ site: SITE_NAME, leagues: exportLeagues() }, { headers: cacheHeaders });
+    }
+    const family = url.searchParams.get("family") as PositionFamily | null;
+    const league = url.searchParams.get("league");
+    if (!family || !league) return NextResponse.json({ error: "missing_params" }, { status: 400 });
+    const pool = exportSimilarPool(family, league, url.searchParams.get("season"), url.origin);
+    if (!pool) return NextResponse.json({ error: "invalid_league" }, { status: 400 });
+    return NextResponse.json({ site: SITE_NAME, family, ...pool }, { headers: cacheHeaders });
+  }
+
+  // Ligas do outro site SADA (seletor do modal de similares).
+  if (resource === "similar-peer-leagues" && path.length === 1) {
+    const leagues = await fetchPeerLeagues();
+    return NextResponse.json({ site: PEER_NAME, origin: PEER_ORIGIN, leagues });
   }
 
   if (resource === "similar-features" && path.length === 1) {
@@ -267,7 +293,7 @@ function scatterPayload(url: URL, family: string) {
   };
 }
 
-function similarPayload(url: URL) {
+async function similarPayload(url: URL) {
   const fromLeague = url.searchParams.get("from");
   const toLeague = url.searchParams.get("to");
   const playerId = url.searchParams.get("playerId");
@@ -278,7 +304,7 @@ function similarPayload(url: URL) {
   if (!fromLeague || !toLeague || !playerId) {
     return NextResponse.json({ error: "missing_params" }, { status: 400 });
   }
-  if (!isLeagueId(fromLeague) || !toLeague.split(",").every((t) => t === "estaduais" || isLeagueId(t))) {
+  if (!isLeagueId(fromLeague) || !toLeague.split(",").every((t) => t === "estaduais" || isLeagueId(t) || isPeerToken(t))) {
     return NextResponse.json({ error: "invalid_league" }, { status: 400 });
   }
 
@@ -309,23 +335,44 @@ function similarPayload(url: URL) {
   const ageMax = Number(url.searchParams.get("ageMax") ?? "");
   const leagueByPlayer = new Map<PlayerProfile, LeagueId>();
   const seasonByPlayer = new Map<PlayerProfile, string>();
+  const peerUrlByPlayer = new Map<PlayerProfile, string | null>();
   const targetPool: PlayerProfile[] = [];
+  const pools: { league: LeagueId; season: string; rows: PlayerProfile[] }[] = [];
   for (const league of targets) {
     for (const targetSeason of targetSeasons) {
-      let pooled: PlayerProfile[];
       try {
-        pooled = getFamilyPlayers(positionFamily, league, targetSeason);
+        pools.push({ league, season: targetSeason, rows: getFamilyPlayers(positionFamily, league, targetSeason) });
       } catch {
         continue; // liga sem a temporada publicada
       }
-      for (const player of pooled) {
-        const age = player.birth_year != null ? Number(targetSeason) - player.birth_year : null;
-        if (Number.isFinite(ageMin) && ageMin > 0 && (age == null || age < ageMin)) continue;
-        if (Number.isFinite(ageMax) && ageMax > 0 && (age == null || age > ageMax)) continue;
-        leagueByPlayer.set(player, league);
-        seasonByPlayer.set(player, targetSeason);
-        targetPool.push(player);
-      }
+    }
+  }
+  // Ligas do outro site SADA: pool buscado lá (mesma régua — percentis na própria
+  // liga+temporada); o próprio atleta (mesmo id Transfermarkt) fica de fora.
+  const peerTargets = [...new Set(toLeague.split(",").filter(isPeerToken))];
+  const sourceTm = source.transfermarkt?.id ? String(source.transfermarkt.id) : null;
+  const peerPools = await Promise.all(
+    peerTargets.flatMap((token) =>
+      targetSeasons.map(async (targetSeason) => ({
+        token,
+        targetSeason,
+        rows: await fetchPeerPool(positionFamily, peerLeagueId(token), targetSeason),
+      })),
+    ),
+  );
+  for (const { token, targetSeason, rows } of peerPools) {
+    const kept = rows.filter(({ row }) => !(sourceTm && row.transfermarkt?.id && String(row.transfermarkt.id) === sourceTm));
+    for (const { row, url: peerUrl } of kept) peerUrlByPlayer.set(row, peerUrl);
+    pools.push({ league: token as LeagueId, season: targetSeason, rows: kept.map(({ row }) => row) });
+  }
+  for (const { league, season: targetSeason, rows } of pools) {
+    for (const player of rows) {
+      const age = player.birth_year != null ? Number(targetSeason) - player.birth_year : null;
+      if (Number.isFinite(ageMin) && ageMin > 0 && (age == null || age < ageMin)) continue;
+      if (Number.isFinite(ageMax) && ageMax > 0 && (age == null || age > ageMax)) continue;
+      leagueByPlayer.set(player, league);
+      seasonByPlayer.set(player, targetSeason);
+      targetPool.push(player);
     }
   }
   const limit = limitRaw ? Math.min(20, Math.max(1, Number(limitRaw))) : 5;
@@ -404,9 +451,12 @@ function similarPayload(url: URL) {
       (p) => p.player_id === hit.player_id && leagueByPlayer.get(p) === hit.league && seasonByPlayer.get(p) === hit.season,
     );
     const tm = pooled?.transfermarkt;
+    const peer = pooled ? peerUrlByPlayer.has(pooled) : isPeerToken(hit.league);
     return {
       ...hit,
-      photo: tm?.photo ?? getPlayerProfile(hit.player_id, hit.league, hit.season)?.transfermarkt?.photo ?? null,
+      ...(peer ? { site: PEER_NAME, external_url: pooled ? peerUrlByPlayer.get(pooled) ?? null : null } : {}),
+      photo:
+        tm?.photo ?? (peer ? null : getPlayerProfile(hit.player_id, hit.league, hit.season)?.transfermarkt?.photo ?? null),
       info: pooled
         ? {
             position: pooled.position,
@@ -442,7 +492,7 @@ function similarPayload(url: URL) {
 
   return NextResponse.json({
     from: fromLeague,
-    to: targets,
+    to: [...targets, ...peerTargets],
     seasons: targetSeasons,
     player_id: playerId,
     family: positionFamily,
