@@ -211,7 +211,7 @@ def apply_league(league: str) -> None:
                     v90 = s[key] * 90 / s["min"]
                     pct = pct_rank(ref_vals, v90)
                     items.append({"label": label, "kind": "metric", "grade": grade(pct), "percentile": pct,
-                                  "stats": [], "display_value": fmt(v90, 2)})
+                                  "stats": [], "display_value": fmt(v90)})
                 total += 1
             targets = [aspects]
             prof = league_dir / "profiles" / f"{row['player_id']}.json"
