@@ -203,14 +203,16 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
 
 const PROGRESSION_LABEL = "Conduções Progressivas";
 const BOX_CARRIES_LABEL = "Conduções para Área";
-const PROG_DISTANCE_LABEL = "Distância da Condução Progressiva";
+const OFFENSIVE_HALF_CARRIES_LABEL = "Conduções Progressivas ao Campo Ofensivo";
+const FINAL_THIRD_CARRIES_LABEL = "Conduções Progressivas ao Terço Final";
 /** Linhas extras do cartão "Progressão", na ordem em que aparecem (tiradas do mapa de ações). */
-const PROGRESSION_EXTRAS = [PROG_DISTANCE_LABEL, BOX_CARRIES_LABEL];
+const PROGRESSION_EXTRAS = [OFFENSIVE_HALF_CARRIES_LABEL, FINAL_THIRD_CARRIES_LABEL, BOX_CARRIES_LABEL];
 
 /**
- * Cartão "Progressão": com as leituras do mapa de ações (distância média das conduções
- * progressivas em todas as famílias de linha; "Conduções para Área" em meias ofensivos e
- * atacantes), o item de conduções progressivas vira grupo de várias linhas.
+ * Cartão "Progressão": com as leituras do mapa de ações (conduções progressivas ao campo
+ * ofensivo em zagueiros, laterais e meio-campistas; ao terço final em laterais e
+ * meio-campistas; "Conduções para Área" em meias ofensivos e atacantes), o item de
+ * conduções progressivas vira grupo de várias linhas.
  */
 export function withProgressionGroup(item: AspectItem | undefined, all: AspectItem[]): AspectItem | undefined {
   if (!item || item.label !== PROGRESSION_LABEL || item.sub_metrics?.length) return item;

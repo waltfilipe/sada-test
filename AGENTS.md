@@ -472,10 +472,12 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
    saída (fim gravado onde parou) — fora dos destaques.
 2.5 `python scripts/apply_action_aspects.py` — stats da ficha tirados do mapa
    (Série A e B 2026): "Conduções para Área" (/90, fora → dentro da área; só
-   meias ofensivos e atacantes — na tela vira a 2ª linha do cartão "Progressão",
-   junto de "Distância da Condução Progressiva" (m, média das conduções
-   progressivas pela régua 30/15/10 m, 8+ na temporada, todas as famílias de linha),
-   `withProgressionGroup` em `lib/aspectStatSections.ts`, usado na ficha, nas
+   meias ofensivos e atacantes — na tela vira linha do cartão "Progressão"),
+   "Conduções Progressivas ao Campo Ofensivo" (/90, régua 30/15/10 m, do próprio
+   campo para o adversário; zagueiros, laterais e meio-campistas) e "Conduções
+   Progressivas ao Terço Final" (/90, de fora para dentro do terço final; laterais e
+   meio-campistas) — as duas no mesmo cartão (a antiga "Distância da Condução
+   Progressiva" saiu dos dados em dez/2026), `withProgressionGroup` em `lib/aspectStatSections.ts`, usado na ficha, nas
    comparações e no PDF) e "1v1 Ofensivo no Terço Final" (/90 + % certos como
    eficiência, abaixo de "1v1 - Ofensivo"; sem zagueiros; certos só de jogos v2,
    exige 70%+ dos jogos do atleta em v2 e 8+ dribles). Percentil na família do
