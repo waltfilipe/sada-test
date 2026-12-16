@@ -8,11 +8,13 @@ type Props = {
   club: string;
   size?: number;
   className?: string;
+  /** Escudo de outra origem (ex.: o outro site SADA nos similares do PDF). */
+  src?: string;
 };
 
-export function ClubLogo({ club, size = 18, className = "" }: Props) {
+export function ClubLogo({ club, size = 18, className = "", src: srcOverride }: Props) {
   const [failed, setFailed] = useState(false);
-  const src = clubLogoSrc(club);
+  const src = srcOverride ?? clubLogoSrc(club);
 
   return (
     <span

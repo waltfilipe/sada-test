@@ -10198,23 +10198,23 @@
 /* ── PDF · Atletas similares ─────────────────────────────────────── */
 @media print {
   .sim-body {
-    gap: 4.2mm;
+    gap: 3.4mm;
   }
 
   .sim-ref {
     display: grid;
-    grid-template-columns: 19mm 1fr auto;
+    grid-template-columns: 16mm 1fr auto;
     align-items: center;
-    gap: 5mm;
-    padding: 4mm 5mm;
+    gap: 4.5mm;
+    padding: 3.2mm 4.5mm;
     border-radius: var(--r-radius);
     background: linear-gradient(120deg, var(--r-navy) 0%, #12304d 100%);
     color: #fff;
   }
 
   .sim-ref-photo {
-    width: 19mm;
-    height: 19mm;
+    width: 16mm;
+    height: 16mm;
     border-radius: 50%;
     object-fit: cover;
     border: 0.6mm solid rgba(255, 255, 255, 0.85);
@@ -10286,34 +10286,66 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .sim-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8mm;
+  }
+
+  .sim-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3mm;
+    padding-bottom: 1.2mm;
+    border-bottom: 0.35mm solid var(--r-navy);
+  }
+
+  .sim-section.is-peer .sim-section-head {
+    border-bottom-color: #6d28d9;
+  }
+
+  .sim-section-head h3 {
+    margin: 0;
+    color: var(--r-ink);
+    font-size: 9.6px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .sim-section.is-peer .sim-section-head h3 {
+    color: #5b21b6;
+  }
+
   .sim-criteria {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.6mm;
+    justify-content: flex-end;
+    gap: 1.2mm;
   }
 
   .sim-criteria li {
-    padding: 0.8mm 2.4mm;
+    padding: 0.5mm 2mm;
     border: 0.25mm solid var(--r-line);
     border-radius: 99px;
     background: var(--r-soft);
     color: var(--r-text);
-    font-size: 6.8px;
+    font-size: 6.2px;
     font-weight: 700;
   }
 
   .sim-list {
     display: flex;
     flex-direction: column;
-    gap: 2.6mm;
+    gap: 1.6mm;
   }
 
   .sim-card {
     display: grid;
-    grid-template-columns: 15mm 15mm minmax(0, 1fr) 62mm 31mm;
+    grid-template-columns: 12mm 12mm minmax(0, 1fr) 74mm 27mm;
     align-items: center;
-    gap: 3.4mm;
-    padding: 3mm 4mm 3mm 3mm;
+    gap: 3mm;
+    padding: 2mm 3mm 2mm 2.4mm;
     border: 0.25mm solid var(--r-line);
     border-left: 1mm solid var(--r-accent);
     border-radius: var(--r-radius);
@@ -10352,8 +10384,21 @@
   }
 
   .sim-ring {
-    width: 14mm;
-    height: 14mm;
+    width: 11.5mm;
+    height: 11.5mm;
+  }
+
+  .sim-card.is-peer {
+    border-left-color: #7c3aed;
+  }
+
+  .sim-card.is-peer .sim-ring-fill {
+    stroke: #7c3aed;
+  }
+
+  .sim-card.is-peer .sim-tag-league {
+    background: #ede9fe;
+    color: #5b21b6;
   }
 
   .sim-ring-track {
@@ -10381,17 +10426,24 @@
   }
 
   .sim-photo {
-    width: 15mm;
-    height: 15mm;
+    width: 12mm;
+    height: 12mm;
     border-radius: 50%;
     object-fit: cover;
     border: 0.3mm solid var(--r-line);
     background: var(--r-soft);
   }
 
+  .sim-who {
+    min-width: 0;
+  }
+
   .sim-who h2 {
+    overflow: hidden;
     color: var(--r-ink);
-    font-size: 11px;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-weight: 800;
     line-height: 1.15;
   }
@@ -10409,7 +10461,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 1mm;
-    margin-top: 1.4mm !important;
+    margin-top: 1mm !important;
   }
 
   .sim-tag {
@@ -10434,9 +10486,9 @@
   .sim-facts {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 1.8mm 2.4mm;
+    gap: 1.2mm 2.2mm;
     margin: 0;
-    padding-left: 3.4mm;
+    padding-left: 3mm;
     border-left: 0.25mm solid var(--r-hair);
   }
 
@@ -10449,9 +10501,11 @@
   }
 
   .sim-facts dd {
-    margin: 0.3mm 0 0;
+    overflow: hidden;
+    margin: 0.2mm 0 0;
     color: var(--r-ink);
-    font-size: 8.2px;
+    font-size: 7.6px;
+    text-overflow: ellipsis;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -10467,8 +10521,8 @@
   .sim-value {
     display: flex;
     flex-direction: column;
-    gap: 0.8mm;
-    padding: 2.2mm 2.6mm;
+    gap: 0.7mm;
+    padding: 1.8mm 2.2mm;
     border-radius: 1.8mm;
     background: var(--r-soft);
   }
@@ -10483,7 +10537,7 @@
 
   .sim-value strong {
     color: var(--r-ink);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
   }
 

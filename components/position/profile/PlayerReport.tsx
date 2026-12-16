@@ -4,6 +4,7 @@ import { gradeClass, gradeOf } from "@/lib/matchGrades";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ClubLogo } from "@/components/ClubLogo";
+import { clubSlug } from "@/lib/clubLogos";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { useLeague } from "@/components/LeagueProvider";
 import { findAspect, flattenAspects, visibleSubMetrics } from "@/lib/aspectLookup";
@@ -3055,13 +3056,28 @@ export function AnalystSheet({
 
 // ── Página de similares (PDF) ─────────────────────────────────────────────
 const SIMILAR_MIN = 75;
-const SIMILAR_LIMIT = 6;
+/** Por seção: liga + divisão de baixo, e o outro site SADA. */
+const SIMILAR_LIMIT = 5;
+/** Outro site: ligas diferentes, régua mais larga — o percentual aparece no cartão. */
+const SIMILAR_PEER_MIN = 60;
+
+type SimilarSection = {
+  hits: SimilarPlayerHit[];
+  /** Nomes das ligas pesquisadas (rótulo da seção). */
+  leagueNames: string[];
+  minSimilarity: number;
+  /** Outro site SADA: nome ("SADA Brasil") e origem (escudos/fichas de lá). */
+  site?: string;
+  origin?: string;
+  /** Nome legível por id de liga do outro site (`peer:serie-a` → "Série A"). */
+  peerLeagueNames?: Record<string, string>;
+};
 
 type SimilarSheetData = {
-  hits: SimilarPlayerHit[];
-  leagues: string[];
   season: string;
   sourceValue: number | null;
+  local: SimilarSection | null;
+  peer: SimilarSection | null;
 };
 
 function eurShort(value: number | null | undefined, lang: ReportLang, estimate = false): string {
@@ -3098,6 +3114,152 @@ function SimilarityRing({ value }: { value: number }) {
   );
 }
 
+function SimilarCard({
+  hit,
+  index,
+  section,
+  refValue,
+  seasonYear,
+  lang,
+}: {
+  hit: SimilarPlayerHit;
+  index: number;
+  section: SimilarSection;
+  refValue: number | null;
+  seasonYear: number;
+  lang: ReportLang;
+}) {
+  const en = lang === "en";
+  const copy: ReportCopy = REPORT_COPY[lang];
+  const locale = reportLocale(lang);
+  const info = hit.info ?? {};
+  const age = hit.birth_year ? seasonYear - hit.birth_year : null;
+  const foot = formatFoot(info.foot);
+  const value = info.market_value_eur ?? null;
+  const ratio = value != null && refValue ? Math.round((value / refValue) * 100) : null;
+  const contract = formatIso(info.contract_until, lang);
+  const leagueName =
+    hit.competition ??
+    section.peerLeagueNames?.[hit.league ?? ""] ??
+    getLeague(hit.league ?? "")?.name ??
+    hit.league ??
+    "";
+  const facts = [
+    { label: en ? "Age" : "Idade", value: age != null ? String(age) : "—" },
+    { label: en ? "Height" : "Altura", value: info.height ? `${info.height} cm` : "—" },
+    { label: en ? "Foot" : "Pé", value: foot ? translateLabel(foot, lang) : "—" },
+    { label: en ? "Nation" : "País", value: translateNationality(info.nationality, lang) ?? "—" },
+    {
+      label: en ? "Minutes" : "Minutos",
+      value: (hit.minutes ?? 0).toLocaleString(locale),
+      sub: info.minutes_pct != null ? `${Math.round(info.minutes_pct)}%` : null,
+    },
+    { label: en ? "G · A" : "G · A", value: `${info.goals ?? 0} · ${info.assists ?? 0}` },
+    { label: en ? "Rating" : "Nota", value: fmtNum(hit.rating, 1, lang) },
+    { label: en ? "Contract" : "Contrato", value: contract ?? "—" },
+  ];
+  const logoSrc = section.origin ? `${section.origin}/clubs/${clubSlug(hit.club)}.png` : undefined;
+  return (
+    <li className={`sim-card${section.site ? " is-peer" : ""}`}>
+      <div className="sim-rank">
+        <span>{index + 1}</span>
+        <SimilarityRing value={hit.similarity} />
+      </div>
+      <PlayerPhoto
+        src={hit.photo}
+        alt=""
+        className="sim-photo"
+        fallback={<span className="sim-photo sim-photo-fallback">{playerInitials(hit.name)}</span>}
+      />
+      <div className="sim-who">
+        <h2>{hit.name}</h2>
+        <p className="sim-club">
+          <ClubLogo club={hit.club} size={11} src={logoSrc} />
+          <span>{hit.club}</span>
+        </p>
+        <p className="sim-tags">
+          <span className="sim-tag sim-tag-league">
+            {leagueName} · {hit.season}
+          </span>
+          {info.archetype ? (
+            <span className="sim-tag sim-tag-profile">
+              {translateLabel(info.archetype, lang)}
+              {info.archetype_badge ? ` · ${translateLabel(info.archetype_badge, lang)}` : ""}
+            </span>
+          ) : info.position ? (
+            <span className="sim-tag">{translateLabel(info.position, lang)}</span>
+          ) : null}
+        </p>
+      </div>
+      <dl className="sim-facts">
+        {facts.map((fact) => (
+          <div key={fact.label}>
+            <dt>{fact.label}</dt>
+            <dd>
+              {fact.value}
+              {fact.sub ? <small>{fact.sub}</small> : null}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="sim-value">
+        <span className="sim-value-label">{copy.marketValue}</span>
+        <strong>{eurShort(value, lang, info.value_is_estimate)}</strong>
+        {ratio != null ? (
+          <>
+            <span className="sim-value-bar">
+              <i style={{ width: `${Math.max(3, Math.min(100, ratio))}%` }} />
+            </span>
+            <small>{en ? `${ratio}% of the reference` : `${ratio}% da referência`}</small>
+          </>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+function SimilarSectionBlock({
+  section,
+  title,
+  criteria,
+  refValue,
+  seasonYear,
+  lang,
+}: {
+  section: SimilarSection;
+  title: string;
+  criteria: string[];
+  refValue: number | null;
+  seasonYear: number;
+  lang: ReportLang;
+}) {
+  return (
+    <section className={`sim-section${section.site ? " is-peer" : ""}`}>
+      <header className="sim-section-head">
+        <h3>{title}</h3>
+        <ul className="sim-criteria">
+          {criteria.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </header>
+      <ol className="sim-list">
+        {section.hits.map((hit, index) => (
+          <SimilarCard
+            key={`${hit.league}|${hit.season}|${hit.player_id}`}
+            hit={hit}
+            index={index}
+            section={section}
+            refValue={refValue}
+            seasonYear={seasonYear}
+            lang={lang}
+          />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export function SimilarSheet({
   player,
   family,
@@ -3118,29 +3280,29 @@ export function SimilarSheet({
   const locale = reportLocale(lang);
   const generated = copy.generated(new Date().toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }));
   const familyLabel = translateLabel(familyBySlug(family).label, lang);
-  const leagueNames = data.leagues.map((id) => getLeague(id)?.name ?? id);
   const tm = player.transfermarkt;
   const refValue = data.sourceValue;
   const refEstimate = tm?.market_value_eur == null && player.sada_value != null;
-  const values = data.hits.map((hit) => hit.info?.market_value_eur).filter((v): v is number => v != null);
+  const allHits = [...(data.local?.hits ?? []), ...(data.peer?.hits ?? [])];
+  const values = allHits.map((hit) => hit.info?.market_value_eur).filter((v): v is number => v != null);
   const avgValue = values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
-  const avgSim = data.hits.reduce((sum, hit) => sum + hit.similarity, 0) / (data.hits.length || 1);
+  const avgSim = allHits.reduce((sum, hit) => sum + hit.similarity, 0) / (allHits.length || 1);
   const seasonYear = Number(data.season) || new Date().getFullYear();
   const refProfile = player.cluster?.archetype_label ?? player.profile;
-
-  const criteria = [
-    en ? `Similarity ≥ ${SIMILAR_MIN}%` : `Similaridade ≥ ${SIMILAR_MIN}%`,
-    leagueNames.join(en ? " and " : " e "),
-    en ? `Season ${data.season}` : `Temporada ${data.season}`,
-    refValue != null ? (en ? `Value up to ${eurShort(refValue, lang, refEstimate)}` : `Valor até ${eurShort(refValue, lang, refEstimate)}`) : null,
-  ].filter(Boolean) as string[];
+  const valueCap =
+    refValue != null ? (en ? `Value up to ${eurShort(refValue, lang, refEstimate)}` : `Valor até ${eurShort(refValue, lang, refEstimate)}`) : null;
+  const sectionCriteria = (section: SimilarSection) =>
+    [en ? `Similarity ≥ ${section.minSimilarity}%` : `Similaridade ≥ ${section.minSimilarity}%`, valueCap].filter(
+      Boolean,
+    ) as string[];
+  const bannerLeague = data.local?.leagueNames[0] ?? data.peer?.site ?? "";
 
   return (
     <article className="player-report player-report-similar" lang={en ? "en" : "pt-BR"}>
       <div className="player-report-page">
         <ReportBanner
-          kicker={en ? "Similar players" : "Atletas similares"}
-          league={leagueNames[0] ?? ""}
+          kicker={en ? "Similar, cheaper players" : "Similares mais baratos"}
+          league={bannerLeague}
           family={familyLabel}
           season={data.season}
           seasonTag={copy.seasonTag}
@@ -3169,7 +3331,7 @@ export function SimilarSheet({
               </div>
               <div>
                 <dt>{en ? "Matches" : "Encontrados"}</dt>
-                <dd>{data.hits.length}</dd>
+                <dd>{allHits.length}</dd>
               </div>
               <div>
                 <dt>{en ? "Avg. similarity" : "Similaridade média"}</dt>
@@ -3182,100 +3344,33 @@ export function SimilarSheet({
             </dl>
           </section>
 
-          <ul className="sim-criteria">
-            {criteria.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          {data.local ? (
+            <SimilarSectionBlock
+              section={data.local}
+              title={`${en ? "Same league and division below" : "Mesma liga e divisão inferior"} · ${data.local.leagueNames.join(en ? " and " : " e ")}`}
+              criteria={sectionCriteria(data.local)}
+              refValue={refValue}
+              seasonYear={seasonYear}
+              lang={lang}
+            />
+          ) : null}
 
-          <ol className="sim-list">
-            {data.hits.map((hit, index) => {
-              const info = hit.info ?? {};
-              const age = hit.birth_year ? seasonYear - hit.birth_year : null;
-              const foot = formatFoot(info.foot);
-              const value = info.market_value_eur ?? null;
-              const ratio = value != null && refValue ? Math.round((value / refValue) * 100) : null;
-              const contract = formatIso(info.contract_until, lang);
-              const leagueName = hit.competition ?? getLeague(hit.league ?? "")?.name ?? hit.league ?? "";
-              const facts = [
-                { label: en ? "Age" : "Idade", value: age != null ? String(age) : "—" },
-                { label: en ? "Height" : "Altura", value: info.height ? `${info.height} cm` : "—" },
-                { label: en ? "Foot" : "Pé", value: foot ? translateLabel(foot, lang) : "—" },
-                { label: en ? "Nationality" : "Nacionalidade", value: translateNationality(info.nationality, lang) ?? "—" },
-                {
-                  label: en ? "Minutes" : "Minutos",
-                  value: (hit.minutes ?? 0).toLocaleString(locale),
-                  sub: info.minutes_pct != null ? `${Math.round(info.minutes_pct)}%` : null,
-                },
-                { label: en ? "Goals · Ast." : "Gols · Assist.", value: `${info.goals ?? 0} · ${info.assists ?? 0}` },
-                { label: en ? "Rating" : "Nota", value: fmtNum(hit.rating, 1, lang) },
-              ];
-              return (
-                <li key={`${hit.league}|${hit.season}|${hit.player_id}`} className="sim-card">
-                  <div className="sim-rank">
-                    <span>{index + 1}</span>
-                    <SimilarityRing value={hit.similarity} />
-                    <small>{en ? "similar" : "similar"}</small>
-                  </div>
-                  <PlayerPhoto
-                    src={hit.photo}
-                    alt=""
-                    className="sim-photo"
-                    fallback={<span className="sim-photo sim-photo-fallback">{playerInitials(hit.name)}</span>}
-                  />
-                  <div className="sim-who">
-                    <h2>{hit.name}</h2>
-                    <p className="sim-club">
-                      <ClubLogo club={hit.club} size={12} />
-                      <span>{hit.club}</span>
-                    </p>
-                    <p className="sim-tags">
-                      <span className="sim-tag sim-tag-league">
-                        {leagueName} · {hit.season}
-                      </span>
-                      {info.position ? <span className="sim-tag">{translateLabel(info.position, lang)}</span> : null}
-                      {info.archetype ? (
-                        <span className="sim-tag sim-tag-profile">
-                          {translateLabel(info.archetype, lang)}
-                          {info.archetype_badge ? ` · ${translateLabel(info.archetype_badge, lang)}` : ""}
-                        </span>
-                      ) : null}
-                    </p>
-                  </div>
-                  <dl className="sim-facts">
-                    {facts.map((fact) => (
-                      <div key={fact.label}>
-                        <dt>{fact.label}</dt>
-                        <dd>
-                          {fact.value}
-                          {fact.sub ? <small>{fact.sub}</small> : null}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <div className="sim-value">
-                    <span className="sim-value-label">{copy.marketValue}</span>
-                    <strong>{eurShort(value, lang, info.value_is_estimate)}</strong>
-                    {ratio != null ? (
-                      <span className="sim-value-bar">
-                        <i style={{ width: `${Math.max(3, Math.min(100, ratio))}%` }} />
-                      </span>
-                    ) : null}
-                    <small>
-                      {ratio != null ? (en ? `${ratio}% of the reference` : `${ratio}% do valor de referência`) : ""}
-                      {contract ? <>{ratio != null ? <br /> : null}{en ? `Contract until ${contract}` : `Contrato até ${contract}`}</> : null}
-                    </small>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          {data.peer ? (
+            <SimilarSectionBlock
+              section={data.peer}
+              title={`${data.peer.site ?? (en ? "Other SADA site" : "Outro site SADA")} · ${data.peer.leagueNames.join(", ")}`}
+              criteria={sectionCriteria(data.peer)}
+              refValue={refValue}
+              seasonYear={seasonYear}
+              lang={lang}
+            />
+          ) : null}
 
           <footer className="player-report-foot">
             <p className="player-report-avg-note">
               {en
-                ? "Similarity = style and level in the season (same model as the Similar players tool), athletes with 600+ minutes. Value: Transfermarkt; * SADA estimate when Transfermarkt has none."
-                : "Similaridade = estilo e nível na temporada (mesmo modelo da ferramenta Similares), atletas com 600+ minutos. Valor: Transfermarkt; * estimativa SADA quando o Transfermarkt não tem."}
+                ? `Similarity = style and level in the season (same model as the Similar players tool), percentiles within each league; athletes with 600+ minutes, top ${SIMILAR_LIMIT} per section by similarity among those worth no more than the reference. Value: Transfermarkt; * SADA estimate when Transfermarkt has none.`
+                : `Similaridade = estilo e nível na temporada (mesmo modelo da ferramenta Similares), percentis dentro de cada liga; atletas com 600+ minutos, top ${SIMILAR_LIMIT} por seção entre os que valem no máximo o mesmo que a referência. Valor: Transfermarkt; * estimativa SADA quando o Transfermarkt não tem.`}
             </p>
             <ReportColophon generated={generated} page={copy.page(pageNumber, totalPages)} />
           </footer>
@@ -3283,6 +3378,17 @@ export function SimilarSheet({
       </div>
     </article>
   );
+}
+
+/**
+ * Ligas do outro site que aparecem nos achados (o título não lista o catálogo
+ * inteiro). Várias ligas de países diferentes → só os países ("Uruguai, Peru").
+ */
+function peerLeagueSummary(leagues: { id: string; name: string; group?: string }[], hits: SimilarPlayerHit[]): string[] {
+  const used = new Set<string>(hits.map((hit) => hit.league ?? ""));
+  const found = leagues.filter((item) => used.has(`peer:${item.id}`));
+  const groups = [...new Set(found.map((item) => item.group).filter((group): group is string => Boolean(group)))];
+  return groups.length > 1 ? groups : found.map((item) => item.name);
 }
 
 type ReportSheetSpec = {
@@ -3456,32 +3562,65 @@ export function PlayerReportButton({
     return { profile, competition: row.competition ?? profile.competition ?? null };
   }
 
-  // Página de similares: mesma liga + divisão de baixo, ≥75% e valor ≤ o do atleta.
-  async function fetchSimilarPage(league: string, season: string): Promise<SimilarSheetData | null> {
-    const leagues = [league, lowerLeagueOf(league)].filter((id): id is NonNullable<typeof id> => Boolean(id));
-    const sourceValue = player.transfermarkt?.market_value_eur ?? player.sada_value ?? null;
-    const qs = new URLSearchParams({
-      from: league,
-      to: leagues.join(","),
-      playerId: player.player_id,
-      family,
-      limit: String(SIMILAR_LIMIT),
-      mode: "nivel",
-      targetSeason: season,
-      minMinutes: "600",
-      minSimilarity: String(SIMILAR_MIN),
-    });
-    if (season !== currentSeason) qs.set("season", season);
-    if (sourceValue != null) qs.set("maxValue", String(sourceValue));
+  // Página de similares: mesma liga + divisão de baixo (≥75%) e o outro site SADA
+  // (top 5, ≥60%), sempre com valor ≤ o do atleta.
+  async function similarHits(qs: URLSearchParams): Promise<{ hits: SimilarPlayerHit[]; sourceValue: number | null }> {
     try {
       const res = await fetch(`/api/similar?${qs}`);
-      if (!res.ok) return null;
+      if (!res.ok) return { hits: [], sourceValue: null };
       const data = (await res.json()) as { matches?: SimilarPlayerHit[]; source_value?: number | null };
-      const hits = data.matches ?? [];
-      return hits.length ? { hits, leagues, season, sourceValue: data.source_value ?? sourceValue } : null;
+      return { hits: data.matches ?? [], sourceValue: data.source_value ?? null };
     } catch {
-      return null;
+      return { hits: [], sourceValue: null };
     }
+  }
+
+  async function fetchSimilarPage(league: string, season: string): Promise<SimilarSheetData | null> {
+    const leagues = [league, lowerLeagueOf(league)].filter((id): id is NonNullable<typeof id> => Boolean(id));
+    const playerValue = player.transfermarkt?.market_value_eur ?? player.sada_value ?? null;
+    const baseQs = (to: string, minSimilarity: number) => {
+      const qs = new URLSearchParams({
+        from: league,
+        to,
+        playerId: player.player_id,
+        family,
+        limit: String(SIMILAR_LIMIT),
+        mode: "nivel",
+        targetSeason: season,
+        minMinutes: "600",
+        minSimilarity: String(minSimilarity),
+      });
+      if (season !== currentSeason) qs.set("season", season);
+      if (playerValue != null) qs.set("maxValue", String(playerValue));
+      return qs;
+    };
+    const peerInfo = fetch("/api/similar-peer-leagues")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { site?: string; origin?: string; leagues?: { id: string; name: string; group?: string }[] } | null) => data)
+      .catch(() => null);
+    const [local, peerList] = await Promise.all([similarHits(baseQs(leagues.join(","), SIMILAR_MIN)), peerInfo]);
+    const peerLeagues = peerList?.leagues ?? [];
+    const peer = peerLeagues.length
+      ? await similarHits(baseQs(peerLeagues.map((item) => `peer:${item.id}`).join(","), SIMILAR_PEER_MIN))
+      : { hits: [], sourceValue: null };
+    if (!local.hits.length && !peer.hits.length) return null;
+    return {
+      season,
+      sourceValue: local.sourceValue ?? peer.sourceValue ?? playerValue,
+      local: local.hits.length
+        ? { hits: local.hits, leagueNames: leagues.map((id) => getLeague(id)?.name ?? id), minSimilarity: SIMILAR_MIN }
+        : null,
+      peer: peer.hits.length
+        ? {
+            hits: peer.hits,
+            leagueNames: peerLeagueSummary(peerLeagues, peer.hits),
+            minSimilarity: SIMILAR_PEER_MIN,
+            site: peerList?.site,
+            origin: peerList?.origin,
+            peerLeagueNames: Object.fromEntries(peerLeagues.map((item) => [`peer:${item.id}`, item.name])),
+          }
+        : null,
+    };
   }
 
   async function exportPdf(next: ReportLang) {
