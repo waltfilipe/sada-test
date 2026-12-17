@@ -636,3 +636,17 @@ Config (`lib/peerSite.ts`): `NEXT_PUBLIC_SADA_PEER_ORIGIN` = origem do outro sit
 (inlined no build — redeploy ao mudar); opcional `SADA_PEER_TOKEN` igual nos dois
 (header `x-sada-peer`). Ligas exportadas: `exportLeagues()` em `peerPool.server.ts`.
 Teste local: dois `next dev` (3311/3312) com a env apontando um para o outro.
+
+## Comparar entre ligas e sites
+
+Na busca de cada coluna do Comparar há um seletor de liga: "Esta liga", as outras
+ligas deste site (`localLeagueOptions()` em `lib/peerSite.ts`) e as do outro site
+(`peer:<id>`). Atleta de fora tem id `ext:<liga>|<player_id>` (vai na URL `a=/b=/c=`,
+`lib/compareSources.ts`) e chega por `/api/compare-row` (linha completa, heatmap
+compacto, ranks de perfil recalculados contra o pool da liga dele + `pool_size`;
+`lib/compareExternal.server.ts`). Lista leve: `/api/compare-pool`. Do outro site, o
+servidor lê `/api/compare-export` (mesmo token opcional `x-sada-peer`). Percentis
+continuam os da liga de cada atleta (mesma régua dos similares). O jogador médio
+(`media-*`) saiu do Comparar (`/api/avg-player` segue no ar, sem uso na tela).
+GPS: bloco "Físico (GPS)" no fim da "Comparação completa" quando 2+ atletas têm
+`physical_run` (valor real ou percentil na posição da própria liga).

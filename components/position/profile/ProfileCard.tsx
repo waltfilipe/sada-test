@@ -126,7 +126,7 @@ function TraitList({
 export function ProfileCard({ player, family, players }: Props) {
   const shareRows = useMemo(() => sortedProfileShareRows(player), [player]);
   const activeKeys = useMemo(() => activeProfileKeys(player, shareRows), [player, shareRows]);
-  const poolSize = players.length;
+  const poolSize = player.pool_size ?? players.length;
 
   if (!shareRows.length) {
     return player.profile ? (
@@ -233,7 +233,7 @@ export function ProfileRadarCard({
   const shareRows = useMemo(() => sortedProfileShareRows(player), [player]);
   const activeKeys = useMemo(() => activeProfileKeys(player, shareRows), [player, shareRows]);
   const [hovered, setHovered] = useState<string | null>(null);
-  const poolSize = players.length;
+  const poolSize = player.pool_size ?? players.length;
   const rows = useMemo(
     () =>
       shareRows.map((row) => {

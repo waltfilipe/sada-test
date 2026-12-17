@@ -12,6 +12,7 @@ import { useSeasonRoster } from "@/hooks/useSeasonRoster";
 import { CompareScoreboard } from "@/components/compare/CompareScoreboard";
 import { familyBySlug } from "@/lib/positions";
 import { resolveSeasonPlayerId } from "@/lib/seasonRosterMatch";
+import { loadCompareRow, parseExternalId } from "@/lib/compareSources";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 
 type Metric = { key: string; label: string };
@@ -33,9 +34,9 @@ type Props = {
   heatmapsEnabled?: boolean;
 };
 
-/** Ids `media-*` são o jogador médio sintético — não existem no elenco, resolvem via /api/avg-player. */
-function isMediaId(id: string | null | undefined): boolean {
-  return Boolean(id?.startsWith("media-"));
+/** Ids `ext:<liga>|<id>` são atletas de outra liga ou do outro site — vêm de /api/compare-row. */
+function isExternalId(id: string | null | undefined): boolean {
+  return parseExternalId(id) != null;
 }
 
 function pickPlayer(
@@ -46,7 +47,7 @@ function pickPlayer(
 ): string {
   if (
     requested &&
-    (isMediaId(requested) || players.some((p) => p.player_id === requested)) &&
+    (isExternalId(requested) || players.some((p) => p.player_id === requested)) &&
     !exclude.has(requested)
   ) {
     return requested;
@@ -71,7 +72,7 @@ export function CompararClient({
   initialTriple,
   heatmapsEnabled = true,
 }: Props) {
-  const { href, leagueId } = useLeague();
+  const { href } = useLeague();
   // Static props always carry the current season; in ?temporada=YYYY the family
   // roster is fetched client-side and the a=/b=/c= ids are re-resolved against it.
   const { players, season, isCurrentSeason, seasonLoading, archiveFailed, retry } =
@@ -82,26 +83,24 @@ export function CompararClient({
     });
   const familyMeta = familyBySlug(family);
 
-  // Jogador médio acumula todas as temporadas — independe do hub ?temporada.
-  const [mediaPlayers, setMediaPlayers] = useState<PlayerProfile[]>([]);
+  // Atletas de outra liga/site escolhidos nas colunas (ou vindos da URL), por id `ext:`.
+  const [externals, setExternals] = useState<Record<string, PlayerProfile>>({});
+  const addExternal = (id: string, row: PlayerProfile) =>
+    setExternals((current) => (current[id] ? current : { ...current, [id]: row }));
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/avg-player?league=${leagueId}&family=${family}`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`avg_${res.status}`))))
-      .then((payload: { players?: PlayerProfile[] }) => {
-        if (!cancelled) setMediaPlayers(payload.players ?? []);
-      })
-      .catch(() => {
-        if (!cancelled) setMediaPlayers([]);
+    for (const requested of [initialA, initialB, initialC]) {
+      const ref = parseExternalId(requested);
+      if (!ref || !requested) continue;
+      loadCompareRow(family, ref.league, ref.id).then((row) => {
+        if (row && !cancelled) addExternal(requested, row);
       });
+    }
     return () => {
       cancelled = true;
     };
-  }, [leagueId, family]);
-  const mediaById = useMemo(
-    () => new Map(mediaPlayers.map((player) => [player.player_id, player])),
-    [mediaPlayers],
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [family]);
 
   const [triple, setTriple] = useState(() => Boolean(initialTriple || initialC));
   const [openSection, setOpenSection] = useState<string | null>(null);
@@ -112,13 +111,13 @@ export function CompararClient({
   useEffect(() => {
     if (!players.length) return;
     const reference = initialPlayers;
-    // Ids media-* apontam para o jogador médio e passam direto pela resolução de elenco.
+    // Ids ext: (outra liga/site) passam direto pela resolução de elenco.
     const resolve = (
       requested: string | undefined,
       name: string | undefined,
       birthYear: number | undefined,
     ) =>
-      isMediaId(requested)
+      isExternalId(requested)
         ? requested
         : resolveSeasonPlayerId(players, requested, { name, birthYear, reference });
     const first = pickPlayer(
@@ -145,9 +144,9 @@ export function CompararClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [players]);
 
-  const playerA = mediaById.get(idA) ?? players.find((p) => p.player_id === idA) ?? players[0];
-  const playerB = mediaById.get(idB) ?? players.find((p) => p.player_id === idB) ?? players[1] ?? players[0];
-  const playerC = mediaById.get(idC) ?? players.find((p) => p.player_id === idC) ?? players[2] ?? players[0];
+  const playerA = externals[idA] ?? players.find((p) => p.player_id === idA) ?? players[0];
+  const playerB = externals[idB] ?? players.find((p) => p.player_id === idB) ?? players[1] ?? players[0];
+  const playerC = externals[idC] ?? players.find((p) => p.player_id === idC) ?? players[2] ?? players[0];
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -222,7 +221,9 @@ export function CompararClient({
         <div className="compare-toolbar">
           <div className="compare-toolbar-copy">
             <h1 className="compare-toolbar-title">Comparar atletas</h1>
-            <p className="compare-toolbar-sub">{familyMeta.label} · lado a lado</p>
+            <p className="compare-toolbar-sub">
+              {familyMeta.label} · lado a lado · atletas de outras ligas e do outro site pela busca de cada coluna
+            </p>
           </div>
 
           <div className="compare-toolbar-actions">
@@ -238,9 +239,11 @@ export function CompararClient({
               </button>
             ) : null}
 
-            <Link className="btn btn-ghost btn-sm" href={href(`/scatter/${family}?a=${idA}&b=${idB}`)}>
-              <i className="fa-solid fa-chart-scatter" aria-hidden="true" /> Panorama
-            </Link>
+            {isExternalId(idA) || isExternalId(idB) ? null : (
+              <Link className="btn btn-ghost btn-sm" href={href(`/scatter/${family}?a=${idA}&b=${idB}`)}>
+                <i className="fa-solid fa-chart-scatter" aria-hidden="true" /> Panorama
+              </Link>
+            )}
           </div>
         </div>
 
@@ -250,7 +253,10 @@ export function CompararClient({
             label="Atleta 1"
             player={playerA}
             players={players}
-            mediaPlayers={mediaPlayers}
+            onPickExternal={(id, row) => {
+              addExternal(id, row);
+              setIdA(id);
+            }}
             family={family}
             pool={players}
             excludeIds={excludeForA}
@@ -266,7 +272,10 @@ export function CompararClient({
             label="Atleta 2"
             player={playerB}
             players={players}
-            mediaPlayers={mediaPlayers}
+            onPickExternal={(id, row) => {
+              addExternal(id, row);
+              setIdB(id);
+            }}
             family={family}
             pool={players}
             excludeIds={excludeForB}
@@ -283,7 +292,10 @@ export function CompararClient({
               label="Atleta 3"
               player={playerC}
               players={players}
-              mediaPlayers={mediaPlayers}
+              onPickExternal={(id, row) => {
+              addExternal(id, row);
+              setIdC(id);
+            }}
               family={family}
               pool={players}
               excludeIds={excludeForC}

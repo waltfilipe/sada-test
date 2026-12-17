@@ -1,3 +1,5 @@
+import { BRASILEIRAO_LEAGUES, LEAGUES } from "@/lib/leagues";
+
 /**
  * Ponte de similares entre os sites SADA (Brasil ↔ Latam).
  *
@@ -31,4 +33,13 @@ export function isPeerToken(value: string | undefined | null): value is string {
 
 export function peerLeagueId(token: string): string {
   return token.slice(PEER_PREFIX.length);
+}
+
+/** Ligas deste site para os seletores (Comparar), agrupadas como na tela inicial. */
+export function localLeagueOptions(): PeerLeague[] {
+  return LEAGUES.map((league) => ({
+    id: league.id,
+    name: league.name,
+    group: BRASILEIRAO_LEAGUES.some((b) => b.id === league.id) ? "Brasileirão" : "Estaduais",
+  }));
 }

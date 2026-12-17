@@ -21,6 +21,7 @@ import { ESTADUAIS_LEAGUE_IDS } from "@/lib/estaduaisHub";
 import { CURRENT_SEASON, parseSeasonParam } from "@/lib/seasons";
 import { exportLeagues, exportSimilarPool, fetchPeerLeagues, fetchPeerPool } from "@/lib/peerPool.server";
 import { isPeerToken, PEER_NAME, PEER_ORIGIN, peerLeagueId, SITE_NAME } from "@/lib/peerSite";
+import { compareList, compareRow, exportCompareList, exportCompareRow } from "@/lib/compareExternal.server";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 
 type Params = { params: Promise<{ path: string[] }> };
@@ -139,6 +140,42 @@ export async function GET(request: Request, { params }: Params) {
     const pool = exportSimilarPool(family, league, url.searchParams.get("season"), url.origin);
     if (!pool) return NextResponse.json({ error: "invalid_league" }, { status: 400 });
     return NextResponse.json({ site: SITE_NAME, family, ...pool }, { headers: cacheHeaders });
+  }
+
+  // Comparar: atletas de outra liga deste site ou do outro site SADA (`peer:<id>`).
+  if ((resource === "compare-pool" || resource === "compare-row") && path.length === 1) {
+    const family = url.searchParams.get("family") as PositionFamily | null;
+    const league = url.searchParams.get("league");
+    if (!family || !league) return NextResponse.json({ error: "missing_params" }, { status: 400 });
+    if (resource === "compare-pool") {
+      return NextResponse.json({ league, players: await compareList(family, league) });
+    }
+    const id = url.searchParams.get("id");
+    if (!id) return NextResponse.json({ error: "missing_params" }, { status: 400 });
+    const player = await compareRow(family, league, id);
+    if (!player) return NextResponse.json({ error: "not_found" }, { status: 404 });
+    return NextResponse.json({ player });
+  }
+
+  // Exportado para o Comparar do outro site: lista leve da posição ou a linha completa (`id`).
+  if (resource === "compare-export" && path.length === 1) {
+    const token = process.env.SADA_PEER_TOKEN;
+    if (token && request.headers.get("x-sada-peer") !== token) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
+    const family = url.searchParams.get("family") as PositionFamily | null;
+    const league = url.searchParams.get("league");
+    if (!family || !league) return NextResponse.json({ error: "missing_params" }, { status: 400 });
+    const cacheHeaders = { "Cache-Control": "public, max-age=300, s-maxage=21600, stale-while-revalidate=86400" };
+    const id = url.searchParams.get("id");
+    if (id) {
+      const player = exportCompareRow(family, league, id, url.origin);
+      if (!player) return NextResponse.json({ error: "not_found" }, { status: 404 });
+      return NextResponse.json({ site: SITE_NAME, player }, { headers: cacheHeaders });
+    }
+    const players = exportCompareList(family, league);
+    if (!players) return NextResponse.json({ error: "invalid_league" }, { status: 400 });
+    return NextResponse.json({ site: SITE_NAME, players }, { headers: cacheHeaders });
   }
 
   // Ligas do outro site SADA (seletor do modal de similares).

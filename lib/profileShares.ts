@@ -214,6 +214,8 @@ export function archetypeRank(
   if (!slug) return null;
 
   const storedRank = player.ranks?.[slug];
+  // Linha de outra liga (Comparar): o rank já vem calculado contra o pool da liga dela.
+  if (player.pool_size != null && storedRank) return storedRank;
   if ((family === "laterais" || family === "meio-campistas" || family === "extremos" || family === "atacantes") && storedRank) return storedRank;
 
   const sorted = players

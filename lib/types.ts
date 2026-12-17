@@ -398,6 +398,13 @@ export type PlayerProfile = PlayerSummary & {
   season_meta?: SeasonMeta;
   /** Jogador médio sintético (/api/avg-player) — temporadas combinadas na média. */
   media_seasons?: string[];
+  /** Linha de outra liga/site no Comparar (/api/compare-row): tamanho do pool da posição na liga dela. */
+  pool_size?: number;
+  /** Liga da linha externa no Comparar (id local ou `peer:<id>`), nome exibido, site e ficha. */
+  ext_league?: string;
+  ext_league_name?: string;
+  ext_site?: string | null;
+  ext_url?: string | null;
   goals: number;
   assists: number;
   heatmap?: PlayerHeatmapData;

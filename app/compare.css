@@ -3309,3 +3309,39 @@
 .cmp-detail .cmp-triple-head span:first-child {
   grid-column: 2;
 }
+
+.cmp-gps-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.72rem;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.compare-col-source {
+  width: 100%;
+  margin: 0.25rem 0 0.35rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  color: var(--text-1, inherit);
+  font-size: 0.78rem;
+}
+
+.compare-col-league {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.15rem 0 0;
+  font-size: 0.76rem;
+  color: var(--text-2);
+}
+
+.compare-col-league em {
+  font-style: normal;
+  font-size: 0.66rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent, #3ddc97) 18%, transparent);
+  color: var(--accent, #3ddc97);
+}

@@ -81,7 +81,7 @@ export function exportSimilarPool(
 const TTL_MS = 6 * 60 * 60 * 1000;
 const cache = new Map<string, { at: number; data: unknown }>();
 
-async function peerJson<T>(path: string): Promise<T | null> {
+export async function peerJson<T>(path: string): Promise<T | null> {
   if (!PEER_ORIGIN) return null;
   const key = path;
   const hit = cache.get(key);

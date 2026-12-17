@@ -35,6 +35,55 @@ function cleanLabel(label: string): string {
   return label.replace(/\/90$/, "");
 }
 
+/** Métricas de GPS (SofaScore) — mesma ordem e rótulos do popup de GPS da ficha. */
+const GPS_METRICS = [
+  { key: "kilometers_p90", label: "Distância total (km/90)" },
+  { key: "top_speed", label: "Velocidade máxima (km/h)" },
+  { key: "sprints_p90", label: "Sprints/90" },
+  { key: "running_km_p90", label: "Corrida (km/90)" },
+  { key: "high_speed_km_p90", label: "Alta intensidade (km/90)" },
+  { key: "sprinting_km_p90", label: "Sprint · distância (km/90)" },
+] as const;
+
+type GpsBlock = { rows: StatRow[]; pctRows: { label: string; scores: (number | null)[]; leader: number | null }[]; scores: (number | null)[]; leader: number | null; covered: number };
+
+function leaderOf(values: (number | null)[]): number | null {
+  const present = values.filter((v): v is number => v != null);
+  if (present.length < 2) return null;
+  const best = Math.max(...present);
+  return values.filter((v) => v === best).length === 1 ? values.indexOf(best) : null;
+}
+
+/** Bloco de GPS: valores reais e percentil na posição da própria liga (quem tem GPS). */
+function gpsBlock(players: PlayerProfile[]): GpsBlock | null {
+  const runs = players.map((player) => player.physical_run ?? null);
+  const covered = runs.filter(Boolean).length;
+  if (covered < 2) return null;
+  const rows: StatRow[] = [];
+  const pctRows: GpsBlock["pctRows"] = [];
+  for (const metric of GPS_METRICS) {
+    const values = runs.map((run) => (run ? (run[metric.key] as number | null | undefined) ?? null : null));
+    const present = values.filter((v): v is number => v != null);
+    const max = Math.max(...present.map((v) => Math.abs(v)), 0) || 1;
+    rows.push({
+      key: `gps:${metric.key}`,
+      label: metric.label,
+      stats: values.map((value) =>
+        value == null ? undefined : { key: metric.key, label: metric.label, value, kind: "stat" as const, section: "GPS" },
+      ),
+      leader: leaderOf(values),
+      widths: values.map((v) => (v == null ? 0 : (Math.abs(v) / max) * 100)),
+    });
+    const pcts = runs.map((run) => run?.percentiles?.[metric.key] ?? null);
+    pctRows.push({ label: metric.label, scores: pcts, leader: leaderOf(pcts) });
+  }
+  const scores = runs.map((run) => {
+    const vals = GPS_METRICS.map((m) => run?.percentiles?.[m.key]).filter((v): v is number => v != null);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  });
+  return { rows, pctRows, scores, leader: leaderOf(scores), covered };
+}
+
 type StatRow = { key: string; label: string; stats: (FamilyStat | undefined)[]; leader: number | null; widths: number[] };
 
 /** Todos os stats da posição, agrupados pelo bloco, com o vencedor de cada linha. */
@@ -214,6 +263,7 @@ export function CompareScoreboard({ players, family }: Props) {
   const [mode, setMode] = useState<"stats" | "attrs">("stats");
   const statRows = useStatRows(players.filter(Boolean).slice(0, 3), family);
   const duo = entries.length === 2;
+  const gps = useMemo(() => gpsBlock(players.filter(Boolean).slice(0, 3)), [players]);
 
   if (!attributeTotal) {
     return (
@@ -414,6 +464,37 @@ export function CompareScoreboard({ players, family }: Props) {
             </div>
           );
         })}
+
+        {gps ? (
+          <div className="cmp-group cmp-group-gps">
+            <div className="cmp-band">
+              {duo ? (
+                <MirrorRow label="Físico (GPS)" scores={gps.scores} leader={gps.leader} entries={entries} strong />
+              ) : (
+                <TripleRow label="Físico (GPS)" scores={gps.scores} leader={gps.leader} entries={entries} strong />
+              )}
+            </div>
+            {mode === "stats"
+              ? gps.rows.map((row) =>
+                  duo ? (
+                    <StatMirrorRow key={row.key} row={row} entries={entries} />
+                  ) : (
+                    <StatTripleRow key={row.key} row={row} entries={entries} />
+                  ),
+                )
+              : gps.pctRows.map((row) =>
+                  duo ? (
+                    <MirrorRow key={row.label} label={row.label} scores={row.scores} leader={row.leader} entries={entries} />
+                  ) : (
+                    <TripleRow key={row.label} label={row.label} scores={row.scores} leader={row.leader} entries={entries} />
+                  ),
+                )}
+            <p className="cmp-gps-note">
+              GPS SofaScore · percentil contra a mesma posição na liga de cada atleta
+              {gps.covered < entries.length ? " · — = sem GPS na temporada" : ""}
+            </p>
+          </div>
+        ) : null}
       </div>
     </section>
   );
