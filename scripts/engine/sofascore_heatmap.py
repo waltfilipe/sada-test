@@ -258,6 +258,15 @@ def infer_extremo_flank_from_points(points: list[dict[str, float]], *, min_point
     return None
 
 
+def _position_locked(player: dict[str, Any]) -> bool:
+    """Posição corrigida à mão (PLAYER_POSITION_OVERRIDES*) não é trocada pelo lado do heatmap."""
+    from .load_data import PLAYER_POSITION_OVERRIDES, PLAYER_POSITION_OVERRIDES_BY_CLUB
+
+    name = str(player.get("name_raw") or player.get("name") or "").strip()
+    club = str(player.get("club") or "").strip()
+    return name in PLAYER_POSITION_OVERRIDES or (name, club) in PLAYER_POSITION_OVERRIDES_BY_CLUB
+
+
 def attach_heatmaps_to_players(
     players: list[dict[str, Any]],
     out_dir: Path | None = None,
@@ -281,7 +290,7 @@ def attach_heatmaps_to_players(
                 "point_count": hm.get("point_count", len(hm.get("points", []))),
                 "image_url": image_url,
             }
-            if player.get("position_family") == "extremos":
+            if player.get("position_family") == "extremos" and not _position_locked(player):
                 flank = infer_extremo_flank_from_points(hm.get("points") or [])
                 if flank:
                     player["position"] = flank

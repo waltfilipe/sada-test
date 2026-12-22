@@ -65,6 +65,8 @@ PLAYER_POSITION_OVERRIDES: dict[str, str] = {
 PLAYER_POSITION_OVERRIDES_BY_CLUB: dict[tuple[str, str], str] = {
     ("Lucas Rodrigues", "Goiás"): "Meio-campista",
     ("Lucas Rodrigues", "Goiás U20"): "Meio-campista",
+    # Wyscout o lista como atacante; no Cruzeiro 2026 joga de meia ofensivo.
+    ("Bruno Rodrigues", "Cruzeiro"): "Meia Ofensivo",
 }
 
 

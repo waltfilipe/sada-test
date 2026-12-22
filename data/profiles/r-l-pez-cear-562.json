@@ -21,12 +21,12 @@
     "movel": 6.4
   },
   "ranks": {
-    "geral": 29,
+    "geral": 27,
     "finalizador": 58,
     "alvo": 52,
-    "movel": 48
+    "movel": 46
   },
-  "profile": "Alvo",
+  "profile": "Híbrido",
   "profile_shares": {
     "finalizador": 0.0,
     "alvo": 94.0,
@@ -34,9 +34,9 @@
   },
   "tendencies": {
     "construcao": 2.0,
-    "ofensividade": 27.0,
-    "def1v1": 56.0,
-    "contencao": 96.0,
+    "ofensividade": 28.0,
+    "def1v1": 55.0,
+    "contencao": 95.0,
     "duelo_aereo": 100.0
   },
   "aspects": {
@@ -58,7 +58,7 @@
         "grade": "D",
         "certos_per90": 0.95,
         "display_value": "0,9",
-        "percentile": 23.3,
+        "percentile": 23.8,
         "efficiency_pct": 0.0,
         "efficiency_value": "0%",
         "stats": []
@@ -78,16 +78,16 @@
         "label": "Distribuição",
         "kind": "metric_group",
         "grade": "D",
-        "percentile": 11.4,
+        "percentile": 11.6,
         "sub_metrics": [
           {
             "label": "Passes",
-            "percentile": 11.4,
+            "percentile": 11.6,
             "display_value": "10,9"
           },
           {
             "label": "Passes Recebidos",
-            "percentile": 8.9,
+            "percentile": 9.1,
             "display_value": "8,1"
           }
         ],
@@ -120,11 +120,11 @@
         "label": "Passes Chave",
         "kind": "metric_group",
         "grade": "C-",
-        "percentile": 28.2,
+        "percentile": 28.9,
         "sub_metrics": [
           {
             "label": "Assistências para remate",
-            "percentile": 28.2,
+            "percentile": 28.9,
             "display_value": "0,5"
           },
           {
@@ -144,11 +144,11 @@
         "label": "Assistências",
         "kind": "metric_group",
         "grade": "D",
-        "percentile": 16.1,
+        "percentile": 16.7,
         "sub_metrics": [
           {
             "label": "Pré Assistências",
-            "percentile": 16.1,
+            "percentile": 16.7,
             "display_value": "1"
           },
           {
@@ -168,11 +168,11 @@
         "label": "Pré Assistências e xA",
         "kind": "metric_group",
         "grade": "D",
-        "percentile": 16.1,
+        "percentile": 16.7,
         "sub_metrics": [
           {
             "label": "Pré Assistências",
-            "percentile": 16.1,
+            "percentile": 16.7,
             "display_value": "1"
           },
           {
@@ -238,7 +238,7 @@
           },
           {
             "label": "Eficiência de finalização",
-            "percentile": 64.4,
+            "percentile": 63.6,
             "display_value": "-0,1"
           }
         ],
@@ -290,17 +290,17 @@
         "label": "Disputas com Bola",
         "kind": "metric",
         "grade": "B-",
-        "percentile": 57.1,
+        "percentile": 58.5,
         "stats": [],
         "display_value": "5,7",
-        "efficiency_pct": 4.5,
+        "efficiency_pct": 4.7,
         "efficiency_value": "29%"
       },
       {
         "label": "Conduções Progressivas",
         "kind": "metric",
         "grade": "C-",
-        "percentile": 31.0,
+        "percentile": 31.7,
         "stats": [],
         "display_value": "0,5"
       },
@@ -308,7 +308,7 @@
         "label": "1v1 - Ofensivo",
         "kind": "metric",
         "grade": "C-",
-        "percentile": 32.5,
+        "percentile": 33.3,
         "stats": [],
         "display_value": "0,9",
         "efficiency_pct": 0.0,
@@ -320,11 +320,11 @@
         "label": "Ações Terminais",
         "kind": "metric_group",
         "grade": "B+",
-        "percentile": 79.5,
+        "percentile": 78.9,
         "sub_metrics": [
           {
             "label": "Toques na Área",
-            "percentile": 79.5,
+            "percentile": 78.9,
             "display_value": "3,8"
           },
           {
@@ -343,7 +343,7 @@
         "sub_metrics": [
           {
             "label": "% Toque na Área",
-            "percentile": 93.3,
+            "percentile": 93.2,
             "display_value": "47%"
           },
           {
@@ -369,12 +369,12 @@
           },
           {
             "label": "Eficiência",
-            "percentile": 26.2,
+            "percentile": 26.8,
             "display_value": "26%"
           }
         ],
         "stats": [],
-        "efficiency_pct": 26.2,
+        "efficiency_pct": 26.8,
         "efficiency_value": "26%"
       }
     ]
@@ -393,14 +393,14 @@
   },
   "cluster": {
     "family": "atacantes",
-    "archetype": "Alvo",
-    "archetype_label": "Alvo",
-    "hybrid_badge": null,
-    "hybrid_badge_short": null,
+    "archetype": "Híbrido",
+    "archetype_label": "Híbrido",
+    "hybrid_badge": "Referência Móvel",
+    "hybrid_badge_short": "Ref. Móvel",
     "shares": {
       "finalizador": 0.1,
-      "alvo": 94.3,
-      "movel": 5.6
+      "alvo": 94.1,
+      "movel": 5.8
     },
     "ratings": {
       "finalizador": 6.2,
@@ -841,7 +841,7 @@
     "source": "sofascore_run",
     "competition": "Brasileirão Série A",
     "position_pool": "Atacante",
-    "position_pool_size": 57,
+    "position_pool_size": 56,
     "matches": 6,
     "minutes": 140,
     "kilometers_p90": 8.25,
