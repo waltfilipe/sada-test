@@ -10,6 +10,8 @@ import { useLeague } from "@/components/LeagueProvider";
 import { ScoutTopbar } from "@/components/ScoutTopbar";
 import { useSeasonRoster } from "@/hooks/useSeasonRoster";
 import { CompareScoreboard } from "@/components/compare/CompareScoreboard";
+import { CompareMapsModal, compareMapTarget } from "@/components/compare/CompareMapsModal";
+import { CURRENT_SEASON } from "@/lib/seasons";
 import { familyBySlug } from "@/lib/positions";
 import { resolveSeasonPlayerId } from "@/lib/seasonRosterMatch";
 import { loadCompareRow, parseExternalId } from "@/lib/compareSources";
@@ -72,7 +74,7 @@ export function CompararClient({
   initialTriple,
   heatmapsEnabled = true,
 }: Props) {
-  const { href } = useLeague();
+  const { href, leagueId } = useLeague();
   // Static props always carry the current season; in ?temporada=YYYY the family
   // roster is fetched client-side and the a=/b=/c= ids are re-resolved against it.
   const { players, season, isCurrentSeason, seasonLoading, archiveFailed, retry } =
@@ -104,6 +106,7 @@ export function CompararClient({
 
   const [triple, setTriple] = useState(() => Boolean(initialTriple || initialC));
   const [openSection, setOpenSection] = useState<string | null>(null);
+  const [mapsOpen, setMapsOpen] = useState(false);
   const [idA, setIdA] = useState("");
   const [idB, setIdB] = useState("");
   const [idC, setIdC] = useState("");
@@ -203,6 +206,12 @@ export function CompararClient({
     );
   }
 
+  const shownPlayers = triple && playerC ? [playerA, playerB, playerC] : [playerA, playerB];
+  const mapTargets = shownPlayers.map(
+    (p) => compareMapTarget(p, leagueId, String(season), CURRENT_SEASON) ?? { player: p, league: null, season: null },
+  );
+  const anyMap = mapTargets.some((t) => t.league);
+
   const toggleTriple = () => {
     if (triple) {
       setTriple(false);
@@ -236,6 +245,12 @@ export function CompararClient({
               >
                 <i className={`fa-solid ${triple ? "fa-user-minus" : "fa-user-plus"}`} aria-hidden="true" />
                 {triple ? "Voltar a 2 jogadores" : "Comparar 3 jogadores"}
+              </button>
+            ) : null}
+
+            {anyMap ? (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMapsOpen(true)}>
+                <i className="fa-solid fa-compass" aria-hidden="true" /> Comparar mapas
               </button>
             ) : null}
 
@@ -312,6 +327,8 @@ export function CompararClient({
           players={triple && playerC ? [playerA, playerB, playerC] : [playerA, playerB]}
           family={family}
         />
+
+        {mapsOpen ? <CompareMapsModal targets={mapTargets} onClose={() => setMapsOpen(false)} /> : null}
 
         {openSection ? (
           <StatWindow title={openSection} onClose={() => setOpenSection(null)}>

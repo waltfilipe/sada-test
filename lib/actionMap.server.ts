@@ -3,11 +3,25 @@ import "server-only";
 import fs from "fs";
 import path from "path";
 import { hasActionMap, type ActionMapFile } from "./actionMap";
+import type { ZoneRef } from "./passZones";
 
 const ROOT = path.join(process.cwd(), "data", "action-maps");
 
 type ActionMapIndex = { ss: Record<string, number>; ath: Record<string, string> };
 const indexCache = new Map<string, ActionMapIndex | null>();
+const zonesCache = new Map<string, Record<string, ZoneRef> | null>();
+
+/** Média da posição por zona (scripts/build_pass_zones.py), por família do xPass. */
+function loadZones(dir: string): Record<string, ZoneRef> | null {
+  if (!zonesCache.has(dir)) {
+    try {
+      zonesCache.set(dir, JSON.parse(fs.readFileSync(path.join(ROOT, dir, "zones.json"), "utf-8")));
+    } catch {
+      zonesCache.set(dir, null);
+    }
+  }
+  return zonesCache.get(dir) ?? null;
+}
 
 function loadIndex(dir: string): ActionMapIndex | null {
   if (!indexCache.has(dir)) {
@@ -38,7 +52,10 @@ export function getActionMap(
   if (!id && athleteId) id = index.ath[athleteId] ?? null;
   if (!id) return null;
   try {
-    return JSON.parse(fs.readFileSync(path.join(ROOT, dir, `${id}.json`), "utf-8")) as ActionMapFile;
+    const map = JSON.parse(fs.readFileSync(path.join(ROOT, dir, `${id}.json`), "utf-8")) as ActionMapFile;
+    const fam = map.ins?.fam;
+    map.zref = fam ? loadZones(dir)?.[fam] ?? null : null;
+    return map;
   } catch {
     return null;
   }

@@ -26,6 +26,8 @@ import {
   type ActionTuple,
 } from "@/lib/actionMap";
 import { StatWindow } from "./ScoutStatsSections";
+import { COMPASS_FILTERS, CompassLegend, CompassPitch, ZoneStatsTable, type CompassFilter } from "./PassCompass";
+import { zonesFromGames } from "@/lib/passZones";
 
 type Props = {
   league: string;
@@ -36,13 +38,14 @@ type Props = {
   onClose: () => void;
 };
 
-type View = "patterns" | "highlights" | "carries" | "defense" | "all";
+type View = "patterns" | "compass" | "highlights" | "carries" | "defense" | "all";
 type Highlight = "hard_ok" | "hard_try" | "value" | "danger";
 type CarryMode = "prog" | "value" | "box" | "dribbles";
 type PassFilter = "all" | "ok" | "fail" | "prog" | "final3" | "key";
 
 const VIEWS: { id: View; label: string; icon: string }[] = [
   { id: "patterns", label: "Padrões de passe", icon: "fa-diagram-project" },
+  { id: "compass", label: "Bússola de passes", icon: "fa-compass" },
   { id: "highlights", label: "Passes em destaque", icon: "fa-star" },
   { id: "carries", label: "Conduções e dribles", icon: "fa-person-running" },
   { id: "defense", label: "Defesa", icon: "fa-shield-halved" },
@@ -398,6 +401,8 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
   const [passFilter, setPassFilter] = useState<PassFilter>("all");
   const [game, setGame] = useState<string>("all");
   const [focus, setFocus] = useState<number | null>(null);
+  const [zoneSel, setZoneSel] = useState<number | null>(null);
+  const [compassFilter, setCompassFilter] = useState<CompassFilter>("all");
 
   useEffect(() => {
     const qs = new URLSearchParams({ league, season });
@@ -528,6 +533,8 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
   );
 
   const famLabel = FAM_LABEL[ins?.fam ?? ""] ?? "posição";
+  const zones = useMemo(() => zonesFromGames(games), [games]);
+  useEffect(() => setCompassFilter("all"), [zoneSel]);
 
   function renderPitch() {
     if (view === "patterns") {
@@ -550,6 +557,26 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
             );
           })}
         </Pitch>
+      );
+    }
+    if (view === "compass") {
+      return (
+        <figure className="action-map-pitch pc-figure">
+          <CompassPitch
+            zones={zones}
+            refZones={data?.zref ?? null}
+            actions={actions}
+            selected={zoneSel}
+            onSelect={setZoneSel}
+            filter={compassFilter}
+            label="Bússola de passes por zona; o time ataca para a direita"
+          />
+          <figcaption>
+            <span>Ataque →</span>
+            <span>{zoneSel == null ? "clique numa zona para ver só os passes dali" : "clique de novo na zona para voltar"}</span>
+          </figcaption>
+          <CompassLegend />
+        </figure>
       );
     }
     if (view === "highlights") {
@@ -707,6 +734,17 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
               </span>
             </button>
           ))}
+        </>
+      );
+    }
+    if (view === "compass") {
+      return (
+        <>
+          <p className="am-side-intro">
+            Oito hastes por zona, uma por direção: o comprimento é a parcela dos passes da zona naquela direção e o tom compara com
+            a média de {famLabel} da liga (tracinho cinza) — quanto mais escuro, mais acima.
+          </p>
+          <ZoneStatsTable columns={[{ name: playerName, zones, refZones: data?.zref ?? null }]} zone={zoneSel} famLabel={famLabel} />
         </>
       );
     }
@@ -883,7 +921,14 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
   }
 
   const subChips =
-    view === "highlights"
+    view === "compass" && zoneSel != null
+      ? COMPASS_FILTERS.filter((f) => known || !f.needsOutcome).map((f) => ({
+          id: f.id,
+          label: f.label,
+          on: compassFilter === f.id,
+          set: () => setCompassFilter(f.id),
+        }))
+      : view === "highlights"
       ? HIGHLIGHTS.filter((h) => known || !h.needsOutcome).map((h) => ({ id: h.id, label: h.label, on: highlight === h.id, set: () => setHighlight(h.id) }))
       : view === "carries"
         ? CARRY_MODES.map((m) => ({ id: m.id, label: m.label, on: carryMode === m.id, set: () => setCarryMode(m.id) }))

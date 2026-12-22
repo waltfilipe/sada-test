@@ -94,6 +94,8 @@ export type ActionMapFile = {
   season: string;
   ins?: ActionInsights | null;
   games: ActionMapGame[];
+  /** Média da posição por zona (data/action-maps/{liga}-{ano}/zones.json), anexada pela API. */
+  zref?: import("./passZones").ZoneRef | null;
 };
 
 export const ACTION_OK = 1;

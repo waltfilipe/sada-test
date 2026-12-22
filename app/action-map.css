@@ -345,3 +345,43 @@
 .am-readout .am-card-body b { font-size: 0.76rem; }
 .am-readout .am-card-body span { font-size: 0.7rem; }
 .am-readout .am-card-body small { font-size: 0.64rem; }
+
+/* Bússola de passes (PassCompass.tsx) — campo claro: quanto mais escuro, mais acima da média */
+.pc-pitch { display: block; width: 100%; height: auto; border-radius: 10px; background: #f4f2ec; }
+.am-stage .pc-figure .pc-pitch { max-height: calc(94vh - 12rem); }
+.pc-turf { fill: #f4f2ec; }
+.pc-zone { cursor: pointer; }
+.pc-zone:hover rect { fill: rgba(27, 27, 26, 0.12); }
+.pc-lines { fill: none; stroke: #d6d3ca; stroke-width: 0.32; }
+.pc-grid line { stroke: #e0ddd4; stroke-width: 0.25; stroke-dasharray: 0.8 1; }
+.pc-ring { fill: rgba(255, 255, 255, 0.55); stroke: #e3e0d7; stroke-width: 0.22; }
+.pc-count { font-size: 2.4px; font-weight: 700; fill: #8a877e; }
+.pc-selected { fill: none; stroke: #1b1b1a; stroke-width: 0.45; }
+.pc-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin-top: 0.45rem; font-size: 0.7rem; color: var(--text-3); }
+.pc-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.pc-legend i { width: 0.62rem; height: 0.62rem; border-radius: 50%; display: inline-block; }
+.pc-legend-tick b { width: 0.75rem; height: 2px; background: #aaa69b; display: inline-block; }
+.pc-table-wrap { display: flex; flex-direction: column; gap: 0.4rem; }
+.pc-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+.pc-table th { font-weight: 600; color: var(--text-3); text-align: right; padding: 0.3rem 0.25rem; border-bottom: 1px solid var(--line-2); font-size: 0.68rem; }
+.pc-table th:first-child { text-align: left; color: var(--text); }
+.pc-table td { text-align: right; padding: 0.32rem 0.25rem; border-bottom: 1px solid var(--line); color: var(--text); }
+.pc-table td:first-child { text-align: left; color: var(--text-3); }
+.pc-table td small { color: var(--text-3); font-size: 0.66rem; }
+.pc-table td.pc-avg { color: var(--text-3); }
+.pc-table td.is-up { color: #31e981; }
+.pc-table td.is-down { color: #fe6b6a; }
+.pc-note { margin: 0; font-size: 0.66rem; line-height: 1.45; color: var(--text-3); }
+
+/* Comparar mapas (CompareMapsModal.tsx) */
+.stat-window:has(.pc-compare) { width: min(1320px, 97vw); max-height: 94vh; }
+.pc-compare { display: flex; flex-direction: column; gap: 0.8rem; }
+.pc-compare-grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 0.9rem; }
+@media (max-width: 900px) { .pc-compare-grid { grid-template-columns: minmax(0, 1fr); } }
+.pc-compare-col { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.pc-compare-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.pc-compare-head b { font-size: 0.9rem; }
+.pc-compare-head span { font-size: 0.7rem; color: var(--text-3); text-align: right; }
+.pc-compare-empty { display: flex; align-items: center; justify-content: center; aspect-ratio: 108 / 71; border-radius: 10px; border: 1px dashed var(--line-2); color: var(--text-3); font-size: 0.78rem; text-align: center; padding: 1rem; }
+.pc-compare-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pc-compare-bar .action-map-chips { gap: 0.35rem; }

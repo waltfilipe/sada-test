@@ -502,6 +502,17 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
    marcador próprio + altura média) e Todas as ações (camadas).
    Jogo com `no_outcome` esconde acerto e filtros certo/errado. Progressivo =
    régua Wyscout (30/15/10 m); escanteios ficam fora de progressivo/terço final.
+4. Bússola de passes (aba do mapa de ações e "Comparar mapas" no Comparar):
+   `python scripts/build_pass_zones.py` (depois do `build_action_maps.py`) →
+   `data/action-maps/{liga}-{ano}/zones.json` = média por família do xPass (450+ min)
+   nas 12 zonas (4 faixas × 3 corredores) × 8 direções + números da zona; a API
+   anexa como `zref`. `lib/passZones.ts` refaz a conta do atleta no cliente com as
+   mesmas regras (sem escanteios/saída do meio; acerto só jogos v2; xPass e "acima do
+   esperado" sem cruzamentos) — mude os dois juntos. Desenho em `PassCompass.tsx`:
+   campo claro, haste = parcela da direção, tom = atleta ÷ média (<0,8 · 1,25 · 1,6;
+   mais escuro = mais acima), tracinho = média; clique na zona → passes dela + tabela.
+   No Comparar (`CompareMapsModal.tsx`) a zona clicada abre em todos os campos; cada
+   atleta contra a média da própria liga (externo = `ext_league`, temporada corrente).
 
 ## Match logs por partida (Transfermarkt performance-game)
 
