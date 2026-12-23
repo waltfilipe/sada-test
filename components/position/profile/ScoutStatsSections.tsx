@@ -180,17 +180,23 @@ function aspectNumber(raw?: string | null): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-/** Soma duelos + rebatidas + interceptações + chutes bloqueados de uma linha. */
+/**
+ * Ações sem bola/90 de uma linha: duelos defensivos + rebatidas + interceptações
+ * + chutes bloqueados + recuperações (mesma soma do "Ações sem Bola/90" das
+ * outras posições).
+ */
 function totalDefensiveActionsValue(all: AspectItem[]): number | null {
   const duels = findAspect(all, "Duelos Defensivos") ?? findAspect(all, "Duelos Vencidos");
   const actions = findAspect(all, "Ações Defensivas");
+  const recoveries = findAspect(all, "Recuperações");
   const duelsVal = aspectNumber(duels?.display_value);
   const subs = actions?.sub_metrics ?? [];
   const actionsVal = subs.length
     ? subs.reduce((sum, sub) => sum + (aspectNumber(sub.display_value) ?? 0), 0)
     : aspectNumber(actions?.display_value);
-  if (duelsVal == null && actionsVal == null) return null;
-  return (duelsVal ?? 0) + (actionsVal ?? 0);
+  const recoveriesVal = aspectNumber(recoveries?.display_value);
+  if (duelsVal == null && actionsVal == null && recoveriesVal == null) return null;
+  return (duelsVal ?? 0) + (actionsVal ?? 0) + (recoveriesVal ?? 0);
 }
 
 /** Percentil denso no pool (empates dividem a posição média). */
@@ -204,14 +210,14 @@ function densePoolPercentile(values: number[], value: number): number {
 }
 
 /**
- * Ações Defensivas Totais/90 = duelos defensivos + rebatidas + interceptações
- * + chutes bloqueados. Sintetizado por render — os aspectos só trazem as partes.
+ * Ações sem bola/90 = duelos defensivos + rebatidas + interceptações + chutes
+ * bloqueados + recuperações. Sintetizado por render — os aspectos só trazem as partes.
  */
 function totalDefensiveActionsItem(all: AspectItem[], pool?: PlayerProfile[]): AspectItem | null {
   const total = totalDefensiveActionsValue(all);
   if (total == null) return null;
   const item: AspectItem = {
-    label: "Ações Defensivas",
+    label: "Ações sem bola",
     grade: "",
     stats: [],
     display_value: String(Math.round(total * 10) / 10).replace(".", ","),
@@ -236,8 +242,8 @@ function sectionEntries(player: PlayerProfile, family: PositionFamily, pool?: Pl
     for (const label of section.labels) {
       const item = withProgressionGroup(findAspect(all, label), all);
       if (!item) continue;
-      // Meias ofensivos: "Ações Defensivas" vira o total (inclui duelos).
-      if (meiasOfensivos && section.tone === "defensivos" && item.label === "Ações Defensivas") continue;
+      // Meias ofensivos: "Ações Defensivas" e "Recuperações" viram "Ações sem bola".
+      if (meiasOfensivos && section.tone === "defensivos" && (item.label === "Ações Defensivas" || item.label === "Recuperações")) continue;
       let displayItem = item;
       let groupTitle = label === "Conduções Progressivas" ? "Progressão" : undefined;
       // Meias ofensivos: o bloco defensivo mostra "Duelos Defensivos".

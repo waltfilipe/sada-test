@@ -9,6 +9,8 @@ export const STAT_TOOLTIPS: Record<string, string> = {
     "Saldo defensivo do atleta: duelos vencidos, interceptações, rebatidas e chutes bloqueados/90 menos faltas e duelos perdidos/90 (excluindo os que viraram falta, para não contar duas vezes), com shrinkage por minutagem e z-scores winsorizados. Positivo = acima da média; negativo = abaixo.",
   "Ações sem Bola/90":
     "Soma por 90 minutos de duelos defensivos vencidos, recuperações de bola, interceptações, rebatidas e chutes bloqueados.",
+  "Ações sem bola":
+    "Soma por 90 minutos de duelos defensivos, rebatidas, interceptações, chutes bloqueados e recuperações de bola.",
   Recuperações:
     "Bolas recuperadas por 90 minutos: posse retomada após disputa, segunda bola ou bola solta.",
   "Passes Criativos":
