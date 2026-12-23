@@ -326,17 +326,21 @@ export function StatSectionPanel({
   family,
   title,
   peers = NO_PEERS,
+  pool,
   heading,
 }: {
   player: PlayerProfile;
   family: PositionFamily;
   title: string;
+  /** Atletas lado a lado (setas de maior/menor). */
   peers?: PlayerProfile[];
+  /** Pool da liga do atleta: percentil dos itens somados na tela (ex.: Ações sem bola). */
+  pool?: PlayerProfile[];
   heading?: string;
 }) {
   const entry = useMemo(
-    () => sectionEntries(player, family, peers).find((item) => item.title === title) ?? null,
-    [player, family, title, peers],
+    () => sectionEntries(player, family, pool).find((item) => item.title === title) ?? null,
+    [player, family, title, pool],
   );
   const peerAspects = useMemo(() => peers.map((peer) => flattenAspects(peer)), [peers]);
 
@@ -602,7 +606,7 @@ export function ScoutStatsSections({
 
       {!onActiveChange && activeEntry ? (
         <StatWindow title={activeEntry.title} onClose={() => setActive(null)}>
-          <StatSectionPanel player={shown} family={family} title={activeEntry.title} peers={peers} />
+          <StatSectionPanel player={shown} family={family} title={activeEntry.title} peers={peers} pool={players} />
         </StatWindow>
       ) : null}
     </div>
