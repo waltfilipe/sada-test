@@ -11,7 +11,10 @@ Ordem da cadeia (rode nesta sequência após rebuilds de dados):
    `birth_date` (AAAA-MM-DD) e `full_name` nas linhas (players/family/profiles)
    de toda liga+temporada com CSV defensivo SofaScore: casamento um-para-um por
    clube (time do atleta no CSV) + nome (curto/SofaScore/completo) + minutos +
-   ano de nascimento (≥2 anos de diferença veta; margem <3 = sem id). Lê os
+   ano de nascimento (≥2 anos de diferença veta; margem <3 = sem id). Segundo
+   passe para transferidos (clube Wyscout = clube atual, SofaScore = clube da
+   competição; ex.: Miraíma, Vitória × São Bernardo): linha e id ainda sem par, mesmo
+   ano de nascimento, minutos ≥80% e nome ≥90 de similaridade, único nos dois sentidos. Lê os
    CSVs e perfis do `sofascore-download` (`SOFASCORE_DIR`, padrão
    `../sofascore-download`: `estaduais/<slug>/<ano>/defensive.csv`, pastas
    legado de `competicoes.json`, `perfis/sofascore-players.json`) + os
@@ -271,6 +274,9 @@ Exibido no popup "Raio-X do passe" (`PassTendencies.tsx`, antes "Tendências e x
 ## Heatmaps por temporada (SofaScore)
 
 - Temporada corrente: `apply_heatmaps_to_site.py` (CSV defensivo BR26).
+  Linha com `sofascore_id` carimbado e sem mapa (atleta transferido: clube Wyscout ≠
+  clube SofaScore, o casamento por nome+clube falha) → `python scripts/apply_heatmaps_by_ss.py`
+  (Série A/B corrente; só preenche, nunca troca mapa existente). Rode depois do stamp + cadeia.
 - Temporadas arquivadas: `apply_heatmaps_season.py --league X --season Y
   --source <dir>` — resolve identidade por `sofascore_player_id` do registro
   (fallback: nome único dentro da temporada; homônimos ambíguos são pulados),

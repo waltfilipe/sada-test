@@ -8,7 +8,11 @@ sofascore-download: data de nascimento, nome completo, altura).
 Casamento por liga+temporada, um-para-um: clube (algum time do atleta no
 CSV), nome (curto, nome SofaScore ou nome completo), minutos e ano de
 nascimento. Nascimento divergente ≥2 anos veta o par; ambíguo (margem <3)
-fica sem id. Grava em players.json, family-*.json e profiles/:
+fica sem id. Segunda passada sem clube (o Wyscout grava o clube **atual**: quem
+se transferiu depois da temporada aparece no clube novo — ex.: Miraíma, São
+Bernardo na Série B 2026, "Vitória" na planilha): só linhas que sobraram contra
+ids que sobraram, exigindo nome ≥90, mesmo ano de nascimento, minutos dentro de
+80% e um único candidato nos dois sentidos. Grava em players.json, family-*.json e profiles/:
   sofascore_id   id SofaScore (âncora para a cadeia de identidade)
   birth_date     AAAA-MM-DD do perfil SofaScore (só se o ano bate ±1)
   full_name      nome completo do perfil (desempate de homônimos; não vai à tela)
@@ -47,6 +51,8 @@ NATIONAL_PREFIX = {"BRA": "serie-a", "BRB": "serie-b", "BRC": "serie-c", "BRD": 
 FIELDS = ("sofascore_id", "birth_date", "full_name", "sofascore_rating")
 MIN_NAME = 82
 MIN_MARGIN = 3
+TRANSFER_MIN_NAME = 90
+TRANSFER_MIN_RATIO = 0.8
 
 
 def log(msg: str) -> None:
@@ -221,6 +227,38 @@ def match_rows(rows: list[dict], ss: pd.DataFrame, profiles: dict) -> dict[str, 
             continue
         out[pid] = sid
         used.add(sid)
+
+    # 2ª passada: clube desatualizado (transferência depois da temporada)
+    by_row: dict[str, list[str]] = defaultdict(list)
+    by_sid: dict[str, list[str]] = defaultdict(list)
+    for row in rows:
+        pid = row.get("player_id")
+        name = str(row.get("name") or "")
+        by = _birth_year(row.get("birth_year"))
+        mins = float(row.get("minutes") or 0)
+        if pid in out or not name or not by or mins <= 0:
+            continue
+        for cand in ss_list:
+            sid = cand["player_id"]
+            if sid in used or cand["minutes"] <= 0:
+                continue
+            prof = profiles.get(sid) or {}
+            if _birth_year(prof.get("birth_date")) != by:
+                continue
+            if min(mins, cand["minutes"]) / max(mins, cand["minutes"]) < TRANSFER_MIN_RATIO:
+                continue
+            ns = max(
+                name_similarity(name, cand["player_name"]),
+                name_similarity(name, prof.get("short") or ""),
+                name_similarity(name, prof.get("full_name") or ""),
+            )
+            if ns >= TRANSFER_MIN_NAME:
+                by_row[pid].append(sid)
+                by_sid[sid].append(pid)
+    for pid, sids in by_row.items():
+        if len(sids) == 1 and len(by_sid[sids[0]]) == 1:
+            out[pid] = sids[0]
+            used.add(sids[0])
     return out
 
 
