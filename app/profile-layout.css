@@ -10562,3 +10562,29 @@
     line-height: 1.35;
   }
 }
+
+/* Big Board: colocações do atleta, faixa abaixo do cabeçalho da ficha. */
+.hero-board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  padding: 0.7rem 1.15rem;
+  margin-bottom: 0.75rem;
+}
+
+.hero-board-item {
+  display: grid;
+  gap: 0.1rem;
+  color: var(--text-3);
+  font-size: 0.8rem;
+}
+
+.hero-board-label {
+  font-size: 0.74rem;
+}
+
+.hero-board-item strong {
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 650;
+}

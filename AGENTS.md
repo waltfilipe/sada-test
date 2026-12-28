@@ -426,6 +426,15 @@ do nivel. Rótulo do pool: `poolName` em
 Ordenação da aba Posição: ligas `est*` ordenam por minutagem; nacionais
 por rating (`PositionScoutPage.tsx`).
 
+## Big Board (colocação na ficha)
+
+A faixa abaixo do cabeçalho da ficha (`BigBoardStrip.tsx`) mostra o nível na régua da
+Série A e a colocação do atleta no Big Board, na liga e na posição. Dados:
+`data/big-board/ranks.json` (`lib/bigBoard.server.ts`, só temporada atual), **gerado no
+SADA-Elencos** por `python scripts/build_big_board.py` — não editar à mão. Rode lá depois
+de mudar nota, minutos ou identidade e publique os três repositórios. Atleta com menos de
+600 min em 2026 não tem colocação. Método e ligas de cada Série: README do SADA-Elencos.
+
 ## Ideias pendentes
 
 ### Ideia 1 — Perfil posicional via heatmap (ofensividade/interioridade)

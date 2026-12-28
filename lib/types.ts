@@ -381,7 +381,20 @@ export type MatchPositions = {
   points: [number, number, number, number][];
 };
 
+/** Colocações no Big Board: [posição, total]. */
+export type BigBoardRank = {
+  /** Nota levada para a régua da Série A (6,70 = atleta médio da posição). */
+  level: number;
+  /** Série cujo board é citado. */
+  board: string;
+  overall: [number, number];
+  league: [number, number];
+  position: [number, number];
+  position_league: [number, number];
+};
+
 export type PlayerProfile = PlayerSummary & {
+  big_board?: BigBoardRank;
   xprog?: XProg;
   pass_value?: PassValue;
   match_positions?: MatchPositions;

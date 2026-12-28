@@ -7,7 +7,8 @@ import { ClubLogo } from "@/components/ClubLogo";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { flattenAspects } from "@/lib/aspectLookup";
 import { formatFoot } from "@/lib/feet";
-import type { LeagueId } from "@/lib/leagues";
+import { getLeague, type LeagueId } from "@/lib/leagues";
+import { POSITION_FAMILIES } from "@/lib/positions";
 import { LEAGUE_TM_COMPS } from "@/lib/matchGrades";
 import { playerInitials } from "@/lib/scoutTheme";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
@@ -16,6 +17,7 @@ import { PlayerReportButton } from "@/components/position/profile/PlayerReport";
 import { SimilarCrossLeagueModal } from "@/components/position/profile/SimilarCrossLeagueModal";
 import { PlayerRunModal } from "@/components/position/profile/PlayerRunModal";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
+import { BigBoardStrip } from "./BigBoardStrip";
 import { DisciplineTendencies } from "./DisciplineTendencies";
 import { MatchLogModal } from "./MatchLogModal";
 import { PassTendencies } from "./PassTendencies";
@@ -166,6 +168,7 @@ export function PlayerHero({
   const displayClub = player.display_club ?? player.club;
   const heroAccent = profileAccent((player.profile ?? "").split("+").pop()!.trim());
   return (
+    <>
     <section
       className="player-hero player-card"
       aria-label={`Perfil de ${player.name}`}
@@ -466,5 +469,13 @@ export function PlayerHero({
         />
       ) : null}
     </section>
+      {player.big_board && !isArchiveView ? (
+        <BigBoardStrip
+          rank={player.big_board}
+          league={getLeague(leagueId)?.name ?? "Liga"}
+          position={POSITION_FAMILIES.find((item) => item.key === family)?.label ?? "Posição"}
+        />
+      ) : null}
+    </>
   );
 }
