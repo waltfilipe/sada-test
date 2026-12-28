@@ -25,6 +25,15 @@ export type ProfileShareRow = {
   rating: number;
 };
 
+/**
+ * Nome do perfil para a tela: o rótulo do cluster quando existe — inclui o qualificador
+ * "Equilibrado" dos extremos sem eixo forte ("Meia Ponta | Equilibrado"). `profile` segue
+ * só o perfil, para filtros e chaves.
+ */
+export function profileDisplayName(player: Pick<PlayerProfile, "profile"> & { cluster?: { archetype_label?: string | null } | null }): string {
+  return player.cluster?.archetype_label || player.profile;
+}
+
 export function buildProfileShareRows(player: PlayerProfile): ProfileShareRow[] {
   if (!player.cluster) return [];
   if (isLatCluster(player.cluster)) {

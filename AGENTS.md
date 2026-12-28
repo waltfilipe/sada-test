@@ -652,11 +652,42 @@ Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v,
   criação ficam fora dos eixos (qualidade, não estilo). O modelo antigo
   (índice + 2 normalizado, rótulo por 3 pontos) deixava parcelas ~42/35/23 e
   30% dos atacantes com margem < 5 pontos.
+- **Perfis dos extremos/meias ofensivos** (`engine/ex_hierarchy.py`, dez/2026): rótulo =
+  eixo de maior z (Driblador, Meia Ponta, Ruptura); 2 eixos ≥ 0,30 = Híbrido. Se o maior
+  eixo fica abaixo de 0,25, o rótulo ganha o qualificador "Equilibrado"
+  (`cluster.archetype_label` = "Meia Ponta | Equilibrado"; `profile` segue "Meia Ponta")
+  e as parcelas não recebem o bônus do perfil principal. Antes Meia Ponta exigia o mínimo
+  e caía para o "menos pior" entre Ruptura e Driblador (Alan Patrick, Inter 2026: Ruptura
+  com eixo −0,54). Tela: `profileDisplayName` (`lib/profileShares.ts`).
+  Mesma regra em zagueiros, laterais e meio-campistas (`zag/lat/mc_hierarchy.py`): o
+  Construtor deixou de exigir 0,25 com queda para o "menos pior", e zagueiro com todos os
+  eixos negativos deixou de virar "Defensor de Área" por padrão — agora é o maior eixo +
+  "Equilibrado" ("Construtor | Equilibrado", "Combativo | Equilibrado"). Atacantes têm
+  regra própria (acima).
 - **Rating** (`engine/profile_z_rating.py`): média dos z de cada perfil
   **ponderada pelas parcelas** (antes: só o perfil do rótulo — trocar de
   rótulo por 1 ponto mudava a nota em até 2) e ações certas no lugar de volume
   (duelos defensivos/aéreos ganhos, dribles certos, cruzamentos certos,
   finalizações no gol, passes certos; "A*B" em `METRIC_TO_COLUMNS`).
+- **Rating v3** (dez/2026): (a) métricas redundantes dividem o peso dentro do
+  perfil (`engine/metric_weights.py`: 1 / soma das correlações positivas na
+  amostra com 15%+ dos minutos), na nota geral e nas notas de perfil; (b) duelos
+  defensivos, aéreos e dribles somam a taxa de acerto encolhida pelo volume
+  (`_rate_*`, prior de 25–40 ações na média da liga) e desarmes/interceptações/
+  duelos defensivos são ajustados pela posse do time (`_padj` = "Interceções
+  ajust. à posse" ÷ "Interseções/90" do Wyscout, mediana por equipe, 0,7–1,4);
+  (c) o perfil construtor dos laterais conta criação (`criacao`: passes-chave +
+  xA). O encolhimento por minutos já existia (`%Minutos` é fração: peso
+  `%Minutos^0,4`). Na tela, a nota principal (lista, Comparar, ficha) é a
+  **geral** (`positionRating` em `lib/scoutUi.ts`); antes era a do perfil
+  classificado — para Híbrido, a maior das três, em escala mais aberta.
+- **Régua única** (dez/2026): as notas de perfil também saem do
+  `profile_z_rating.py` (sobrescreve `nota_*`/`rating_*`/`rank_*`/`rating_perfil`
+  do tri-composto): `nota_k = 6,5 + 1,15·tanh(w·z_k/1,5)` e
+  `geral = 6,5 + 1,15·tanh(w·Σ parcela_k·z_k/1,5)`, w = `%Minutos^0,4`. A geral
+  fica sempre entre a menor e a maior nota de perfil. `apply_hist_profile_grades.py`
+  recupera o z com as mesmas constantes (1,15 / 1,5). Zagueiros: `ratings.construcao`/
+  `defesa` seguem do cálculo legado (só `perfil` e `cluster.ratings` mudaram).
 - `python scripts/apply_rating_profiles.py` regrava perfil + rating em todas
   as ligas/temporadas/estaduais sem rebuild (casando por `player_id` + nome +
   clube; o resto da linha fica). `--compare x.csv` = antigo × novo sem gravar.

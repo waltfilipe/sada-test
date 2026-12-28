@@ -16,6 +16,7 @@ import { formatFoot } from "@/lib/feet";
 import { familyBySlug } from "@/lib/positions";
 import { playerInitials } from "@/lib/scoutTheme";
 import { positionRating } from "@/lib/scoutUi";
+import { profileDisplayName } from "@/lib/profileShares";
 import { badgeCatalogForFamily, playerStatBadges } from "@/lib/statBadges";
 import {
   playerMatchesFlankSide,
@@ -476,7 +477,7 @@ export function PositionScoutPage({ family, players: initialPlayers, heatmapsEna
                         <strong>{player.name}</strong>
                         <em>
                           {player.display_club ?? player.club}
-                          {player.profile ? ` · ${player.profile}` : ""}
+                          {player.profile ? ` · ${profileDisplayName(player)}` : ""}
                         </em>
                       </span>
                     </button>

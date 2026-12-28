@@ -21,6 +21,7 @@ import {
   sortedProfileShareRows,
 } from "@/lib/profileShares";
 import { gradeTier, tierVars } from "@/lib/scoutTheme";
+import { SHOW_RATINGS } from "@/lib/ratingDisplay";
 import { SectionRadar } from "@/components/position/profile/PlayerReport";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 
@@ -78,10 +79,10 @@ function ProfileTooltipContent({
       <div className="profile-archetype-tip-head">
         <span className="profile-archetype-tip-label">{label}</span>
         <span className="profile-archetype-tip-rating tabular" style={{ color: accent }}>
-          {grade ? `${grade}${rank ? ` · ${rank}º de ${poolSize}` : ""}` : `${Math.round(share)}% de afinidade`}
+          {SHOW_RATINGS && grade ? `${grade}${rank ? ` · ${rank}º de ${poolSize}` : ""}` : `${Math.round(share)}% de afinidade`}
         </span>
       </div>
-      {grade ? (
+      {!SHOW_RATINGS ? null : grade ? (
         <p className="profile-archetype-tip-copy">
           Nota: quão bem ele executa este perfil, contra o pool multi-temporada da liga
           {histPct != null ? ` (P${Math.round(histPct)})` : ""}.
@@ -152,7 +153,7 @@ export function ProfileCard({ player, family, players }: Props) {
           const rank = archetypeRank(player, players, row.label, family);
           const theoreticalGrade = archetypeGrade(player, row.label, rank, poolSize);
           const applies = gradeApplies(row.share, active);
-          const grade = applies ? theoreticalGrade : null;
+          const grade = applies && SHOW_RATINGS ? theoreticalGrade : null;
           const histPct = (() => {
             const slug = archetypeClusterSlug(row.label);
             return slug ? (player.cluster?.hist?.[slug]?.pct ?? null) : null;
@@ -186,6 +187,7 @@ export function ProfileCard({ player, family, players }: Props) {
                         {row.label}
                         <i className="fa-solid fa-circle-info profile-perfil-row-info" aria-hidden="true" />
                       </span>
+                      {SHOW_RATINGS ? (
                       <span className="profile-perfil-row-rank tabular">
                         {!applies ? (
                           "Pouco utilizado · sem nota"
@@ -197,7 +199,9 @@ export function ProfileCard({ player, family, players }: Props) {
                           "Sem colocação"
                         )}
                       </span>
+                      ) : null}
                     </div>
+                    {SHOW_RATINGS ? (
                     <span
                       className={`profile-perfil-grade tabular${grade ? "" : " is-muted"}`}
                       style={grade ? tierVars(token) : undefined}
@@ -205,6 +209,7 @@ export function ProfileCard({ player, family, players }: Props) {
                     >
                       {grade ?? "—"}
                     </span>
+                    ) : null}
                   </div>
                   <div className="profile-perfil-row-affinity" title="Afinidade com o arquétipo">
                     <span className="profile-perfil-row-affinity-label">Afinidade</span>
@@ -246,7 +251,7 @@ export function ProfileRadarCard({
         return {
           ...row,
           rank,
-          grade: applies ? theoreticalGrade : null,
+          grade: applies && SHOW_RATINGS ? theoreticalGrade : null,
           theoreticalGrade,
           histPct,
           main,
@@ -274,7 +279,7 @@ export function ProfileRadarCard({
       <div className="player-card profile-perfil-card stat-radar-card profile-radar-card is-compact">
         <div className="profile-card-head">
           <span className="section-label">Perfil</span>
-          {main.grade ? (
+          {SHOW_RATINGS && main.grade ? (
             <span
               className="profile-perfil-grade tabular"
               style={tierVars(gradeTier(main.grade))}
@@ -321,7 +326,7 @@ export function ProfileRadarCard({
         <div className="profile-radar-panel">
           <div className="profile-radar-cols" aria-hidden="true">
             <span>Como joga (afinidade)</span>
-            <span>Nota</span>
+            {SHOW_RATINGS ? <span>Nota</span> : null}
           </div>
           <ul className="profile-radar-list">
             {rows.map((row) => (
@@ -342,7 +347,7 @@ export function ProfileRadarCard({
                   block
                 >
                   <div
-                    className={`profile-radar-row${row.main ? " is-main" : ""}${row.grade ? "" : " is-minor"}${hovered === row.label ? " is-hover" : hovered ? " is-dim" : ""}`}
+                    className={`profile-radar-row${row.main ? " is-main" : ""}${row.grade || (!SHOW_RATINGS && row.score >= GRADE_MIN_SHARE) ? "" : " is-minor"}${SHOW_RATINGS ? "" : " no-grade"}${hovered === row.label ? " is-hover" : hovered ? " is-dim" : ""}`}
                     style={{ "--profile-accent": row.accent } as React.CSSProperties}
                     onMouseEnter={() => setHovered(row.label)}
                     onMouseLeave={() => setHovered(null)}
@@ -358,24 +363,32 @@ export function ProfileRadarCard({
                       </span>
                       <span className="profile-radar-row-pct tabular">{row.score}%</span>
                     </span>
-                    <span className="profile-radar-row-rank tabular">
-                      {!row.grade ? "Pouco utilizado · sem nota" : row.rank ? `${row.rank}º de ${poolSize} na liga` : "Sem colocação"}
-                    </span>
-                    <span
-                      className={`profile-perfil-grade tabular${row.grade ? "" : " is-muted"}`}
-                      style={row.grade ? tierVars(gradeTier(row.grade)) : undefined}
-                      aria-label={`Nota ${row.grade ?? "não aplicável"}`}
-                    >
-                      {row.grade ?? "—"}
-                    </span>
+                    {SHOW_RATINGS ? (
+                      <>
+                        <span className="profile-radar-row-rank tabular">
+                          {!row.grade ? "Pouco utilizado · sem nota" : row.rank ? `${row.rank}º de ${poolSize} na liga` : "Sem colocação"}
+                        </span>
+                        <span
+                          className={`profile-perfil-grade tabular${row.grade ? "" : " is-muted"}`}
+                          style={row.grade ? tierVars(gradeTier(row.grade)) : undefined}
+                          aria-label={`Nota ${row.grade ?? "não aplicável"}`}
+                        >
+                          {row.grade ?? "—"}
+                        </span>
+                      </>
+                    ) : null}
                   </div>
                 </Tooltip>
               </li>
             ))}
           </ul>
-          <p className="profile-radar-footnote">
-            A nota só vale para perfis em que o atleta atua ({GRADE_MIN_SHARE}%+ de afinidade). Passe o mouse para detalhes.
-          </p>
+          {SHOW_RATINGS ? (
+            <p className="profile-radar-footnote">
+              A nota só vale para perfis em que o atleta atua ({GRADE_MIN_SHARE}%+ de afinidade). Passe o mouse para detalhes.
+            </p>
+          ) : (
+            <p className="profile-radar-footnote">Passe o mouse para ver o que cada perfil valoriza.</p>
+          )}
         </div>
       </div>
     </div>

@@ -18,6 +18,12 @@ CONSTRUCTION_Z_THRESHOLD = 0.25
 STRONG_Z_THRESHOLD = 0.30
 DUAL_COMB_DD_THRESHOLD = 1.5
 PRIMARY_SHARE_BOOST = 1.0
+# Rótulo = eixo de maior z (dez/2026). Antes, Construtor abaixo de 0,25 caía no "menos
+# pior" e todos os eixos negativos viravam "Defensor de Área". Agora: maior eixo abaixo
+# de 0,25 = perfil + "Equilibrado" ("Defensor de Área | Equilibrado"), sem bônus nas
+# parcelas. CONSTRUCTION_Z_THRESHOLD fica só para zag_archetype_study.py.
+BALANCED_Z_THRESHOLD = 0.25
+BALANCED_SUFFIX = "Equilibrado"
 
 AREA_COLS = ["total_clearance_p90", "duelos_aereos", "outfielder_block_p90"]
 CON_COLS = ["passes_terco_final", "share_prog", "conducao_prog"]
@@ -88,12 +94,11 @@ def _strong_axes(z_area: float, z_con: float, z_com: float, thr: float = STRONG_
 
 def _primary_lat_style(z_area: float, z_con: float, z_com: float) -> str:
     zmap = {"Defensor de Área": z_area, "Construtor": z_con, "Combativo": z_com}
-    if max(zmap.values()) < 0:
-        return "Defensor de Área"
-    primary = max(zmap, key=zmap.get)
-    if primary == "Construtor" and (z_con < CONSTRUCTION_Z_THRESHOLD or z_com >= z_con):
-        return "Combativo" if z_com >= z_area else "Defensor de Área"
-    return primary
+    return max(zmap, key=zmap.get)
+
+
+def _is_balanced(z_area: float, z_con: float, z_com: float) -> bool:
+    return max(z_area, z_con, z_com) < BALANCED_Z_THRESHOLD
 
 
 def _primary_hybrid(z_area: float, z_con: float, z_com: float, z_dd: float) -> str:
@@ -119,10 +124,12 @@ def _branch_scores(feat_df: pd.DataFrame) -> pd.DataFrame:
     )[list(ARCHETYPE_LABELS)]
 
 
-def _mix_shares(feat_df: pd.DataFrame, primaries: list[str]) -> pd.DataFrame:
+def _mix_shares(feat_df: pd.DataFrame, primaries: list[str], balanced: list[bool] | None = None) -> pd.DataFrame:
     branches = _branch_scores(feat_df).copy()
-    for idx, primary in zip(feat_df.index, primaries):
-        branches.loc[idx, primary] += PRIMARY_SHARE_BOOST
+    flags = balanced or [False] * len(primaries)
+    for idx, primary, flat in zip(feat_df.index, primaries, flags):
+        if not flat:
+            branches.loc[idx, primary] += PRIMARY_SHARE_BOOST
     share_matrix = _softmax_shares(branches.to_numpy())
     return pd.DataFrame(share_matrix, columns=ARCHETYPE_LABELS, index=feat_df.index)
 
@@ -141,6 +148,7 @@ def _classify_archetypes(feat_df: pd.DataFrame) -> pd.DataFrame:
     mean_share_long = float(distribution(feat["share_long"]).mean())
 
     primaries: list[str] = []
+    balanced: list[bool] = []
     labels: list[str] = []
     badges: list[str | None] = []
     badge_short: list[str | None] = []
@@ -153,7 +161,8 @@ def _classify_archetypes(feat_df: pd.DataFrame) -> pd.DataFrame:
         share_long = float(feat.loc[idx, "share_long"])
 
         primary = _primary_hybrid(za, zc, zcb, zdd)
-        label = primary
+        flat = _is_balanced(za, zc, zcb)
+        label = f"{primary} | {BALANCED_SUFFIX}" if flat else primary
         if primary == "Construtor":
             if share_long > mean_share_long:
                 badge = CONSTRUTOR_BADGE_LABELS[0]
@@ -166,10 +175,11 @@ def _classify_archetypes(feat_df: pd.DataFrame) -> pd.DataFrame:
             badge_short.append(None)
 
         primaries.append(primary)
+        balanced.append(flat)
         labels.append(label)
         badges.append(badge)
 
-    shares = _mix_shares(feat, primaries)
+    shares = _mix_shares(feat, primaries, balanced)
 
     return pd.DataFrame(
         {

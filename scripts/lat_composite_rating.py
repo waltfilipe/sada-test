@@ -49,6 +49,15 @@ def score_passes_finais_pool(pool: pd.DataFrame) -> pd.Series:
     return score_vol_impact_5050(vol, impact, conf_ref=5.0)
 
 
+def score_criacao_pool(pool: pd.DataFrame) -> pd.Series:
+    """Criação (construtor, dez/2026): passes-chave/90 + xA/90."""
+    chave = _pool_col(pool, "PassesChave", "Passes chave/90")
+    xa = _pool_col(pool, "xA", "Assistências esperadas")
+    c_pct = chave.apply(lambda x: pct_rank(x, chave))
+    x_pct = xa.apply(lambda x: pct_rank(x, xa))
+    return (c_pct + x_pct) / 2.0
+
+
 def score_ofensividade_pool(pool: pd.DataFrame) -> pd.Series:
     """Offensive presence: toques área, ações ofensivas, duelos of. ganhos."""
     toques = _pool_col(pool, "ToquesArea", "Toques na área/90")
@@ -93,6 +102,7 @@ def build_lat_tri_composite_metric_scores(pool: pd.DataFrame) -> pd.DataFrame:
         distribuicao=score_distribuicao_pool(pool),
         passes_finais=score_passes_finais_pool(pool),
         ofensividade=score_ofensividade_pool(pool),
+        criacao=score_criacao_pool(pool),
     )
     out = out.merge(extra, on="player_id", how="left")
 
@@ -107,6 +117,7 @@ def build_lat_tri_composite_metric_scores(pool: pd.DataFrame) -> pd.DataFrame:
             "passes_long",
             "ptf_mitigated",
             "distribuicao",
+            "criacao",
             "dribles",
             "cruzamentos",
             "passes_finais",

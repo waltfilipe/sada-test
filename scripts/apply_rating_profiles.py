@@ -35,6 +35,26 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import pandas as pd  # noqa: E402
 
 from engine.json_util import dumps_json  # noqa: E402
+
+
+def _read_json(path: Path):
+    """(objeto, texto original) — o texto guarda o estilo para _write_like."""
+    text = path.read_text(encoding="utf-8")
+    return json.loads(text), text
+
+
+def _write_like(path: Path, payload, original: str) -> None:
+    """Grava no mesmo estilo do arquivo lido (compacto, compacto com espaços ou
+    indentado; LF). Sem isso cada perfil compacto virava milhares de linhas no diff."""
+    probe = original.lstrip("\ufeff")
+    if probe[:2] in ("{\n", "[\n") or probe[:3] in ("{\r\n", "[\r\n"):
+        text = dumps_json(payload, indent=2)
+    else:
+        text = json.dumps(json.loads(dumps_json(payload, indent=None)), ensure_ascii=False,
+                          separators=(", ", ": ") if '": ' in probe[:400] else (",", ":"))
+    if original.endswith("\n"):
+        text += "\n"
+    path.write_bytes(text.encode("utf-8"))
 from engine.leagues import LEAGUES  # noqa: E402
 from engine.load_data import load_players_dataframe  # noqa: E402
 from engine.measures import attach_base_measures  # noqa: E402
@@ -147,7 +167,7 @@ class Patcher:
         matched: dict[str, dict] = {}
         changed_ids: set[str] = set()
         for path in sorted(out_dir.glob("family-*.json")):
-            doc = json.loads(path.read_text(encoding="utf-8"))
+            doc, original = _read_json(path)
             for row in doc.get("players", []):
                 payload = payloads.get(str(row.get("player_id")))
                 if payload is None or not _same_player(row, payload):
@@ -166,33 +186,33 @@ class Patcher:
                 self._patch_row(row, payload, ROW_KEYS)
                 changed_ids.add(str(row["player_id"]))
             if self.compare is None:
-                path.write_text(dumps_json(doc), encoding="utf-8")
+                _write_like(path, doc, original)
         self.stats["linhas"] += len(changed_ids)
         if self.compare is not None:
             return
         players_path = out_dir / "players.json"
         if players_path.is_file():
-            doc = json.loads(players_path.read_text(encoding="utf-8"))
+            doc, players_original = _read_json(players_path)
             for row in doc.get("players", []):
                 payload = matched.get(str(row.get("player_id")))
                 if payload is not None:
                     self._patch_row(row, payload, INDEX_KEYS)
-            players_path.write_text(dumps_json(doc), encoding="utf-8")
+            _write_like(players_path, doc, players_original)
             ratings = [p["rating"] for p in doc.get("players", []) if isinstance(p.get("rating"), (int, float))]
             meta_path = out_dir / "meta.json"
             if ratings and meta_path.is_file():
-                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                meta, meta_original = _read_json(meta_path)
                 meta.setdefault("filters", {})["rating"] = [round(min(ratings), 1), round(max(ratings), 1)]
-                meta_path.write_text(dumps_json(meta), encoding="utf-8")
+                _write_like(meta_path, meta, meta_original)
         profiles = out_dir / "profiles"
         if profiles.is_dir():
             for pid in changed_ids:
                 path = profiles / f"{pid}.json"
                 if not path.is_file():
                     continue
-                row = json.loads(path.read_text(encoding="utf-8"))
+                row, original = _read_json(path)
                 self._patch_row(row, matched[pid], ROW_KEYS)
-                path.write_text(dumps_json(row), encoding="utf-8")
+                _write_like(path, row, original)
 
 
 def run_current(patcher: Patcher, only: set[str] | None) -> None:

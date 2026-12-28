@@ -148,8 +148,12 @@ def apply_tri_composite_ratings(
     merged = pool.merge(build_metric_scores(pool), on="player_id", how="left")
     merged.index = pool.index
 
+    from .metric_weights import redundancy_weights, weighted_mean
+
     for spec in config.profiles:
-        merged[spec.raw_col] = merged[list(spec.metric_cols)].mean(axis=1)
+        frame = merged[list(spec.metric_cols)]
+        weights = redundancy_weights(frame, merged.get(config.minutes_col))
+        merged[spec.raw_col] = weighted_mean(frame, weights).where(frame.notna().any(axis=1))
 
     for spec in config.profiles:
         final_col = f"{prefix}_final_{spec.slug}"

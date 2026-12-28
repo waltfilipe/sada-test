@@ -10611,3 +10611,9 @@
   font-weight: 600;
   opacity: 0.72;
 }
+
+/* Nota escondida (SHOW_RATINGS = false): a linha do perfil fica só com rótulo + afinidade. */
+.profile-radar-row.no-grade {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+}

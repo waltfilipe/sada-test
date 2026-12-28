@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { ratingToLetterGrade } from "@/lib/scoutTheme";
+import { SHOW_RATINGS } from "@/lib/ratingDisplay";
 import type { PlayerSearchRow } from "@/lib/types";
 
 function formatEur(value: number): string {
@@ -60,12 +61,14 @@ export function TeamStatsBar({ starters, squad }: Props) {
           {stats.avgAge != null ? `${stats.avgAge.toFixed(1).replace(".", ",")} anos` : "—"}
         </strong>
       </div>
-      <div className="shadow-stat">
-        <span className="shadow-stat-label">Letra média</span>
-        <strong className="shadow-stat-value tabular">
-          {stats.avgRating != null ? ratingToLetterGrade(stats.avgRating) : "—"}
-        </strong>
-      </div>
+      {SHOW_RATINGS ? (
+        <div className="shadow-stat">
+          <span className="shadow-stat-label">Letra média</span>
+          <strong className="shadow-stat-value tabular">
+            {stats.avgRating != null ? ratingToLetterGrade(stats.avgRating) : "—"}
+          </strong>
+        </div>
+      ) : null}
       <div className="shadow-stat">
         <span className="shadow-stat-label">Valor total</span>
         <strong className="shadow-stat-value tabular">

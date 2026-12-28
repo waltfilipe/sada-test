@@ -7,6 +7,7 @@ import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { ShadowPlayerTooltip } from "@/components/shadow/ShadowPlayerMiniReport";
 import { writeShadowDrag } from "@/components/shadow/drag";
 import { gradeTier, playerInitials, ratingToLetterGrade, tierVars } from "@/lib/scoutTheme";
+import { SHOW_RATINGS } from "@/lib/ratingDisplay";
 import type { PlayerSearchRow } from "@/lib/types";
 
 type Props = {
@@ -38,9 +39,11 @@ export function ShadowPlayerChip({ player, size = "md", onRemove, onClick, selec
           {player.position}
         </em>
       </span>
-      <span className="shadow-chip-rating shadow-chip-letter tabular" style={tierVars(token)}>
-        {letter}
-      </span>
+      {SHOW_RATINGS ? (
+        <span className="shadow-chip-rating shadow-chip-letter tabular" style={tierVars(token)}>
+          {letter}
+        </span>
+      ) : null}
       {onRemove ? (
         <button
           type="button"
@@ -117,9 +120,11 @@ export function ShadowPlayerRow({
               {profileLabel ? ` · ${profileLabel}` : ""}
             </em>
           </span>
-          <span className="shadow-player-row-rating shadow-chip-letter tabular" style={tierVars(token)}>
-            {letter}
-          </span>
+          {SHOW_RATINGS ? (
+            <span className="shadow-player-row-rating shadow-chip-letter tabular" style={tierVars(token)}>
+              {letter}
+            </span>
+          ) : null}
         </Link>
       </ShadowPlayerTooltip>
       {onRemove ? (

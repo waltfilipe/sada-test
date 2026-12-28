@@ -2,8 +2,8 @@
 """Letras de perfil contra o pool multi-anual ponderado (curva normal no z do composto).
 
 Para cada liga (default: serie-a) e cada familia (family-*.json):
-  1. Recupera o z do composto shrinkado: nota = 6.5 + 1.85*tanh(z/2.5)
-     => z = 2.5*atanh((nota - 6.5)/1.85)
+  1. Recupera o z do composto shrinkado: nota = 6.5 + 1.15*tanh(z/1.5)
+     => z = 1.5*atanh((nota - 6.5)/1.15)  (régua única do profile_z_rating, dez/2026)
   2. Pool = todas as temporadas (root = meta.season + seasons/<ano>), peso
      crescente por recencia (temporada mais antiga = 1 ... mais recente = N).
   3. mu/sd ponderados do z por slug -> pct = Phi((z - mu)/sd) * 100
@@ -33,8 +33,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 NOTA_MU = 6.5
-NOTA_SCALE = 1.85
-NOTA_TAU = 2.5
+NOTA_SCALE = 1.15
+NOTA_TAU = 1.5
 
 # Mesma tabela de lib/scoutTheme.ts (PROFILE_GRADE_CUTS)
 GRADE_CUTS = [

@@ -58,7 +58,7 @@ type Feature = {
 
 /** "Produtos" da vitrine: cada ferramenta do site. */
 const FEATURES: Feature[] = [
-  { path: "/posicao/zagueiros", icon: "fa-ranking-star", title: "Ranking por posição", category: "Posições", fact: "5 posições · nota 0–10" },
+  { path: "/posicao/zagueiros", icon: "fa-ranking-star", title: "Ranking por posição", category: "Posições", fact: "5 posições · perfis e estatísticas" },
   { path: "/posicao/zagueiros", icon: "fa-people-arrows", title: "Similares entre ligas", category: "Ficha do atleta", fact: "Mahalanobis · A/B/C", isNew: true },
   { path: "/posicao/zagueiros", icon: "fa-forward", title: "Projeção de desempenho", category: "Ficha do atleta", fact: "Bayes + ridge validado", isNew: true },
   { path: "/posicao/zagueiros", icon: "fa-file-pdf", title: "Relatório em PDF", category: "Ficha do atleta", fact: "1 página · PT/EN", isNew: true },
@@ -430,7 +430,7 @@ export function HubSeasonPicker({ data }: { data: HubData }) {
             <div className="hb-hero-right hb-in" style={vars({ "--d": "1040ms" })}>
               <p className="hb-hero-tag">* (sistema de análise de dados de atletas)</p>
               <p className="hb-hero-lead">
-                Ratings, perfis e comparações de {fmt(seasonData.players)} atletas do futebol brasileiro. Cada posição é
+                Perfis, estatísticas e comparações de {fmt(seasonData.players)} atletas do futebol brasileiro. Cada posição é
                 medida só contra quem joga no mesmo grupo.
               </p>
               <dl className="hb-hero-stats">

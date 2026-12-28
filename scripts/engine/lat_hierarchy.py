@@ -11,7 +11,12 @@ ARCHETYPE_LABELS = ("Defensivo", "Construtor", "Ofensivo", "Híbrido")
 
 # Two or more axes above pool mean → Híbrido with a dual badge.
 HYBRID_Z_THRESHOLD = 0.30
-CONSTRUCTION_Z_THRESHOLD = 0.25
+# Rótulo = eixo de maior z (dez/2026). Antes Construtor exigia z ≥ 0,25 e, abaixo disso,
+# caía no "menos pior" dos outros dois (sem mínimo) com bônus de parcela. Agora o mínimo
+# vale para os três: maior eixo abaixo dele = perfil + qualificador "Equilibrado"
+# ("Construtor | Equilibrado"), sem bônus nas parcelas. Igual a ex_hierarchy.py.
+BALANCED_Z_THRESHOLD = 0.25
+BALANCED_SUFFIX = "Equilibrado"
 PRIMARY_SHARE_BOOST = 1.0
 
 HYBRID_BADGE_BY_PAIR: dict[frozenset[str], tuple[str, str]] = {
@@ -67,13 +72,11 @@ def _hybrid_badge(strong: list[str], z_def: float, z_con: float, z_off: float) -
     return badge, short
 
 
-def _primary_archetype(z_def: float, z_con: float, z_off: float) -> str:
-    """Pick the strongest relative axis; when all are below pool mean, still use argmax."""
+def _primary_archetype(z_def: float, z_con: float, z_off: float) -> tuple[str, bool]:
+    """(eixo de maior z, equilibrado = nenhum eixo chega ao mínimo)."""
     zmap = {"Defensivo": z_def, "Construtor": z_con, "Ofensivo": z_off}
     primary = max(zmap, key=zmap.get)
-    if primary == "Construtor" and (z_con < CONSTRUCTION_Z_THRESHOLD or z_off >= z_con):
-        return "Ofensivo" if z_off >= z_def else "Defensivo"
-    return primary
+    return primary, zmap[primary] < BALANCED_Z_THRESHOLD
 
 
 def _branch_scores(feat_df: pd.DataFrame) -> pd.DataFrame:
@@ -87,10 +90,11 @@ def _branch_scores(feat_df: pd.DataFrame) -> pd.DataFrame:
     )[list(ARCHETYPE_LABELS[:3])]
 
 
-def _mix_shares(feat_df: pd.DataFrame, primaries: list[str]) -> pd.DataFrame:
+def _mix_shares(feat_df: pd.DataFrame, primaries: list[str], balanced: list[bool] | None = None) -> pd.DataFrame:
     branches = _branch_scores(feat_df).copy()
-    for idx, primary in zip(feat_df.index, primaries):
-        if primary in branches.columns:
+    flags = balanced or [False] * len(primaries)
+    for idx, primary, flat in zip(feat_df.index, primaries, flags):
+        if primary in branches.columns and not flat:
             branches.loc[idx, primary] += PRIMARY_SHARE_BOOST
     share_matrix = _softmax_shares(branches.to_numpy())
     return pd.DataFrame(share_matrix, columns=list(ARCHETYPE_LABELS[:3]), index=feat_df.index)
@@ -118,6 +122,7 @@ def _classify_archetypes(feat_df: pd.DataFrame) -> pd.DataFrame:
     z_off = _axis_z(feat_df, OFF_COLS)
 
     primaries: list[str] = []
+    balanced: list[bool] = []
     labels: list[str] = []
     badges: list[str | None] = []
     badge_short: list[str | None] = []
@@ -127,18 +132,20 @@ def _classify_archetypes(feat_df: pd.DataFrame) -> pd.DataFrame:
         zc = float(z_con.loc[idx])
         zo = float(z_off.loc[idx])
         strong = _strong_axes(zd, zc, zo)
+        flat = False
         if len(strong) >= 2:
             primary = "Híbrido"
             badge, short = _hybrid_badge(strong, zd, zc, zo)
         else:
-            primary = _primary_archetype(zd, zc, zo)
+            primary, flat = _primary_archetype(zd, zc, zo)
             badge, short = None, None
         primaries.append(primary)
-        labels.append(primary)
+        balanced.append(flat)
+        labels.append(f"{primary} | {BALANCED_SUFFIX}" if flat else primary)
         badges.append(badge)
         badge_short.append(short)
 
-    shares = _mix_shares(feat_df, primaries)
+    shares = _mix_shares(feat_df, primaries, balanced)
 
     return pd.DataFrame(
         {

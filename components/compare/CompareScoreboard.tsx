@@ -5,6 +5,7 @@ import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { buildCompareAnalysis, type CompareEntry, type CompareSection } from "@/lib/compareAnalysis";
 import { familySectionStats, type FamilyStat } from "@/lib/scatterAxis";
 import { formatRating, playerInitials } from "@/lib/scoutTheme";
+import { SHOW_RATINGS } from "@/lib/ratingDisplay";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 
 type Props = {
@@ -296,7 +297,8 @@ export function CompareScoreboard({ players, family }: Props) {
                   {isLeader ? <i className="fa-solid fa-crown" aria-label="Vence o confronto" /> : null}
                 </strong>
                 <span>
-                  {entry.club} · nota {formatRating(entry.rating)}
+                  {entry.club}
+                  {SHOW_RATINGS ? ` · nota ${formatRating(entry.rating)}` : ""}
                 </span>
               </div>
               <b className="cmp-hero-score tabular">{attributeWins[index]}</b>
@@ -336,7 +338,7 @@ export function CompareScoreboard({ players, family }: Props) {
       {/* ── Leitura ────────────────────────────────────────── */}
       <div className="cmp-verdict">
         <p className="cmp-verdict-main">{story.verdict}</p>
-        {story.rating ? <p className="cmp-verdict-sub">{story.rating}</p> : null}
+        {SHOW_RATINGS && story.rating ? <p className="cmp-verdict-sub">{story.rating}</p> : null}
       </div>
 
       <div className={`cmp-strengths${duo ? "" : " is-triple"}`}>

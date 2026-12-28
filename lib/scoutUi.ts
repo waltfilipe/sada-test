@@ -1,6 +1,4 @@
 import type { PlayerProfile } from "@/lib/types";
-import { dominantRatingKey } from "./profileMeta";
-import { archetypeClusterSlug } from "./profileShares";
 
 /** Maps a profile name to the CSS tone class used for its accent colour. */
 export function profileTone(profile: string): string {
@@ -64,27 +62,15 @@ export function topRatedPlayerId(players: PlayerProfile[]): string {
   return sortPlayers(players, "rating")[0]!.player_id;
 }
 
-/** Rating do perfil classificado do atleta (não usa rating geral). */
+/**
+ * Nota principal do atleta = nota geral (dez/2026). Antes usava a nota do perfil
+ * classificado — para Híbrido, a maior das três —, que tem escala mais aberta que a
+ * geral e favorecia quem tinha um perfil forte (Igor Fernandes: 7,9 de construtor,
+ * 16º na geral). As notas de perfil seguem no card de perfis.
+ */
 export function positionRating(
-  player: Pick<PlayerProfile, "profile" | "position_family" | "rating"> &
-    Partial<Pick<PlayerProfile, "ratings" | "hybrid_lean" | "cluster">>,
+  player: Pick<PlayerProfile, "rating"> &
+    Partial<Pick<PlayerProfile, "profile" | "position_family" | "ratings" | "hybrid_lean" | "cluster">>,
 ): number {
-  const key = dominantRatingKey(player.profile, player.position_family, player.hybrid_lean);
-  if (key && player.ratings?.[key] != null) return player.ratings[key];
-
-  if (player.cluster?.ratings) {
-    const slug = archetypeClusterSlug(player.cluster.archetype);
-    if (slug) {
-      const value = (player.cluster.ratings as Record<string, number>)[slug];
-      if (value != null) return value;
-    }
-  }
-
-  const profileRatings = player.ratings
-    ? Object.entries(player.ratings)
-        .filter(([ratingKey]) => ratingKey !== "geral")
-        .map(([, value]) => value)
-    : [];
-  if (profileRatings.length) return Math.max(...profileRatings);
-  return player.rating;
+  return player.ratings?.geral ?? player.rating;
 }

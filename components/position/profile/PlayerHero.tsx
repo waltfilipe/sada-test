@@ -22,7 +22,7 @@ import { DisciplineTendencies } from "./DisciplineTendencies";
 import { MatchLogModal } from "./MatchLogModal";
 import { PassTendencies } from "./PassTendencies";
 import { PlayerSeasonSlicer } from "@/components/PlayerSeasonSlicer";
-import { profileAccent } from "@/lib/profileShares";
+import { profileAccent, profileDisplayName } from "@/lib/profileShares";
 import { formatEur, marketValueLabel, valorSide, valorSideLabel } from "@/lib/valorSada";
 import type { BrasileiraoSeason } from "@/lib/seasons";
 import { CURRENT_SEASON } from "@/lib/seasons";
@@ -232,7 +232,7 @@ export function PlayerHero({
                 <span className="hero-pos-card">
                   {player.position}
                   {player.position && player.profile ? <span className="hero-pos-sep" aria-hidden="true">|</span> : null}
-                  {player.profile ? <span className="hero-pos-profile">{player.profile}</span> : null}
+                  {player.profile ? <span className="hero-pos-profile">{profileDisplayName(player)}</span> : null}
                 </span>
               </p>
             ) : null}

@@ -34,7 +34,7 @@ LAT_PROFILES: tuple[ProfileCompositeSpec, ...] = (
         nota_col="nota_construtor",
         share_col="cluster_share_construtor",
         raw_col="comp_construtor_raw",
-        metric_cols=("passes_prog", "passes_long", "ptf_mitigated", "distribuicao"),
+        metric_cols=("passes_prog", "passes_long", "ptf_mitigated", "distribuicao", "criacao"),
     ),
     ProfileCompositeSpec(
         slug="ofensivo",

@@ -21,6 +21,7 @@ import { archetypesForFamily } from "@/lib/clusterMeta";
 import { POSITION_FAMILIES } from "@/lib/positions";
 import { badgeCatalogForFamily } from "@/lib/statBadges";
 import { positionRating, profileTone } from "@/lib/scoutUi";
+import { SHOW_RATINGS } from "@/lib/ratingDisplay";
 import type { PlayerSearchRow, PositionFamily, SiteMeta } from "@/lib/types";
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -34,7 +35,7 @@ const SORTS = [
 ] as const;
 
 const BASE_STATS = [
-  { key: "rating", label: "Nota" },
+  ...(SHOW_RATINGS ? ([{ key: "rating", label: "Nota" }] as const) : []),
   { key: "goals", label: "Gols" },
   { key: "assists", label: "Assistências" },
 ] as const;
