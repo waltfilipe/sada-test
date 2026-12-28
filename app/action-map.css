@@ -385,3 +385,26 @@
 .pc-compare-empty { display: flex; align-items: center; justify-content: center; aspect-ratio: 108 / 71; border-radius: 10px; border: 1px dashed var(--line-2); color: var(--text-3); font-size: 0.78rem; text-align: center; padding: 1rem; }
 .pc-compare-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .pc-compare-bar .action-map-chips { gap: 0.35rem; }
+
+/* ── Finalizações (dez/2026): meio-campo em pé + boca do gol ── */
+.sm-stage { display: flex; flex-direction: column; gap: 0.6rem; max-width: 46rem; margin: 0 auto; }
+.sm-figure svg { max-height: calc(94vh - 22rem); }
+.sm-shot { cursor: pointer; }
+.sm-shot.is-active circle:first-child, circle.sm-shot.is-active { stroke: #ffffff; stroke-width: 0.45; }
+.sm-goal svg circle.sm-shot.is-active { stroke-width: 0.07; }
+.sm-ray { stroke-width: 0.25; stroke-dasharray: 0.8 0.6; opacity: 0.8; pointer-events: none; }
+.sm-spot { fill: rgba(226, 240, 236, 0.5); }
+.sm-goal { margin: 0; }
+.sm-goal svg { display: block; width: 100%; max-height: 9.5rem; border-radius: 10px; background: linear-gradient(#0f1c2b, #0b1622); }
+.sm-goal-grass { fill: #0d2a24; }
+.sm-goal-net line { stroke: rgba(226, 240, 236, 0.12); stroke-width: 0.025; }
+.sm-goal-frame { fill: none; stroke: #e8eef6; stroke-width: 0.12; stroke-linejoin: round; }
+.sm-goal figcaption { display: flex; justify-content: space-between; margin-top: 0.3rem; font-size: 0.72rem; color: var(--text-3); }
+.sm-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-size: 0.7rem; color: var(--text-3); align-items: center; }
+.sm-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.sm-legend svg { width: 0.85rem; height: 0.85rem; }
+.sm-legend-note { margin-left: auto; font-style: italic; }
+.sm-detail { display: flex; flex-direction: column; gap: 0.12rem; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 9%, transparent); }
+.sm-detail b { font-size: 0.86rem; color: var(--text); }
+.sm-detail span { font-size: 0.74rem; color: var(--text-2); }
+.sm-detail small { font-size: 0.66rem; color: var(--text-3); }

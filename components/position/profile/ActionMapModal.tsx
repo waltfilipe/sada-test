@@ -28,6 +28,7 @@ import {
 import { StatWindow } from "./ScoutStatsSections";
 import { COMPASS_FILTERS, CompassLegend, CompassPitch, ZoneStatsTable, type CompassFilter } from "./PassCompass";
 import { zonesFromGames } from "@/lib/passZones";
+import { GoalFace, SHOT_FILTERS, ShotLegend, ShotPitch, ShotSide, shotMatches, type ShotFilter, type ShotItem } from "./ShotMap";
 
 type Props = {
   league: string;
@@ -38,7 +39,7 @@ type Props = {
   onClose: () => void;
 };
 
-type View = "patterns" | "compass" | "highlights" | "carries" | "defense" | "all";
+type View = "patterns" | "compass" | "highlights" | "carries" | "shots" | "defense" | "all";
 type Highlight = "hard_ok" | "hard_try" | "value" | "danger";
 type CarryMode = "prog" | "value" | "box" | "dribbles";
 type PassFilter = "all" | "ok" | "fail" | "prog" | "final3" | "key";
@@ -48,6 +49,7 @@ const VIEWS: { id: View; label: string; icon: string }[] = [
   { id: "compass", label: "Bússola de passes", icon: "fa-compass" },
   { id: "highlights", label: "Passes em destaque", icon: "fa-star" },
   { id: "carries", label: "Conduções e dribles", icon: "fa-person-running" },
+  { id: "shots", label: "Finalizações", icon: "fa-futbol" },
   { id: "defense", label: "Defesa", icon: "fa-shield-halved" },
   { id: "all", label: "Todas as ações", icon: "fa-layer-group" },
 ];
@@ -403,6 +405,8 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
   const [focus, setFocus] = useState<number | null>(null);
   const [zoneSel, setZoneSel] = useState<number | null>(null);
   const [compassFilter, setCompassFilter] = useState<CompassFilter>("all");
+  const [shotFilter, setShotFilter] = useState<ShotFilter>("all");
+  const [shotSel, setShotSel] = useState<string | null>(null);
 
   useEffect(() => {
     const qs = new URLSearchParams({ league, season });
@@ -536,6 +540,23 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
   const zones = useMemo(() => zonesFromGames(games), [games]);
   useEffect(() => setCompassFilter("all"), [zoneSel]);
 
+  // ── finalizações (shotmap do SofaScore) ──
+  const shotData = data?.shots ?? null;
+  const hasXg = Boolean(shotData?.has_xg);
+  const gameById = useMemo(() => new Map((data?.games ?? []).map((g) => [g.e, g])), [data]);
+  const shotItems = useMemo<ShotItem[]>(
+    () =>
+      (shotData?.s ?? [])
+        .map((s, i) => ({ s, key: `${s[0]}-${i}` }))
+        .filter((it) => (game === "all" || String(it.s[0]) === game) && shotMatches(it.s, shotFilter)),
+    [shotData, game, shotFilter],
+  );
+  useEffect(() => setShotSel(null), [game, shotFilter]);
+  const shotGameLabel = (e: number) => {
+    const g = gameById.get(e);
+    return g ? shortGame(g) : "jogo sem ações no mapa";
+  };
+
   function renderPitch() {
     if (view === "patterns") {
       return (
@@ -577,6 +598,23 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
           </figcaption>
           <CompassLegend />
         </figure>
+      );
+    }
+    if (view === "shots") {
+      const goals = shotItems.filter((it) => it.s[7] === "g").length;
+      const xg = shotItems.reduce((sum, it) => sum + (it.s[5] ?? 0), 0);
+      return (
+        <div className="sm-stage">
+          <GoalFace items={shotItems} hasXg={hasXg} selected={shotSel} onSelect={setShotSel} />
+          <ShotPitch
+            items={shotItems}
+            hasXg={hasXg}
+            selected={shotSel}
+            onSelect={setShotSel}
+            caption={`${shotItems.length} ${shotItems.length === 1 ? "finalização" : "finalizações"} · ${goals} ${goals === 1 ? "gol" : "gols"}${hasXg ? ` · xG ${fmt(xg, 1)}` : ""}`}
+          />
+          <ShotLegend hasXg={hasXg} />
+        </div>
       );
     }
     if (view === "highlights") {
@@ -700,6 +738,20 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
   }
 
   function renderSide() {
+    if (view === "shots") {
+      return shotData ? (
+        <ShotSide
+          ctx={shotData.c}
+          hasXg={hasXg}
+          items={shotItems}
+          selected={shotSel}
+          onSelect={setShotSel}
+          gameMode={game !== "all"}
+          gameLabel={shotGameLabel}
+          famLabel={FAM_LABEL[shotData.c.fam ?? ""] ?? famLabel}
+        />
+      ) : null;
+    }
     if (!hasScores && view !== "all" && view !== "defense") {
       return <p className="action-map-note">Leituras ainda não calculadas para esta temporada.</p>;
     }
@@ -928,6 +980,8 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
           on: compassFilter === f.id,
           set: () => setCompassFilter(f.id),
         }))
+      : view === "shots"
+      ? SHOT_FILTERS.map((f) => ({ id: f.id, label: f.label, on: shotFilter === f.id, set: () => setShotFilter(f.id) }))
       : view === "highlights"
       ? HIGHLIGHTS.filter((h) => known || !h.needsOutcome).map((h) => ({ id: h.id, label: h.label, on: highlight === h.id, set: () => setHighlight(h.id) }))
       : view === "carries"
@@ -962,7 +1016,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
                   </select>
                 </label>
                 <nav className="am-nav" role="tablist" aria-label="Tipo de ação">
-                  {VIEWS.map((v) => {
+                  {VIEWS.filter((v) => v.id !== "shots" || (shotData?.s.length ?? 0) > 0).map((v) => {
                     const active = view === v.id;
                     return (
                       <div key={v.id} className={`am-nav-item${active ? " is-active" : ""}`}>
@@ -1007,7 +1061,8 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
             <p className="action-map-note">
               Coordenadas do SofaScore. Chance de chegar = xPass da posição; valor = xPV (destino do passe certo); perigo = xKP
               (chance de virar finalização); ameaça das conduções = xT ganho (grade Markov europeia). Percentis contra {famLabel} da
-              liga com 450+ min.
+              liga com 450+ min. Finalizações: mapa de chutes do SofaScore (xG e xGOT dele); placar refeito chute a chute para o 0 a 0 e os
+              gols decisivos.
               {known ? "" : " Certo/errado indisponível em parte desta coleta — os números contam as ações tentadas."}
             </p>
           </>

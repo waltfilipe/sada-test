@@ -525,6 +525,18 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
    mais escuro = mais acima), tracinho = média; clique na zona → passes dela + tabela.
    No Comparar (`CompareMapsModal.tsx`) a zona clicada abre em todos os campos; cada
    atleta contra a média da própria liga (externo = `ext_league`, temporada corrente).
+5. Finalizações (aba do mapa de ações): coleta no `sofascore-download` —
+   `python -u allmatch/fetch_shotmap.py --liga serie-a --anos 2026` (`event/{id}/shotmap`, 1 chamada
+   por jogo, lê o `partidas.jsonl`) → `finalizacoes.jsonl/.csv`; depois
+   `python -u allmatch/build_shot_context.py --liga serie-a --anos 2026` (placar refeito chute a chute →
+   `contexto_atletas.csv`/`contexto_times.csv`). No site: `python scripts/build_shot_maps.py` →
+   `data/action-maps/{liga}-{ano}/shots.json` (a API anexa como `shots`; desenho em `ShotMap.tsx`).
+   O shotmap vem espelhado nos dois eixos em relação ao mapa (x/y = 100 − valor; conferido contra o fim
+   das assistências). Leituras: finalizações/90, xG/90, xG por chute, gols − xG sem pênaltis, xG com o
+   jogo 0 a 0 (por 90 min em campo no 0 a 0), gols decisivos (empatou ou pôs à frente) e gols que
+   valeram pontos (gol da vitória +2, gol que fixou o empate +1); percentil na família do xPass (450+ min).
+   Coletado: A e B 2022–2026 (Série B 2022–2024 sem xG no SofaScore); o site só mostra as temporadas
+   de `ACTION_MAP_SEASONS`.
 
 ## Match logs por partida (Transfermarkt performance-game)
 
