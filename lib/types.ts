@@ -32,12 +32,19 @@ export type AspectSubMetric = {
   display_value?: string;
   efficiency_pct?: number;
   efficiency_value?: string | null;
+  /** Linha de apoio abaixo da barra (ex.: "17 gols · xG 15,4"). */
+  note?: string;
 };
 
 export type AspectItem = {
   label: string;
   grade: string;
   stats: AspectStat[];
+  /**
+   * Linhas extras exibidas no fim do card, fora de `sub_metrics` (não entram na nota da seção
+   * nem no selo) — ex.: contexto das finalizações (scripts/apply_shot_aspects.py).
+   */
+  extra_metrics?: AspectSubMetric[];
   /** Expandable metric card. */
   kind?: "default" | "pass_certos" | "metric" | "metric_group" | "def_efficiency_group" | "construction_share";
   certos_per90?: number;

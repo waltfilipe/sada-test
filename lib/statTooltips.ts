@@ -9,6 +9,14 @@ export const STAT_TOOLTIPS: Record<string, string> = {
     "Saldo defensivo do atleta: duelos vencidos, interceptações, rebatidas e chutes bloqueados/90 menos faltas e duelos perdidos/90 (excluindo os que viraram falta, para não contar duas vezes), com shrinkage por minutagem e z-scores winsorizados. Positivo = acima da média; negativo = abaixo.",
   "Ações sem Bola/90":
     "Soma por 90 minutos de duelos defensivos vencidos, recuperações de bola, interceptações, rebatidas e chutes bloqueados.",
+  "Gols − xG (sem pênaltis)":
+    "Gols sem pênalti menos o xG sem pênalti (mapa de chutes do SofaScore): positivo = marcou mais do que as chances valiam.",
+  "xG/90 com o jogo 0 a 0":
+    "xG dos chutes dados com o placar 0 a 0, por 90 minutos em campo nesse trecho: quanto o atleta cria antes de o jogo abrir.",
+  "Gols decisivos":
+    "Gols que empataram o jogo (o time perdia por 1) ou puseram o time à frente (estava empatado). Percentil pelos decisivos por 90.",
+  "Gols que valeram pontos":
+    "Gol da vitória (o gol que o adversário não alcançou, +2 pontos) ou o gol que fixou o empate (+1). Percentil pelos pontos somados.",
   "Ações sem bola":
     "Soma por 90 minutos de duelos defensivos, rebatidas, interceptações, chutes bloqueados e recuperações de bola.",
   Recuperações:

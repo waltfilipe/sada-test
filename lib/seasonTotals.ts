@@ -18,6 +18,9 @@ const PLAIN_LABELS = new Set([
   "eficiência de finalização",
   "faltas por 90",
   "distância da condução progressiva",
+  "gols − xg (sem pênaltis)",
+  "gols decisivos",
+  "gols que valeram pontos",
 ]);
 
 export function isSeasonTotalLabel(label: string): boolean {

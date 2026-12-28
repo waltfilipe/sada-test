@@ -537,6 +537,11 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
    valeram pontos (gol da vitória +2, gol que fixou o empate +1); percentil na família do xPass (450+ min).
    Coletado: A e B 2022–2026 (Série B 2022–2024 sem xG no SofaScore); o site só mostra as temporadas
    de `ACTION_MAP_SEASONS`.
+   Ficha (meias ofensivos e atacantes): `python scripts/apply_shot_aspects.py` (depois do
+   `build_shot_maps.py`) grava no card "Finalizações" quatro linhas em `extra_metrics` — Gols − xG sem
+   pênaltis, xG/90 com o jogo 0 a 0, gols decisivos e gols que valeram pontos (valor + percentil na
+   família do site, 450+ min, + linha de apoio `note`). `extra_metrics` fica fora de `sub_metrics` de
+   propósito: não entra na nota da seção nem no selo do card. Rode de novo após rebuilds de dados.
 
 ## Match logs por partida (Transfermarkt performance-game)
 

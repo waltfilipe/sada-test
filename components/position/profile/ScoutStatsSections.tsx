@@ -54,6 +54,7 @@ function StatMetricRow({
   edge,
   tipLabel,
   projection,
+  note,
 }: {
   label: string;
   value?: string | null;
@@ -61,6 +62,7 @@ function StatMetricRow({
   edge?: StatEdge;
   tipLabel?: string;
   projection?: ProjectionRange;
+  note?: string;
 }) {
   return (
     <div className={`stat-metric-row${projection ? " is-projected" : ""}`}>
@@ -74,6 +76,7 @@ function StatMetricRow({
       </div>
       <MetricGradientBar score={percentile ?? null} scale="percent" range={projection ?? null} />
       {projection ? <ProjectionOrigin range={projection} /> : null}
+      {note ? <p className="stat-metric-note">{note}</p> : null}
     </div>
   );
 }
@@ -162,6 +165,16 @@ function StatAspectBlock({
             ) : null}
           </>
         )}
+        {(item.extra_metrics ?? []).map((sub) => (
+          <StatMetricRow
+            key={sub.label}
+            label={statRowLabel(sub.label)}
+            value={metricValue(sub.display_value)}
+            percentile={sub.percentile}
+            tipLabel={sub.label}
+            note={sub.note}
+          />
+        ))}
       </div>
     </div>
   );
