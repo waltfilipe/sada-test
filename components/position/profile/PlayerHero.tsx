@@ -17,6 +17,7 @@ import { PlayerReportButton } from "@/components/position/profile/PlayerReport";
 import { SimilarCrossLeagueModal } from "@/components/position/profile/SimilarCrossLeagueModal";
 import { PlayerRunModal } from "@/components/position/profile/PlayerRunModal";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
+import { SHOW_BIG_BOARD } from "@/lib/bigBoardFlag";
 import { BigBoardStrip } from "./BigBoardStrip";
 import { DisciplineTendencies } from "./DisciplineTendencies";
 import { MatchLogModal } from "./MatchLogModal";
@@ -469,7 +470,8 @@ export function PlayerHero({
         />
       ) : null}
     </section>
-      {player.big_board && !isArchiveView ? (
+      {/* checa aqui também: o navegador pode ter a resposta antiga em cache */}
+      {SHOW_BIG_BOARD && player.big_board && !isArchiveView ? (
         <BigBoardStrip
           rank={player.big_board}
           league={getLeague(leagueId)?.name ?? "Liga"}

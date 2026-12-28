@@ -429,7 +429,7 @@ por rating (`PositionScoutPage.tsx`).
 ## Big Board (colocação na ficha)
 
 **Oculta na ficha desde dez/2026**, enquanto o cálculo é ajustado: `SHOW_BIG_BOARD` em
-`lib/bigBoard.server.ts`.
+`lib/bigBoardFlag.ts`.
 
 A faixa abaixo do cabeçalho da ficha (`BigBoardStrip.tsx`) mostra o nível na régua da
 Série A e a colocação do atleta no Big Board, na liga e na posição. Dados:

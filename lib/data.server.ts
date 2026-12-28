@@ -2,7 +2,8 @@ import "server-only";
 
 import fs from "fs";
 import path from "path";
-import { SHOW_BIG_BOARD, withBigBoard } from "./bigBoard.server";
+import { withBigBoard } from "./bigBoard.server";
+import { SHOW_BIG_BOARD } from "./bigBoardFlag";
 import { formatFoot } from "./feet";
 import { CURRENT_SEASON, parseSeasonParam } from "./seasons";
 import { DEFAULT_LEAGUE, isLeagueId, LEAGUES, type LeagueId } from "./leagues";
