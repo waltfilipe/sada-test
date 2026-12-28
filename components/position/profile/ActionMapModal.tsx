@@ -15,6 +15,7 @@ import {
   ACTION_MAP_DATA_VERSION,
   isKickoff,
   isProgressive,
+  isProgressiveCarry,
   passCluster,
   passXkp,
   passXp,
@@ -28,7 +29,7 @@ import {
   type ShotTuple,
 } from "@/lib/actionMap";
 import { StatWindow } from "./ScoutStatsSections";
-import { COMPASS_FILTERS, CompassLegend, CompassPitch, ZoneStatsTable, type CompassFilter } from "./PassCompass";
+import { COMPASS_FILTERS, CompassLegend, CompassModeToggle, CompassPitch, ZoneStatsTable, type CompassFilter, type CompassMode } from "./PassCompass";
 import { zonesFromGames } from "@/lib/passZones";
 import { GoalFace, SHOT_FILTERS, ShotLegend, ShotPitch, ShotSide, shotMatches, type ShotFilter, type ShotItem } from "./ShotMap";
 
@@ -416,6 +417,11 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
   const [focus, setFocus] = useState<number | null>(null);
   const [zoneSel, setZoneSel] = useState<number | null>(null);
   const [compassFilter, setCompassFilter] = useState<CompassFilter>("all");
+  const [compassMode, setCompassMode] = useState<CompassMode>("all");
+  const changeCompassMode = (mode: CompassMode) => {
+    setCompassMode(mode);
+    setCompassFilter(mode === "prog" ? "prog" : "all");
+  };
   const [shotFilter, setShotFilter] = useState<ShotFilter>("all");
   const [shotSel, setShotSel] = useState<string | null>(null);
 
@@ -502,7 +508,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
     () => carries.filter((it) => inBox(it.a[3] as number, it.a[4] as number) && !inBox(it.a[1], it.a[2])),
     [carries],
   );
-  const progCarries = useMemo(() => carries.filter((it) => isProgressive(it.a[1], it.a[3])), [carries]);
+  const progCarries = useMemo(() => carries.filter((it) => isProgressiveCarry(it.a[1], it.a[3])), [carries]);
   const progMeters = useMemo(
     () => (progCarries.length ? progCarries.reduce((sum, it) => sum + meters(it.a), 0) / progCarries.length : null),
     [progCarries],
@@ -569,7 +575,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
 
   const famLabel = FAM_LABEL[ins?.fam ?? ""] ?? "posição";
   const zones = useMemo(() => zonesFromGames(games), [games]);
-  useEffect(() => setCompassFilter("all"), [zoneSel]);
+  useEffect(() => setCompassFilter(compassMode === "prog" ? "prog" : "all"), [zoneSel, compassMode]);
 
   // ── finalizações (shotmap do SofaScore) ──
   const shotData = data?.shots ?? null;
@@ -621,10 +627,12 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
             selected={zoneSel}
             onSelect={setZoneSel}
             filter={compassFilter}
+            mode={compassMode}
             label="Bússola de passes por zona; o time ataca para a direita"
           />
           <figcaption>
             <span>Ataque →</span>
+            <CompassModeToggle mode={compassMode} onChange={changeCompassMode} />
             <span>{zoneSel == null ? "clique numa zona para ver só os passes dali" : "clique de novo na zona para voltar"}</span>
           </figcaption>
           <CompassLegend />
@@ -873,8 +881,9 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
       return (
         <>
           <p className="am-side-intro">
-            Oito hastes por zona, uma por direção: o comprimento é a parcela dos passes da zona naquela direção e o tom compara com
-            a média de {famLabel} da liga (tracinho cinza) — quanto mais escuro, mais acima.
+            Um polar por zona com quatro setores (frente, direita, trás e esquerda do time): o tamanho é a parcela dos passes da zona
+            para aquele lado e a cor compara com a média de {famLabel} da liga (arco tracejado) — laranja = acima, verde-claro =
+            abaixo. Em &quot;Progressivos&quot; o polar conta só os passes progressivos.
           </p>
           <ZoneStatsTable columns={[{ name: playerName, zones, refZones: data?.zref ?? null }]} zone={zoneSel} famLabel={famLabel} />
         </>
@@ -937,7 +946,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
             <SideStat
               label="Conduções progressivas"
               value={`${fmt(ins?.carry_prog_p90 ?? 0, 1)}/90`}
-              sub={`${progCarries.length} no recorte · régua 30/15/10 m`}
+              sub={`${progCarries.length} no recorte · régua 15/10/5 m`}
               ins={ins}
               metric="carry_prog_p90"
             />
@@ -1009,7 +1018,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
               {carryMode === "shot"
                 ? "Conduções que acabam no ponto do chute do próprio atleta, no mesmo jogo. Círculo = finalização (amarelo = gol); losango laranja = drible certo no caminho. Sem pênalti e falta direta."
                 : carryMode === "prog"
-                ? "Conduções que avançam 30 m no próprio campo, 15 m cruzando o meio ou 10 m no campo de ataque (régua do Wyscout)."
+                ? "Conduções que avançam 15 m no próprio campo, 10 m cruzando o meio ou 5 m no campo de ataque."
                 : carryMode === "box"
                 ? "Conduções que começam fora e terminam dentro da área adversária."
                 : "Dribles no terço final em destaque (maior = zona mais perigosa); preenchido = certo."}

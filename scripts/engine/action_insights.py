@@ -76,6 +76,21 @@ def is_progressive(x, ex) -> bool:
     return gain >= 9.5
 
 
+def is_progressive_carry(x, ex) -> bool:
+    """Condução progressiva (dez/2026): 15 m no próprio campo, 10 m cruzando o meio, 5 m no
+    campo de ataque (1 un. = 1,05 m) — igual a isProgressiveCarry em lib/actionMap.ts. Passes
+    seguem a régua do Wyscout (30/15/10 m)."""
+    if ex is None or ex <= x:
+        return False
+    gain = ex - x
+    if x < 50 and ex < 50:
+        return gain >= 14.3
+    if x < 50:
+        return gain >= 9.5
+    return gain >= 4.8
+
+
+
 def in_box(x, y) -> bool:
     return x >= BOX_X and BOX_Y0 <= y <= BOX_Y1
 
@@ -301,7 +316,7 @@ def enrich_league(per_player: dict[str, list[dict]], pos_by_pid: dict[str, str],
                         box += 1
                     if cv >= 0.01:
                         prog_val += 1
-                    if is_progressive(x, ex):
+                    if is_progressive_carry(x, ex):
                         prog_d.append(math.hypot((ex - x) * 1.05, (ey - y) * 0.68))
                         prog_gain += (ex - x) * 1.05
                 elif t == "dr":

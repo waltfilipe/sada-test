@@ -4,7 +4,7 @@ Para cada liga+temporada em ``data/action-maps/{liga}-{ano}/`` soma, por famíli
 (``ins.fam``: gk, cb, fb, mf, fw) e atletas com 450+ min, os passes que saem de cada uma das
 12 zonas (4 faixas no comprimento × 3 na largura) → ``zones.json``. O site compara o atleta
 com essa referência (``lib/passZones.ts`` faz a mesma conta no cliente — mantenha as regras
-iguais): direção em 8 setores, acerto (só jogos v2), acerto e xPass sem cruzamentos, xPV dos
+iguais): direção em 8 setores e em 4 quadrantes (``q``; ``qp`` só progressivos), acerto (só jogos v2), acerto e xPass sem cruzamentos, xPV dos
 passes certos, progressivos (régua Wyscout), passes-chave, bolas longas, cruzamentos e xKP.
 Escanteios e saídas do meio ficam fora.
 
@@ -31,6 +31,8 @@ def empty_zone() -> dict:
     z = {k: 0 for k in FIELDS}
     z.update({k: 0.0 for k in FLOATS})
     z["s"] = [0] * 8
+    z["q"] = [0] * 4
+    z["qp"] = [0] * 4
     return z
 
 
@@ -64,6 +66,12 @@ def sector_of(x: float, y: float, ex: float, ey: float) -> int:
     return int(((ang + math.pi / 8) % (2 * math.pi)) // (math.pi / 4)) % 8
 
 
+def quadrant_of(x: float, y: float, ex: float, ey: float) -> int:
+    """0 = frente, 1 = direita do time (baixo na tela), 2 = trás, 3 = esquerda — igual a quadrantOf."""
+    ang = math.atan2((y - ey) * 0.68, (ex - x) * 1.05)
+    return int(((ang + math.pi / 4) % (2 * math.pi)) // (math.pi / 2)) % 4
+
+
 def add_pass(zones: list[dict], a: list, v2: bool) -> None:
     t, x, y, ex, ey, f = a[0], a[1], a[2], a[3], a[4], a[5]
     if t not in ("p", "c", "m") or ex is None or ey is None or is_restart(x, y):
@@ -71,6 +79,8 @@ def add_pass(zones: list[dict], a: list, v2: bool) -> None:
     z = zones[zone_of(x, y)]
     z["n"] += 1
     z["s"][sector_of(x, y, ex, ey)] += 1
+    quad = quadrant_of(x, y, ex, ey)
+    z["q"][quad] += 1
     xp = a[6] if len(a) > 6 else None
     xpv = a[7] if len(a) > 7 else None
     xkp = a[8] if len(a) > 8 else None
@@ -87,7 +97,9 @@ def add_pass(zones: list[dict], a: list, v2: bool) -> None:
             z["xpv"] += xpv
     if xkp is not None:
         z["xkp"] += xkp
-    z["prog"] += is_progressive(x, ex)
+    if is_progressive(x, ex):
+        z["prog"] += 1
+        z["qp"][quad] += 1
     z["kp"] += bool(f & 2)
     z["ast"] += bool(f & 8)
     z["lng"] += bool(f & 4)

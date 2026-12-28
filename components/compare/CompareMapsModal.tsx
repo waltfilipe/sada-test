@@ -9,9 +9,11 @@ import { StatWindow } from "@/components/position/profile/ScoutStatsSections";
 import {
   COMPASS_FILTERS,
   CompassLegend,
+  CompassModeToggle,
   CompassPitch,
   ZoneStatsTable,
   type CompassFilter,
+  type CompassMode,
 } from "@/components/position/profile/PassCompass";
 
 export type CompareMapTarget = { player: PlayerProfile; league: string; season: string };
@@ -39,6 +41,7 @@ export function CompareMapsModal({ targets, onClose }: { targets: (CompareMapTar
   const [maps, setMaps] = useState<Record<string, Loaded>>({});
   const [zone, setZone] = useState<number | null>(null);
   const [filter, setFilter] = useState<CompassFilter>("all");
+  const [mode, setMode] = useState<CompassMode>("all");
   const keyOf = (t: { player: PlayerProfile; league: string | null; season: string | null }) => `${t.league}|${t.season}|${t.player.player_id}`;
 
   const alive = useRef(true);
@@ -73,7 +76,7 @@ export function CompareMapsModal({ targets, onClose }: { targets: (CompareMapTar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetKey]);
 
-  useEffect(() => setFilter("all"), [zone]);
+  useEffect(() => setFilter(mode === "prog" ? "prog" : "all"), [zone, mode]);
 
   const cols = useMemo(
     () =>
@@ -106,6 +109,7 @@ export function CompareMapsModal({ targets, onClose }: { targets: (CompareMapTar
               ? "Clique numa zona de qualquer campo para abrir a mesma zona nos atletas e comparar os passes dali."
               : "Mesma zona aberta em todos os campos. Clique de novo para voltar."}
           </span>
+          <CompassModeToggle mode={mode} onChange={setMode} />
           {zone != null ? (
             <div className="action-map-chips">
               {COMPASS_FILTERS.filter((f) => known || !f.needsOutcome).map((f) => (
@@ -142,6 +146,7 @@ export function CompareMapsModal({ targets, onClose }: { targets: (CompareMapTar
                     selected={zone}
                     onSelect={setZone}
                     filter={filter}
+                    mode={mode}
                     label={`Bússola de passes de ${t.player.name}`}
                   />
                 ) : (

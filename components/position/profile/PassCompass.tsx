@@ -4,6 +4,7 @@ import { useId } from "react";
 import { isProgressive, type ActionTuple } from "@/lib/actionMap";
 import {
   isZonePass,
+  QUADRANT_LABELS,
   sumZones,
   TONE_LABELS,
   toneOf,
@@ -26,11 +27,21 @@ const RH = H / ZONE_ROWS;
 const px = (x: number) => (x * W) / 100;
 const py = (y: number) => ((100 - y) * H) / 100;
 
-/** Tons da bússola: quanto mais escuro, mais acima da média da posição. */
-export const COMPASS_TONES = ["#d3d0c6", "#9d9a90", "#56544e", "#1b1b1a"];
-const AVG_TICK = "#aaa69b";
-const INK = "#1b1b1a";
-const FAIL = "#d64545";
+/** Tons dos setores (campo verde): do mais claro ao mais quente = da parcela abaixo à bem acima da média. */
+export const COMPASS_TONES = ["#a8c7b1", "#f4f1e6", "#ffd166", "#ff8c42"];
+const AVG_TICK = "rgba(255, 255, 255, 0.95)";
+const INK = "#0f1f15";
+const FAIL = "#ff6b6b";
+const ARROW_OK = "#ffffff";
+
+/** O que o polar de cada zona conta: todos os passes ou só os progressivos. */
+export type CompassMode = "all" | "prog";
+export const COMPASS_MODES: { id: CompassMode; label: string }[] = [
+  { id: "all", label: "Passes" },
+  { id: "prog", label: "Progressivos" },
+];
+/** Zona com menos passes progressivos que isso não desenha o polar no modo "Progressivos". */
+const ZONE_MIN_PROG = 8;
 
 export type CompassFilter = "all" | "ok" | "fail" | "prog" | "key" | "long";
 export const COMPASS_FILTERS: { id: CompassFilter; label: string; needsOutcome?: boolean }[] = [
@@ -52,49 +63,59 @@ function keepPass(a: ActionTuple, filter: CompassFilter): boolean {
   return true;
 }
 
-function Compass({ cx, cy, r, zone, baseline }: { cx: number; cy: number; r: number; zone: ZoneAgg; baseline: ZoneAgg | null }) {
-  const n = Math.max(zone.n, 1);
-  const nb = Math.max(baseline?.n ?? 0, 1);
+/** Arco (setor de 90°) centrado em `mid` (radianos, tela: 0 = ataque, π/2 = baixo). */
+function wedge(cx: number, cy: number, r: number, mid: number, gap = 0.06): string {
+  const a0 = mid - Math.PI / 4 + gap;
+  const a1 = mid + Math.PI / 4 - gap;
+  const x0 = cx + r * Math.cos(a0);
+  const y0 = cy + r * Math.sin(a0);
+  const x1 = cx + r * Math.cos(a1);
+  const y1 = cy + r * Math.sin(a1);
+  return `M${cx},${cy}L${x0.toFixed(2)},${y0.toFixed(2)}A${r},${r} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)}Z`;
+}
+
+/** 70% numa direção = setor cheio; raiz para as parcelas pequenas aparecerem. */
+const radiusOf = (share: number, r: number) => Math.min(1, Math.sqrt(share / 0.7)) * r;
+
+/**
+ * Polar de 4 setores (frente, direita, trás, esquerda do time): tamanho = parcela dos passes da
+ * zona que vão para aquele lado; cor = parcela do atleta ÷ parcela da média da posição; arco
+ * tracejado = média da posição.
+ */
+function Polar({ cx, cy, r, zone, baseline, mode }: { cx: number; cy: number; r: number; zone: ZoneAgg; baseline: ZoneAgg | null; mode: CompassMode }) {
+  const counts = mode === "prog" ? zone.qp : zone.q;
+  const base = baseline ? (mode === "prog" ? baseline.qp : baseline.q) : null;
+  const n = Math.max(counts.reduce((a, b) => a + b, 0), 1);
+  const nb = base ? Math.max(base.reduce((a, b) => a + b, 0), 1) : 1;
   return (
     <g pointerEvents="none">
-      <circle cx={cx} cy={cy} r={r + 1.1} className="pc-ring" />
-      {zone.s.map((c, s) => {
+      <circle cx={cx} cy={cy} r={r} className="pc-disc" />
+      <line x1={cx - r} y1={cy} x2={cx + r} y2={cy} className="pc-axis" />
+      <line x1={cx} y1={cy - r} x2={cx} y2={cy + r} className="pc-axis" />
+      {counts.map((c, q) => {
         const share = c / n;
-        const base = baseline ? baseline.s[s] / nb : null;
-        const a = (s * Math.PI) / 4;
-        const ca = Math.cos(a);
-        const sa = Math.sin(a);
-        // raiz para pequenas parcelas aparecerem; 42% numa direção = haste cheia
-        const len = Math.min(1, Math.sqrt(share / 0.42)) * r;
-        const tone = base ? toneOf(share / Math.max(base, 1e-6)) : 1;
-        const color = COMPASS_TONES[tone];
+        const mid = (q * Math.PI) / 2;
+        const bShare = base ? base[q] / nb : null;
+        const tone = bShare != null ? toneOf(share / Math.max(bShare, 1e-6)) : 1;
         return (
-          <g key={s}>
-            {c > 0 ? (
-              <>
-                <line x1={cx + 1.3 * ca} y1={cy + 1.3 * sa} x2={cx + len * ca} y2={cy + len * sa} stroke={color} strokeWidth={0.85} strokeLinecap="round" />
-                <circle cx={cx + len * ca} cy={cy + len * sa} r={0.95} fill={color} />
-              </>
-            ) : null}
-            {base != null ? (
-              (() => {
-                const lb = Math.min(1, Math.sqrt(base / 0.42)) * r;
-                return (
-                  <line
-                    x1={cx + lb * ca + 1 * sa}
-                    y1={cy + lb * sa - 1 * ca}
-                    x2={cx + lb * ca - 1 * sa}
-                    y2={cy + lb * sa + 1 * ca}
-                    stroke={AVG_TICK}
-                    strokeWidth={0.35}
-                  />
-                );
-              })()
+          <g key={q}>
+            {c > 0 ? <path d={wedge(cx, cy, radiusOf(share, r), mid)} fill={COMPASS_TONES[tone]} className="pc-wedge" /> : null}
+            {bShare != null && bShare > 0 ? (
+              <path
+                d={(() => {
+                  const rb = radiusOf(bShare, r);
+                  const a0 = mid - Math.PI / 4 + 0.06;
+                  const a1 = mid + Math.PI / 4 - 0.06;
+                  return `M${(cx + rb * Math.cos(a0)).toFixed(2)},${(cy + rb * Math.sin(a0)).toFixed(2)}A${rb},${rb} 0 0 1 ${(cx + rb * Math.cos(a1)).toFixed(2)},${(cy + rb * Math.sin(a1)).toFixed(2)}`;
+                })()}
+                stroke={AVG_TICK}
+                className="pc-avg-arc"
+              />
             ) : null}
           </g>
         );
       })}
-      <circle cx={cx} cy={cy} r={0.65} fill={INK} />
+      <circle cx={cx} cy={cy} r={0.55} fill="#ffffff" />
     </g>
   );
 }
@@ -106,13 +127,15 @@ type PitchProps = {
   selected: number | null;
   onSelect: (zone: number | null) => void;
   filter?: CompassFilter;
+  mode?: CompassMode;
   label: string;
 };
 
 /** Campo claro com as 12 zonas, a bússola de cada uma e, com zona escolhida, os passes que saem dela. */
-export function CompassPitch({ zones, refZones, actions, selected, onSelect, filter = "all", label }: PitchProps) {
+export function CompassPitch({ zones, refZones, actions, selected, onSelect, filter = "all", mode = "all", label }: PitchProps) {
   const uid = useId().replace(/:/g, "");
-  const max = Math.max(1, ...zones.map((z) => z.n));
+  const countOf = (z: ZoneAgg) => (mode === "prog" ? z.prog : z.n);
+  const max = Math.max(1, ...zones.map(countOf));
   const shown =
     selected != null && actions
       ? actions.filter((a) => isZonePass(a) && zoneOf(a[1], a[2]) === selected && keepPass(a, filter))
@@ -121,13 +144,19 @@ export function CompassPitch({ zones, refZones, actions, selected, onSelect, fil
     <svg className="pc-pitch" viewBox={`-1.5 -1.5 ${W + 3} ${H + 3}`} role="img" aria-label={label}>
       <defs>
         <marker id={`pc-ok-${uid}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
-          <path d="M0,0L10,5L0,10z" fill={INK} />
+          <path d="M0,0L10,5L0,10z" fill={ARROW_OK} />
         </marker>
         <marker id={`pc-fail-${uid}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
           <path d="M0,0L10,5L0,10z" fill={FAIL} />
         </marker>
       </defs>
-      <rect x={0} y={0} width={W} height={H} rx={1.2} className="pc-turf" />
+      <defs>
+        <pattern id={`pc-stripes-${uid}`} width={W / 10} height={H} patternUnits="userSpaceOnUse">
+          <rect width={W / 20} height={H} className="pc-stripe-a" />
+          <rect x={W / 20} width={W / 20} height={H} className="pc-stripe-b" />
+        </pattern>
+      </defs>
+      <rect x={0} y={0} width={W} height={H} rx={1.2} fill={`url(#pc-stripes-${uid})`} className="pc-turf" />
       {zones.map((z, i) => {
         const c = i % ZONE_COLS;
         const r = Math.floor(i / ZONE_COLS);
@@ -139,11 +168,13 @@ export function CompassPitch({ zones, refZones, actions, selected, onSelect, fil
               y={r * RH}
               width={CW}
               height={RH}
-              fill={`rgba(27, 27, 26, ${((z.n / max) * 0.09).toFixed(3)})`}
+              fill={`rgba(6, 30, 16, ${((countOf(z) / max) * 0.22).toFixed(3)})`}
               opacity={dim ? 0.35 : 1}
             />
             <title>
-              {zoneLabel(i)}: {z.n} passes{z.nv ? ` · ${Math.round((100 * z.ok) / z.nv)}% certos` : ""} — clique para ver só esta zona
+              {zoneLabel(i)}: {z.n} passes{z.nv ? ` · ${Math.round((100 * z.ok) / z.nv)}% certos` : ""} · {z.prog} progressivos
+              {z.n ? `\n${QUADRANT_LABELS.map((l, q) => `${l}: ${Math.round((100 * (mode === "prog" ? z.qp[q] : z.q[q])) / Math.max(1, countOf(z)))}%`).join(" · ")}` : ""}
+              {" — clique para ver só esta zona"}
             </title>
           </g>
         );
@@ -171,10 +202,10 @@ export function CompassPitch({ zones, refZones, actions, selected, onSelect, fil
         return (
           <g key={`z${i}`} pointerEvents="none">
             <text x={c * CW + 1.4} y={r * RH + 3.4} className="pc-count">
-              {z.n}
+              {countOf(z)}
             </text>
-            {selected == null && z.n >= ZONE_MIN_PASSES ? (
-              <Compass cx={(c + 0.5) * CW} cy={(r + 0.5) * RH + 0.8} r={8.6} zone={z} baseline={refZones?.zones[i] ?? null} />
+            {selected == null && z.n >= ZONE_MIN_PASSES && (mode === "all" || z.prog >= ZONE_MIN_PROG) ? (
+              <Polar cx={(c + 0.5) * CW} cy={(r + 0.5) * RH + 0.8} r={8.8} zone={z} baseline={refZones?.zones[i] ?? null} mode={mode} />
             ) : null}
           </g>
         );
@@ -199,8 +230,8 @@ export function CompassPitch({ zones, refZones, actions, selected, onSelect, fil
                   y1={py(a[2])}
                   x2={px(a[3] as number)}
                   y2={py(a[4] as number)}
-                  stroke={ok ? INK : FAIL}
-                  strokeOpacity={ok ? 0.55 : 0.75}
+                  stroke={ok ? ARROW_OK : FAIL}
+                  strokeOpacity={ok ? 0.75 : 0.85}
                   strokeWidth={0.22}
                   strokeDasharray={ok ? undefined : "0.7 0.5"}
                   markerEnd={`url(#pc-${ok ? "ok" : "fail"}-${uid})`}
@@ -214,9 +245,22 @@ export function CompassPitch({ zones, refZones, actions, selected, onSelect, fil
   );
 }
 
+export function CompassModeToggle({ mode, onChange }: { mode: CompassMode; onChange: (mode: CompassMode) => void }) {
+  return (
+    <span className="pc-mode" role="group" aria-label="O que o polar de cada zona conta">
+      {COMPASS_MODES.map((m) => (
+        <button key={m.id} type="button" className={mode === m.id ? "is-on" : ""} aria-pressed={mode === m.id} onClick={() => onChange(m.id)}>
+          {m.label}
+        </button>
+      ))}
+    </span>
+  );
+}
+
 export function CompassLegend() {
   return (
     <div className="pc-legend">
+      <span className="pc-legend-dirs">Setores: frente (→), direita (↓), trás (←) e esquerda (↑) do time · tamanho = parcela dos passes da zona</span>
       {COMPASS_TONES.map((c, i) => (
         <span key={c}>
           <i style={{ background: c }} />
@@ -225,7 +269,7 @@ export function CompassLegend() {
       ))}
       <span className="pc-legend-tick">
         <b aria-hidden="true" />
-        média da posição
+        arco tracejado = média da posição
       </span>
     </div>
   );

@@ -75,6 +75,21 @@ def is_progressive(x: float, ex: float | None) -> bool:
     return gain >= 9.5
 
 
+def is_progressive_carry(x: float, ex: float | None) -> bool:
+    """Condução progressiva (dez/2026): 15 m no próprio campo, 10 m cruzando o meio, 5 m no
+    campo de ataque (1 un. = 1,05 m) — igual a isProgressiveCarry em lib/actionMap.ts. Passes
+    seguem a régua do Wyscout (30/15/10 m)."""
+    if ex is None or ex <= x:
+        return False
+    gain = ex - x
+    if x < 50 and ex < 50:
+        return gain >= 14.3
+    if x < 50:
+        return gain >= 9.5
+    return gain >= 4.8
+
+
+
 def dist(a, b) -> float:
     return math.hypot((a[0] - b[0]) * 1.05, (a[1] - b[1]) * 0.68)
 
@@ -151,7 +166,7 @@ def link_game(acts: list, shots: list[tuple[int, tuple[float, float]]]) -> tuple
                 nxt = (best[1], best[2])
                 used_p.add(best[1])
         bits = 0
-        if carry and is_progressive(carry[1][1], carry[1][3]):
+        if carry and is_progressive_carry(carry[1][1], carry[1][3]):
             bits |= 1
         if nxt and nxt[1][5] & 1 and is_progressive(nxt[1][1], nxt[1][3]):
             bits |= 2

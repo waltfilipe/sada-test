@@ -346,21 +346,29 @@
 .am-readout .am-card-body span { font-size: 0.7rem; }
 .am-readout .am-card-body small { font-size: 0.64rem; }
 
-/* Bússola de passes (PassCompass.tsx) — campo claro: quanto mais escuro, mais acima da média */
-.pc-pitch { display: block; width: 100%; height: auto; border-radius: 10px; background: #f4f2ec; }
+/* Bússola de passes (PassCompass.tsx) — campo verde com polar de 4 setores por zona */
+.pc-pitch { display: block; width: 100%; height: auto; border-radius: 10px; background: #2f7a47; }
 .am-stage .pc-figure .pc-pitch { max-height: calc(94vh - 12rem); }
-.pc-turf { fill: #f4f2ec; }
+.pc-stripe-a { fill: #2f7a47; }
+.pc-stripe-b { fill: #2b7142; }
 .pc-zone { cursor: pointer; }
-.pc-zone:hover rect { fill: rgba(27, 27, 26, 0.12); }
-.pc-lines { fill: none; stroke: #d6d3ca; stroke-width: 0.32; }
-.pc-grid line { stroke: #e0ddd4; stroke-width: 0.25; stroke-dasharray: 0.8 1; }
-.pc-ring { fill: rgba(255, 255, 255, 0.55); stroke: #e3e0d7; stroke-width: 0.22; }
-.pc-count { font-size: 2.4px; font-weight: 700; fill: #8a877e; }
-.pc-selected { fill: none; stroke: #1b1b1a; stroke-width: 0.45; }
+.pc-zone:hover rect { fill: rgba(255, 255, 255, 0.1); }
+.pc-lines { fill: none; stroke: rgba(255, 255, 255, 0.6); stroke-width: 0.3; }
+.pc-grid line { stroke: rgba(255, 255, 255, 0.28); stroke-width: 0.22; stroke-dasharray: 0.8 1; }
+.pc-disc { fill: rgba(8, 36, 19, 0.38); stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.2; }
+.pc-axis { stroke: rgba(255, 255, 255, 0.18); stroke-width: 0.15; }
+.pc-wedge { stroke: rgba(8, 36, 19, 0.55); stroke-width: 0.15; }
+.pc-avg-arc { fill: none; stroke-width: 0.32; stroke-dasharray: 0.7 0.5; }
+.pc-count { font-size: 2.4px; font-weight: 700; fill: rgba(255, 255, 255, 0.85); }
+.pc-selected { fill: none; stroke: #ffd166; stroke-width: 0.5; }
+.pc-mode { display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); }
+.pc-mode button { border: 0; background: transparent; color: var(--text-3); font-size: 0.72rem; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 999px; cursor: pointer; }
+.pc-mode button.is-on { background: #2f7a47; color: #fff; }
+.pc-legend-dirs { flex-basis: 100%; }
 .pc-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin-top: 0.45rem; font-size: 0.7rem; color: var(--text-3); }
 .pc-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
-.pc-legend i { width: 0.62rem; height: 0.62rem; border-radius: 50%; display: inline-block; }
-.pc-legend-tick b { width: 0.75rem; height: 2px; background: #aaa69b; display: inline-block; }
+.pc-legend i { width: 0.62rem; height: 0.62rem; border-radius: 2px; display: inline-block; outline: 1px solid rgba(255, 255, 255, 0.15); }
+.pc-legend-tick b { width: 0.85rem; height: 0; border-top: 2px dashed #cfd8d2; display: inline-block; }
 .pc-table-wrap { display: flex; flex-direction: column; gap: 0.4rem; }
 .pc-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; font-variant-numeric: tabular-nums; }
 .pc-table th { font-weight: 600; color: var(--text-3); text-align: right; padding: 0.3rem 0.25rem; border-bottom: 1px solid var(--line-2); font-size: 0.68rem; }

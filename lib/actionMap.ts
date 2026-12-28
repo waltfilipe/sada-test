@@ -215,6 +215,18 @@ export function isProgressive(x: number, ex: number | null): boolean {
   return gain >= 9.5;
 }
 
+/**
+ * Condução progressiva (dez/2026): avança ≥15 m dentro do campo próprio, ≥10 m cruzando o
+ * meio ou ≥5 m dentro do campo ofensivo. Passes seguem a régua do Wyscout (isProgressive).
+ */
+export function isProgressiveCarry(x: number, ex: number | null): boolean {
+  if (ex == null || ex <= x) return false;
+  const gain = ex - x;
+  if (x < 50 && ex < 50) return gain >= 14.3;
+  if (x < 50) return gain >= 9.5;
+  return gain >= 4.8;
+}
+
 /** Passe cobrado da bandeirinha (escanteio) — fica fora de progressivos/terço final. */
 export function isCornerKick(x: number, y: number): boolean {
   return x >= 99 && (y <= 1 || y >= 99);

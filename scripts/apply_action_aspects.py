@@ -4,8 +4,8 @@
 - **Conduções para Área** (/90): condução que começa fora e termina dentro da área
   adversária. Só meias ofensivos (extremos) e atacantes; na ficha vira a 2ª linha do
   cartão "Progressão", abaixo de "Conduções Progressivas".
-- **Conduções Progressivas ao Campo Ofensivo** (/90): condução progressiva (régua do
-  Wyscout 30/15/10 m, mesma de ``isProgressive``) que começa no próprio campo e termina
+- **Conduções Progressivas ao Campo Ofensivo** (/90): condução progressiva (régua por
+  zona 15/10/5 m, mesma de ``isProgressiveCarry``) que começa no próprio campo e termina
   no campo adversário. Zagueiros, laterais e meio-campistas; linha do cartão "Progressão".
 - **Conduções Progressivas ao Terço Final** (/90): condução progressiva que começa fora
   e termina dentro do terço final (x ≥ 66,7). Laterais e meio-campistas.
@@ -76,6 +76,21 @@ def is_progressive(x: float, ex: float | None) -> bool:
     return gain >= 9.5
 
 
+def is_progressive_carry(x: float, ex: float | None) -> bool:
+    """Condução progressiva (dez/2026): 15 m no próprio campo, 10 m cruzando o meio, 5 m no
+    campo de ataque (1 un. = 1,05 m) — igual a isProgressiveCarry em lib/actionMap.ts. Passes
+    seguem a régua do Wyscout (30/15/10 m)."""
+    if ex is None or ex <= x:
+        return False
+    gain = ex - x
+    if x < 50 and ex < 50:
+        return gain >= 14.3
+    if x < 50:
+        return gain >= 9.5
+    return gain >= 4.8
+
+
+
 def in_box(x: float, y: float) -> bool:
     return x >= BOX_X and abs(y - 50) <= BOX_HALF
 
@@ -105,7 +120,7 @@ def season_stats(path: Path) -> dict:
             if t == "bc" and ex is not None and ey is not None:
                 if in_box(ex, ey) and not in_box(x, y):
                     box += 1
-                if is_progressive(x, ex):
+                if is_progressive_carry(x, ex):
                     off += int(x < 50 <= ex)
                     f3 += int(x < FINAL_THIRD <= ex)
             elif t == "dr" and x >= FINAL_THIRD:

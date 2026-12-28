@@ -1,6 +1,6 @@
 /**
  * Bússola de passes: os passes do mapa de ações agrupados nas 12 zonas do campo (4 faixas no
- * comprimento × 3 na largura) e em 8 direções, comparados com a média da posição na liga
+ * comprimento × 3 na largura), em 8 direções e em 4 quadrantes (todos e só os progressivos), comparados com a média da posição na liga
  * (`data/action-maps/{liga}-{ano}/zones.json`, scripts/build_pass_zones.py — mesmas regras).
  */
 import { isCornerKick, isKickoff, isProgressive, type ActionMapGame, type ActionTuple } from "./actionMap";
@@ -9,6 +9,10 @@ export type ZoneAgg = {
   n: number;
   /** passes por direção: 0 = para frente, 2 = para a direita do campo na tela (baixo), 4 = para trás, 6 = para o alto */
   s: number[];
+  /** quadrantes de 90°: 0 = frente, 1 = direita do time (baixo na tela), 2 = trás, 3 = esquerda (alto) */
+  q: number[];
+  /** idem, só passes progressivos */
+  qp: number[];
   nv: number;
   ok: number;
   nvn: number;
@@ -42,7 +46,7 @@ export function zoneLabel(z: number): string {
 }
 
 export function emptyZone(): ZoneAgg {
-  return { n: 0, s: [0, 0, 0, 0, 0, 0, 0, 0], nv: 0, ok: 0, nvn: 0, okn: 0, xp: 0, xpn: 0, xpv: 0, prog: 0, kp: 0, ast: 0, lng: 0, cross: 0, xkp: 0, fwd: 0, dist: 0 };
+  return { n: 0, s: [0, 0, 0, 0, 0, 0, 0, 0], q: [0, 0, 0, 0], qp: [0, 0, 0, 0], nv: 0, ok: 0, nvn: 0, okn: 0, xp: 0, xpn: 0, xpv: 0, prog: 0, kp: 0, ast: 0, lng: 0, cross: 0, xkp: 0, fwd: 0, dist: 0 };
 }
 
 export function isZonePass(a: ActionTuple): boolean {
@@ -65,11 +69,22 @@ export function sectorOf(x: number, y: number, ex: number, ey: number): number {
   return Math.floor((((ang + Math.PI / 8) % twoPi) + twoPi) % twoPi / (Math.PI / 4)) % 8;
 }
 
+/** Quadrante de 90° (0 = frente, 1 = direita do time/baixo na tela, 2 = trás, 3 = esquerda/alto). */
+export function quadrantOf(x: number, y: number, ex: number, ey: number): number {
+  const ang = Math.atan2((y - ey) * 0.68, (ex - x) * 1.05);
+  const twoPi = Math.PI * 2;
+  return Math.floor((((ang + Math.PI / 4) % twoPi) + twoPi) % twoPi / (Math.PI / 2)) % 4;
+}
+
+export const QUADRANT_LABELS = ["Para frente", "Para a direita", "Para trás", "Para a esquerda"];
+
 export function addPass(z: ZoneAgg, a: ActionTuple, v2: boolean): void {
   const [t, x, y, ex, ey, f] = a;
   if (ex == null || ey == null) return;
   z.n += 1;
   z.s[sectorOf(x, y, ex, ey)] += 1;
+  const quad = quadrantOf(x, y, ex, ey);
+  z.q[quad] += 1;
   const xp = a[6] ?? null;
   const xpv = a[7] ?? null;
   const xkp = a[8] ?? null;
@@ -86,7 +101,10 @@ export function addPass(z: ZoneAgg, a: ActionTuple, v2: boolean): void {
     if (ok && xpv != null) z.xpv += xpv;
   }
   if (xkp != null) z.xkp += xkp;
-  if (isProgressive(x, ex)) z.prog += 1;
+  if (isProgressive(x, ex)) {
+    z.prog += 1;
+    z.qp[quad] += 1;
+  }
   if (f & 2) z.kp += 1;
   if (f & 8) z.ast += 1;
   if (f & 4) z.lng += 1;
@@ -108,8 +126,9 @@ export function sumZones(zones: ZoneAgg[]): ZoneAgg {
   const out = emptyZone();
   for (const z of zones) {
     (Object.keys(out) as (keyof ZoneAgg)[]).forEach((k) => {
-      if (k === "s") z.s.forEach((c, i) => (out.s[i] += c));
-      else (out[k] as number) += z[k] as number;
+      const v = z[k];
+      if (Array.isArray(v)) v.forEach((c, i) => ((out[k] as number[])[i] += c));
+      else if (typeof v === "number") (out[k] as number) += v;
     });
   }
   return out;

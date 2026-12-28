@@ -500,7 +500,7 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
 2.5 `python scripts/apply_action_aspects.py` — stats da ficha tirados do mapa
    (Série A e B 2026): "Conduções para Área" (/90, fora → dentro da área; só
    meias ofensivos e atacantes — na tela vira linha do cartão "Progressão"),
-   "Conduções Progressivas ao Campo Ofensivo" (/90, régua 30/15/10 m, do próprio
+   "Conduções Progressivas ao Campo Ofensivo" (/90, régua das conduções 15/10/5 m, do próprio
    campo para o adversário; zagueiros, laterais e meio-campistas) e "Conduções
    Progressivas ao Terço Final" (/90, de fora para dentro do terço final; laterais e
    meio-campistas) — as duas no mesmo cartão (a antiga "Distância da Condução
@@ -527,17 +527,26 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
    planilha fica sem a leitura),
    Defesa (desarme, interceptação, rebatida, bloqueio, recuperação com
    marcador próprio + altura média) e Todas as ações (camadas).
-   Jogo com `no_outcome` esconde acerto e filtros certo/errado. Progressivo =
-   régua Wyscout (30/15/10 m); escanteios ficam fora de progressivo/terço final.
+   Jogo com `no_outcome` esconde acerto e filtros certo/errado. Passe progressivo =
+   régua Wyscout (30/15/10 m); **condução progressiva = 15/10/5 m** (próprio campo /
+   cruzando o meio / ataque; dez/2026 — `is_progressive_carry`/`isProgressiveCarry`, mais
+   perto do volume que o Wyscout conta, r≈0,91). Mudou a régua? `python scripts/apply_carry_rule.py`
+   refaz `carry_prog_*` nos mapas gravados sem o motor do xPV, depois
+   `apply_action_aspects.py` + `build_action_links.py`. Escanteios ficam fora de
+   progressivo/terço final.
 4. Bússola de passes (aba do mapa de ações e "Comparar mapas" no Comparar):
    `python scripts/build_pass_zones.py` (depois do `build_action_maps.py`) →
    `data/action-maps/{liga}-{ano}/zones.json` = média por família do xPass (450+ min)
-   nas 12 zonas (4 faixas × 3 corredores) × 8 direções + números da zona; a API
+   nas 12 zonas (4 faixas × 3 corredores) × 8 direções + 4 quadrantes (`q`; `qp` só
+   progressivos) + números da zona; a API
    anexa como `zref`. `lib/passZones.ts` refaz a conta do atleta no cliente com as
    mesmas regras (sem escanteios/saída do meio; acerto só jogos v2; xPass e "acima do
    esperado" sem cruzamentos) — mude os dois juntos. Desenho em `PassCompass.tsx`:
-   campo claro, haste = parcela da direção, tom = atleta ÷ média (<0,8 · 1,25 · 1,6;
-   mais escuro = mais acima), tracinho = média; clique na zona → passes dela + tabela.
+   campo verde listrado, um polar por zona com 4 setores (frente, direita, trás, esquerda
+   do time; tamanho = parcela, cor = atleta ÷ média <0,8 · 1,25 · 1,6 → verde-claro,
+   creme, amarelo, laranja), arco tracejado = média; alternância "Passes | Progressivos"
+   (o polar conta só os progressivos e o filtro das setas acompanha); clique na zona →
+   passes dela + tabela.
    No Comparar (`CompareMapsModal.tsx`) a zona clicada abre em todos os campos; cada
    atleta contra a média da própria liga (externo = `ext_league`, temporada corrente).
 5. Finalizações (aba do mapa de ações): coleta no `sofascore-download` —
