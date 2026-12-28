@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import {
   PASS_DISTANCE_LABEL,
   POSITION_LABEL,
+  GPS_LABEL,
   type SimilarDriver,
   type SimilarityFeatureOption,
   type SimilarityMode,
@@ -397,6 +398,7 @@ export function SimilarCrossLeagueModal({
   const [ageMax, setAgeMax] = useState("");
   const [usePassDistance, setUsePassDistance] = useState(false);
   const [usePosition, setUsePosition] = useState(false);
+  const [useGps, setUseGps] = useState(false);
 
   // Stats selecionáveis: todas as sub-métricas da posição alvo (Interceptações,
   // Rebatidas…), cada uma com a unidade (por 90 / %).
@@ -459,7 +461,11 @@ export function SimilarCrossLeagueModal({
   const runSearch = useCallback(async () => {
     if (!targets.size || !seasons.size || (features.length > 0 && !effectiveFeatures.length)) return;
     setStatus("loading");
-    const extras = [...(usePassDistance ? [PASS_DISTANCE_LABEL] : []), ...(usePosition ? [POSITION_LABEL] : [])];
+    const extras = [
+      ...(usePassDistance ? [PASS_DISTANCE_LABEL] : []),
+      ...(usePosition ? [POSITION_LABEL] : []),
+      ...(useGps ? [GPS_LABEL] : []),
+    ];
     const featureFilter = features.length && !allPicked ? effectiveFeatures.map((f) => f.id) : undefined;
     const metricLabels = extras.length ? extras : undefined;
     const params = new URLSearchParams({
@@ -513,6 +519,7 @@ export function SimilarCrossLeagueModal({
     allPicked,
     usePassDistance,
     usePosition,
+    useGps,
     reference,
     isCareer,
     groupMode,
@@ -874,7 +881,9 @@ export function SimilarCrossLeagueModal({
                 <details className="sim2-pop sim2-pop-right">
                   <summary className="sim2-pop-btn sim2-pop-field">
                     {allPicked || !features.length ? "Todos" : `${effectiveFeatures.length} de ${features.length}`}
-                    {usePassDistance || usePosition ? ` + ${Number(usePassDistance) + Number(usePosition)} extra` : ""}
+                    {usePassDistance || usePosition || useGps
+                      ? ` + ${Number(usePassDistance) + Number(usePosition) + Number(useGps)} extra`
+                      : ""}
                     <i className="fa-solid fa-chevron-down" aria-hidden />
                   </summary>
                   <div className="sim2-pop-panel sim2-stats-panel">
@@ -939,6 +948,13 @@ export function SimilarCrossLeagueModal({
                             title="Avanço médio, % no terço final, % por dentro e abertura (heatmap SofaScore). Só atletas com heatmap."
                           >
                             Posicionamento (heatmap)
+                          </ChipToggle>
+                          <ChipToggle
+                            on={useGps}
+                            onClick={() => setUseGps((v) => !v)}
+                            title="Distância, corrida, alta intensidade e sprints por 90, velocidade máxima e máxima média (GPS SofaScore, 270+ min). Só atletas com GPS; sem GPS na referência, o extra fica sem efeito."
+                          >
+                            Físico (GPS)
                           </ChipToggle>
                         </div>
                       </div>

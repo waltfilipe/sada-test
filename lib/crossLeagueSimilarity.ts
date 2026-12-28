@@ -96,6 +96,43 @@ const PASS_DISTANCE_BLOCK_TITLE = "Distância de passe";
 export const POSITION_LABEL = "Posicionamento";
 const POSITION_MIN_POINTS = 150;
 
+/** Opt-in: dados físicos do GPS (SofaScore) — volume por 90 e velocidades. */
+export const GPS_LABEL = "Físico (GPS)";
+/** Mesmo piso do percentil no popup GPS: abaixo disso o número oscila demais. */
+const GPS_MIN_MINUTES = 270;
+const GPS_UNITS: Record<string, { detail: string; unit: string }> = {
+  distância: { detail: "distância", unit: "km por 90" },
+  corrida: { detail: "corrida", unit: "km por 90" },
+  "alta intensidade": { detail: "alta intensidade", unit: "km por 90" },
+  sprints: { detail: "sprints", unit: "por 90" },
+  "velocidade máxima": { detail: "velocidade máxima", unit: "km/h" },
+  "velocidade máxima média": { detail: "velocidade máxima média", unit: "km/h" },
+};
+
+/** Leitura do GPS usada no modelo (exportada para o pool de outro site). */
+export function gpsFeatureValues(player: PlayerProfile): { key: string; value: number }[] {
+  const run = player.physical_run;
+  if (!run || (run.minutes ?? 0) < GPS_MIN_MINUTES) return [];
+  const out: { key: string; value: number }[] = [];
+  const push = (key: string, value: number | null | undefined) => {
+    if (value != null && Number.isFinite(value)) out.push({ key, value });
+  };
+  push("distância", run.kilometers_p90);
+  push("corrida", run.running_km_p90);
+  push("alta intensidade", run.high_speed_km_p90);
+  push("sprints", run.sprints_p90);
+  push("velocidade máxima", run.top_speed);
+  push("velocidade máxima média", run.avg_top_speed);
+  return out;
+}
+
+function gpsFeatures(player: PlayerProfile): { key: string; value: number }[] {
+  // Linha vinda do outro site SADA: o bloco GPS fica de fora, o resumo vem pronto.
+  const ready = (player as { gps_features?: { key: string; value: number }[] }).gps_features;
+  if (!player.physical_run && ready?.length) return ready;
+  return gpsFeatureValues(player);
+}
+
 function normName(value: string): string {
   return value
     .normalize("NFD")
@@ -202,6 +239,7 @@ function certosFeaturesForLabel(
     return player.pass_distance_m != null ? [{ key: "m/passe", value: player.pass_distance_m }] : [];
   }
   if (label === POSITION_LABEL) return positionFeatures(player);
+  if (label === GPS_LABEL) return gpsFeatures(player);
   const item = lookupAspect(items ?? flattenAspects(player), label);
   if (!item) return [];
 
@@ -291,6 +329,10 @@ export function featureParts(featureId: string): { label: string; detail: string
     const pos = POSITION_UNITS[key];
     return { label, detail: pos?.detail ?? key, unit: pos?.unit ?? "" };
   }
+  if (rawLabel === GPS_LABEL) {
+    const gps = GPS_UNITS[key];
+    return { label, detail: gps?.detail ?? key, unit: gps?.unit ?? "" };
+  }
   if (key === "certos/90") return { label, detail: null, unit: "certos por 90" };
   if (key === "volume/90") return { label, detail: null, unit: "por 90" };
   if (key === "eficiência") return { label, detail: null, unit: "% de eficiência" };
@@ -325,6 +367,9 @@ function modelLabels(
   }
   if (metricLabels?.has(POSITION_LABEL)) {
     out.push({ title: POSITION_LABEL, tone: "ofensividade", labels: [POSITION_LABEL] });
+  }
+  if (metricLabels?.has(GPS_LABEL)) {
+    out.push({ title: GPS_LABEL, tone: "dribles", labels: [GPS_LABEL] });
   }
   return out;
 }
@@ -771,10 +816,11 @@ export function rankCrossLeagueSimilarity(
   const labelBlocks = featureFilter
     ? [
         ...modelLabels(family, undefined),
-        ...modelLabels(family, new Set([...(metricFilter ?? [])].filter((l) => l === PASS_DISTANCE_LABEL || l === POSITION_LABEL))),
+        ...modelLabels(family, new Set([...(metricFilter ?? [])].filter((l) => l === PASS_DISTANCE_LABEL || l === POSITION_LABEL || l === GPS_LABEL))),
       ]
     : modelLabels(family, metricFilter);
-  const isExtra = (fid: string) => fid.startsWith(`${PASS_DISTANCE_LABEL} · `) || fid.startsWith(`${POSITION_LABEL} · `);
+  const isExtra = (fid: string) =>
+    fid.startsWith(`${PASS_DISTANCE_LABEL} · `) || fid.startsWith(`${POSITION_LABEL} · `) || fid.startsWith(`${GPS_LABEL} · `);
   const allLabels = [...new Set(labelBlocks.flatMap((b) => b.labels))];
 
   // Valores crus uma vez por linha.

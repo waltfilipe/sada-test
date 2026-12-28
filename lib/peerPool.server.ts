@@ -1,4 +1,4 @@
-import { positionFeatureValues } from "@/lib/crossLeagueSimilarity";
+import { gpsFeatureValues, positionFeatureValues } from "@/lib/crossLeagueSimilarity";
 import { getFamilyPlayers } from "@/lib/data.server";
 import { BRASILEIRAO_LEAGUES, isLeagueId, leaguePath, type LeagueId } from "@/lib/leagues";
 import { PEER_ORIGIN, PEER_PREFIX, type PeerLeague } from "@/lib/peerSite";
@@ -30,6 +30,7 @@ const HEAVY_FIELDS = [
 export type PeerPoolRow = PlayerProfile & {
   profile_path?: string;
   position_features?: { key: string; value: number }[];
+  gps_features?: { key: string; value: number }[];
 };
 
 function absolute(origin: string, value: string | null | undefined): string | null | undefined {
@@ -57,8 +58,10 @@ export function exportSimilarPool(
   const players = rows.map((row) => {
     const out = { ...row } as PeerPoolRow & Record<string, unknown>;
     const position = positionFeatureValues(row);
+    const gps = gpsFeatureValues(row);
     for (const key of HEAVY_FIELDS) delete out[key];
     if (position.length) out.position_features = position;
+    if (gps.length) out.gps_features = gps;
     if (row.cluster) {
       out.cluster = {
         archetype_label: row.cluster.archetype_label,

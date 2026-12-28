@@ -721,6 +721,10 @@ mesmo valor de outra em 95%+ das linhas sai do modelo (`dropDuplicateFeatures` �
 ex.: "Gols · volume/90" = "Gols e xG · Gols"). Testado (dez/2026) e descartado:
 z-score no lugar do percentil (amplia gols/xG e puxa centroavantes de área para
 atacantes móveis). A assinatura é assimétrica: pondera o que marca a referência.
+Extras opcionais no seletor de stats: "Distância de passe", "Posicionamento (heatmap)" e
+"Físico (GPS)" (`GPS_LABEL`: distância, corrida e alta intensidade em km/90, sprints/90,
+velocidade máxima e máxima média; `physical_run` com 270+ min, só atletas com GPS). O pool
+exportado ao outro site leva o resumo pronto em `gps_features`.
 
 ## Similares entre os sites SADA (Brasil ↔ Latam)
 
