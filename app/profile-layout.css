@@ -10617,3 +10617,30 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto;
 }
+
+/* GPS: alterna velocidade máxima da temporada × média da máxima de cada jogo */
+.run-speed-toggle {
+  display: inline-flex;
+  margin-left: 0.5rem;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+  vertical-align: middle;
+}
+
+.run-speed-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.run-speed-toggle button.is-on {
+  background: rgba(56, 189, 248, 0.2);
+  color: var(--text, #e2e8f0);
+}

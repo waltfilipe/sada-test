@@ -182,7 +182,8 @@ export type PlayerPhysicalRun = {
       | "sprints_p90"
       | "running_km_p90"
       | "high_speed_km_p90"
-      | "sprinting_km_p90",
+      | "sprinting_km_p90"
+      | "avg_top_speed",
       number
     >
   >;
@@ -193,7 +194,8 @@ export type PlayerPhysicalRun = {
       | "sprints_p90"
       | "running_km_p90"
       | "high_speed_km_p90"
-      | "sprinting_km_p90",
+      | "sprinting_km_p90"
+      | "avg_top_speed",
       number
     >
   >;

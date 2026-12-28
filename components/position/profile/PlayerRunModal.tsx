@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { MetricGradientBar } from "@/components/ui/MetricGradientBar";
 import type { PlayerPhysicalRun, PlayerProfile } from "@/lib/types";
@@ -71,7 +72,10 @@ type Props = {
 
 export function PlayerRunModal({ player, onClose }: Props) {
   const run = player.physical_run;
+  // Velocidade: a máxima da temporada (um pico) ou a média da máxima de cada jogo.
+  const [speedMode, setSpeedMode] = useState<"max" | "avg">("max");
   if (!run) return null;
+  const hasAvg = run.avg_top_speed != null;
 
   return (
     <StatWindow title="Dados físicos (GPS)" onClose={onClose}>
@@ -91,18 +95,45 @@ export function PlayerRunModal({ player, onClose }: Props) {
 
         <div className="run-metrics-grid">
           {METRICS.map((metric) => {
-            const pct = run.percentiles[metric.key];
-            const tip = pct != null ? comparisonTooltip(run, metric.key, pct) : null;
+            const isSpeed = metric.key === "top_speed";
+            const avgMode = isSpeed && hasAvg && speedMode === "avg";
+            const key: MetricDef["key"] = avgMode ? "avg_top_speed" : metric.key;
+            const pct = run.percentiles[key];
+            const tip = pct != null ? comparisonTooltip(run, key, pct) : null;
             return (
               <article key={metric.key} className="run-metric-card">
                 <div className="run-metric-head">
-                  <span className="run-metric-label">{metric.label}</span>
+                  <span className="run-metric-label">
+                    {avgMode ? "Velocidade máxima média" : metric.label}
+                    {isSpeed && hasAvg ? (
+                      <span className="run-speed-toggle" role="group" aria-label="Velocidade máxima ou média">
+                        <button
+                          type="button"
+                          className={speedMode === "max" ? "is-on" : ""}
+                          aria-pressed={speedMode === "max"}
+                          onClick={() => setSpeedMode("max")}
+                          title="Maior velocidade da temporada"
+                        >
+                          Máxima
+                        </button>
+                        <button
+                          type="button"
+                          className={speedMode === "avg" ? "is-on" : ""}
+                          aria-pressed={speedMode === "avg"}
+                          onClick={() => setSpeedMode("avg")}
+                          title={`Média da máxima de cada jogo · ${run.avg_top_matches} jogos com 45+ min`}
+                        >
+                          Média
+                        </button>
+                      </span>
+                    ) : null}
+                  </span>
                   <span className="run-metric-value tabular">
-                    {metric.format(run)}
+                    {avgMode ? fmt(run.avg_top_speed!, 1) : metric.format(run)}
                     <span className="run-metric-unit">{metric.unit}</span>
-                    {metric.key === "top_speed" && run.avg_top_speed != null ? (
+                    {isSpeed && hasAvg && !avgMode ? (
                       <span className="run-metric-avg" title={`Média da máxima de cada jogo · ${run.avg_top_matches} jogos com 45+ min`}>
-                        · média {fmt(run.avg_top_speed, 1)}
+                        · média {fmt(run.avg_top_speed!, 1)}
                       </span>
                     ) : null}
                   </span>

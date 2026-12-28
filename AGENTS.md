@@ -137,7 +137,10 @@ Neves, RBB 2026) e em zagueiro (João Victor, Mirassol 2026) ao mexer.
 ## GPS — velocidade máxima média
 
 `avg_top_speed` em `physical_run` = média da máxima de cada jogo com 45+ min (3+ jogos), ao lado da máxima no popup GPS,
-no PDF e no Comparar; é só informação (sem percentil). Sai do CSV por partida:
+no PDF e no Comparar. Tem percentil e posição (`percentiles/ranks.avg_top_speed`: mesma
+posição, 270+ min, só quem tem a média); no popup GPS o cartão alterna Máxima × Média
+(barra de percentil de cada uma). Dados antigos: `python scripts/apply_avg_top_speed_pct.py`
+(refaz a conta a partir do `physical_run` das linhas). Sai do CSV por partida:
 `python scripts/apply_run_to_site.py --league <liga> --run-csv <arquivo>_run.csv`.
 
 ## Cartão canônico (nome + foto por atleta)
@@ -729,6 +732,11 @@ Config (`lib/peerSite.ts`): `NEXT_PUBLIC_SADA_PEER_ORIGIN` = origem do outro sit
 Teste local: dois `next dev` (3311/3312) com a env apontando um para o outro.
 
 ## Comparar entre ligas e sites
+
+Ficha → topo: Comparar e Panorama levam o atleta aberto (`?a=`; Panorama com
+`eixos=aleatorio` sorteia X e Y). "Atributos (percentil)" tem as mesmas linhas de
+"Todos os stats", em percentil na posição (`FamilyStat.percentile`); com atleta de outra
+liga (`ext:`) o Comparar abre nesse modo, porque valor real não compara ligas.
 
 Na busca de cada coluna do Comparar há um seletor de liga: "Esta liga", as outras
 ligas deste site (`localLeagueOptions()` em `lib/peerSite.ts`) e as do outro site

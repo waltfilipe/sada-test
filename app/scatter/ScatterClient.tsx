@@ -249,6 +249,8 @@ type Props = {
   initialCNasc?: number;
   initialX?: string;
   initialY?: string;
+  /** `?eixos=aleatorio` (vindo da ficha): sorteia X e Y entre as métricas da posição. */
+  randomAxes?: boolean;
 };
 
 const TONES: Tone[] = ["a", "b", "c"];
@@ -283,6 +285,7 @@ export function ScatterClient({
   initialCNasc,
   initialX,
   initialY,
+  randomAxes = false,
 }: Props) {
   const { href, leagueId, name: leagueName } = useLeague();
   // Static props always carry the current season; in ?temporada=YYYY the family
@@ -508,6 +511,17 @@ export function ScatterClient({
   const [yKey, setYKey] = useState(() =>
     axisKeyValid(initialY, initialX) ? initialY! : (axisMetrics.find((metric) => metric.key !== defaultX)?.key ?? defaultY),
   );
+  // Sorteio só no cliente (depois da montagem) para não divergir da renderização do servidor.
+  const randomAxesDone = useRef(false);
+  useEffect(() => {
+    if (!randomAxes || randomAxesDone.current || initialX || initialY || axisMetrics.length < 2) return;
+    randomAxesDone.current = true;
+    const pool = [...axisMetrics];
+    const first = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]!;
+    const second = pool[Math.floor(Math.random() * pool.length)]!;
+    setXKey(first.key);
+    setYKey(second.key);
+  }, [randomAxes, initialX, initialY, axisMetrics]);
   const [savedCharts, setSavedCharts] = useState<SavedScatterChart[]>([]);
   const [minMinutes, setMinMinutes] = useState(0); // minutos absolutos (ex.: 450 min)
   const [minMinutesTouched, setMinMinutesTouched] = useState(false);
@@ -1161,6 +1175,7 @@ export function ScatterWithQuery(
     | "initialCNasc"
     | "initialX"
     | "initialY"
+    | "randomAxes"
   >,
 ) {
   const search = useSearchParams();
@@ -1189,6 +1204,7 @@ export function ScatterWithQuery(
       initialCNasc={nasc("c")}
       initialX={search.get("x") ?? undefined}
       initialY={search.get("y") ?? undefined}
+      randomAxes={search.get("eixos") === "aleatorio"}
     />
   );
 }

@@ -326,6 +326,7 @@ export function CompararClient({
         <CompareScoreboard
           players={triple && playerC ? [playerA, playerB, playerC] : [playerA, playerB]}
           family={family}
+          preferPercentile={isExternalId(idA) || isExternalId(idB) || Boolean(triple && isExternalId(idC))}
         />
 
         {mapsOpen ? <CompareMapsModal targets={mapTargets} onClose={() => setMapsOpen(false)} /> : null}

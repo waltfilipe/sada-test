@@ -11,6 +11,8 @@ import type { PlayerProfile, PositionFamily } from "@/lib/types";
 type Props = {
   players: PlayerProfile[];
   family: PositionFamily;
+  /** Algum atleta vem de outra liga: abre (e volta a abrir) em percentil. */
+  preferPercentile?: boolean;
 };
 
 function pct(score: number | null | undefined): number {
@@ -77,7 +79,6 @@ function gpsBlock(players: PlayerProfile[]): GpsBlock | null {
       leader: leaderOf(values),
       widths: values.map((v) => (v == null ? 0 : (Math.abs(v) / max) * 100)),
     });
-    if (metric.key === "avg_top_speed") continue; // só informação: sem percentil
     const pcts = runs.map((run) => run?.percentiles?.[metric.key] ?? null);
     pctRows.push({ label: metric.label, scores: pcts, leader: leaderOf(pcts) });
   }
@@ -124,6 +125,33 @@ function useStatRows(players: PlayerProfile[], family: PositionFamily): Map<stri
     }
     return bySection;
   }, [players, family]);
+}
+
+type PctRow = { key: string; label: string; scores: (number | null)[]; leader: number | null; margin: number };
+
+/**
+ * As mesmas linhas de "Todos os stats", em percentil na posição (pool da liga+temporada
+ * de cada atleta) — a leitura que vale entre ligas diferentes.
+ */
+function percentileRows(statRows: Map<string, StatRow[]>): Map<string, PctRow[]> {
+  const out = new Map<string, PctRow[]>();
+  for (const [section, rows] of statRows) {
+    const list: PctRow[] = [];
+    for (const row of rows) {
+      const scores = row.stats.map((stat) => (stat?.percentile != null ? stat.percentile : null));
+      const present = scores.filter((v): v is number => v != null);
+      if (!present.length) continue;
+      list.push({
+        key: row.key,
+        label: row.label,
+        scores,
+        leader: leaderOf(scores),
+        margin: present.length >= 2 ? Math.max(...present) - Math.min(...present) : 0,
+      });
+    }
+    if (list.length) out.set(section, list);
+  }
+  return out;
 }
 
 /** Linha de stat com valor real: barras relativas ao maior dos atletas na linha. */
@@ -260,12 +288,19 @@ function TripleRow({
   );
 }
 
-export function CompareScoreboard({ players, family }: Props) {
+export function CompareScoreboard({ players, family, preferPercentile = false }: Props) {
   const analysis = useMemo(() => buildCompareAnalysis(players, family), [players, family]);
   const { entries, sections, attributeWins, attributeTies, attributeTotal, story } = analysis;
   const [onlyGaps, setOnlyGaps] = useState(false);
-  const [mode, setMode] = useState<"stats" | "attrs">("stats");
+  const [mode, setMode] = useState<"stats" | "attrs">(preferPercentile ? "attrs" : "stats");
+  // Atleta de outra liga entrou: valores reais não comparam ligas — liga o percentil.
+  const [lastPrefer, setLastPrefer] = useState(preferPercentile);
+  if (preferPercentile !== lastPrefer) {
+    setLastPrefer(preferPercentile);
+    if (preferPercentile) setMode("attrs");
+  }
   const statRows = useStatRows(players.filter(Boolean).slice(0, 3), family);
+  const pctRows = useMemo(() => percentileRows(statRows), [statRows]);
   const duo = entries.length === 2;
   const gps = useMemo(() => gpsBlock(players.filter(Boolean).slice(0, 3)), [players]);
 
@@ -279,9 +314,6 @@ export function CompareScoreboard({ players, family }: Props) {
   }
 
   const totalWins = attributeWins.reduce((sum, wins) => sum + wins, 0) + attributeTies || 1;
-  const visibleAttrs = (section: CompareSection) =>
-    onlyGaps ? section.attributes.filter((attr) => attr.leader != null && attr.margin >= 10) : section.attributes;
-
   return (
     <section className="cmp-board player-card" aria-label="Placar do confronto">
       {/* ── Placar ─────────────────────────────────────────── */}
@@ -431,9 +463,11 @@ export function CompareScoreboard({ players, family }: Props) {
         )}
 
         {sections.map((section) => {
-          const attrs = visibleAttrs(section);
           const stats = statRows.get(section.title) ?? [];
-          if (mode === "attrs" && onlyGaps && !attrs.length) return null;
+          const pcts = (pctRows.get(section.title) ?? []).filter(
+            (row) => !onlyGaps || (row.leader != null && row.margin >= 10),
+          );
+          if (mode === "attrs" && onlyGaps && !pcts.length) return null;
           if (mode === "stats" && !stats.length) return null;
           return (
             <div key={section.title} className="cmp-group">
@@ -459,11 +493,11 @@ export function CompareScoreboard({ players, family }: Props) {
                       <StatTripleRow key={row.key} row={row} entries={entries} />
                     ),
                   )
-                : (section.attributes.length > 1 ? attrs : []).map((attr) =>
+                : pcts.map((row) =>
                     duo ? (
-                      <MirrorRow key={attr.label} label={attr.label} scores={attr.scores} leader={attr.leader} entries={entries} />
+                      <MirrorRow key={row.key} label={row.label} scores={row.scores} leader={row.leader} entries={entries} />
                     ) : (
-                      <TripleRow key={attr.label} label={attr.label} scores={attr.scores} leader={attr.leader} entries={entries} />
+                      <TripleRow key={row.key} label={row.label} scores={row.scores} leader={row.leader} entries={entries} />
                     ),
                   )}
             </div>

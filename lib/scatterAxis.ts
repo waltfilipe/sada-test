@@ -291,6 +291,8 @@ export type FamilyStat = {
   kind: "stat" | "efficiency" | "score" | "total";
   /** Título da seção da página de posição (agrupa o picker do scatter). */
   section: string;
+  /** Percentil na posição (pool da liga+temporada do atleta), quando o dado traz. */
+  percentile?: number | null;
 };
 
 /**
@@ -331,7 +333,7 @@ export function familySectionStats(player: PlayerProfile, family: PositionFamily
       // interceptações + chutes bloqueados) — chave virtual resolvida em scatterAxis.
       if (isExtremos && section.tone === "defensivos" && item.label === "Ações Defensivas") {
         const axis = scatterAxis(player, "Ações Defensivas Totais");
-        push({ key: "Ações Defensivas Totais", label: axis.label, value: axis.value, kind: "stat", section: section.title });
+        push({ key: "Ações Defensivas Totais", label: axis.label, value: axis.value, kind: "stat", section: section.title, percentile: item.percentile ?? null });
         continue;
       }
 
@@ -347,6 +349,7 @@ export function familySectionStats(player: PlayerProfile, family: PositionFamily
         value: axis.value,
         kind: isDefScore ? "score" : isTotal ? "total" : "stat",
         section: section.title,
+        percentile: item.percentile ?? null,
       });
 
       const rate = successRate(item);
@@ -357,6 +360,7 @@ export function familySectionStats(player: PlayerProfile, family: PositionFamily
           value: rate * 100,
           kind: "efficiency",
           section: section.title,
+          percentile: item.efficiency_pct ?? null,
         });
       }
 
@@ -364,7 +368,7 @@ export function familySectionStats(player: PlayerProfile, family: PositionFamily
         if (HIDDEN_SUB_METRICS.has(sub.label)) continue;
         const subRate = parseSuccessRate(sub.display_value);
         if (subRate != null) {
-          push({ key: sub.label, label: statLabel(sub.label), value: subRate * 100, kind: "efficiency", section: section.title });
+          push({ key: sub.label, label: statLabel(sub.label), value: subRate * 100, kind: "efficiency", section: section.title, percentile: sub.percentile ?? null });
           continue;
         }
         const numeric = parseNumber(sub.display_value);
@@ -378,12 +382,13 @@ export function familySectionStats(player: PlayerProfile, family: PositionFamily
             value: numeric,
             kind: subIsTotal ? "total" : "stat",
             section: section.title,
+            percentile: sub.percentile ?? null,
           });
           continue;
         }
         const signed = parseSigned(sub.display_value);
         if (signed != null && /^[+\-−]/.test((sub.display_value ?? "").trim())) {
-          push({ key: sub.label, label: statLabel(sub.label), value: signed, kind: "score", section: section.title });
+          push({ key: sub.label, label: statLabel(sub.label), value: signed, kind: "score", section: section.title, percentile: sub.percentile ?? null });
         }
       }
     }

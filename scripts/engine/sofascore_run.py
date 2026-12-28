@@ -160,6 +160,15 @@ def attach_physical_run_to_players(
             percentiles.loc[idx, pct_col] = percentile_rank(group[key], ascending=True)
             ranks.loc[idx, rank_col] = _rank_in_pool(group[key])
 
+    # Velocidade máxima média: só quem tem 3+ jogos de 45+ min entra (o resto fica NaN).
+    percentiles["pct_avg_top_speed"] = np.nan
+    ranks["rank_avg_top_speed"] = pd.NA
+    avg_pool = pool[pd.to_numeric(pool["avg_top_speed"], errors="coerce").notna()]
+    for position, group in avg_pool.groupby("position"):
+        values = pd.to_numeric(group["avg_top_speed"], errors="coerce")
+        percentiles.loc[group.index, "pct_avg_top_speed"] = percentile_rank(values, ascending=True)
+        ranks.loc[group.index, "rank_avg_top_speed"] = _rank_in_pool(values)
+
     pool_sizes = pool.groupby("position").size().to_dict()
 
     attached = 0
@@ -175,7 +184,7 @@ def attach_physical_run_to_players(
         pool_size = int(pool_sizes.get(position, 0))
         pct: dict[str, float] = {}
         rank: dict[str, int] = {}
-        for key in METRIC_KEYS:
+        for key in [*METRIC_KEYS, "avg_top_speed"]:
             pct_val = percentiles.loc[idx, f"pct_{key}"]
             rank_val = ranks.loc[idx, f"rank_{key}"]
             if pd.notna(pct_val):

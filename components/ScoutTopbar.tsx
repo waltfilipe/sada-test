@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { SiteLogo } from "@/components/SiteLogo";
 import { useLeagueOptional } from "@/components/LeagueProvider";
 import { getLeague, leaguePath, LEAGUES, type LeagueInfo } from "@/lib/leagues";
@@ -40,6 +40,7 @@ type Props = {
 export function ScoutTopbar({ active, subnav, hubMode = false }: Props) {
   const league = useLeagueOptional();
   const pathname = usePathname() ?? "/";
+  const router = useRouter();
   const [leagueMenuOpen, setLeagueMenuOpen] = useState(false);
   const contextRef = useRef<HTMLDivElement>(null);
 
@@ -73,6 +74,28 @@ export function ScoutTopbar({ active, subnav, hubMode = false }: Props) {
     return league.href(item.path);
   }
 
+  /**
+   * Na ficha (/{liga}/posicao/{família}?atleta=…), Comparar e Panorama abrem já com o
+   * atleta selecionado (Panorama sorteia os eixos). A URL da ficha muda a cada clique na
+   * lista, então o destino é montado no clique, não no render.
+   */
+  function athleteJump(item: { key: string; path: string }, event: ReactMouseEvent<HTMLAnchorElement>) {
+    if (item.key !== "comparar" && item.key !== "scatter") return;
+    if (!league || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    const match = pathname.match(/^\/[^/]+\/posicao\/([^/?#]+)/);
+    if (!match) return;
+    const params = new URLSearchParams(window.location.search);
+    const athlete = params.get("atleta");
+    if (!athlete) return;
+    const next = new URLSearchParams();
+    next.set("a", athlete);
+    const season = params.get("temporada");
+    if (season) next.set("temporada", season);
+    if (item.key === "scatter") next.set("eixos", "aleatorio");
+    event.preventDefault();
+    router.push(`${league.href(`${item.path}/${match[1]}`)}?${next.toString()}`);
+  }
+
   function renderLinks(
     items: readonly { key: string; path: string; label: string; global: boolean; anywhere?: boolean }[],
   ) {
@@ -86,7 +109,7 @@ export function ScoutTopbar({ active, subnav, hubMode = false }: Props) {
           href={disabled ? "#" : navHref(item)}
           target={external ? "_blank" : undefined}
           rel={external ? "noopener noreferrer" : undefined}
-          onClick={disabled ? (event) => event.preventDefault() : undefined}
+          onClick={disabled ? (event) => event.preventDefault() : (event) => athleteJump(item, event)}
           className={[
             isActive ? "active" : "",
             disabled ? "topbar-link-muted" : "",
