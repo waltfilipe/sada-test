@@ -102,9 +102,9 @@ export function PlayerRunModal({ player, onClose }: Props) {
             const tip = pct != null ? comparisonTooltip(run, key, pct) : null;
             return (
               <article key={metric.key} className="run-metric-card">
-                <div className="run-metric-head">
-                  <span className="run-metric-label">
-                    {avgMode ? "Velocidade máxima média" : metric.label}
+                <div className={`run-metric-head${isSpeed && hasAvg ? " has-toggle" : ""}`}>
+                  <span className="run-metric-label">{metric.label}</span>
+                  <span className="run-metric-side">
                     {isSpeed && hasAvg ? (
                       <span className="run-speed-toggle" role="group" aria-label="Velocidade máxima ou média">
                         <button
@@ -127,15 +127,10 @@ export function PlayerRunModal({ player, onClose }: Props) {
                         </button>
                       </span>
                     ) : null}
-                  </span>
-                  <span className="run-metric-value tabular">
-                    {avgMode ? fmt(run.avg_top_speed!, 1) : metric.format(run)}
-                    <span className="run-metric-unit">{metric.unit}</span>
-                    {isSpeed && hasAvg && !avgMode ? (
-                      <span className="run-metric-avg" title={`Média da máxima de cada jogo · ${run.avg_top_matches} jogos com 45+ min`}>
-                        · média {fmt(run.avg_top_speed!, 1)}
-                      </span>
-                    ) : null}
+                    <span className="run-metric-value tabular">
+                      {avgMode ? fmt(run.avg_top_speed!, 1) : metric.format(run)}
+                      <span className="run-metric-unit">{metric.unit}</span>
+                    </span>
                   </span>
                 </div>
                 {pct != null && tip ? (
