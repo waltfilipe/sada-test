@@ -27,7 +27,9 @@ SEM_BOLA = "Ações sem Bola/90"
 def _write_like(path: Path, payload, original: str) -> None:
     probe = original.lstrip("\ufeff")
     if probe[:2] in ("{\n", "[\n") or probe[:3] in ("{\r\n", "[\r\n"):
-        text = json.dumps(payload, ensure_ascii=False, indent=2)
+        second = probe.split("\n", 2)[1] if "\n" in probe else ""
+        indent = len(second) - len(second.lstrip(" ")) or 2
+        text = json.dumps(payload, ensure_ascii=False, indent=indent)
     else:
         text = json.dumps(payload, ensure_ascii=False, separators=(", ", ": ") if '": ' in probe[:400] else (",", ":"))
     if original.endswith("\n"):
