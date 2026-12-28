@@ -383,7 +383,7 @@ export type MatchPositions = {
 
 /** Colocações no Big Board: [posição, total]. */
 export type BigBoardRank = {
-  /** Nota levada para a régua da Série A (6,70 = atleta médio da posição). */
+  /** Índice da posição na régua da Série A (6,70 = atleta médio). Não é a nota SADA. */
   level: number;
   /** Série cujo board é citado. */
   board: string;
