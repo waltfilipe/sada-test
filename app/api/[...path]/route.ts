@@ -258,7 +258,7 @@ export async function GET(request: Request, { params }: Params) {
     );
     if (!map) return NextResponse.json({ error: "not_found" }, { status: 404 });
     return NextResponse.json(map, {
-      headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600" },
+      headers: { "Cache-Control": "public, max-age=300, s-maxage=86400, stale-while-revalidate=3600" },
     });
   }
 

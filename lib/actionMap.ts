@@ -148,6 +148,12 @@ export const ACTION_KEYPASS = 2;
 export const ACTION_LONG = 4;
 export const ACTION_ASSIST = 8;
 
+/**
+ * Versão dos dados do mapa na URL de /api/action-map: o navegador guarda a resposta em cache,
+ * então mude este valor quando o formato ou o conteúdo servido mudar (ex.: entrada de `shots`).
+ */
+export const ACTION_MAP_DATA_VERSION = "2";
+
 /** Ligas+temporadas com coordenadas coletadas (allmatch/fetch_action_coords.py). */
 export const ACTION_MAP_SEASONS: Record<string, string[]> = {
   "serie-a": ["2026"],

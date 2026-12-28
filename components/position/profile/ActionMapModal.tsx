@@ -12,6 +12,7 @@ import {
   entersFinalThird,
   inBox,
   isCornerKick,
+  ACTION_MAP_DATA_VERSION,
   isKickoff,
   isProgressive,
   passCluster,
@@ -413,7 +414,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
     if (ssId) qs.set("ss", ssId);
     if (athleteId) qs.set("athlete_id", athleteId);
     let cancelled = false;
-    fetch(`/api/action-map?${qs}`)
+    fetch(`/api/action-map?${qs}&v=${ACTION_MAP_DATA_VERSION}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: ActionMapFile | null) => {
         if (cancelled) return;

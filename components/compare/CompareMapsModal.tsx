@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { hasActionMap, type ActionMapFile } from "@/lib/actionMap";
+import { ACTION_MAP_DATA_VERSION, hasActionMap, type ActionMapFile } from "@/lib/actionMap";
 import { zonesFromGames } from "@/lib/passZones";
 import { getLeague } from "@/lib/leagues";
 import type { PlayerProfile } from "@/lib/types";
@@ -61,7 +61,7 @@ export function CompareMapsModal({ targets, onClose }: { targets: (CompareMapTar
       const qs = new URLSearchParams({ league: t.league, season: t.season });
       if (t.player.sofascore_id) qs.set("ss", String(t.player.sofascore_id));
       if (t.player.athlete_id) qs.set("athlete_id", t.player.athlete_id);
-      fetch(`/api/action-map?${qs}`)
+      fetch(`/api/action-map?${qs}&v=${ACTION_MAP_DATA_VERSION}`)
         .then((res) => (res.ok ? res.json() : null))
         .then((data: ActionMapFile | null) => {
           if (alive.current) setMaps((m) => ({ ...m, [key]: { status: data?.games?.length ? "ok" : "empty", data } }));
