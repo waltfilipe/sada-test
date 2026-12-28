@@ -2,7 +2,7 @@ import "server-only";
 
 import fs from "fs";
 import path from "path";
-import { hasActionMap, type ActionMapFile, type ShotContext, type ShotTuple } from "./actionMap";
+import { hasActionMap, type ActionLinks, type ActionMapFile, type ShotContext, type ShotTuple } from "./actionMap";
 import type { ZoneRef } from "./passZones";
 
 const ROOT = path.join(process.cwd(), "data", "action-maps");
@@ -35,6 +35,21 @@ function loadZones(dir: string): Record<string, ZoneRef> | null {
     }
   }
   return zonesCache.get(dir) ?? null;
+}
+
+type LinksFile = { p: Record<string, ActionLinks> };
+const linksCache = new Map<string, LinksFile | null>();
+
+/** Conduções → finalização e recuperações → progressão (scripts/build_action_links.py). */
+function loadLinks(dir: string): LinksFile | null {
+  if (!linksCache.has(dir)) {
+    try {
+      linksCache.set(dir, JSON.parse(fs.readFileSync(path.join(ROOT, dir, "links.json"), "utf-8")));
+    } catch {
+      linksCache.set(dir, null);
+    }
+  }
+  return linksCache.get(dir) ?? null;
 }
 
 function loadIndex(dir: string): ActionMapIndex | null {
@@ -72,6 +87,7 @@ export function getActionMap(
     const shots = loadShots(dir);
     const mine = shots?.p[id];
     map.shots = mine ? { ...mine, has_xg: shots.meta.has_xg } : null;
+    map.links = loadLinks(dir)?.p[id] ?? null;
     return map;
   } catch {
     return null;

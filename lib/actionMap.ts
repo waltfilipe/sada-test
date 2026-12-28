@@ -45,7 +45,9 @@ export type ActionInsightMetric =
   | "carry_prog_rec100"
   | "drib_ft_p90"
   | "def_p90"
-  | "def_height";
+  | "def_height"
+  | "cs_p90"
+  | "rp_p90";
 
 /** Leituras da temporada do atleta (percentil na família do xPass, 450+ min da liga+temporada). */
 export type ActionInsights = {
@@ -98,6 +100,24 @@ export type ActionMapFile = {
   zref?: import("./passZones").ZoneRef | null;
   /** Finalizações da temporada (data/action-maps/{liga}-{ano}/shots.json), anexadas pela API. */
   shots?: ShotData | null;
+  /** Ligações entre ações (data/action-maps/{liga}-{ano}/links.json), anexadas pela API. */
+  links?: ActionLinks | null;
+};
+
+/**
+ * Ligações pelo encaixe das coordenadas (scripts/build_action_links.py). Índices em `games[].a`;
+ * o do chute é a posição em `shots.s`. -1 = não há.
+ */
+export type ActionLinks = {
+  /** Condução que terminou em finalização: [jogo, condução, chute, drible no caminho]. */
+  cs: [number, number, number, number][];
+  /** Bola recuperada que virou progressão: [jogo, ação defensiva, condução, passe, bits 1 condução / 2 passe]. */
+  rp: [number, number, number, number, number][];
+  /** Bolas ganhas (desarme, interceptação, recuperação). */
+  wins: number;
+  cs_p90: number;
+  rp_p90: number;
+  pct: Partial<Record<"cs_p90" | "rp_p90", number>>;
 };
 
 /**
@@ -152,7 +172,7 @@ export const ACTION_ASSIST = 8;
  * Versão dos dados do mapa na URL de /api/action-map: o navegador guarda a resposta em cache,
  * então mude este valor quando o formato ou o conteúdo servido mudar (ex.: entrada de `shots`).
  */
-export const ACTION_MAP_DATA_VERSION = "2";
+export const ACTION_MAP_DATA_VERSION = "3";
 
 /** Ligas+temporadas com coordenadas coletadas (allmatch/fetch_action_coords.py). */
 export const ACTION_MAP_SEASONS: Record<string, string[]> = {

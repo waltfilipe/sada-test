@@ -100,6 +100,11 @@ export function PlayerRunModal({ player, onClose }: Props) {
                   <span className="run-metric-value tabular">
                     {metric.format(run)}
                     <span className="run-metric-unit">{metric.unit}</span>
+                    {metric.key === "top_speed" && run.avg_top_speed != null ? (
+                      <span className="run-metric-avg" title={`Média da máxima de cada jogo · ${run.avg_top_matches} jogos com 45+ min`}>
+                        · média {fmt(run.avg_top_speed, 1)}
+                      </span>
+                    ) : null}
                   </span>
                 </div>
                 {pct != null && tip ? (

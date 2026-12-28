@@ -25,6 +25,7 @@ import {
   type ActionMapFile,
   type ActionMapGame,
   type ActionTuple,
+  type ShotTuple,
 } from "@/lib/actionMap";
 import { StatWindow } from "./ScoutStatsSections";
 import { COMPASS_FILTERS, CompassLegend, CompassPitch, ZoneStatsTable, type CompassFilter } from "./PassCompass";
@@ -42,7 +43,8 @@ type Props = {
 
 type View = "patterns" | "compass" | "highlights" | "carries" | "shots" | "defense" | "all";
 type Highlight = "hard_ok" | "hard_try" | "value" | "danger";
-type CarryMode = "prog" | "value" | "box" | "dribbles";
+type CarryMode = "prog" | "shot" | "value" | "box" | "dribbles";
+type DefMode = "all" | "prog";
 type PassFilter = "all" | "ok" | "fail" | "prog" | "final3" | "key";
 
 const VIEWS: { id: View; label: string; icon: string }[] = [
@@ -64,9 +66,15 @@ const HIGHLIGHTS: { id: Highlight; label: string; needsOutcome?: boolean }[] = [
 
 const CARRY_MODES: { id: CarryMode; label: string }[] = [
   { id: "prog", label: "Progressivas" },
+  { id: "shot", label: "Viraram finalização" },
   { id: "value", label: "Mais valiosas" },
   { id: "box", label: "Para a área" },
   { id: "dribbles", label: "Dribles em zona de valor" },
+];
+
+const DEF_MODES: { id: DefMode; label: string }[] = [
+  { id: "all", label: "Por tipo" },
+  { id: "prog", label: "Viraram progressão" },
 ];
 
 const PASS_FILTERS: { id: PassFilter; label: string }[] = [
@@ -159,6 +167,8 @@ function shortGame(g: ActionMapGame): string {
 }
 
 type Item = { a: ActionTuple; g: ActionMapGame };
+type ShotCarry = Item & { shot: ShotTuple; drib: ActionTuple | null };
+type WonBall = { g: ActionMapGame; win: ActionTuple; carry: ActionTuple | null; pass: ActionTuple | null; bits: number };
 
 /** Seta de destaque: haste fina + ponta pequena (metros do campo). */
 function Arrow({
@@ -429,11 +439,31 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
     };
   }, [league, season, ssId, athleteId]);
 
-  useEffect(() => setFocus(null), [view, highlight, carryMode, game]);
+  const [defMode, setDefMode] = useState<DefMode>("all");
+
+  useEffect(() => setFocus(null), [view, highlight, carryMode, defMode, game]);
 
   const ins = data?.ins ?? null;
   const hasScores = Boolean(ins);
   const games = useMemo(() => (data?.games ?? []).filter((g) => game === "all" || String(g.e) === game), [data, game]);
+  // ── ligações (condução → chute, recuperação → progressão) ──
+  const links = data?.links ?? null;
+  const insLinks = useMemo<ActionInsights | null>(() => (ins && links ? { ...ins, pct: { ...ins.pct, ...links.pct } } : ins), [ins, links]);
+  const shotCarries = useMemo<ShotCarry[]>(() => {
+    const byId = new Map(games.map((g) => [g.e, g]));
+    return (links?.cs ?? []).flatMap(([e, c, s, d]) => {
+      const g = byId.get(e);
+      const shot = data?.shots?.s[s];
+      return g?.a[c] && shot ? [{ g, a: g.a[c], shot, drib: d >= 0 ? g.a[d] : null }] : [];
+    });
+  }, [links, games, data]);
+  const wonBalls = useMemo<WonBall[]>(() => {
+    const byId = new Map(games.map((g) => [g.e, g]));
+    return (links?.rp ?? []).flatMap(([e, w, c, p, bits]) => {
+      const g = byId.get(e);
+      return g?.a[w] ? [{ g, win: g.a[w], carry: c >= 0 ? g.a[c] : null, pass: p >= 0 ? g.a[p] : null, bits }] : [];
+    });
+  }, [links, games]);
   const items = useMemo<Item[]>(() => games.flatMap((g) => g.a.map((a) => ({ a, g }))), [games]);
   const actions = useMemo(() => items.map((it) => it.a), [items]);
   const minutes = useMemo(() => games.reduce((sum, g) => sum + (g.min ?? 0), 0), [games]);
@@ -667,6 +697,42 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
           </Pitch>
         );
       }
+      if (carryMode === "shot") {
+        const goals = shotCarries.filter((it) => it.shot[7] === "g").length;
+        return (
+          <Pitch
+            label="Conduções que terminaram em finalização"
+            caption={`${shotCarries.length} conduções até o chute · ${goals} ${goals === 1 ? "gol" : "gols"}`}
+          >
+            {shotCarries.map((it, i) => {
+              const goal = it.shot[7] === "g";
+              const color = goal ? KEY : "#ffffff";
+              const [sx, sy] = [px(it.shot[3]), py(it.shot[4])];
+              return (
+                <g key={i} opacity={focus != null && focus !== i ? 0.12 : 1}>
+                  <Arrow a={it.a} color={CARRY} width={focus === i ? 0.5 : 0.36} />
+                  <line x1={sx} y1={sy} x2={PITCH_W} y2={PITCH_H / 2} stroke={color} strokeWidth={0.18} strokeOpacity={goal ? 0.7 : 0.25} strokeDasharray="0.9 0.7" />
+                  {it.drib ? (
+                    <rect
+                      x={px(it.drib[1]) - 0.8}
+                      y={py(it.drib[2]) - 0.8}
+                      width={1.6}
+                      height={1.6}
+                      transform={`rotate(45 ${px(it.drib[1])} ${py(it.drib[2])})`}
+                      fill="#ff9f43"
+                    />
+                  ) : null}
+                  <circle cx={sx} cy={sy} r={goal ? 1.1 : 0.8} fill={goal ? KEY : "none"} stroke={color} strokeWidth={0.28}>
+                    <title>
+                      {goal ? "Gol" : "Finalização"} aos {it.shot[1]}&apos;{it.drib ? " · com drible no caminho" : ""}
+                    </title>
+                  </circle>
+                </g>
+              );
+            })}
+          </Pitch>
+        );
+      }
       const list = carryMode === "value" ? topCarries : carryMode === "prog" ? progCarries : boxCarries;
       return (
         <Pitch label="Conduções" caption={`${list.length} conduções · ${carries.length} no total`}>
@@ -683,6 +749,19 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
               </g>
             );
           })}
+        </Pitch>
+      );
+    }
+    if (view === "defense" && defMode === "prog") {
+      return (
+        <Pitch label="Bolas recuperadas que viraram progressão" caption={`${wonBalls.length} recuperações viraram progressão · ${minutes.toLocaleString("pt-BR")} min`}>
+          {wonBalls.map((it, i) => (
+            <g key={i} opacity={focus != null && focus !== i ? 0.12 : 1}>
+              {it.carry ? <Arrow a={it.carry} color={CARRY} width={0.32} title="Condução depois da recuperação" /> : null}
+              {it.pass ? <Arrow a={it.pass} color="#1be7ff" width={0.32} title="Passe progressivo certo" /> : null}
+              <DefMark a={it.win} known={known} />
+            </g>
+          ))}
         </Pitch>
       );
     }
@@ -842,9 +921,19 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
       );
     }
     if (view === "carries") {
+      const shotStat = links && shotData ? (
+        <SideStat
+          label="Viraram finalização"
+          value={`${fmt(links.cs_p90, 2)}/90`}
+          sub={`${shotCarries.length} no recorte · ${shotCarries.filter((it) => it.drib).length} com drible certo no caminho`}
+          ins={insLinks}
+          metric="cs_p90"
+        />
+      ) : null;
       return (
         <>
           <div className="am-stats">
+            {carryMode === "shot" ? shotStat : null}
             <SideStat
               label="Conduções progressivas"
               value={`${fmt(ins?.carry_prog_p90 ?? 0, 1)}/90`}
@@ -882,6 +971,7 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
               ins={ins}
               metric="carry_xt_p90"
             />
+            {carryMode === "shot" ? null : shotStat}
             <SideStat label="Conduções para a área" value={`${fmt(ins?.carry_box_p90 ?? 0, 2)}/90`} sub={`${boxCarries.length} no recorte`} ins={ins} metric="carry_box_p90" />
             {ins?.drib_rec100 != null ? (
               <SideStat
@@ -916,7 +1006,9 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
             </ol>
           ) : (
             <p className="am-side-intro">
-              {carryMode === "prog"
+              {carryMode === "shot"
+                ? "Conduções que acabam no ponto do chute do próprio atleta, no mesmo jogo. Círculo = finalização (amarelo = gol); losango laranja = drible certo no caminho. Sem pênalti e falta direta."
+                : carryMode === "prog"
                 ? "Conduções que avançam 30 m no próprio campo, 15 m cruzando o meio ou 10 m no campo de ataque (régua do Wyscout)."
                 : carryMode === "box"
                 ? "Conduções que começam fora e terminam dentro da área adversária."
@@ -931,6 +1023,15 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
         <>
           <div className="am-stats">
             <SideStat label="Ações defensivas" value={`${fmt(per90(defItems.length), 1)}/90`} sub={`${defItems.length} no recorte`} ins={ins} metric="def_p90" />
+            {links ? (
+              <SideStat
+                label="Viraram progressão"
+                value={`${fmt(links.rp_p90, 2)}/90`}
+                sub={`${wonBalls.length} no recorte · ${wonBalls.filter((it) => it.bits & 2).length} com passe · ${wonBalls.filter((it) => it.bits & 1).length} conduzindo`}
+                ins={insLinks}
+                metric="rp_p90"
+              />
+            ) : null}
             {defHeight != null ? (
               <SideStat
                 label="Altura média"
@@ -940,6 +1041,13 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
               />
             ) : null}
           </div>
+          {defMode === "prog" ? (
+            <p className="am-side-intro">
+              Desarmes, interceptações e recuperações em que o próprio atleta seguiu com uma condução progressiva (roxo) ou um passe
+              progressivo certo (azul), a partir do mesmo ponto e no mesmo jogo.
+            </p>
+          ) : (
+          <>
           <div className="am-def-list">
             {DEF_ORDER.map((t) => {
               const c = defCount[t];
@@ -960,6 +1068,8 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
             })}
           </div>
           <p className="am-side-intro">Clique nos tipos para mostrar ou esconder. Altura e percentis contra {famLabel} da liga.</p>
+          </>
+          )}
         </>
       );
     }
@@ -986,7 +1096,9 @@ export function ActionMapModal({ league, season, ssId, athleteId, playerName, on
       : view === "highlights"
       ? HIGHLIGHTS.filter((h) => known || !h.needsOutcome).map((h) => ({ id: h.id, label: h.label, on: highlight === h.id, set: () => setHighlight(h.id) }))
       : view === "carries"
-        ? CARRY_MODES.map((m) => ({ id: m.id, label: m.label, on: carryMode === m.id, set: () => setCarryMode(m.id) }))
+        ? CARRY_MODES.filter((m) => m.id !== "shot" || (links && shotData)).map((m) => ({ id: m.id, label: m.label, on: carryMode === m.id, set: () => setCarryMode(m.id) }))
+        : view === "defense" && links
+          ? DEF_MODES.map((m) => ({ id: m.id, label: m.label, on: defMode === m.id, set: () => setDefMode(m.id) }))
         : view === "all" && layers.has("passes")
           ? (known ? PASS_FILTERS : PASS_FILTERS.filter((f) => f.id !== "ok" && f.id !== "fail")).map((f) => ({
               id: f.id,

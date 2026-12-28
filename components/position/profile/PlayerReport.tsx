@@ -389,6 +389,10 @@ function reportRunRows(run: PlayerPhysicalRun, lang: ReportLang) {
       key: metric.key,
       label: lang === "en" ? metric.en : metric.pt,
       value: `${localizeValue(value.toFixed(metric.digits).replace(".", ","), lang)} ${metric.unit}`,
+      avg:
+        metric.key === "top_speed" && run.avg_top_speed != null
+          ? `${lang === "en" ? "match avg" : "média/jogo"} ${localizeValue(run.avg_top_speed.toFixed(1).replace(".", ","), lang)}`
+          : null,
       pct: run.percentiles?.[metric.key] ?? null,
     };
   });
@@ -421,6 +425,10 @@ function averagePhysicalRun(rows: SummarySheetRow[]): PlayerPhysicalRun | null {
     minutes: Math.round(weightSum),
     kilometers_p90: avg("kilometers_p90"),
     top_speed: avg("top_speed"),
+    // média multi-ano só quando todas as temporadas com GPS trazem o número
+    avg_top_speed: entries.every((run) => run.avg_top_speed != null)
+      ? entries.reduce((sum, run) => sum + (run.avg_top_speed as number) * run.minutes, 0) / weightSum
+      : undefined,
     sprints_p90: avg("sprints_p90"),
     running_km_p90: avg("running_km_p90"),
     high_speed_km_p90: avg("high_speed_km_p90"),
@@ -1111,7 +1119,10 @@ function GpsCard({ run, title, meta, lang }: { run: PlayerPhysicalRun; title: st
         {reportRunRows(run, lang).map((metric) => (
           <li key={metric.key}>
             <span className="player-report-run-label">{metric.label}</span>
-            <strong className="player-report-run-value">{metric.value}</strong>
+            <strong className="player-report-run-value">
+              {metric.value}
+              {metric.avg ? <small className="player-report-run-avg">{metric.avg}</small> : null}
+            </strong>
             {metric.pct != null ? (
               <span className={`player-report-run-bar ${percentileTone(Math.round(metric.pct))}`} aria-hidden="true">
                 <i style={{ width: `${clampPct(metric.pct)}%` }} />

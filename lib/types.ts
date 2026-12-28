@@ -168,6 +168,9 @@ export type PlayerPhysicalRun = {
   minutes: number;
   kilometers_p90: number;
   top_speed: number;
+  /** Média da velocidade máxima de cada jogo (45+ min, 3+ jogos) e quantos jogos entraram. */
+  avg_top_speed?: number;
+  avg_top_matches?: number;
   sprints_p90: number;
   running_km_p90: number;
   high_speed_km_p90: number;

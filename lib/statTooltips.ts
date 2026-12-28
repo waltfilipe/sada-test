@@ -13,6 +13,10 @@ export const STAT_TOOLTIPS: Record<string, string> = {
     "Gols sem pênalti menos o xG sem pênalti (mapa de chutes do SofaScore): positivo = marcou mais do que as chances valiam.",
   "xG/90 com o jogo 0 a 0":
     "xG dos chutes dados com o placar 0 a 0, por 90 minutos em campo nesse trecho: quanto o atleta cria antes de o jogo abrir.",
+  "Conduções que viraram finalização":
+    "Conduções que acabam no ponto de um chute do próprio atleta, no mesmo jogo, por 90 minutos. Sem pênalti e falta direta. Percentil contra a posição na liga.",
+  "Recuperações que viraram progressão":
+    "Desarmes, interceptações e recuperações em que o próprio atleta seguiu, do mesmo ponto, com condução progressiva ou passe progressivo certo, por 90 minutos. Percentil contra a posição na liga.",
   "Gols decisivos":
     "Gols que empataram o jogo (o time perdia por 1) ou puseram o time à frente (estava empatado). Percentil pelos decisivos por 90.",
   "Gols que valeram pontos":

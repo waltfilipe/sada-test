@@ -35,7 +35,9 @@ def _run_competition_name(league: dict) -> str:
 
 def patch_family_files(data_dir: Path, updates: dict[str, dict[str, Any]]) -> None:
     for family_path in data_dir.glob("family-*.json"):
-        family = json.loads(family_path.read_text(encoding="utf-8"))
+        text = family_path.read_text(encoding="utf-8")
+        family = json.loads(text)
+        indent = 2 if text.startswith("{\n") else None  # mantém o formato do arquivo
         touched = False
         for row in family.get("players", []):
             pid = row.get("player_id")
@@ -46,7 +48,7 @@ def patch_family_files(data_dir: Path, updates: dict[str, dict[str, Any]]) -> No
                 del row["physical_run"]
                 touched = True
         if touched:
-            family_path.write_text(json.dumps(family, ensure_ascii=False, indent=2), encoding="utf-8")
+            family_path.write_text(json.dumps(family, ensure_ascii=False, indent=indent), encoding="utf-8")
 
 
 def patch_players_file(data_dir: Path, updates: dict[str, dict[str, Any]]) -> None:

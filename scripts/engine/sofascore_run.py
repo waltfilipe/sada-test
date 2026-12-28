@@ -32,6 +32,10 @@ METRIC_KEYS = [
 ]
 
 MIN_POOL_MINUTES = 270
+# Velocidade máxima média: média da máxima de cada jogo. Só jogos de 45+ min (quem entra no
+# fim tem pouco tempo para chegar ao pico) e com 3+ jogos assim.
+AVG_TOP_MIN_MINUTES = 45
+AVG_TOP_MIN_MATCHES = 3
 
 
 def aggregate_sofascore_run(path: Path | None = None) -> pd.DataFrame:
@@ -57,6 +61,12 @@ def aggregate_sofascore_run(path: Path | None = None) -> pd.DataFrame:
 
     players = raw.groupby(["player_id", "player_name"], as_index=False).agg(**agg_dict)
     players["primary_team"] = players["player_id"].map(primary_team)
+
+    full = raw[(raw["minutes_played"] >= AVG_TOP_MIN_MINUTES) & (raw["top_speed"] > 0)]
+    avg_top = full.groupby("player_id")["top_speed"].agg(["mean", "size"])
+    avg_top = avg_top[avg_top["size"] >= AVG_TOP_MIN_MATCHES]
+    players["avg_top_speed"] = players["player_id"].map(avg_top["mean"])
+    players["avg_top_matches"] = players["player_id"].map(avg_top["size"])
 
     mins = players["minutes_played"].astype(float)
     factor = np.where(mins > 0, 90.0 / mins, 0.0)
@@ -124,6 +134,8 @@ def attach_physical_run_to_players(
                 "minutes": int(round(minutes)),
                 "kilometers_p90": float(hit["kilometers_p90"] or 0),
                 "top_speed": float(hit["top_speed"] or 0),
+                "avg_top_speed": hit["avg_top_speed"],
+                "avg_top_matches": hit["avg_top_matches"],
                 "sprints_p90": float(hit["sprints_p90"] or 0),
                 "running_km_p90": float(hit["running_km_p90"] or 0),
                 "high_speed_km_p90": float(hit["high_speed_km_p90"] or 0),
@@ -187,6 +199,9 @@ def attach_physical_run_to_players(
             "percentiles": pct,
             "ranks": rank,
         }
+        if pd.notna(row["avg_top_speed"]):
+            player["physical_run"]["avg_top_speed"] = round(float(row["avg_top_speed"]), 2)
+            player["physical_run"]["avg_top_matches"] = int(row["avg_top_matches"])
         attached += 1
 
     return attached

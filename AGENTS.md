@@ -131,6 +131,12 @@ laranja/vermelho nos picos. Meio-termo calibrado no olho: a versão antiga
 gama 0,75 pintava o campo inteiro. Conferir em meia que circula (Gustavo
 Neves, RBB 2026) e em zagueiro (João Victor, Mirassol 2026) ao mexer.
 
+## GPS — velocidade máxima média
+
+`avg_top_speed` em `physical_run` = média da máxima de cada jogo com 45+ min (3+ jogos), ao lado da máxima no popup GPS,
+no PDF e no Comparar; é só informação (sem percentil). Sai do CSV por partida:
+`python scripts/apply_run_to_site.py --league <liga> --run-csv <arquivo>_run.csv`.
+
 ## Cartão canônico (nome + foto por atleta)
 
 Identidade resolvida não basta: nome e foto também são propriedades do
@@ -542,6 +548,14 @@ Cruzeiro A23 x=34.7 (mediana); detectou linha de 4 no Cruzeiro 2023.
    pênaltis, xG/90 com o jogo 0 a 0, gols decisivos e gols que valeram pontos (valor + percentil na
    família do site, 450+ min, + linha de apoio `note`). `extra_metrics` fica fora de `sub_metrics` de
    propósito: não entra na nota da seção nem no selo do card. Rode de novo após rebuilds de dados.
+
+5. Ligações entre ações (dez/2026): `python scripts/build_action_links.py` → `data/action-maps/{liga}-{ano}/links.json`
+   e duas linhas na ficha (`extra_metrics`). A coleta não traz ordem nem minuto, mas as coordenadas encaixam no mesmo
+   jogo: fim da condução = ponto do chute (1,5 m), ponto da bola ganha = início da condução ou do passe seguinte.
+   Precisão contra o acaso (jogo seguinte do atleta): conduções → finalização 96–98%, recuperações → progressão 97–98%,
+   dribles → finalização 81–93% (só na linha da condução que virou chute; raro, vira contagem, sem percentil).
+   Índices apontam para `games[].a` e `shots.s`: rode depois dos passos 2 e 4 e após rebuilds de dados. No mapa:
+   "Conduções e dribles › Viraram finalização" e "Defesa › Viraram progressão".
 
 ## Match logs por partida (Transfermarkt performance-game)
 

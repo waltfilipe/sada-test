@@ -39,6 +39,7 @@ function cleanLabel(label: string): string {
 const GPS_METRICS = [
   { key: "kilometers_p90", label: "Distância total (km/90)" },
   { key: "top_speed", label: "Velocidade máxima (km/h)" },
+  { key: "avg_top_speed", label: "Velocidade máxima média por jogo (km/h)" },
   { key: "sprints_p90", label: "Sprints/90" },
   { key: "running_km_p90", label: "Corrida (km/90)" },
   { key: "high_speed_km_p90", label: "Alta intensidade (km/90)" },
@@ -63,6 +64,7 @@ function gpsBlock(players: PlayerProfile[]): GpsBlock | null {
   const pctRows: GpsBlock["pctRows"] = [];
   for (const metric of GPS_METRICS) {
     const values = runs.map((run) => (run ? (run[metric.key] as number | null | undefined) ?? null : null));
+    if (!values.some((v) => v != null)) continue;
     const present = values.filter((v): v is number => v != null);
     const max = Math.max(...present.map((v) => Math.abs(v)), 0) || 1;
     rows.push({
@@ -74,11 +76,12 @@ function gpsBlock(players: PlayerProfile[]): GpsBlock | null {
       leader: leaderOf(values),
       widths: values.map((v) => (v == null ? 0 : (Math.abs(v) / max) * 100)),
     });
+    if (metric.key === "avg_top_speed") continue; // só informação: sem percentil
     const pcts = runs.map((run) => run?.percentiles?.[metric.key] ?? null);
     pctRows.push({ label: metric.label, scores: pcts, leader: leaderOf(pcts) });
   }
   const scores = runs.map((run) => {
-    const vals = GPS_METRICS.map((m) => run?.percentiles?.[m.key]).filter((v): v is number => v != null);
+    const vals = GPS_METRICS.map((m) => (m.key === "avg_top_speed" ? null : run?.percentiles?.[m.key])).filter((v): v is number => v != null);
     return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   });
   return { rows, pctRows, scores, leader: leaderOf(scores), covered };
