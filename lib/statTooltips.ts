@@ -3,10 +3,10 @@
  * Chave = label do aspecto (como vem nos dados) ou título exibido.
  */
 export const STAT_TOOLTIPS: Record<string, string> = {
-  "Eficiência Defensiva":
-    "Agrupa três leituras do impacto defensivo: Erros Totais (quanto menos, melhor), Ações sem Bola/90 (duelos vencidos + recuperações + interceptações + rebatidas + chutes bloqueados) e o Índice de Eficiência (saldo entre ações e custos com shrinkage por minutagem). Selo só quando as três ficam acima da média.",
-  "Índice de Eficiência":
-    "Saldo defensivo do atleta: duelos vencidos, interceptações, rebatidas e chutes bloqueados/90 menos faltas e duelos perdidos/90 (excluindo os que viraram falta, para não contar duas vezes), com shrinkage por minutagem e z-scores winsorizados. Positivo = acima da média; negativo = abaixo.",
+  "Saldo Defensivo":
+    "Saldo entre o que o atleta faz de bom sem a bola e o que entrega ao adversário, com Erros Totais (quanto menos, melhor) ao lado. Selo só quando os dois ficam acima da média.",
+  "Índice do Saldo":
+    "Duelos vencidos, interceptações, rebatidas e chutes bloqueados/90 menos faltas e duelos perdidos/90 (sem contar duas vezes o duelo que virou falta), com ajuste por minutagem e z-scores com teto de ±3. Positivo = acima da média da posição; negativo = abaixo.",
   "Ações sem Bola/90":
     "Soma por 90 minutos de duelos defensivos vencidos, recuperações de bola, interceptações, rebatidas e chutes bloqueados.",
   "Gols − xG (sem pênaltis)":

@@ -233,11 +233,11 @@ export function scatterAxis(player: PlayerProfile, key: string): ScatterAxis {
     return { value: player.scatter[key] ?? 0, label: volumeLabel(key) };
   }
 
-  if (item.kind === "def_efficiency_group" || item.label === "Eficiência Defensiva") {
+  if (item.kind === "def_efficiency_group" || item.label === "Saldo Defensivo") {
     const score = item.sub_metrics?.find((sub) =>
       /efici[eê]ncia defensiva|[íi]ndice de efici[eê]ncia/i.test(sub.label),
     );
-    return { value: parseSigned(score?.display_value) ?? 0, label: "Eficiência Defensiva" };
+    return { value: parseSigned(score?.display_value) ?? 0, label: "Saldo Defensivo" };
   }
 
   if (alreadyWon(item.label)) {
@@ -340,7 +340,7 @@ export function familySectionStats(player: PlayerProfile, family: PositionFamily
       // Meias ofensivos: duelos defensivos vencidos exibidos como "Duelos Defensivos".
       const displayLabel = isExtremos && item.label === "Duelos Vencidos" ? "Duelos Defensivos" : item.label;
 
-      const isDefScore = item.kind === "def_efficiency_group" || item.label === "Eficiência Defensiva";
+      const isDefScore = item.kind === "def_efficiency_group" || item.label === "Saldo Defensivo";
       const axis = scatterAxis(player, item.label);
       const isTotal = SEASON_TOTALS.has(item.label.trim().toLowerCase());
       push({
@@ -399,7 +399,7 @@ export function familySectionStats(player: PlayerProfile, family: PositionFamily
 /**
  * Flattens a profile's aspects into numeric stats for per-stat filtering.
  * Keys are self-describing: "Duelos Defensivos/90", "Eficiência Passes
- * Progressivos" (0–100), "Eficiência Defensiva" (signed score). Metric groups
+ * Progressivos" (0–100), "Saldo Defensivo" (signed score). Metric groups
  * emit each numeric sub-metric; %-subs roll up to the group's efficiency stat.
  */
 export function aspectFilterStats(player: PlayerProfile): Record<string, number> {
@@ -412,7 +412,7 @@ export function aspectFilterStats(player: PlayerProfile): Record<string, number>
   for (const item of flattenAspects(player)) {
     if (item.kind === "construction_share") continue;
 
-    if (item.kind === "def_efficiency_group" || item.label === "Eficiência Defensiva") {
+    if (item.kind === "def_efficiency_group" || item.label === "Saldo Defensivo") {
       for (const sub of item.sub_metrics ?? []) {
         const numeric = parseNumber(sub.display_value);
         if (numeric != null) {

@@ -33,8 +33,8 @@ export const METRIC_BADGE_CATALOG: Record<string, Omit<StatMetricBadge, "key">> 
     icon: "fa-rotate-left",
     title: "Bolas recuperadas por 90 acima de P50",
   },
-  "Eficiência Defensiva": {
-    label: "Eficiência Defensiva",
+  "Saldo Defensivo": {
+    label: "Saldo Defensivo",
     icon: "fa-shield-virus",
     title: "Eficiência defensiva — erros e z-score vs pool acima de P50",
   },

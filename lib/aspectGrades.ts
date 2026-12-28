@@ -35,7 +35,7 @@ export function aspectQuantityPercentile(item: AspectItem): number | undefined {
     if (item.label === "Cruzamentos" || item.label === "Finalizações") {
       return num(subs.find((row) => row.label === item.label)?.percentile);
     }
-    const eff = subs.find((row) => row.label === "Eficiência" || row.label === "Eficiência Defensiva");
+    const eff = subs.find((row) => row.label === "Eficiência" || row.label === "Saldo Defensivo");
     if (eff) {
       const vol = subs.find((row) => row !== eff);
       return num(vol?.percentile);
@@ -53,8 +53,8 @@ export function aspectQualityPercentile(item: AspectItem): number | undefined {
   if (item.kind === "def_efficiency_group") {
     const subs = item.sub_metrics;
     const indice =
-      subs?.find((row) => row.label === "Índice de Eficiência") ??
-      subs?.find((row) => row.label === "Eficiência Defensiva");
+      subs?.find((row) => row.label === "Índice do Saldo") ??
+      subs?.find((row) => row.label === "Saldo Defensivo");
     return num(indice?.percentile);
   }
 
@@ -62,7 +62,7 @@ export function aspectQualityPercentile(item: AspectItem): number | undefined {
     if (item.label === "Finalizações") {
       return num(item.sub_metrics?.find((row) => row.label === "xG")?.percentile);
     }
-    const eff = item.sub_metrics?.find((row) => row.label === "Eficiência" || row.label === "Eficiência Defensiva");
+    const eff = item.sub_metrics?.find((row) => row.label === "Eficiência" || row.label === "Saldo Defensivo");
     return num(eff?.percentile);
   }
 

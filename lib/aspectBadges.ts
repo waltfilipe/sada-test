@@ -41,7 +41,7 @@ function metricGroupBadge(item: {
   if (!subs?.length) return null;
 
   const qualSub = subs.find(
-    (s) => s.label === "Eficiência" || s.label === "Eficiência Defensiva" || s.label === "xG",
+    (s) => s.label === "Eficiência" || s.label === "Saldo Defensivo" || s.label === "xG",
   );
   if (qualSub) {
     const volSub = subs.find((s) => s !== qualSub);
@@ -62,8 +62,8 @@ export function resolveAspectBadge(item: {
   sub_metrics?: { label: string; percentile: number }[];
 }): AccuracyBadgeKind | null {
   if (item.kind === "def_efficiency_group" && item.pair_badge?.length) {
-    // Eficiência Defensiva: selo só quando TODOS os componentes (erros,
-    // ações sem bola e índice) ficam acima da mediana do pool.
+    // Saldo Defensivo: selo só quando TODOS os componentes (erros e
+    // índice do saldo) ficam acima da mediana do pool.
     const parts = item.pair_badge;
     if (parts.some((p) => p <= P50)) return null;
     const floor = Math.min(...parts);

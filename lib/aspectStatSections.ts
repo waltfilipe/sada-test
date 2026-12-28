@@ -25,7 +25,7 @@ const ZAG_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Disciplina e Erros",
     tone: "eficiencia",
-    labels: ["Eficiência Defensiva", "Faltas por 90"],
+    labels: ["Saldo Defensivo", "Faltas por 90"],
   },
   {
     title: "Aéreo",
@@ -53,7 +53,7 @@ const LAT_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Disciplina e Erros",
     tone: "eficiencia",
-    labels: ["Eficiência Defensiva", "Faltas por 90"],
+    labels: ["Saldo Defensivo", "Faltas por 90"],
   },
   {
     title: "Aéreo",
@@ -96,7 +96,7 @@ const MC_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Disciplina e Erros",
     tone: "eficiencia",
-    labels: ["Eficiência Defensiva", "Faltas por 90"],
+    labels: ["Saldo Defensivo", "Faltas por 90"],
   },
   {
     title: "Aéreo",

@@ -42,7 +42,7 @@ function defEfficiencyGroupScore(item: AspectItem): number | undefined {
   return averageDefined([
     pick("Erros Totais"),
     pick("Ações sem Bola/90"),
-    pick("Índice de Eficiência", "Eficiência Defensiva"),
+    pick("Índice do Saldo", "Saldo Defensivo"),
   ]);
 }
 
@@ -126,14 +126,14 @@ const SECTION_BLOCK_LABELS: Partial<Record<PositionFamily, Record<string, string
   zagueiros: {
     Defensivos: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
     // "Faltas por 90" fica fora da nota: percentil alto = indisciplina.
-    "Disciplina e Erros": ["Eficiência Defensiva"],
+    "Disciplina e Erros": ["Saldo Defensivo"],
     Aéreo: ["Aéreo"],
     Passes: ["Passes Progressivos", "Passes para Terço Final", "Passes Longos", "Distribuição"],
     "Ações com bola": ["Disputas com Bola", "Conduções Progressivas"],
   },
   laterais: {
     Defensivos: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
-    "Disciplina e Erros": ["Eficiência Defensiva"],
+    "Disciplina e Erros": ["Saldo Defensivo"],
     Aéreo: ["Duelos Aéreos"],
     Passes: ["Passes Progressivos", "Passes para Terço Final", "Passes Longos", "Distribuição"],
     "Passes Finais": ["Passes Chave", "Assistências"],
@@ -143,7 +143,7 @@ const SECTION_BLOCK_LABELS: Partial<Record<PositionFamily, Record<string, string
   },
   "meio-campistas": {
     Defensivos: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
-    "Disciplina e Erros": ["Eficiência Defensiva"],
+    "Disciplina e Erros": ["Saldo Defensivo"],
     Aéreo: ["Duelos Aéreos"],
     Passes: ["Passes Progressivos", "Passes para Terço Final", "Passes Longos", "Distribuição"],
     "Passes Finais": ["Passes Chave", "Assistências"],

@@ -518,7 +518,7 @@ export type SectionScore = {
 /** Título leva a unidade (/90 ou %); o subtítulo diz se é volume ou eficiência (Index para o índice de eficiência). */
 function reportMetrics(sections: ReportSection[], copy: ReportCopy, lang: ReportLang): ReportMetric[] {
   const metrics: ReportMetric[] = [];
-  const indexLabel = translateLabel("Índice de Eficiência", lang);
+  const indexLabel = translateLabel("Índice do Saldo", lang);
   for (const section of sections) {
     for (const block of section.blocks) {
       for (const line of block.lines) {

@@ -1328,7 +1328,7 @@ def attach_aspect_percentiles(pool: pd.DataFrame) -> pd.DataFrame:
 
     # Recuperações (SofaScore ball_recovery) + Ações sem Bola/90 =
     # duelos defensivos ganhos + recuperações + interceptações + rebatidas +
-    # chutes bloqueados — novo sub do grupo Eficiência Defensiva.
+    # chutes bloqueados — volume do card "Ações sem bola" (fora do Saldo Defensivo).
     recovery_vol = numeric_col(out, "ball_recovery_p90")
     block_vol = numeric_col(out, "outfielder_block_p90")
     recovery_p90 = _raw_ss_col(out, "ball_recovery_p90", recovery_vol)
@@ -1694,28 +1694,19 @@ def _def_efficiency_group_aspect(row: pd.Series) -> dict[str, Any]:
         float(row.get("_asp_error_def_inv", row.get("_asp_error_shot_inv", 0)) or 0),
         1,
     )
-    acoes_pct = round(float(row.get("_asp_acoes_sem_bola", 0) or 0), 1)
-    acoes_vol = float(row.get("_acoes_sem_bola_vol", 0) or 0)
-    has_recovery = pd.notna(row.get("ball_recovery_p90"))
+    # "Ações sem Bola/90" saiu do card (dez/2026): o volume já está nos cards de
+    # ações defensivas; aqui fica só o saldo + erros.
     subs = [_sub_metric("Erros Totais", percentile=err_pct, display_value=str(err_total))]
-    if has_recovery:
-        subs.append(
-            _sub_metric(
-                "Ações sem Bola/90",
-                percentile=acoes_pct,
-                display_value=_fmt_num(acoes_vol),
-            )
-        )
     subs.append(
         _sub_metric(
-            "Índice de Eficiência",
+            "Índice do Saldo",
             percentile=eff_pct,
             display_value=_fmt_z_score(z),
         )
     )
-    pair_badge = [err_pct, acoes_pct, eff_pct] if has_recovery else [err_pct, eff_pct]
+    pair_badge = [err_pct, eff_pct]
     return {
-        "label": "Eficiência Defensiva",
+        "label": "Saldo Defensivo",
         "kind": "def_efficiency_group",
         "grade": _grade_from_pct(eff_pct),
         "percentile": eff_pct,

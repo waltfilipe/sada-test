@@ -10,11 +10,11 @@
    Ligas/temporadas sem CSV (estaduais, arquivos sem fonte) ficam sem a
    métrica — subs indevidas são removidas.
 
-2) Eficiência Defensiva — modelo saldo defensivo (já aplicado):
+2) Saldo Defensivo (antes Eficiência Defensiva) — modelo saldo defensivo:
    ação = duelos vencidos + interceptações + rebatidas + chutes bloqueados;
    custo = faltas + duelos perdidos ex-falta (sem dupla contagem).
-   Subs passam a ser [Erros Totais, Ações sem Bola/90, Índice de Eficiência]
-   e pair_badge = [err_pct, acoes_pct, eff_pct] — badge só com as 3 > 50.
+   Subs = [Erros Totais, Índice do Saldo] e pair_badge = [err_pct, eff_pct]
+   — selo só com os 2 > 50 ("Ações sem Bola/90" saiu do card em dez/2026).
 
 Ações sem Bola/90 = duelos vencidos + recuperações + interceptações +
 rebatidas + chutes bloqueados (percentil denso dentro do pool do arquivo).
@@ -104,7 +104,7 @@ def _find(aspects: dict, *labels: str) -> dict | None:
 def _def_eff_item(aspects: dict) -> dict | None:
     for items in (aspects or {}).values():
         for item in items:
-            if item.get("kind") == "def_efficiency_group" or item.get("label") == "Eficiência Defensiva":
+            if item.get("kind") == "def_efficiency_group" or item.get("label") in ("Eficiência Defensiva", "Saldo Defensivo"):
                 return item
     return None
 
@@ -357,24 +357,13 @@ def _apply_eff_patches(
     subs = item.get("sub_metrics") or []
     err_sub = next((s for s in subs if s.get("label") == "Erros Totais"), None)
     err_pct = float(err_sub.get("percentile") or 0) if err_sub else 0.0
-    # com recuperação: [erros, ações sem bola, índice]; sem fonte: [erros, índice]
-    badge = [round(err_pct, 1)]
-    if acoes is not None:
-        badge.append(round(acoes_pct, 1))
-    badge.append(round(pct, 1))
-    item["pair_badge"] = badge
+    # Saldo Defensivo (dez/2026): [erros, índice] — "Ações sem Bola/90" saiu do card.
+    item["label"] = "Saldo Defensivo"
+    item["pair_badge"] = [round(err_pct, 1), round(pct, 1)]
     new_subs = [s for s in subs if s.get("label") in ("Erros Totais",)]
-    if acoes is not None:
-        new_subs.append(
-            {
-                "label": "Ações sem Bola/90",
-                "percentile": round(acoes_pct, 1),
-                "display_value": _fmt_n(acoes),
-            }
-        )
     new_subs.append(
         {
-            "label": "Índice de Eficiência",
+            "label": "Índice do Saldo",
             "percentile": round(pct, 1),
             "display_value": _fmt_z(z),
         }

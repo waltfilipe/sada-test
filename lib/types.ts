@@ -67,7 +67,7 @@ export type AspectItem = {
   efficiency_projection?: ProjectionRange;
   /** @deprecated computed in UI from volume + efficiency percentiles */
   accuracy_badge?: AccuracyBadgeKind | null;
-  /** Nested rows for Eficiência Defensiva group. */
+  /** Nested rows for Saldo Defensivo group. */
   sub_metrics?: AspectSubMetric[];
   /** Header badge pair: ações c/ êxito × eficiência def. */
   pair_badge?: number[] | null;

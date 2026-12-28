@@ -205,7 +205,7 @@ function certosFeaturesForLabel(
   const item = lookupAspect(items ?? flattenAspects(player), label);
   if (!item) return [];
 
-  const subSkip = new Set(["Erros Totais", "Eficiência Defensiva", "Eficiência", "Eficiência de finalização"]);
+  const subSkip = new Set(["Erros Totais", "Saldo Defensivo", "Eficiência", "Eficiência de finalização"]);
 
   if (item.kind === "pass_certos" && item.certos_per90 != null) {
     return [{ key: "certos/90", value: item.certos_per90 }];
@@ -310,7 +310,7 @@ function modelLabels(
   const out: { title: string; tone: StatSectionTone; labels: string[] }[] = [];
   for (const section of statSectionsForFamily(family)) {
     const labels = section.labels.filter(
-      (label) => label !== "Eficiência Defensiva" && (!metricLabels || metricLabels.has(label)),
+      (label) => label !== "Saldo Defensivo" && (!metricLabels || metricLabels.has(label)),
     );
     if (!labels.length) continue;
     if (metricLabels) {
@@ -364,7 +364,7 @@ export function listSimilarityFeatures(family: PositionFamily, pool: PlayerProfi
   const sample = pool.filter((p) => p.position_family === family);
   for (const section of statSectionsForFamily(family)) {
     for (const label of section.labels) {
-      if (label === "Eficiência Defensiva") continue;
+      if (label === "Saldo Defensivo") continue;
       const keys: string[] = [];
       for (const p of sample) {
         for (const f of certosFeaturesForLabel(p, label)) {

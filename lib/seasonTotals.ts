@@ -12,8 +12,8 @@ const SEASON_TOTALS = new Set([
 
 const PLAIN_LABELS = new Set([
   "eficiência",
-  "eficiência defensiva",
-  "índice de eficiência",
+  "saldo defensivo",
+  "índice do saldo",
   "erros totais",
   "eficiência de finalização",
   "faltas por 90",

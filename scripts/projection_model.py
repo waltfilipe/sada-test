@@ -122,7 +122,7 @@ def extract_samples(player: dict) -> dict[str, dict]:
                     lab = sub.get("label") or ""
                     if re.search(r"erro", lab, re.I):
                         hit = _sample_from(item["label"], lab, sub.get("display_value"), exposure)
-                    elif re.search(r"efici[eê]ncia", lab, re.I):
+                    elif re.search(r"efici[eê]ncia|saldo", lab, re.I):
                         hit = _sample_from(item["label"], lab, sub.get("display_value"), exposure, z_score=True)
                     else:
                         hit = None

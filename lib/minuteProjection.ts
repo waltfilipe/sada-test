@@ -437,7 +437,7 @@ function samplesFromAspect(item: AspectItem, exposure: number): Sample[] {
         if (sample) out.push(sample);
         continue;
       }
-      if (/efici[eê]ncia/i.test(sub.label)) {
+      if (/efici[eê]ncia|saldo/i.test(sub.label)) {
         const sample = sampleFrom(item.label, sub.label, sub.display_value, exposure, { zScore: true });
         if (sample) out.push({ ...sample, rank: true });
       }
