@@ -2,7 +2,7 @@ import "server-only";
 
 import fs from "fs";
 import path from "path";
-import { withBigBoard } from "./bigBoard.server";
+import { SHOW_BIG_BOARD, withBigBoard } from "./bigBoard.server";
 import { formatFoot } from "./feet";
 import { CURRENT_SEASON, parseSeasonParam } from "./seasons";
 import { DEFAULT_LEAGUE, isLeagueId, LEAGUES, type LeagueId } from "./leagues";
@@ -256,7 +256,7 @@ export function getFamilyPlayers(family: PositionFamily, league?: string, season
       : withResolvedSeasonPhotos(id, season ?? CURRENT_SEASON, payload.players);
   const withTransfers = withPlayersDepartures(id, parseSeasonParam(season), resolved);
   const withValues = withSadaValues(withTransfers, id, parseSeasonParam(season)).map(withDisplayName);
-  const ranked = parseSeasonParam(season) === CURRENT_SEASON ? withBigBoard(id, family, withValues) : withValues;
+  const ranked = SHOW_BIG_BOARD && parseSeasonParam(season) === CURRENT_SEASON ? withBigBoard(id, family, withValues) : withValues;
   familyCache.set(key, ranked);
   return ranked;
 }
