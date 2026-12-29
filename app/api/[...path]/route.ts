@@ -14,6 +14,7 @@ import {
 import { getAveragePlayers } from "@/lib/avgPlayer.server";
 import { athleteSeasonRows } from "@/lib/athleteRows.server";
 import { getActionMap } from "@/lib/actionMap.server";
+import { getRoleFit } from "@/lib/roleFit.server";
 import { findPlayerInSeason } from "@/lib/playerSeasonMatch.server";
 import { listSimilarityFeatures, rankCrossLeagueSimilarity } from "@/lib/crossLeagueSimilarity";
 import { isLeagueId, LEAGUES, type LeagueId } from "@/lib/leagues";
@@ -240,6 +241,18 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json(log, {
       headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600" },
     });
+  }
+
+  if (resource === "role-fit" && path.length === 1) {
+    const league = url.searchParams.get("league");
+    const season = url.searchParams.get("season");
+    const pid = url.searchParams.get("pid");
+    if (!league || !season || !pid || !/^[a-z0-9-]+$/.test(league) || !/^\d{4}$/.test(season)) {
+      return NextResponse.json({ error: "missing_params" }, { status: 400 });
+    }
+    const fit = getRoleFit(league, season, pid);
+    if (!fit) return NextResponse.json({ error: "not_found" }, { status: 404 });
+    return NextResponse.json(fit, { headers: { "Cache-Control": "public, max-age=300" } });
   }
 
   if (resource === "action-map" && path.length === 1) {

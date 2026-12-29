@@ -20,6 +20,7 @@ import { ActionMapModal } from "./ActionMapModal";
 import { hasActionMap } from "@/lib/actionMap";
 import { StatProfileRadarCard } from "./PlayerReport";
 import { ProfileRadarCard } from "./ProfileCard";
+import { RoleFitCard } from "./RoleFitCard";
 import { ScoutStatsSections } from "./ScoutStatsSections";
 
 type Props = {
@@ -261,6 +262,11 @@ export function PositionProfileView({ player, family, players, currentPlayers, h
 
         <div className="profile-content-col profile-col-middle">
           <ProfileRadarCard player={displayPlayer} family={family} players={players} />
+          <RoleFitCard
+            league={isArchiveView ? archive.fichaLeague : leagueId}
+            season={String(isArchiveView ? fichaSeason : hubSeason)}
+            playerId={displayPlayer.player_id}
+          />
         </div>
 
         <div className="profile-content-col profile-col-stats">

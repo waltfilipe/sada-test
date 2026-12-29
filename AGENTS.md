@@ -762,3 +762,23 @@ continuam os da liga de cada atleta (mesma régua dos similares). O jogador méd
 (`media-*`) saiu do Comparar (`/api/avg-player` segue no ar, sem uso na tela).
 GPS: bloco "Físico (GPS)" no fim da "Comparação completa" quando 2+ atletas têm
 `physical_run` (valor real ou percentil na posição da própria liga).
+
+## Stats premium guardadas (dez/2026)
+
+`python scripts/build_premium_stats.py` (`--league X --season AAAA` para uma só) →
+`data/premium-stats/{liga}-{ano}.json` — **só dados, o site ainda não lê**. Chave = id SofaScore
+(+ `ath`, `pid`, `fam` da linha do site; sem linha, família pela posição SofaScore); percentil (`pct`)
+na família, 450+ min, maior = melhor (perdas invertidas). Itens (numeração da lista de ideias):
+2 qualidade do chute (xGOT − xG por chute sem pênalti; `sq_ot` só no gol; pct com 20+ chutes) ·
+3 xA pelas coordenadas (passe-chave casado 1-para-1 com o chute do companheiro pelo fim do passe ou
+pelo início da condução que terminou no chute; assistência vai primeiro a gol; 90–91% das assistências
+caem num gol antes dessa regra; `far` = casado a mais de 8 m) + passes para trás da linha de fundo ·
+4 valor com bola (ΔxT dos passes certos + xT das conduções − xT do adversário no ponto da perda) ·
+5 perdas no próprio terço/90 + custo · 6 valor defensivo (xT do adversário nas ações defensivas) ·
+7 pressão alta (bola ganha com x ≥ 60) e quantas viraram chute · 8 ações que geram chute/90 + xG criado ·
+9 metros para frente/90 por passe × condução · 10 xT médio de onde tem a bola + % no terço final por
+dentro, zona 14 e meios-espaços · 11 nota contra os 6 primeiros da tabela × resto e minutos/xG/gols
+perdendo, empatando e ganhando. Itens 3–10 só com mapa de ações (jogos v2); 2 e o placar do 11 pedem
+`finalizacoes.csv` com xG — xA/xG criado/npxG por estado contam só os jogos com xG (minutos desses
+jogos; o SofaScore não tem xG em parte das ligas). Estaduais e Série C: só a nota do 11. Rode de novo
+após a cadeia de identidade, rebuilds do mapa ou coletas novas.

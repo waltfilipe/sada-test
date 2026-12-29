@@ -10660,3 +10660,29 @@
   background: rgba(56, 189, 248, 0.2);
   color: var(--text, #e2e8f0);
 }
+
+/* Perfil · Função (protótipo) */
+.rolefit-card { margin-top: 0.85rem; }
+.rolefit-block { display: grid; gap: 0.15rem; }
+.rolefit-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.32rem 0; border-bottom: 1px solid var(--line); }
+.rolefit-row:last-child { border-bottom: 0; }
+.rolefit-name { display: flex; flex-direction: column; min-width: 0; font-size: 0.8rem; color: var(--text); }
+.rolefit-name b { font-size: 0.9rem; font-weight: 700; }
+.rolefit-name small { font-size: 0.64rem; color: var(--text-3); }
+.rolefit-row-profile .rolefit-stars i { font-size: 0.85rem; }
+.rolefit-stars { display: inline-flex; gap: 2px; flex: none; }
+.rolefit-stars i { font-size: 0.72rem; color: rgba(186, 204, 224, 0.18); }
+.rolefit-stars i.on { color: var(--gold); }
+.rolefit-stars.is-empty { color: var(--text-3); font-size: 0.75rem; }
+.rolefit-sub { margin: 0.85rem 0 0.35rem; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+.rolefit-sub span { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.rolefit-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: rgba(186, 204, 224, 0.1); }
+.rolefit-dist { list-style: none; margin: 0.45rem 0 0.6rem; padding: 0; display: grid; gap: 0.2rem; }
+.rolefit-dist li { display: grid; grid-template-columns: 0.6rem 1fr auto auto; align-items: center; gap: 0.5rem; font-size: 0.76rem; color: var(--text-2); }
+.rolefit-dist li i { width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+.rolefit-dist li b { min-width: 2.2rem; text-align: right; color: var(--text); }
+.rolefit-pitch { display: block; width: 100%; border-radius: 8px; background: #1d4a33; }
+.rolefit-pitch-lines { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.45; }
+.rolefit-dot { stroke: #0d1b2a; stroke-width: 0.45; }
+.rolefit-pitch-dir { font-size: 3.4px; fill: rgba(255, 255, 255, 0.6); }
+.rolefit-foot { margin: 0.5rem 0 0; font-size: 0.66rem; line-height: 1.45; color: var(--text-3); }
