@@ -282,7 +282,7 @@ export function ProfileRadarCard({
           <span className="profile-card-head-hint">Afinidade com cada perfil</span>
         </div>
         <div className="stat-radar-figure">
-          <SectionRadar scores={scores} variant="screen" shape="sectors" activeTitle={hovered} onHoverTitle={setHovered} />
+          <SectionRadar scores={scores} variant="screen" shape="sectors" activeTitle={hovered} onHoverTitle={setHovered} large />
         </div>
       </div>
     );

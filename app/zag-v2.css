@@ -900,6 +900,7 @@
 
 /* Pizza de métricas agrupada por bloco (radar de perfil estatístico): ficha, Comparar e PDF */
 .metric-pizza-wrap {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -910,7 +911,7 @@
 .metric-pizza {
   display: block;
   width: 100%;
-  max-width: 340px;
+  max-width: 460px;
   height: auto;
   margin: 0 auto;
   overflow: visible;
@@ -975,12 +976,12 @@
 }
 
 .metric-pizza.is-screen .metric-pizza-label {
-  fill: #a9b8ca;
-  font-size: 9px;
+  fill: #c4cfdc;
+  font-size: 11px;
 }
 
 .metric-pizza.is-screen .metric-pizza-value {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .metric-pizza.is-screen .metric-pizza-hub {
@@ -988,26 +989,113 @@
   stroke: rgba(186, 204, 224, 0.2);
 }
 
-.metric-pizza-readout {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.45rem;
-  min-height: 1.3rem;
-  margin: 0;
-  font-size: 0.72rem;
-  color: #7f91a6;
-  text-align: center;
+.metric-pizza-tip {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 0.2rem;
+  min-width: 11.5rem;
+  max-width: 15rem;
+  padding: 0.6rem 0.7rem 0.55rem;
+  border: 1px solid rgba(186, 204, 224, 0.18);
+  border-left: 3px solid var(--tip-color, #38bdf8);
+  border-radius: 10px;
+  background: rgba(8, 18, 30, 0.97);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  color: #e6edf5;
+  pointer-events: none;
+  transform: translate(14px, -50%);
 }
 
-.metric-pizza-readout b {
-  color: #e6edf5;
+.metric-pizza-tip.is-left {
+  transform: translate(calc(-100% - 14px), -50%);
+}
+
+.metric-pizza-tip-group {
+  color: var(--tip-color, #38bdf8);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.metric-pizza-tip-name {
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.metric-pizza-tip-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #a9b8ca;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-pizza-tip-row em {
+  color: var(--tip-color, #38bdf8);
+  font-size: 1.05rem;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.metric-pizza-tip-row small {
+  margin-left: 0.1rem;
+  color: #7f91a6;
+  font-size: 0.66rem;
   font-weight: 700;
 }
 
-.metric-pizza-readout em {
-  font-style: normal;
-  font-weight: 800;
+.metric-pizza-tip-bar {
+  position: relative;
+  height: 6px;
+  margin-top: 0.1rem;
+  border-radius: 3px;
+  background: rgba(186, 204, 224, 0.14);
+}
+
+.metric-pizza-tip-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--tip-color, #38bdf8);
+}
+
+.metric-pizza-tip-bar > i {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  border-left: 1.5px dashed rgba(226, 236, 248, 0.6);
+}
+
+.metric-pizza-tip-foot {
+  color: #7f91a6;
+  font-size: 0.68rem;
+}
+
+/* Perfil ao lado de Funções: radar ocupa o card. */
+.profile-radar-card.is-radar-only {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-radar-card.is-radar-only .stat-radar-figure {
+  flex: 1 1 auto;
+  padding: 0.25rem 0 0.4rem;
+}
+
+.profile-radar-card.is-radar-only .player-report-radar {
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Pizza ocupa o card na aba "Radar de Perfil Estatístico". */
+.stat-radar-bare .stat-radar-figure {
+  flex: 1 1 auto;
 }
 
 .player-report-radar-card .metric-pizza {

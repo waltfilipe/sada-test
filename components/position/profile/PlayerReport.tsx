@@ -657,8 +657,11 @@ export function SectionRadar({
   shape: shapeStyle = "polygon",
   activeTitle = null,
   onHoverTitle,
+  large = false,
 }: {
   scores: SectionScore[];
+  /** Ficha (Perfil ao lado de Funções): raio maior, rótulos mais perto — ocupa o card. */
+  large?: boolean;
   variant?: "print" | "screen";
   /**
    * "sectors" draws one wedge per axis (on-screen profile radar); "steps" fills
@@ -673,10 +676,10 @@ export function SectionRadar({
   const sectors = shapeStyle === "sectors";
   const steps = shapeStyle === "steps";
   const width = screen ? 300 : 340;
-  const height = screen ? 290 : 270;
+  const height = screen ? (large ? 300 : 290) : 270;
   const cx = width / 2;
-  const cy = height / 2;
-  const radius = screen ? 90 : 92;
+  const cy = height / 2 + (large ? 6 : 0);
+  const radius = screen ? (large ? 106 : 90) : 92;
   const count = scores.length;
   const angle = (index: number) => -Math.PI / 2 + (index / count) * Math.PI * 2;
   const point = (index: number, value: number) => {
@@ -790,8 +793,8 @@ export function SectionRadar({
       )}
       {scores.map((item, index) => {
         const a = angle(index);
-        const x = cx + (radius + 14) * Math.cos(a);
-        const y = cy + (radius + 14) * Math.sin(a);
+        const x = cx + (radius + (large ? 9 : 14)) * Math.cos(a);
+        const y = cy + (radius + (large ? 9 : 14)) * Math.sin(a);
         const cos = Math.cos(a);
         const anchor = Math.abs(cos) < 0.2 ? "middle" : cos > 0 ? "start" : "end";
         const lines = radarLabelLines(item.title, screen);
@@ -847,11 +850,13 @@ function pizzaSlices(sections: ReportSection[], player: PlayerProfile): PizzaSli
 export function MetricPizza({ slices, variant = "screen" }: { slices: PizzaSlice[]; variant?: "print" | "screen" }) {
   const screen = variant === "screen";
   const [active, setActive] = useState<number | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const width = screen ? 340 : 360;
-  const height = screen ? 300 : 280;
+  const height = screen ? 310 : 280;
   const cx = width / 2;
   const cy = height / 2;
-  const radius = screen ? 96 : 92;
+  const radius = screen ? 100 : 92;
   const inner = 9;
   const groups: { title: string; key?: string; tone: string; from: number; to: number; avg: number }[] = [];
   slices.forEach((slice, index) => {
@@ -885,13 +890,20 @@ export function MetricPizza({ slices, variant = "screen" }: { slices: PizzaSlice
   const activeSlice = active != null ? slices[active] : null;
   const activeGroup = activeSlice ? activeSlice.group : null;
   return (
-    <div className="metric-pizza-wrap">
+    <div className="metric-pizza-wrap" ref={wrapRef}>
       <svg
         className={`metric-pizza${screen ? " is-screen" : ""}`}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={slices.map((slice) => `${slice.label} ${slice.pct}`).join(", ")}
-        onMouseLeave={screen ? () => setActive(null) : undefined}
+        onMouseLeave={
+          screen
+            ? () => {
+                setActive(null);
+                setTip(null);
+              }
+            : undefined
+        }
       >
         {groups.map((group, gi) => {
           const a0 = start(group.from);
@@ -919,9 +931,18 @@ export function MetricPizza({ slices, variant = "screen" }: { slices: PizzaSlice
               d={wedge(a0, a1, inner, len(slice.pct))}
               fill={colorOf(slice)}
               className={`metric-pizza-fill${dim ? " is-dim" : ""}`}
-              onMouseEnter={screen ? () => setActive(index) : undefined}
+              onMouseMove={
+                screen
+                  ? (event) => {
+                      const box = wrapRef.current?.getBoundingClientRect();
+                      if (!box) return;
+                      setActive(index);
+                      setTip({ x: event.clientX - box.left, y: event.clientY - box.top });
+                    }
+                  : undefined
+              }
             >
-              <title>{`${slice.label}: ${slice.value} · percentil ${slice.pct}`}</title>
+              {screen ? null : <title>{`${slice.label}: ${slice.value} · percentil ${slice.pct}`}</title>}
             </path>
           );
         })}
@@ -930,12 +951,12 @@ export function MetricPizza({ slices, variant = "screen" }: { slices: PizzaSlice
           const a1 = start(group.to) + step;
           const mid = (a0 + a1) / 2;
           const color = colorOf(group);
-          const [lx, ly] = at(radius + 12, mid);
+          const [lx, ly] = at(radius + (screen ? 13 : 12), mid);
           const sin = Math.sin(mid);
           const cos = Math.cos(mid);
           const anchor = sin > 0.25 ? "start" : sin < -0.25 ? "end" : "middle";
           const lines = radarLabelLines(group.title, true);
-          const lineH = screen ? 10 : 9.4;
+          const lineH = screen ? 12 : 9.4;
           const total = lineH * (lines.length + 1);
           const top = cos > 0.35 ? ly - total + lineH * 0.8 : cos < -0.35 ? ly + lineH * 0.7 : ly - total / 2 + lineH * 0.75;
           return (
@@ -956,18 +977,31 @@ export function MetricPizza({ slices, variant = "screen" }: { slices: PizzaSlice
         })}
         <circle cx={cx} cy={cy} r={inner - 1} className="metric-pizza-hub" />
       </svg>
-      {screen ? (
-        <p className={`metric-pizza-readout${activeSlice ? " is-on" : ""}`}>
-          {activeSlice ? (
-            <>
-              <b>{activeSlice.label}</b>
-              <span>{activeSlice.value}</span>
-              <em style={{ color: colorOf(activeSlice) }}>{activeSlice.pct}</em>
-            </>
-          ) : (
-            <span aria-hidden="true">&nbsp;</span>
-          )}
-        </p>
+      {screen && activeSlice && tip ? (
+        <div
+          className={`metric-pizza-tip${tip.x > (wrapRef.current?.clientWidth ?? 0) / 2 ? " is-left" : ""}`}
+          style={{ left: tip.x, top: tip.y, "--tip-color": colorOf(activeSlice) } as React.CSSProperties}
+          role="tooltip"
+        >
+          <span className="metric-pizza-tip-group">{activeSlice.group}</span>
+          <b className="metric-pizza-tip-name">{activeSlice.label}</b>
+          <span className="metric-pizza-tip-row">
+            <span>{activeSlice.value}</span>
+            <em>
+              {activeSlice.pct}
+              <small>º percentil</small>
+            </em>
+          </span>
+          <span className="metric-pizza-tip-bar" aria-hidden="true">
+            <span style={{ width: `${Math.max(3, Math.min(100, activeSlice.pct))}%` }} />
+            <i />
+          </span>
+          <span className="metric-pizza-tip-foot">
+            {activeSlice.pct >= 50
+              ? `Acima de ${activeSlice.pct}% da posição`
+              : `Abaixo de ${100 - activeSlice.pct}% da posição`}
+          </span>
+        </div>
       ) : null}
     </div>
   );
