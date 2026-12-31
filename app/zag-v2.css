@@ -533,7 +533,7 @@
 }
 
 .zag-v2 .profile-content-grid {
-  grid-template-columns: minmax(188px, 228px) minmax(0, 1.12fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(188px, 228px) minmax(0, 1.7fr) minmax(0, 1fr);
   align-items: stretch;
 }
 
@@ -735,5 +735,165 @@
   .zag-v2 .hero-output-projection .btn {
     width: 100%;
     height: auto;
+  }
+}
+
+/* Mapa de calor → Perfil → Funções → Estatísticas: perfil e funções lado a lado na coluna do meio. */
+.profile-middle-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.profile-middle-pair > .player-card {
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+}
+
+/* Perfil compacto na dupla: radar em cima, afinidades logo abaixo. */
+.profile-middle-pair .profile-radar-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.profile-middle-pair .profile-radar-body .stat-radar-figure {
+  flex: none;
+  height: auto;
+}
+
+.profile-middle-pair .profile-radar-body .stat-radar-figure .player-report-radar {
+  display: block;
+  max-width: 270px;
+  margin: 0 auto;
+}
+
+.profile-middle-pair .profile-radar-panel {
+  flex: 1 1 auto;
+}
+
+.profile-middle-pair .profile-radar-cols {
+  display: none;
+}
+
+.profile-middle-pair .profile-radar-footnote {
+  margin-top: auto;
+}
+
+.role-stars-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.role-stars-list {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-stars-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid rgba(186, 204, 224, 0.1);
+  border-radius: 8px;
+  background: rgba(8, 16, 28, 0.35);
+  cursor: default;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.role-stars-row:hover {
+  border-color: rgba(254, 215, 102, 0.35);
+}
+
+.role-stars-row.is-best {
+  border-color: rgba(254, 215, 102, 0.45);
+  background: linear-gradient(90deg, rgba(254, 215, 102, 0.12), rgba(8, 16, 28, 0.35) 70%);
+  box-shadow: inset 3px 0 0 var(--gold, #fed766);
+}
+
+.role-stars-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.role-stars-name b {
+  color: var(--text, #e8eef6);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.role-stars-name em {
+  width: fit-content;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(254, 215, 102, 0.16);
+  color: var(--gold, #fed766);
+  font-size: 0.56rem;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.role-stars {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+
+.role-stars i {
+  color: rgba(186, 204, 224, 0.16);
+  font-size: 0.78rem;
+}
+
+.role-stars.is-sm i {
+  font-size: 0.62rem;
+}
+
+.role-stars i.is-on {
+  color: var(--gold, #fed766);
+}
+
+.role-stars-foot,
+.role-stars-empty {
+  margin: auto 0 0;
+  color: var(--text-3, #8a9bb0);
+  font-size: 0.64rem;
+  line-height: 1.45;
+}
+
+.role-stars-tip {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 260px;
+}
+
+.role-stars-tip p {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.role-stars-tip-pct {
+  color: var(--text-3, #8a9bb0);
+}
+
+@media (max-width: 640px) {
+  .profile-middle-pair {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

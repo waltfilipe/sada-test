@@ -143,6 +143,13 @@ export const REPORT_COPY = {
     playedShapeSub: (games: number, span: string) => `Vaga no esquema do time · ${games} jogos · ${span} · SofaScore`,
     playedShapeLegend:
       "Esquema do time nos jogos em que o atleta foi titular (formação e ordem no XI de cada partida); o destaque é a vaga dele.",
+    rolesTitle: "Funções",
+    rolesSub: "Encaixe por função · estrelas contra a posição na liga (todas as temporadas)",
+    roleBest: "Melhor função",
+    roleBetter: (pct: number) => `Encaixe melhor que ${pct}% da posição`,
+    roleVerdict: (role: string, profile: string) => `Melhor função: **${role}** · perfil **${profile}**`,
+    roleNote:
+      "Funções: encaixe a partir dos percentis da ficha (métricas essenciais e complementares de cada função, sem GPS), comparado com os atletas da posição na liga em todas as temporadas — 5 estrelas = 10% melhores. É hipótese para validar em vídeo.",
     fitRoles: "Funções indicadas · FM27",
     fitOop: "Sem bola",
     fitBest: "Melhor encaixe",
@@ -292,6 +299,13 @@ export const REPORT_COPY = {
     playedLegend: "Each dot is the player's average position in one match; the highlight is the average in that role.",
     playedShapeSub: (games: number, span: string) => `Slot in the team's system · ${games} games · ${span} · SofaScore`,
     playedShapeLegend: "Team system in the matches he started (formation and XI order of each match); the highlight is his slot.",
+    rolesTitle: "Roles",
+    rolesSub: "Fit per role · stars against the position in the league (all seasons)",
+    roleBest: "Best role",
+    roleBetter: (pct: number) => `Better fit than ${pct}% of the position`,
+    roleVerdict: (role: string, profile: string) => `Best role: **${role}** · **${profile}** profile`,
+    roleNote:
+      "Roles: fit from the profile percentiles (essential and complementary metrics per role, no GPS), compared with the position in the league across all seasons — 5 stars = top 10%. A hypothesis to validate on video.",
     fitRoles: "Recommended roles · FM27",
     fitOop: "Out of possession",
     fitBest: "Best fit",

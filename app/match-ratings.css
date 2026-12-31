@@ -168,6 +168,95 @@
 .played-rating.is-r-ok { background: #d9f99d; }
 .played-rating.is-r-low { background: #facc15; }
 
+/* PDF — Funções (estrelas): perfil da 1ª página, "Onde jogou" e lista da página de encaixe */
+.report-stars {
+  color: #d99a06;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.report-stars i {
+  color: #dbe2ea;
+  font-style: normal;
+}
+
+.player-report-archetypes li.player-report-roles {
+  display: grid;
+  gap: 0.9mm;
+  padding-left: 4mm;
+  border-left: 1px solid var(--r-hair, #e2e8f0);
+  color: var(--r-text, #334155);
+}
+
+.player-report-roles .player-report-label {
+  margin: 0;
+}
+
+.player-report-roles p:not(.player-report-label) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6mm;
+  min-width: 0;
+  margin: 0;
+  font-size: 7.4px;
+  font-weight: 700;
+}
+
+.player-report-roles p.is-best {
+  color: var(--r-ink, #0f172a);
+}
+
+.player-report-roles p > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-report-roles .report-stars {
+  font-size: 8.4px;
+}
+
+.played-best-role {
+  margin: 0;
+  padding: 0.6mm 1.6mm;
+  width: fit-content;
+  border-radius: 1mm;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 7.4px;
+  font-weight: 700;
+}
+
+.played-best-role b {
+  margin-right: 1mm;
+  font-size: 6.4px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.report-roles .report-role {
+  grid-template-columns: minmax(0, 1fr) 46mm;
+  padding: 2.2mm 4mm;
+}
+
+.report-role-score {
+  display: grid;
+  justify-items: end;
+  gap: 0.6mm;
+}
+
+.report-role-score .report-stars {
+  font-size: 12px;
+}
+
+.report-role-score small {
+  color: var(--r-muted, #64748b);
+  font-size: 6.8px;
+  font-weight: 600;
+}
+
 /* 7 KPIs quando há nota SofaScore */
 .matchlog-kpis:has(.matchlog-rating-pill) {
   grid-template-columns: repeat(7, minmax(0, 1fr));

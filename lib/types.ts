@@ -410,6 +410,8 @@ export type PlayerProfile = PlayerSummary & {
   xprog?: XProg;
   pass_value?: PassValue;
   match_positions?: MatchPositions;
+  /** Funções por posição (estrelas) — scripts/build_role_fit.py. */
+  role_fit?: import("./roles").RoleFitBlock | null;
   /** id SofaScore carimbado (stamp_sofascore_ids.py) */
   sofascore_id?: string | number | null;
   cross_season?: CrossSeasonProjection;

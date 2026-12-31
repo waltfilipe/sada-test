@@ -17,6 +17,7 @@ import { getLeague, lowerLeagueOf } from "@/lib/leagues";
 import type { SimilarPlayerHit } from "@/lib/crossLeagueSimilarity";
 import { familyBySlug } from "@/lib/positions";
 import { profileMetaForFamily } from "@/lib/profileMeta";
+import { roleDesc, roleLabel, sortedRoles } from "@/lib/roles";
 import { activeProfileKeys, archetypeGrade, archetypeRank, gradeApplies, profileAccent, sortedProfileShareRows } from "@/lib/profileShares";
 import { isProjectionEligible, realisticProjection } from "@/lib/minuteProjection";
 import { playerInitials } from "@/lib/scoutTheme";
@@ -1252,6 +1253,7 @@ export function ReportSheet({
   const contractDate = formatIso(tm?.contract_until, lang);
   const profileLabel = translateLabel(reportProfileName(player), lang);
   const mix = reportMix(player, family, players);
+  const roleRows = sortedRoles(player.role_fit);
   const poolSize = players.length || 1;
   const tendencies = reportTendencies(player, players, lang);
   const generated = copy.generated(
@@ -1394,8 +1396,13 @@ export function ReportSheet({
               </span>
             </div>
             {mix.length ? (
-              <ul className="player-report-archetypes" style={{ gridTemplateColumns: `repeat(${Math.min(mix.length, 4)}, minmax(0, 1fr))` }}>
-                {mix.slice(0, 4).map((item) => (
+              <ul
+                className="player-report-archetypes"
+                style={{
+                  gridTemplateColumns: `repeat(${Math.min(mix.length, roleRows.length ? 3 : 4)}, minmax(0, 1fr))${roleRows.length ? " minmax(0, 1.25fr)" : ""}`,
+                }}
+              >
+                {mix.slice(0, roleRows.length ? 3 : 4).map((item) => (
                   <li key={item.key} className={item.active ? "is-active" : undefined}>
                     <p className="player-report-archetype-name">
                       <i style={{ background: profileAccent(item.label) }} aria-hidden="true" />
@@ -1411,6 +1418,17 @@ export function ReportSheet({
                     </span>
                   </li>
                 ))}
+                {roleRows.length ? (
+                  <li className="player-report-roles">
+                    <p className="player-report-label">{copy.rolesTitle}</p>
+                    {roleRows.slice(0, 2).map((role, index) => (
+                      <p key={role.r} className={index === 0 ? "is-best" : undefined}>
+                        <span>{roleLabel(role.r, lang)}</span>
+                        <ReportStars value={role.st} />
+                      </p>
+                    ))}
+                  </li>
+                ) : null}
               </ul>
             ) : null}
           </section>
@@ -2567,7 +2585,17 @@ function ShapePitch({ shape }: { shape: PlayedShape }) {
   );
 }
 
-function PlayedShapeCard({ shape, main, copy }: { shape: PlayedShape; main: boolean; copy: ReportCopy }) {
+function PlayedShapeCard({
+  shape,
+  main,
+  copy,
+  bestRole = null,
+}: {
+  shape: PlayedShape;
+  main: boolean;
+  copy: ReportCopy;
+  bestRole?: string | null;
+}) {
   return (
     <article className={`fit-scheme played-card ${main ? "is-ideal is-best" : "is-strong"}`}>
       {main ? <span className="fit-ribbon">{copy.playedMain}</span> : null}
@@ -2584,6 +2612,11 @@ function PlayedShapeCard({ shape, main, copy }: { shape: PlayedShape; main: bool
         <b className="played-formation nw">{shape.formation}</b> · {copy.playedGames(shape.games, shape.share)}
       </span>
       <p>{copy.playedStarts(shape.starts)}</p>
+      {bestRole ? (
+        <p className="played-best-role">
+          <b>{copy.roleBest}</b> {bestRole}
+        </p>
+      ) : null}
       <span className="fit-meter" aria-hidden="true">
         <i style={{ width: `${Math.max(6, shape.share)}%` }} />
       </span>
@@ -2637,6 +2670,30 @@ function FitSchemeCard({ item, best, copy }: { item: FitScheme; best: boolean; c
         <i style={{ width: `${Math.max(6, item.score)}%` }} />
       </span>
     </article>
+  );
+}
+
+function ReportStars({ value }: { value: number }) {
+  return (
+    <span className="report-stars" aria-label={`${value}/5`}>
+      {"★".repeat(value)}
+      <i>{"★".repeat(5 - value)}</i>
+    </span>
+  );
+}
+
+function RoleStarRow({ role, best, lang, copy }: { role: { r: string; st: number; pct: number }; best: boolean; lang: ReportLang; copy: ReportCopy }) {
+  return (
+    <li className={`fit-role report-role${best ? " is-main is-ideal" : role.st >= 4 ? " is-strong" : " is-good"}`}>
+      <div className="fit-role-text">
+        <h3>{roleLabel(role.r, lang)}</h3>
+        <p>{roleDesc(role.r, lang)}</p>
+      </div>
+      <div className="report-role-score">
+        <ReportStars value={role.st} />
+        <small>{copy.roleBetter(Math.min(99, Math.round(role.pct)))}</small>
+      </div>
+    </li>
   );
 }
 
@@ -2797,6 +2854,8 @@ export function AnalystSheet({
 
   const fit = report.fit;
   const mixChips = avgMix.slice(0, 3);
+  const roleRows = sortedRoles(rows.find((row) => row.player.role_fit)?.player.role_fit);
+  const bestRoleName = roleRows[0] ? roleLabel(roleRows[0].r, lang) : null;
   const played = useMemo(() => playedSummary(ordered, lang), [ordered, lang]);
 
   return (
@@ -2974,7 +3033,13 @@ export function AnalystSheet({
                 <div>
                   <p className="player-report-label">{copy.fitTitle}</p>
                   <p className="fit-verdict-text">
-                    <RichText text={fit.verdict} />
+                    <RichText
+                      text={
+                        bestRoleName
+                          ? copy.roleVerdict(bestRoleName, translateLabel(reportProfileName(main), lang))
+                          : fit.verdict
+                      }
+                    />
                   </p>
                   {mixChips.length ? (
                     <ul className="fit-mix">
@@ -3006,7 +3071,13 @@ export function AnalystSheet({
                           .filter((shape, index) => index === 0 || shape.share >= PLAYED_MIN_SHARE)
                           .slice(0, 3)
                           .map((shape, index) => (
-                            <PlayedShapeCard key={shape.key} shape={shape} main={index === 0} copy={copy} />
+                            <PlayedShapeCard
+                              key={shape.key}
+                              shape={shape}
+                              main={index === 0}
+                              copy={copy}
+                              bestRole={index === 0 ? bestRoleName : null}
+                            />
                           ))
                       : played.roles
                       .filter((role, index) => index === 0 || role.share >= PLAYED_MIN_SHARE)
@@ -3042,21 +3113,35 @@ export function AnalystSheet({
                 </section>
               )}
 
-              <section>
-                <h2 className="player-report-heading">{copy.fitRoles}</h2>
-                <ol className="fit-roles">
-                  {fit.roles.map((item, index) => (
-                    <FitRoleRow key={item.name} item={item} index={index} copy={copy} />
-                  ))}
-                </ol>
-              </section>
+              {roleRows.length ? (
+                <section>
+                  <h2 className="player-report-heading">
+                    {copy.rolesTitle}
+                    <small className="played-sub">{copy.rolesSub}</small>
+                  </h2>
+                  <ol className="fit-roles report-roles">
+                    {roleRows.map((role, index) => (
+                      <RoleStarRow key={role.r} role={role} best={index === 0} lang={lang} copy={copy} />
+                    ))}
+                  </ol>
+                </section>
+              ) : (
+                <section>
+                  <h2 className="player-report-heading">{copy.fitRoles}</h2>
+                  <ol className="fit-roles">
+                    {fit.roles.map((item, index) => (
+                      <FitRoleRow key={item.name} item={item} index={index} copy={copy} />
+                    ))}
+                  </ol>
+                </section>
+              )}
             </>
           ) : (
             <p className="player-report-heat-empty">{copy.heatmapEmpty}</p>
           )}
 
           <footer className="player-report-foot">
-            <p className="player-report-avg-note">{copy.fitNote}</p>
+            <p className="player-report-avg-note">{roleRows.length ? copy.roleNote : copy.fitNote}</p>
             <ReportColophon generated={generated} page={copy.page(pageNumber + 1, totalPages)} />
           </footer>
         </div>
