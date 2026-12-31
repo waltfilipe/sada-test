@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { MetricGradientBar } from "@/components/ui/MetricGradientBar";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { findAspect, flattenAspects, visibleSubMetrics } from "@/lib/aspectLookup";
-import { statSectionsForFamily, withProgressionGroup, type StatSectionTone } from "@/lib/aspectStatSections";
+import { statSectionsForFamily, withoutPremiumStats, withProgressionGroup, type StatSectionTone } from "@/lib/aspectStatSections";
 import { canProject, projectionStatus, realisticProjection } from "@/lib/minuteProjection";
 import { aspectDisplayLabel, statRowLabel } from "@/lib/seasonTotals";
 import { STAT_TOOLTIPS } from "@/lib/statTooltips";
@@ -245,7 +245,8 @@ function totalDefensiveActionsItem(all: AspectItem[], pool?: PlayerProfile[]): A
 }
 
 function sectionEntries(player: PlayerProfile, family: PositionFamily, pool?: PlayerProfile[]): SectionEntry[] {
-  const all = flattenAspects(player);
+  // Stats premium (coordenadas SofaScore) vão para outra aba: fora dos cartões e dos selos.
+  const all = withoutPremiumStats(flattenAspects(player));
   const sections = statSectionsForFamily(family);
   const meiasOfensivos = family === "extremos";
   const list: SectionEntry[] = [];

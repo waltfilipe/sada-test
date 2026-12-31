@@ -202,6 +202,35 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
 ];
 
 const PROGRESSION_LABEL = "Conduções Progressivas";
+/**
+ * Stats "premium" (coordenadas SofaScore: mapa de ações, shotmap e ligações entre ações —
+ * apply_action_aspects.py, apply_shot_aspects.py, build_action_links.py). Ficam fora de
+ * "Estatísticas e Selos" e vão para uma aba própria (a definir); os dados seguem nas linhas.
+ */
+export const PREMIUM_STAT_LABELS = new Set([
+  "Conduções para Área",
+  "Conduções Progressivas ao Campo Ofensivo",
+  "Conduções Progressivas ao Terço Final",
+  "1v1 Ofensivo no Terço Final",
+  "Gols − xG (sem pênaltis)",
+  "xG/90 com o jogo 0 a 0",
+  "Gols decisivos",
+  "Gols que valeram pontos",
+  "Conduções que viraram finalização",
+  "Recuperações que viraram progressão",
+]);
+
+/** Aspectos sem os stats premium (itens e linhas extras). */
+export function withoutPremiumStats(items: AspectItem[]): AspectItem[] {
+  return items
+    .filter((item) => !PREMIUM_STAT_LABELS.has(item.label))
+    .map((item) =>
+      item.extra_metrics?.some((row) => PREMIUM_STAT_LABELS.has(row.label))
+        ? { ...item, extra_metrics: item.extra_metrics.filter((row) => !PREMIUM_STAT_LABELS.has(row.label)) }
+        : item,
+    );
+}
+
 const DUELS_WITH_BALL_LABEL = "Disputas com Bola";
 export const FOULS_DRAWN_LABEL = "Faltas Sofridas";
 
