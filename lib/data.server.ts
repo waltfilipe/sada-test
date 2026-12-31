@@ -381,7 +381,7 @@ export type MatchLogFile = {
 type Standings = Record<string, Record<string, { n: number; teams: Record<string, [number, 1 | 2 | 3, number, number]> }>>;
 let oppTableCache: { mtime: number; data: Standings } | null = null;
 
-/** Classificação por liga + temporada (scripts/build_standings.py). */
+/** Classificação por liga + temporada (scripts/build_opponent_tiers.py). */
 function oppTables(): Standings {
   const file = path.join(DATA_DIR, "match-ratings", "standings.json");
   try {

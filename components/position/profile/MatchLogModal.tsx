@@ -479,7 +479,7 @@ const fmt1 = (value: number) => value.toLocaleString("pt-BR", { minimumFractionD
 
 /**
  * Tela "Contra quem jogou": o desempenho do atleta contra o terço de cima, o meio e o terço de
- * baixo da classificação da temporada (pontos por jogo, scripts/build_standings.py).
+ * baixo da classificação da temporada (pontos por jogo, scripts/build_opponent_tiers.py).
  */
 function OpponentView({ games, onBack }: { games: MatchLogGame[]; onBack: () => void }) {
   const stats = OPP_TIERS.map((t) => tierStats(games, t.tier));
