@@ -234,7 +234,8 @@ export function ProfileRadarCard({
   family,
   players,
   compact = false,
-}: Props & { compact?: boolean }) {
+  radarOnly = false,
+}: Props & { compact?: boolean; radarOnly?: boolean }) {
   const shareRows = useMemo(() => sortedProfileShareRows(player), [player]);
   const activeKeys = useMemo(() => activeProfileKeys(player, shareRows), [player, shareRows]);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -271,6 +272,21 @@ export function ProfileRadarCard({
     color: row.accent,
     display: `${row.score}%`,
   }));
+
+  if (radarOnly) {
+    // Ficha (ao lado de Funções): só o radar; o hover no setor mostra o perfil.
+    return (
+      <div className="player-card profile-perfil-card stat-radar-card profile-radar-card is-radar-only">
+        <div className="profile-card-head">
+          <span className="section-label">Perfil</span>
+          <span className="profile-card-head-hint">Afinidade com cada perfil</span>
+        </div>
+        <div className="stat-radar-figure">
+          <SectionRadar scores={scores} variant="screen" shape="sectors" activeTitle={hovered} onHoverTitle={setHovered} />
+        </div>
+      </div>
+    );
+  }
 
   if (compact) {
     // Versão enxuta (comparar): radar + os perfis com afinidade, sem ranking nem nota por linha.

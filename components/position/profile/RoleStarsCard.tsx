@@ -51,9 +51,6 @@ export function RoleStarsCard({ player, leagueName }: { player: PlayerProfile; l
               </li>
             ))}
           </ul>
-          <p className="role-stars-foot">
-            Comparado com a posição na liga, todas as temporadas. Passe o mouse para ver o que cada função pede.
-          </p>
         </>
       ) : (
         <p className="role-stars-empty">Minutagem insuficiente para avaliar as funções.</p>

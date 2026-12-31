@@ -822,7 +822,7 @@ export function SectionRadar({
 }
 
 /** Fatias da pizza de métricas: o percentil principal (volume) de cada item da ficha, cor do bloco. */
-export type PizzaSlice = { label: string; key?: string; tone: string; pct: number; value: string };
+export type PizzaSlice = { label: string; group: string; key?: string; tone: string; pct: number; value: string };
 
 function pizzaSlices(sections: ReportSection[], player: PlayerProfile): PizzaSlice[] {
   const itemPct = new Map<string, number>();
@@ -834,39 +834,39 @@ function pizzaSlices(sections: ReportSection[], player: PlayerProfile): PizzaSli
       const line = block.lines.find((item) => item.percentile != null);
       if (!line || line.percentile == null) return [];
       const pct = itemPct.get(line.aspect ?? block.title ?? "") ?? line.percentile;
-      return [{ label: block.title ?? line.label, key: section.key, tone: section.tone, pct, value: line.value }];
+      return [{ label: block.title ?? line.label, group: section.title, key: section.key, tone: section.tone, pct, value: line.value }];
     }),
   );
 }
 
-const PIZZA_SHORT: Record<string, string> = {
-  "Ações Defensivas e Recuperações": "Ações defensivas",
-  "1v1 Ofensivo no Terço Final": "1v1 no terço final",
-  "Passes para Terço Final": "Passes ao terço final",
-  "Conduções Progressivas ao Campo Ofensivo": "Conduções ao campo of.",
-  "Conduções Progressivas ao Terço Final": "Conduções ao terço final",
-  "Conduções Progressivas": "Conduções prog.",
-  "Pré Assistências e xA": "Pré-assist. e xA",
-  "Defensive actions and recoveries": "Defensive actions",
-};
-
-/** Nome curto na borda da pizza (o completo fica no tooltip). */
-function pizzaLabel(label: string): string {
-  const short = PIZZA_SHORT[label] ?? label;
-  return short.length > 21 ? `${short.slice(0, 20).trimEnd()}…` : short;
-}
-
-/** Pizza de métricas (estilo "pizza chart"): uma fatia por item, comprimento = percentil, tracejado = mediana. */
+/**
+ * Pizza de métricas agrupada por bloco: cada bloco ocupa um arco com seu nome e a média
+ * dos percentis por fora; dentro, uma fatia por métrica (comprimento = percentil, sem
+ * rótulo — o nome e o valor aparecem no hover). Tracejado = mediana da posição.
+ */
 export function MetricPizza({ slices, variant = "screen" }: { slices: PizzaSlice[]; variant?: "print" | "screen" }) {
   const screen = variant === "screen";
   const [active, setActive] = useState<number | null>(null);
-  const size = screen ? 380 : 360;
-  const cx = size / 2;
-  const cy = size / 2;
-  const radius = screen ? 98 : 94;
-  const inner = 10;
-  const count = slices.length;
-  const step = (Math.PI * 2) / count;
+  const width = screen ? 340 : 360;
+  const height = screen ? 300 : 280;
+  const cx = width / 2;
+  const cy = height / 2;
+  const radius = screen ? 96 : 92;
+  const inner = 9;
+  const groups: { title: string; key?: string; tone: string; from: number; to: number; avg: number }[] = [];
+  slices.forEach((slice, index) => {
+    const last = groups[groups.length - 1];
+    if (last && last.title === slice.group) last.to = index;
+    else groups.push({ title: slice.group, key: slice.key, tone: slice.tone, from: index, to: index, avg: 0 });
+  });
+  for (const group of groups) {
+    const part = slices.slice(group.from, group.to + 1);
+    group.avg = Math.round(part.reduce((sum, item) => sum + item.pct, 0) / part.length);
+  }
+  const groupGap = 0.1;
+  const step = (Math.PI * 2 - groupGap * groups.length) / Math.max(1, slices.length);
+  const groupIndex = (index: number) => groups.findIndex((group) => index >= group.from && index <= group.to);
+  const start = (index: number) => groupGap * (groupIndex(index) + 0.5) + index * step;
   const at = (r: number, a: number) => [cx + r * Math.sin(a), cy - r * Math.cos(a)] as const;
   const wedge = (a0: number, a1: number, r0: number, r1: number) => {
     const [x0, y0] = at(r1, a0);
@@ -877,68 +877,99 @@ export function MetricPizza({ slices, variant = "screen" }: { slices: PizzaSlice
     return `M${x0.toFixed(1)},${y0.toFixed(1)}A${r1},${r1} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}A${r0},${r0} 0 ${large} 0 ${x3.toFixed(1)},${y3.toFixed(1)}Z`;
   };
   const len = (pct: number) => inner + ((radius - inner) * Math.max(3, Math.min(100, pct))) / 100;
-  const colorOf = (slice: PizzaSlice) =>
-    (slice.key ? (screen ? SCREEN_SECTION_COLORS : PRINT_SECTION_COLORS)[slice.key] : undefined) ??
-    (screen ? SCREEN_TONE_COLORS[slice.tone] : TONE_COLORS[slice.tone]) ??
+  const colorOf = (item: { key?: string; tone: string }) =>
+    (item.key ? (screen ? SCREEN_SECTION_COLORS : PRINT_SECTION_COLORS)[item.key] : undefined) ??
+    (screen ? SCREEN_TONE_COLORS[item.tone] : TONE_COLORS[item.tone]) ??
     "#0e7490";
-  const gap = count > 14 ? 0.018 : 0.026;
+  const gap = 0.012;
+  const activeSlice = active != null ? slices[active] : null;
+  const activeGroup = activeSlice ? activeSlice.group : null;
   return (
-    <svg
-      className={`metric-pizza${screen ? " is-screen" : ""}`}
-      viewBox={`0 0 ${size} ${size}`}
-      role="img"
-      aria-label={slices.map((slice) => `${slice.label} ${slice.pct}`).join(", ")}
-    >
-      {[25, 50, 75, 100].map((ring) => (
-        <circle key={ring} className={`metric-pizza-ring${ring === 50 ? " is-median" : ""}`} cx={cx} cy={cy} r={len(ring)} />
-      ))}
-      {slices.map((slice, index) => {
-        const a0 = index * step + gap;
-        const a1 = (index + 1) * step - gap;
-        const mid = (index + 0.5) * step;
-        const color = colorOf(slice);
-        const deg = (mid * 180) / Math.PI;
-        const left = mid > Math.PI;
-        const [lx, ly] = at(radius + 5, mid);
-        const tip = len(slice.pct);
-        const inside = slice.pct >= 34;
-        const [vx, vy] = at(inside ? tip - 8 : tip + 8, mid);
-        const dim = active != null && active !== index;
-        return (
-          <g
-            key={`${slice.label}-${index}`}
-            className={`metric-pizza-slice${dim ? " is-dim" : ""}${active === index ? " is-active" : ""}`}
-            onMouseEnter={screen ? () => setActive(index) : undefined}
-            onMouseLeave={screen ? () => setActive(null) : undefined}
-          >
-            <title>{`${slice.label}: ${slice.value} · percentil ${slice.pct}`}</title>
-            <path d={wedge(a0, a1, inner, radius)} fill={color} className="metric-pizza-track" />
-            <path d={wedge(a0, a1, inner, tip)} fill={color} className="metric-pizza-fill" />
-            <text
-              className={`metric-pizza-value${inside ? " is-inside" : ""}`}
-              x={vx}
-              y={vy}
-              textAnchor="middle"
-              dominantBaseline="central"
-              style={inside ? undefined : { fill: color }}
+    <div className="metric-pizza-wrap">
+      <svg
+        className={`metric-pizza${screen ? " is-screen" : ""}`}
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={slices.map((slice) => `${slice.label} ${slice.pct}`).join(", ")}
+        onMouseLeave={screen ? () => setActive(null) : undefined}
+      >
+        {groups.map((group, gi) => {
+          const a0 = start(group.from);
+          const a1 = start(group.to) + step;
+          return (
+            <path
+              key={`bg-${group.title}`}
+              d={wedge(a0, a1, inner, radius)}
+              fill={colorOf(group)}
+              className={`metric-pizza-track${activeGroup && activeGroup !== group.title ? " is-dim" : ""}`}
+              data-g={gi}
+            />
+          );
+        })}
+        {[50].map((ring) => (
+          <circle key={ring} className="metric-pizza-ring is-median" cx={cx} cy={cy} r={len(ring)} />
+        ))}
+        {slices.map((slice, index) => {
+          const a0 = start(index) + gap;
+          const a1 = start(index) + step - gap;
+          const dim = active != null && active !== index;
+          return (
+            <path
+              key={`${slice.label}-${index}`}
+              d={wedge(a0, a1, inner, len(slice.pct))}
+              fill={colorOf(slice)}
+              className={`metric-pizza-fill${dim ? " is-dim" : ""}`}
+              onMouseEnter={screen ? () => setActive(index) : undefined}
             >
-              {slice.pct}
-            </text>
-            <text
-              className="metric-pizza-label"
-              x={lx}
-              y={ly}
-              textAnchor={left ? "end" : "start"}
-              dominantBaseline="central"
-              transform={`rotate(${left ? deg + 90 : deg - 90} ${lx.toFixed(1)} ${ly.toFixed(1)})`}
-            >
-              {pizzaLabel(slice.label)}
-            </text>
-          </g>
-        );
-      })}
-      <circle cx={cx} cy={cy} r={inner - 1} className="metric-pizza-hub" />
-    </svg>
+              <title>{`${slice.label}: ${slice.value} · percentil ${slice.pct}`}</title>
+            </path>
+          );
+        })}
+        {groups.map((group) => {
+          const a0 = start(group.from);
+          const a1 = start(group.to) + step;
+          const mid = (a0 + a1) / 2;
+          const color = colorOf(group);
+          const [lx, ly] = at(radius + 12, mid);
+          const sin = Math.sin(mid);
+          const cos = Math.cos(mid);
+          const anchor = sin > 0.25 ? "start" : sin < -0.25 ? "end" : "middle";
+          const lines = radarLabelLines(group.title, true);
+          const lineH = screen ? 10 : 9.4;
+          const total = lineH * (lines.length + 1);
+          const top = cos > 0.35 ? ly - total + lineH * 0.8 : cos < -0.35 ? ly + lineH * 0.7 : ly - total / 2 + lineH * 0.75;
+          return (
+            <g key={`lbl-${group.title}`} className={activeGroup && activeGroup !== group.title ? "is-dim" : undefined}>
+              <path d={wedge(a0 + 0.01, a1 - 0.01, radius + 3, radius + 5.5)} fill={color} className="metric-pizza-arc" />
+              <text className="metric-pizza-label" x={lx} y={top} textAnchor={anchor}>
+                {lines.map((line, i) => (
+                  <tspan key={i} x={lx} dy={i === 0 ? 0 : lineH}>
+                    {line}
+                  </tspan>
+                ))}
+                <tspan x={lx} dy={lineH} className="metric-pizza-value" style={{ fill: color }}>
+                  {group.avg}
+                </tspan>
+              </text>
+            </g>
+          );
+        })}
+        <circle cx={cx} cy={cy} r={inner - 1} className="metric-pizza-hub" />
+      </svg>
+      {screen ? (
+        <p className={`metric-pizza-readout${activeSlice ? " is-on" : ""}`}>
+          {activeSlice ? (
+            <>
+              <b>{activeSlice.label}</b>
+              <span>{activeSlice.value}</span>
+              <em style={{ color: colorOf(activeSlice) }}>{activeSlice.pct}</em>
+            </>
+          ) : (
+            <span aria-hidden="true">&nbsp;</span>
+          )}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -962,10 +993,6 @@ export function StatProfileRadarCard({ player, bare = false }: { player: PlayerP
       <div className="stat-radar-figure">
         <MetricPizza slices={slices} variant="screen" />
       </div>
-      <p className="player-report-chart-key">
-        <span className="is-median">{copy.medianKey}</span>
-      </p>
-      <p className="stat-radar-hint">{copy.pizzaHint}</p>
     </div>
   );
 }

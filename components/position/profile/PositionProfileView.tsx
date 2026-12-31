@@ -262,7 +262,7 @@ export function PositionProfileView({ player, family, players, currentPlayers, h
 
         <div className="profile-content-col profile-col-middle">
           <div className="profile-middle-pair">
-            <ProfileRadarCard player={displayPlayer} family={family} players={players} />
+            <ProfileRadarCard player={displayPlayer} family={family} players={players} radarOnly />
             <RoleStarsCard
               player={displayPlayer}
               leagueName={getLeague(isArchiveView ? archive.fichaLeague : leagueId)?.name}
