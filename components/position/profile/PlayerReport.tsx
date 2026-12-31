@@ -821,6 +821,127 @@ export function SectionRadar({
   );
 }
 
+/** Fatias da pizza de métricas: o percentil principal (volume) de cada item da ficha, cor do bloco. */
+export type PizzaSlice = { label: string; key?: string; tone: string; pct: number; value: string };
+
+function pizzaSlices(sections: ReportSection[], player: PlayerProfile): PizzaSlice[] {
+  const itemPct = new Map<string, number>();
+  for (const item of flattenAspects(player)) {
+    if (item.percentile != null && Number.isFinite(item.percentile)) itemPct.set(item.label, Math.round(item.percentile));
+  }
+  return sections.flatMap((section) =>
+    section.blocks.flatMap((block) => {
+      const line = block.lines.find((item) => item.percentile != null);
+      if (!line || line.percentile == null) return [];
+      const pct = itemPct.get(line.aspect ?? block.title ?? "") ?? line.percentile;
+      return [{ label: block.title ?? line.label, key: section.key, tone: section.tone, pct, value: line.value }];
+    }),
+  );
+}
+
+const PIZZA_SHORT: Record<string, string> = {
+  "Ações Defensivas e Recuperações": "Ações defensivas",
+  "1v1 Ofensivo no Terço Final": "1v1 no terço final",
+  "Passes para Terço Final": "Passes ao terço final",
+  "Conduções Progressivas ao Campo Ofensivo": "Conduções ao campo of.",
+  "Conduções Progressivas ao Terço Final": "Conduções ao terço final",
+  "Conduções Progressivas": "Conduções prog.",
+  "Pré Assistências e xA": "Pré-assist. e xA",
+  "Defensive actions and recoveries": "Defensive actions",
+};
+
+/** Nome curto na borda da pizza (o completo fica no tooltip). */
+function pizzaLabel(label: string): string {
+  const short = PIZZA_SHORT[label] ?? label;
+  return short.length > 21 ? `${short.slice(0, 20).trimEnd()}…` : short;
+}
+
+/** Pizza de métricas (estilo "pizza chart"): uma fatia por item, comprimento = percentil, tracejado = mediana. */
+export function MetricPizza({ slices, variant = "screen" }: { slices: PizzaSlice[]; variant?: "print" | "screen" }) {
+  const screen = variant === "screen";
+  const [active, setActive] = useState<number | null>(null);
+  const size = screen ? 380 : 360;
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = screen ? 98 : 94;
+  const inner = 10;
+  const count = slices.length;
+  const step = (Math.PI * 2) / count;
+  const at = (r: number, a: number) => [cx + r * Math.sin(a), cy - r * Math.cos(a)] as const;
+  const wedge = (a0: number, a1: number, r0: number, r1: number) => {
+    const [x0, y0] = at(r1, a0);
+    const [x1, y1] = at(r1, a1);
+    const [x2, y2] = at(r0, a1);
+    const [x3, y3] = at(r0, a0);
+    const large = a1 - a0 > Math.PI ? 1 : 0;
+    return `M${x0.toFixed(1)},${y0.toFixed(1)}A${r1},${r1} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}A${r0},${r0} 0 ${large} 0 ${x3.toFixed(1)},${y3.toFixed(1)}Z`;
+  };
+  const len = (pct: number) => inner + ((radius - inner) * Math.max(3, Math.min(100, pct))) / 100;
+  const colorOf = (slice: PizzaSlice) =>
+    (slice.key ? (screen ? SCREEN_SECTION_COLORS : PRINT_SECTION_COLORS)[slice.key] : undefined) ??
+    (screen ? SCREEN_TONE_COLORS[slice.tone] : TONE_COLORS[slice.tone]) ??
+    "#0e7490";
+  const gap = count > 14 ? 0.018 : 0.026;
+  return (
+    <svg
+      className={`metric-pizza${screen ? " is-screen" : ""}`}
+      viewBox={`0 0 ${size} ${size}`}
+      role="img"
+      aria-label={slices.map((slice) => `${slice.label} ${slice.pct}`).join(", ")}
+    >
+      {[25, 50, 75, 100].map((ring) => (
+        <circle key={ring} className={`metric-pizza-ring${ring === 50 ? " is-median" : ""}`} cx={cx} cy={cy} r={len(ring)} />
+      ))}
+      {slices.map((slice, index) => {
+        const a0 = index * step + gap;
+        const a1 = (index + 1) * step - gap;
+        const mid = (index + 0.5) * step;
+        const color = colorOf(slice);
+        const deg = (mid * 180) / Math.PI;
+        const left = mid > Math.PI;
+        const [lx, ly] = at(radius + 5, mid);
+        const tip = len(slice.pct);
+        const inside = slice.pct >= 34;
+        const [vx, vy] = at(inside ? tip - 8 : tip + 8, mid);
+        const dim = active != null && active !== index;
+        return (
+          <g
+            key={`${slice.label}-${index}`}
+            className={`metric-pizza-slice${dim ? " is-dim" : ""}${active === index ? " is-active" : ""}`}
+            onMouseEnter={screen ? () => setActive(index) : undefined}
+            onMouseLeave={screen ? () => setActive(null) : undefined}
+          >
+            <title>{`${slice.label}: ${slice.value} · percentil ${slice.pct}`}</title>
+            <path d={wedge(a0, a1, inner, radius)} fill={color} className="metric-pizza-track" />
+            <path d={wedge(a0, a1, inner, tip)} fill={color} className="metric-pizza-fill" />
+            <text
+              className={`metric-pizza-value${inside ? " is-inside" : ""}`}
+              x={vx}
+              y={vy}
+              textAnchor="middle"
+              dominantBaseline="central"
+              style={inside ? undefined : { fill: color }}
+            >
+              {slice.pct}
+            </text>
+            <text
+              className="metric-pizza-label"
+              x={lx}
+              y={ly}
+              textAnchor={left ? "end" : "start"}
+              dominantBaseline="central"
+              transform={`rotate(${left ? deg + 90 : deg - 90} ${lx.toFixed(1)} ${ly.toFixed(1)})`}
+            >
+              {pizzaLabel(slice.label)}
+            </text>
+          </g>
+        );
+      })}
+      <circle cx={cx} cy={cy} r={inner - 1} className="metric-pizza-hub" />
+    </svg>
+  );
+}
+
 /** Scores (0–100, média dos percentis por bloco) do radar "Perfil estatístico". */
 export function statProfileScores(player: PlayerProfile): SectionScore[] {
   return sectionScores(reportSections(player, "pt"));
@@ -829,8 +950,8 @@ export function statProfileScores(player: PlayerProfile): SectionScore[] {
 /** Screen version of the PDF "Perfil estatístico" radar for the position page. */
 export function StatProfileRadarCard({ player, bare = false }: { player: PlayerProfile; bare?: boolean }) {
   const copy: ReportCopy = REPORT_COPY.pt;
-  const scores = useMemo(() => sectionScores(reportSections(player, "pt")), [player]);
-  if (!scores.length) return null;
+  const slices = useMemo(() => pizzaSlices(reportSections(player, "pt"), player), [player]);
+  if (!slices.length) return null;
   return (
     <div className={bare ? "stat-radar-card stat-radar-bare" : "player-card profile-perfil-card stat-radar-card"}>
       {bare ? null : (
@@ -839,13 +960,12 @@ export function StatProfileRadarCard({ player, bare = false }: { player: PlayerP
         </div>
       )}
       <div className="stat-radar-figure">
-        <SectionRadar scores={scores} variant="screen" shape="steps" />
+        <MetricPizza slices={slices} variant="screen" />
       </div>
       <p className="player-report-chart-key">
-        <span className="is-player">{player.name}</span>
         <span className="is-median">{copy.medianKey}</span>
       </p>
-      <p className="stat-radar-hint">{copy.radarHint}</p>
+      <p className="stat-radar-hint">{copy.pizzaHint}</p>
     </div>
   );
 }
@@ -1556,12 +1676,16 @@ export function ReportSheet({
               {profileScores.length >= 3 ? (
                 <RadarCard title={copy.profileRadar} hint={copy.profileRadarHint} scores={profileScores} sectors />
               ) : null}
-              <RadarCard
-                title={copy.radar}
-                hint={copy.radarHint}
-                scores={scores}
-                legend={{ player: player.name, median: copy.medianKey }}
-              />
+              <section className="player-report-card player-report-radar-card">
+                <header className="player-report-card-head">
+                  <h2>{copy.radar}</h2>
+                  <span>{copy.pizzaHint}</span>
+                </header>
+                <MetricPizza slices={pizzaSlices(sections, player)} variant="print" />
+                <p className="player-report-chart-key">
+                  <span className="is-median">{copy.medianKey}</span>
+                </p>
+              </section>
             </div>
           ) : null}
 

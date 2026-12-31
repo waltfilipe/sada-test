@@ -897,3 +897,99 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Pizza de métricas (radar de perfil estatístico): ficha, Comparar e PDF */
+.metric-pizza {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.metric-pizza-ring {
+  fill: none;
+  stroke: #cbd5e1;
+  stroke-width: 0.6;
+}
+
+.metric-pizza-ring.is-median {
+  stroke: #64748b;
+  stroke-dasharray: 3 3;
+}
+
+.metric-pizza-track {
+  fill-opacity: 0.1;
+}
+
+.metric-pizza-fill {
+  fill-opacity: 0.88;
+}
+
+.metric-pizza-slice {
+  transition: opacity 0.15s ease;
+}
+
+.metric-pizza-slice.is-dim {
+  opacity: 0.3;
+}
+
+.metric-pizza-label {
+  fill: #475569;
+  font-size: 7.6px;
+  font-weight: 600;
+}
+
+.metric-pizza-value {
+  font-size: 8.6px;
+  font-weight: 800;
+}
+
+.metric-pizza-hub {
+  fill: #fff;
+  stroke: #cbd5e1;
+  stroke-width: 0.6;
+}
+
+.metric-pizza.is-screen .metric-pizza-ring {
+  stroke: rgba(186, 204, 224, 0.14);
+}
+
+.metric-pizza.is-screen .metric-pizza-ring.is-median {
+  stroke: rgba(226, 236, 248, 0.5);
+}
+
+.metric-pizza.is-screen .metric-pizza-track {
+  fill-opacity: 0.08;
+}
+
+.metric-pizza.is-screen .metric-pizza-label {
+  fill: #a9b8ca;
+  font-size: 8.4px;
+}
+
+.metric-pizza.is-screen .metric-pizza-value {
+  font-size: 9.6px;
+}
+
+.metric-pizza.is-screen .metric-pizza-slice {
+  cursor: default;
+}
+
+.metric-pizza.is-screen .metric-pizza-hub {
+  fill: #0d1b2a;
+  stroke: rgba(186, 204, 224, 0.2);
+}
+
+.player-report-radar-card .metric-pizza {
+  max-width: 58mm;
+}
+
+.player-report-radar-card .metric-pizza-label {
+  font-size: 9.4px;
+}
+
+.player-report-radar-card .metric-pizza-value {
+  font-size: 9px;
+}
