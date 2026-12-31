@@ -679,7 +679,7 @@ export function SectionRadar({
   const height = screen ? (large ? 300 : 290) : 270;
   const cx = width / 2;
   const cy = height / 2 + (large ? 6 : 0);
-  const radius = screen ? (large ? 106 : 90) : 92;
+  const radius = screen ? (large ? 98 : 90) : 92;
   const count = scores.length;
   const angle = (index: number) => -Math.PI / 2 + (index / count) * Math.PI * 2;
   const point = (index: number, value: number) => {
@@ -793,8 +793,8 @@ export function SectionRadar({
       )}
       {scores.map((item, index) => {
         const a = angle(index);
-        const x = cx + (radius + (large ? 9 : 14)) * Math.cos(a);
-        const y = cy + (radius + (large ? 9 : 14)) * Math.sin(a);
+        const x = cx + (radius + (large ? 11 : 14)) * Math.cos(a);
+        const y = cy + (radius + (large ? 11 : 14)) * Math.sin(a);
         const cos = Math.cos(a);
         const anchor = Math.abs(cos) < 0.2 ? "middle" : cos > 0 ? "start" : "end";
         const lines = radarLabelLines(item.title, screen);
@@ -995,11 +995,6 @@ export function MetricPizza({ slices, variant = "screen" }: { slices: PizzaSlice
           <span className="metric-pizza-tip-bar" aria-hidden="true">
             <span style={{ width: `${Math.max(3, Math.min(100, activeSlice.pct))}%` }} />
             <i />
-          </span>
-          <span className="metric-pizza-tip-foot">
-            {activeSlice.pct >= 50
-              ? `Acima de ${activeSlice.pct}% da posição`
-              : `Abaixo de ${100 - activeSlice.pct}% da posição`}
           </span>
         </div>
       ) : null}

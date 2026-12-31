@@ -741,7 +741,7 @@
 /* Mapa de calor → Perfil → Funções → Estatísticas: perfil e funções lado a lado na coluna do meio. */
 .profile-middle-pair {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
   gap: 0.75rem;
   align-items: stretch;
   flex: 1 1 auto;
@@ -793,18 +793,16 @@
 
 .role-stars-list {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.28rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .role-stars-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.5rem 0.65rem;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.4rem 0.55rem 0.45rem;
   border: 1px solid rgba(186, 204, 224, 0.1);
   border-radius: 8px;
   background: rgba(8, 16, 28, 0.35);
@@ -822,6 +820,87 @@
   box-shadow: inset 3px 0 0 var(--gold, #fed766);
 }
 
+.role-stars-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.role-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+}
+
+.role-trait {
+  --trait: #8a9bb0;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.15rem;
+  padding: 0 0.18rem 0 0.32rem;
+  border: 1px solid rgba(186, 204, 224, 0.09);
+  border-left: 2px solid #4ade80;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.035);
+  color: #b8c6d6;
+  font-size: 0.58rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.role-trait.is-down {
+  border-left-color: #f87171;
+  background: rgba(248, 113, 113, 0.06);
+}
+
+.role-trait.is-down > span {
+  text-decoration: line-through;
+  text-decoration-color: rgba(248, 113, 113, 0.55);
+}
+
+.role-trait > b {
+  min-width: 1.15rem;
+  padding: 0.1rem 0.2rem;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--trait) 16%, transparent);
+  color: var(--trait);
+  font-size: 0.56rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.role-trait.t-na {
+  padding-right: 0.35rem;
+}
+
+.role-trait.t-good {
+  --trait: #4ade80;
+}
+
+.role-trait.t-mid {
+  --trait: #facc15;
+}
+
+.role-trait.t-low {
+  --trait: #f87171;
+}
+
+.role-stars-tip-traits {
+  color: var(--text-3, #8a9bb0);
+}
+
+.role-stars-tip-traits .is-up {
+  color: #86efac;
+}
+
+.role-stars-tip-traits .is-down {
+  color: #fca5a5;
+}
+
 .role-stars-name {
   display: flex;
   flex-direction: column;
@@ -831,7 +910,7 @@
 
 .role-stars-name b {
   color: var(--text, #e8eef6);
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -977,11 +1056,11 @@
 
 .metric-pizza.is-screen .metric-pizza-label {
   fill: #c4cfdc;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .metric-pizza.is-screen .metric-pizza-value {
-  font-size: 13px;
+  font-size: 11.5px;
 }
 
 .metric-pizza.is-screen .metric-pizza-hub {
@@ -993,10 +1072,10 @@
   position: absolute;
   z-index: 5;
   display: grid;
-  gap: 0.2rem;
-  min-width: 11.5rem;
-  max-width: 15rem;
-  padding: 0.6rem 0.7rem 0.55rem;
+  gap: 0.15rem;
+  min-width: 9.5rem;
+  max-width: 13rem;
+  padding: 0.45rem 0.55rem 0.5rem;
   border: 1px solid rgba(186, 204, 224, 0.18);
   border-left: 3px solid var(--tip-color, #38bdf8);
   border-radius: 10px;
@@ -1020,7 +1099,7 @@
 }
 
 .metric-pizza-tip-name {
-  font-size: 0.86rem;
+  font-size: 0.76rem;
   font-weight: 800;
   line-height: 1.2;
 }
@@ -1037,7 +1116,7 @@
 
 .metric-pizza-tip-row em {
   color: var(--tip-color, #38bdf8);
-  font-size: 1.05rem;
+  font-size: 0.9rem;
   font-style: normal;
   font-weight: 800;
 }
@@ -1089,8 +1168,8 @@
 }
 
 .profile-radar-card.is-radar-only .player-report-radar {
-  width: 100%;
-  max-width: 400px;
+  width: 92%;
+  max-width: 330px;
 }
 
 /* Pizza ocupa o card na aba "Radar de Perfil Estatístico". */
