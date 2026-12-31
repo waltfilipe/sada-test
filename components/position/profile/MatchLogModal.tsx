@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   CONSISTENCY_MIN_GAMES,
   CONSISTENCY_MIN_MINUTES,
-  GRADE_CUTS,
   LEAGUE_TM_COMPS,
   consistencyOf,
   gradeClass,
@@ -319,10 +318,109 @@ function MedicalMark({ x, y, size = 12 }: { x: number; y: number; size?: number 
   );
 }
 
+/** Faixas do resumo de desempenho (mesmas notas das letras: A/A+ · B/B+ · C/C+ · D/F). */
+const PERF_BANDS = [
+  { key: "hi", label: "Destaque", hint: "A e A+", min: 7.8 },
+  { key: "ok", label: "Bom", hint: "B e B+", min: 7.1 },
+  { key: "mid", label: "Normal", hint: "C e C+", min: 6.6 },
+  { key: "lo", label: "Abaixo", hint: "D e F", min: -Infinity },
+] as const;
+
+/** Intensidade do quadradinho de cada jogo (uma cor só, mais forte = nota maior). */
+const GRADE_ALPHA: Record<string, number> = { "A+": 1, A: 0.84, "B+": 0.64, B: 0.5, "C+": 0.36, C: 0.26, D: 0.16, F: 0.08 };
+
+/**
+ * Layout "resumo primeiro": barra com a divisão dos jogos por faixa (45+ min) e uma tira com
+ * um quadradinho por jogo, em ordem, numa cor só. Jogo curto (<45 min) fica vazado.
+ */
+function PerformancePanel({ games }: { games: MatchLogGame[] }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const rated = games.filter((game) => game.st === "played" && game.ss?.r);
+  const full = rated.filter((game) => (game.min ?? 0) >= CONSISTENCY_MIN_MINUTES);
+  const counts = PERF_BANDS.map((band, index) => ({
+    ...band,
+    n: full.filter((game) => {
+      const r = game.ss!.r as number;
+      return r >= band.min && (index === 0 || r < PERF_BANDS[index - 1].min);
+    }).length,
+  }));
+  const total = full.length || 1;
+  const shown = hover != null ? rated[hover] : null;
+  return (
+    <section className="matchlog-perf" aria-label="Desempenho por jogo">
+      <div className="matchlog-perf-bar" role="img" aria-label={counts.map((c) => `${c.label}: ${c.n}`).join(", ")}>
+        {counts.map((c) =>
+          c.n ? (
+            <span key={c.key} className={`pf-${c.key}`} style={{ flexGrow: c.n }} title={`${c.label} (${c.hint}): ${c.n} jogos`} />
+          ) : null,
+        )}
+      </div>
+      <ul className="matchlog-perf-legend">
+        {counts.map((c) => (
+          <li key={c.key} className={`pf-${c.key}`}>
+            <i aria-hidden="true" />
+            <span>{c.label}</span>
+            <b className="tabular">{c.n}</b>
+            <small className="tabular">{Math.round((c.n / total) * 100)}%</small>
+          </li>
+        ))}
+      </ul>
+      <p className="matchlog-perf-note">{full.length} jogos com 45+ min · a nota de jogo curto fica de fora</p>
+
+      <div className="matchlog-perf-strip" onMouseLeave={() => setHover(null)}>
+        {rated.map((game, index) => {
+          const grade = gradeOf(game.ss!.r as number);
+          const short = (game.min ?? 0) < CONSISTENCY_MIN_MINUTES;
+          return (
+            <span
+              key={`${game.d}-${index}`}
+              className={`matchlog-perf-cell${short ? " is-short" : ""}${hover === index ? " is-hover" : ""}`}
+              style={{ ["--a" as string]: GRADE_ALPHA[grade] ?? 0.2 }}
+              onMouseEnter={() => setHover(index)}
+              aria-label={`${fmtDate(game.d)} · ${grade}`}
+            >
+              {game.g ? <i className="matchlog-perf-goal" aria-hidden="true" /> : null}
+            </span>
+          );
+        })}
+      </div>
+      <div className="matchlog-perf-scale" aria-hidden="true">
+        <span>Nota menor</span>
+        <span className="matchlog-perf-ramp" />
+        <span>Nota maior</span>
+        <span className="matchlog-perf-key">
+          <i className="matchlog-perf-cell is-short" /> jogo curto
+        </span>
+        <span className="matchlog-perf-key">
+          <i className="matchlog-perf-goal is-key" /> gol
+        </span>
+      </div>
+      <p className="matchlog-perf-readout" aria-live="polite">
+        {shown ? (
+          <>
+            <b className="tabular">{fmtDate(shown.d)}</b>
+            {shown.opp ? <span>{shown.v === "a" ? "fora · " : ""}{shown.opp}</span> : null}
+            {shown.sc ? <span className="tabular">{shown.sc}</span> : null}
+            <span>
+              Nota <b>{gradeOf(shown.ss!.r as number)}</b>
+            </span>
+            <span className="tabular">{shown.min ?? 0} min</span>
+            {shown.g ? <span>{shown.g} {shown.g === 1 ? "gol" : "gols"}</span> : null}
+            {shown.a ? <span>{shown.a} {shown.a === 1 ? "assist." : "assists."}</span> : null}
+          </>
+        ) : (
+          <span>Passe o mouse num jogo para ver a partida.</span>
+        )}
+      </p>
+    </section>
+  );
+}
+
 export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats, onClose }: Props) {
   const [state, setState] = useState<FetchState>({ status: "loading" });
   const [compFilter, setCompFilter] = useState<string | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
+  const [tab, setTab] = useState<"perf" | "minutes">("perf");
   const uid = useId().replace(/:/g, "");
   const outerRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -384,7 +482,7 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
     ro.observe(el);
     setAvailW(el.clientWidth - 8);
     return () => ro.disconnect();
-  }, [state.status, games.length]);
+  }, [state.status, games.length, tab]);
 
   // Wyscout vale para a competição da ficha inteira: só sem filtro de competição
   const wyscout = leagueComps && !compFilter && seasonStats ? seasonStats : null;
@@ -418,22 +516,10 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
   );
 
   const { items, bands } = useMemo(() => buildTimeline(games, injuries), [games, injuries]);
-  // melhor jogo (primeiro em caso de empate) ganha destaque na fileira de letras
-  const bestIndex = useMemo(
-    () =>
-      totals.best == null
-        ? -1
-        : items.findIndex((item) => item.kind === "game" && item.game.st === "played" && item.game.ss?.r === totals.best),
-    [items, totals.best],
-  );
-
   const hasRatings = totals.rated > 0;
   const gutterL = 30;
   const padR = 8;
-  // Fileira de letras (desempenho por jogo) no topo, alinhada às barras.
-  const gradeRowY = 4;
-  const gradeRowH = 17;
-  const laneTop = hasRatings ? gradeRowY + gradeRowH + 46 : 44;
+  const laneTop = 44;
   const barAreaH = 170;
   const baseY = laneTop + barAreaH;
   const H = baseY + 26;
@@ -442,7 +528,6 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
   const slot = (W - gutterL - padR) / n;
   // barras largas e próximas: o vão entre jogos fica em ~30% do espaço
   const barW = Math.max(5, Math.min(44, slot * 0.7));
-  const pillW = Math.max(14, Math.min(30, slot * 0.82));
   const maxMin = 100;
   const slotX = (index: number) => gutterL + index * slot;
   const slotCx = (index: number) => slotX(index) + slot / 2;
@@ -585,6 +670,28 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
                 </div>
 
                 {hasRatings ? (
+                  <div className="matchlog-tabs" role="tablist" aria-label="Visão do histórico">
+                    {(
+                      [
+                        ["perf", "Desempenho"],
+                        ["minutes", "Minutos por jogo"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === key}
+                        className={tab === key ? "is-active" : ""}
+                        onClick={() => setTab(key)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+
+                {hasRatings && tab === "perf" ? (
                   <section
                     className={`matchlog-consistency${consistency ? ` is-${consistency.kind}` : " is-normal"}`}
                     aria-label="Consistência de desempenho"
@@ -612,7 +719,7 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
                         ).map(([label, grade]) => (
                           <span key={label} className="matchlog-consistency-grade">
                             <small>{label}</small>
-                            <span className={`matchlog-grade ${gradeClass(grade)}`}>{grade}</span>
+                            <span className="matchlog-grade is-mono">{grade}</span>
                           </span>
                         ))}
                       </span>
@@ -620,6 +727,10 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
                   </section>
                 ) : null}
 
+                {hasRatings && tab === "perf" ? <PerformancePanel games={games} /> : null}
+
+                {!hasRatings || tab === "minutes" ? (
+                <>
                 <div className="matchlog-chart-outer" ref={outerRef}>
                 <div className="matchlog-chart-scroll" ref={scrollRef}>
                   <div className="matchlog-chart-wrap" ref={wrapRef} style={{ width: W }}>
@@ -700,39 +811,6 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
                           rx="3"
                           className="matchlog-hover-col"
                         />
-                      ) : null}
-
-                      {hasRatings ? (
-                        <g className="matchlog-grade-row" aria-hidden="true">
-                          <text x={gutterL - 8} y={gradeRowY + gradeRowH / 2 + 3.5} textAnchor="end" className="matchlog-tick">
-                            Nota
-                          </text>
-                          {items.map((item, index) => {
-                            if (item.kind !== "game" || item.game.st !== "played" || !item.game.ss?.r) return null;
-                            const r = item.game.ss.r;
-                            const grade = gradeOf(r);
-                            const short = (item.game.min ?? 0) < CONSISTENCY_MIN_MINUTES;
-                            return (
-                              <g
-                                key={`g-${index}`}
-                                className={`matchlog-grade-pill ${gradeClass(grade)}${short ? " is-short" : ""}${
-                                  index === bestIndex ? " is-best" : ""
-                                }${hovered === index ? " is-hover" : ""}`}
-                              >
-                                <rect
-                                  x={slotCx(index) - pillW / 2}
-                                  y={gradeRowY}
-                                  width={pillW}
-                                  height={gradeRowH}
-                                  rx={4}
-                                />
-                                <text x={slotCx(index)} y={gradeRowY + gradeRowH / 2 + 3.6} textAnchor="middle">
-                                  {grade}
-                                </text>
-                              </g>
-                            );
-                          })}
-                        </g>
                       ) : null}
 
                       {bands.map((band, bandIndex) => {
@@ -1007,20 +1085,9 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
                       <i className="matchlog-swatch injury" /> Lesão (jogos perdidos)
                     </span>
                   ) : null}
-                  {hasRatings ? (
-                    <span className="matchlog-legend-ratings">
-                      Desempenho
-                      {GRADE_CUTS.map(([grade]) => (
-                        <span key={grade} className={`matchlog-grade is-mini ${gradeClass(grade)}`}>
-                          {grade}
-                        </span>
-                      ))}
-                      <span className="matchlog-legend-rating">
-                        <span className="matchlog-grade is-mini g-b is-short">B</span> jogo curto (&lt;45 min)
-                      </span>
-                    </span>
-                  ) : null}
                 </div>
+                </>
+                ) : null}
               </>
             )}
 

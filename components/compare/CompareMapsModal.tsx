@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ACTION_MAP_DATA_VERSION, hasActionMap, type ActionMapFile } from "@/lib/actionMap";
 import { zonesFromGames } from "@/lib/passZones";
 import { getLeague } from "@/lib/leagues";
+import { isPeerToken } from "@/lib/peerSite";
 import type { PlayerProfile } from "@/lib/types";
 import { StatWindow } from "@/components/position/profile/ScoutStatsSections";
 import {
@@ -26,9 +27,15 @@ const FAM_LABEL: Record<string, string> = {
   fw: "atacantes",
 };
 
-/** Liga+temporada do atleta no Comparar (externo = ext_league na temporada corrente; outro site não tem mapa). */
+/**
+ * Liga+temporada do atleta no Comparar (externo = ext_league na temporada corrente). Atleta do
+ * outro site (`peer:<liga>`) busca o mapa lá, por `/api/peer-action-map` — quem diz se há mapa é o outro site.
+ */
 export function compareMapTarget(player: PlayerProfile, league: string, season: string, currentSeason: string): CompareMapTarget | null {
-  if (player.ext_site) return null;
+  if (player.ext_site) {
+    if (!player.ext_league || !player.sofascore_id) return null;
+    return { player, league: player.ext_league, season: currentSeason };
+  }
   const lg = player.ext_league ?? league;
   const yr = player.ext_league ? currentSeason : season;
   if (!hasActionMap(lg, yr) || !(player.sofascore_id || player.athlete_id)) return null;
@@ -63,8 +70,9 @@ export function CompareMapsModal({ targets, onClose }: { targets: (CompareMapTar
       setMaps((m) => ({ ...m, [key]: { status: "loading", data: null } }));
       const qs = new URLSearchParams({ league: t.league, season: t.season });
       if (t.player.sofascore_id) qs.set("ss", String(t.player.sofascore_id));
-      if (t.player.athlete_id) qs.set("athlete_id", t.player.athlete_id);
-      fetch(`/api/action-map?${qs}&v=${ACTION_MAP_DATA_VERSION}`)
+      const peer = isPeerToken(t.league);
+      if (t.player.athlete_id && !peer) qs.set("athlete_id", t.player.athlete_id);
+      fetch(`/api/${peer ? "peer-action-map" : "action-map"}?${qs}&v=${ACTION_MAP_DATA_VERSION}`)
         .then((res) => (res.ok ? res.json() : null))
         .then((data: ActionMapFile | null) => {
           if (alive.current) setMaps((m) => ({ ...m, [key]: { status: data?.games?.length ? "ok" : "empty", data } }));
@@ -128,7 +136,7 @@ export function CompareMapsModal({ targets, onClose }: { targets: (CompareMapTar
         </div>
         <div className="pc-compare-grid" style={{ "--cols": targets.length } as React.CSSProperties}>
           {cols.map(({ t, loaded, data, zones, actions }) => {
-            const league = t.league ? getLeague(t.league)?.name ?? t.league : null;
+            const league = t.league ? getLeague(t.league)?.name ?? t.player.ext_league_name ?? t.league : null;
             return (
               <div key={t.player.player_id} className="pc-compare-col">
                 <div className="pc-compare-head">

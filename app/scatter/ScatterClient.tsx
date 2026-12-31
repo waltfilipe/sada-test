@@ -863,8 +863,6 @@ export function ScatterClient({
                 {(
                   [
                     ["scatter", "fa-braille", "Dispersão"],
-                    ["ranking", "fa-bars-staggered", "Ranking"],
-                    ["quads", "fa-table-cells-large", "Quadrantes"],
                     ["swarm", "fa-grip-lines", "Enxame na liga"],
                   ] as const
                 ).map(([key, icon, label]) => (

@@ -517,3 +517,201 @@
   color: #0f172a;
   letter-spacing: 0.02em;
 }
+
+/* ── Histórico da Temporada: abas + resumo de desempenho (layout "resumo primeiro") ── */
+.matchlog-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.matchlog-tabs button {
+  padding: 0.3rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.74rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.matchlog-tabs button:hover {
+  color: #e2e8f0;
+}
+
+.matchlog-tabs button.is-active {
+  background: rgba(45, 212, 191, 0.14);
+  color: #5eead4;
+  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.38);
+}
+
+.matchlog-grade.is-mono {
+  background: rgba(45, 212, 191, 0.14);
+  color: #99f6e4;
+  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.3);
+}
+
+.matchlog-perf {
+  --perf: 45, 212, 191;
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem 0.8rem;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 12px;
+  background: rgba(8, 16, 28, 0.45);
+}
+
+.matchlog-perf-bar {
+  display: flex;
+  gap: 3px;
+  height: 22px;
+}
+
+.matchlog-perf-bar > span {
+  min-width: 6px;
+  border-radius: 4px;
+}
+
+.matchlog-perf-bar .pf-hi,
+.matchlog-perf-legend .pf-hi i { background: rgb(var(--perf)); }
+.matchlog-perf-bar .pf-ok,
+.matchlog-perf-legend .pf-ok i { background: rgba(var(--perf), 0.6); }
+.matchlog-perf-bar .pf-mid,
+.matchlog-perf-legend .pf-mid i { background: rgba(var(--perf), 0.26); }
+.matchlog-perf-bar .pf-lo,
+.matchlog-perf-legend .pf-lo i { background: rgba(248, 113, 113, 0.55); }
+
+.matchlog-perf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.matchlog-perf-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.matchlog-perf-legend i {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 3px;
+}
+
+.matchlog-perf-legend b {
+  color: #f1f5f9;
+  font-weight: 800;
+}
+
+.matchlog-perf-legend small {
+  color: #64748b;
+  font-size: 0.7rem;
+}
+
+.matchlog-perf-note {
+  margin: -0.2rem 0 0.2rem;
+  color: #64748b;
+  font-size: 0.68rem;
+}
+
+.matchlog-perf-strip {
+  display: flex;
+  gap: 3px;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.matchlog-perf-strip > .matchlog-perf-cell {
+  flex: 1 1 0;
+  min-width: 5px;
+}
+
+.matchlog-perf-cell {
+  position: relative;
+  display: block;
+  height: 26px;
+  border-radius: 4px;
+  background: rgba(var(--perf, 45, 212, 191), var(--a, 0.3));
+  cursor: default;
+  transition: transform 0.1s;
+}
+
+.matchlog-perf-cell.is-short {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.4);
+}
+
+.matchlog-perf-cell.is-hover {
+  box-shadow: 0 0 0 2px #e2e8f0;
+  transform: translateY(-1px);
+}
+
+.matchlog-perf-goal {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fbbf24;
+}
+
+.matchlog-perf-scale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: #64748b;
+  font-size: 0.68rem;
+}
+
+.matchlog-perf-ramp {
+  width: 90px;
+  height: 7px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(45, 212, 191, 0.08), rgb(45, 212, 191));
+}
+
+.matchlog-perf-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 0.8rem;
+}
+
+.matchlog-perf-key .matchlog-perf-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.matchlog-perf-goal.is-key {
+  position: static;
+  width: 7px;
+  height: 7px;
+}
+
+.matchlog-perf-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.8rem;
+  min-height: 1.2rem;
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.74rem;
+}
+
+.matchlog-perf-readout b {
+  color: #f1f5f9;
+}

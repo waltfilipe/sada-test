@@ -8,6 +8,7 @@ import { ProfileTag, profileTagProps } from "@/components/position/ProfileTag";
 import { PlayerHeatmap } from "@/components/position/profile/PlayerHeatmap";
 import { ProfileRadarCard } from "@/components/position/profile/ProfileCard";
 import { StatProfileRadarCard } from "@/components/position/profile/PlayerReport";
+import { RoleStarsCard } from "@/components/position/profile/RoleStarsCard";
 import { ScoutStatsSections } from "@/components/position/profile/ScoutStatsSections";
 import { AddToShadowMenu } from "@/components/shadow/AddToShadowMenu";
 import { playerInitials } from "@/lib/scoutTheme";
@@ -21,6 +22,7 @@ import {
   type CompareOption,
 } from "@/lib/compareSources";
 import { localLeagueOptions, PEER_PREFIX, type PeerLeague } from "@/lib/peerSite";
+import { getLeague } from "@/lib/leagues";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 
 export type CompareSide = "a" | "b" | "c";
@@ -366,9 +368,17 @@ export function ComparePlayerColumn({
       <div className="compare-col-stack">
         <div className="compare-col-radars">
           <div className="compare-col-profile">
-            <ProfileRadarCard player={player} family={family} players={pool} compact />
+            <ProfileRadarCard player={player} family={family} players={pool} radarOnly />
           </div>
+          <div className="compare-col-roles">
+            <RoleStarsCard
+              player={player}
+              leagueName={isExternal ? player.ext_league_name ?? getLeague(player.ext_league!)?.name : getLeague(leagueId)?.name}
+            />
+          </div>
+        </div>
 
+        <div className="compare-col-attrs">
           <div className="player-card compare-col-radar">
             <div className="profile-card-head">
               <span className="section-label">Atributos</span>

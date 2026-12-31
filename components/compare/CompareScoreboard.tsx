@@ -290,7 +290,7 @@ function TripleRow({
 
 export function CompareScoreboard({ players, family, preferPercentile = false }: Props) {
   const analysis = useMemo(() => buildCompareAnalysis(players, family), [players, family]);
-  const { entries, sections, attributeWins, attributeTies, attributeTotal, story } = analysis;
+  const { entries, sections, attributeWins, attributeTies, attributeTotal } = analysis;
   const [onlyGaps, setOnlyGaps] = useState(false);
   const [mode, setMode] = useState<"stats" | "attrs">(preferPercentile ? "attrs" : "stats");
   // Atleta de outra liga entrou: valores reais não comparam ligas — liga o percentil.
@@ -366,57 +366,6 @@ export function CompareScoreboard({ players, family, preferPercentile = false }:
         Atributos vencidos de {attributeTotal}
         {attributeTies ? ` · ${attributeTies} ${attributeTies === 1 ? "empate" : "empates"}` : ""}
       </p>
-
-      {/* ── Leitura ────────────────────────────────────────── */}
-      <div className="cmp-verdict">
-        <p className="cmp-verdict-main">{story.verdict}</p>
-        {SHOW_RATINGS && story.rating ? <p className="cmp-verdict-sub">{story.rating}</p> : null}
-      </div>
-
-      <div className={`cmp-strengths${duo ? "" : " is-triple"}`}>
-        {story.strengths.map((strength) => {
-          const entry = entries[strength.index]!;
-          return (
-            <article key={entry.id} className={`cmp-strength side-${entry.side}`}>
-              <h3>
-                <span className="cmp-dot" /> Onde {entry.short} é melhor
-              </h3>
-              {strength.items.length ? (
-                <ul>
-                  {strength.items.map((item) => (
-                    <li key={item.label}>
-                      <span>{item.label}</span>
-                      <b className="tabular">+{Math.round(item.margin)}</b>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="cmp-strength-none">Não vence nenhum atributo com folga.</p>
-              )}
-              {strength.sections.length ? (
-                <p className="cmp-strength-blocks">
-                  Lidera: {strength.sections.join(", ")}
-                </p>
-              ) : null}
-            </article>
-          );
-        })}
-      </div>
-
-      {story.attention || story.notes.length ? (
-        <ul className="cmp-notes">
-          {story.attention ? (
-            <li className="is-warn">
-              <i className="fa-solid fa-triangle-exclamation" aria-hidden /> {story.attention}
-            </li>
-          ) : null}
-          {story.notes.map((note) => (
-            <li key={note}>
-              <i className="fa-solid fa-circle-info" aria-hidden /> {note}
-            </li>
-          ))}
-        </ul>
-      ) : null}
 
       {/* ── Atributo a atributo ────────────────────────────── */}
       <div className="cmp-detail">

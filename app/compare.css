@@ -3055,11 +3055,45 @@
 .compare-col-radars {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* altura fixa: as colunas dos atletas ficam alinhadas mesmo com 5 ou 6 funções */
+  grid-template-rows: 300px;
   gap: 0.45rem;
+}
+
+.compare-col-radars .profile-radar-card.is-radar-only .player-report-radar {
+  width: 100%;
+  max-width: 250px;
+}
+
+.compare-col-roles .role-stars-card {
+  height: 100%;
+}
+
+.compare-col-roles .profile-card-head-hint {
+  display: none;
+}
+
+.compare-col-roles .role-stars-row {
+  padding: 0.3rem 0.55rem;
+}
+
+.compare-col-roles .role-stars-name b {
+  font-size: 0.78rem;
+}
+
+.compare-col-attrs .compare-col-radar {
+  margin: 0;
+}
+
+.compare-col-attrs .stat-radar-figure,
+.compare-col-attrs .metric-pizza {
+  max-width: 330px;
+  margin: 0 auto;
 }
 
 .compare-player-columns.is-triple .compare-col-radars {
   grid-template-columns: 1fr;
+  grid-template-rows: 280px 300px;
 }
 
 .compare-col-radars > * {
@@ -3133,6 +3167,7 @@
 @media (max-width: 1100px) {
   .compare-col-radars {
     grid-template-columns: 1fr;
+    grid-template-rows: 280px 300px;
   }
 
   .compare-identity-card .compare-head-bottom {
@@ -3344,4 +3379,34 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent, #3ddc97) 18%, transparent);
   color: var(--accent, #3ddc97);
+}
+
+/*
+ * Colunas alinhadas linha a linha (cabeçalho, Perfil + Funções, Atributos, stats): cada coluna
+ * usa as linhas da grade de fora (subgrid), então um cabeçalho mais alto — atleta de outra liga
+ * com a linha da competição — empurra os cards das outras colunas junto.
+ */
+@supports (grid-template-rows: subgrid) {
+  .compare-player-columns {
+    grid-template-rows: auto auto auto auto;
+    row-gap: 0;
+  }
+
+  .compare-player-column {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0.45rem;
+  }
+
+  .compare-player-column > .compare-identity-card {
+    margin-bottom: 0.3rem;
+  }
+
+  .compare-player-column > .compare-col-stack {
+    display: contents;
+  }
+
+  .compare-col-stats {
+    align-self: start;
+  }
 }
