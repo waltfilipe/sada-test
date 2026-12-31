@@ -748,3 +748,60 @@
 .matchlog-perf + .matchlog-chart-outer {
   margin-top: 0.1rem;
 }
+
+/* fileira de notas dentro do gráfico: um quadradinho por jogo, alinhado à barra */
+.matchlog-cell {
+  fill: rgba(45, 212, 191, var(--a, 0.3));
+  transition: opacity 0.15s;
+}
+
+.matchlog-cell.is-short {
+  fill: transparent;
+  stroke: rgba(148, 163, 184, 0.45);
+  stroke-width: 1;
+}
+
+.matchlog-game {
+  transition: opacity 0.15s;
+}
+
+.matchlog-game.is-dim {
+  opacity: 0.16;
+}
+
+.matchlog-game.is-lit .matchlog-cell {
+  stroke: #f1f5f9;
+  stroke-width: 1.5;
+}
+
+/* barras de minutos em azul claro (o verde-água fica só para a nota) */
+.matchlog-swatch.xi {
+  background: linear-gradient(180deg, #bae6fd, #38bdf8) !important;
+}
+
+.matchlog-swatch.sub {
+  background: rgba(56, 189, 248, 0.4) !important;
+}
+
+.matchlog-legend .matchlog-perf-ramp {
+  display: inline-block;
+  width: 40px;
+  height: 8px;
+  margin-right: 0.3rem;
+  vertical-align: -1px;
+}
+
+.matchlog-perf-bar > span.is-picked,
+.matchlog-perf-legend li.is-picked {
+  opacity: 1;
+}
+
+.matchlog-perf-bar > span.is-picked {
+  box-shadow: 0 0 0 2px #f1f5f9;
+}
+
+.matchlog-perf-legend li.is-picked span {
+  color: #f1f5f9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
