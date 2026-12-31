@@ -43,3 +43,29 @@ export function localLeagueOptions(): PeerLeague[] {
     group: BRASILEIRAO_LEAGUES.some((b) => b.id === league.id) ? "Brasileirão" : "Estaduais",
   }));
 }
+
+/**
+ * Página de similares do PDF: só as divisões do mesmo nível no outro site.
+ * Série A ↔ primeiras divisões de Argentina, Uruguai, Colômbia e Equador;
+ * Séries B e C ↔ segundas divisões desses países. Liga fora da tabela: todas.
+ */
+const BR_FIRST = ["serie-a"];
+const BR_SECOND = ["serie-b", "serie-c"];
+const LATAM_FIRST = ["arg-primera", "uru-primera", "col-primera", "ecu-primera"];
+const LATAM_SECOND = ["arg-nacional", "uru-segunda", "col-segunda", "ecu-segunda"];
+const PEER_LEVEL_TARGETS: Record<string, string[]> = {
+  "serie-a": LATAM_FIRST,
+  "serie-b": LATAM_SECOND,
+  "serie-c": LATAM_SECOND,
+  ...Object.fromEntries(LATAM_FIRST.map((id) => [id, BR_FIRST])),
+  ...Object.fromEntries(LATAM_SECOND.map((id) => [id, BR_SECOND])),
+};
+
+export function peerLevelLeagues<T extends { id: string }>(league: string, peers: T[]): T[] {
+  // outras ligas do Latam: primeira divisão ↔ Série A; segunda ↔ Séries B e C
+  const targets =
+    PEER_LEVEL_TARGETS[league] ??
+    (/-primera$/.test(league) ? BR_FIRST : /-(segunda|nacional|ascenso)$/.test(league) ? BR_SECOND : undefined);
+  if (!targets) return peers;
+  return peers.filter((item) => targets.includes(item.id));
+}

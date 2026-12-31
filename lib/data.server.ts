@@ -234,7 +234,57 @@ function profileIndex(league: LeagueId, season?: string): Map<string, PlayerProf
   return index;
 }
 
+/** Campos da ficha que não mudam com a posição avaliada: ficam os da ficha original. */
+const ALT_KEEP_HOME = new Set([
+  "player_id",
+  "name",
+  "name_raw",
+  "name_display",
+  "club",
+  "label",
+  "transfermarkt",
+  "sada_value",
+  "photo",
+  "athlete_id",
+  "person_key",
+  "departure",
+]);
+/** Blocos calculados só para a posição de origem: saem da ficha adaptada. */
+const ALT_DROP = ["xprog", "role_fit", "pass_value", "big_board"] as const;
+
+export type AltPositionEntry = { family: PositionFamily; minutes: number; share: number };
+
+/** Segundas posições do atleta na temporada corrente (scripts/build_alt_positions.py). */
+export function getAltPositions(playerId: string, league?: string): AltPositionEntry[] {
+  const file = path.join(leagueDir(resolveLeague(league)), "alt-positions", "index.json");
+  try {
+    return readJson<Record<string, AltPositionEntry[]>>(file)[playerId] ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Ficha do atleta avaliado em outra posição: percentis, aspectos, perfil e nota contra o
+ * pool daquela família; identidade, foto, valor e blocos sem posição vêm da ficha original.
+ * Id composto `{player_id}--{família}` (o PDF e o /api/similar usam assim).
+ */
+export function getAltPositionProfile(playerId: string, family: string, league?: string): PlayerProfile | null {
+  if (!/^[a-z0-9-]+$/.test(family)) return null;
+  const home = profileIndex(resolveLeague(league), undefined).get(playerId);
+  if (!home) return null;
+  const file = path.join(leagueDir(resolveLeague(league)), "alt-positions", `${playerId}--${family}.json`);
+  if (!fs.existsSync(file)) return null;
+  const alt = readJson<Record<string, unknown>>(file);
+  const merged: Record<string, unknown> = { ...home };
+  for (const key of ALT_DROP) delete merged[key];
+  for (const [key, value] of Object.entries(alt)) if (!ALT_KEEP_HOME.has(key)) merged[key] = value;
+  return merged as unknown as PlayerProfile;
+}
+
 export function getPlayerProfile(playerId: string, league?: string, season?: string): PlayerProfile | null {
+  const alt = /^(.+)--([a-z-]+)$/.exec(playerId);
+  if (alt && parseSeasonParam(season) === CURRENT_SEASON) return getAltPositionProfile(alt[1], alt[2], league);
   const player = profileIndex(resolveLeague(league), season).get(playerId) ?? null;
   if (!player) return null;
   return parseSeasonParam(season) === CURRENT_SEASON

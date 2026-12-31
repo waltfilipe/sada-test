@@ -1,5 +1,6 @@
 "use client";
 
+import { peerLevelLeagues } from "@/lib/peerSite";
 import { gradeClass, gradeOf } from "@/lib/matchGrades";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -1580,6 +1581,13 @@ export function ReportSheet({
               <span>
                 {familyLabel} · {leagueLabel}
               </span>
+              {player.alt_position ? (
+                <em className="player-report-alt-tag">
+                  {lang === "en"
+                    ? `Adapted · ${Math.round(player.alt_position.share)}% of minutes here · usual: ${translateLabel(familyBySlug(player.alt_position.home_family ?? family).label, lang).toLowerCase()}`
+                    : `Adaptado · ${Math.round(player.alt_position.share)}% dos minutos aqui · origem: ${familyBySlug(player.alt_position.home_family ?? family).label.toLowerCase()}`}
+                </em>
+              ) : null}
             </div>
             {mix.length ? (
               <ul
@@ -3723,6 +3731,11 @@ export function PlayerReportButton({
   ]);
   const [includeArchive, setIncludeArchive] = useState<Record<string, boolean>>({});
   const [similarData, setSimilarData] = useState<SimilarSheetData | null>(null);
+  // posição analisada: a da ficha ou uma segunda posição (ficha adaptada, build_alt_positions.py)
+  const [altPositions, setAltPositions] = useState<{ family: PositionFamily; minutes: number; share: number }[]>([]);
+  const [pickedFamily, setPickedFamily] = useState<PositionFamily>(family);
+  const [reportFamily, setReportFamily] = useState<PositionFamily>(family);
+  const [altPool, setAltPool] = useState<PlayerProfile[]>([]);
   const [registryRows, setRegistryRows] = useState<{ league: string; season: string; competition?: string | null; minutes?: number }[] | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -3750,6 +3763,27 @@ export function PlayerReportButton({
       cancelled = true;
     };
   }, [scout.athlete_id, scout.person_key, scout.player_id, leagueId, primaryArchiveLabel, currentSeason]);
+
+  useEffect(() => {
+    setPickedFamily(family);
+    setReportFamily(family);
+  }, [family, player.player_id]);
+  const reportPlayers = reportFamily === family ? players : altPool;
+
+  useEffect(() => {
+    setAltPositions([]);
+    if (primaryArchiveLabel || player.player_id !== scout.player_id) return;
+    let cancelled = false;
+    fetch(`/api/alt-position?${new URLSearchParams({ league: leagueId, player_id: player.player_id })}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { alts?: { family: PositionFamily; minutes: number; share: number }[] } | null) => {
+        if (!cancelled) setAltPositions(data?.alts ?? []);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [leagueId, player.player_id, scout.player_id, primaryArchiveLabel]);
 
   // Linha = liga+temporada: um atleta pode ter Paulista A2 e Serie C no mesmo ano.
   const archiveRows = useMemo<ArchiveRow[]>(() => {
@@ -3861,15 +3895,20 @@ export function PlayerReportButton({
     }
   }
 
-  async function fetchSimilarPage(league: string, season: string): Promise<SimilarSheetData | null> {
+  async function fetchSimilarPage(
+    league: string,
+    season: string,
+    sourceId: string = player.player_id,
+    fam: PositionFamily = family,
+  ): Promise<SimilarSheetData | null> {
     const leagues = [league, lowerLeagueOf(league)].filter((id): id is NonNullable<typeof id> => Boolean(id));
     const playerValue = player.transfermarkt?.market_value_eur ?? player.sada_value ?? null;
     const baseQs = (to: string, minSimilarity: number) => {
       const qs = new URLSearchParams({
         from: league,
         to,
-        playerId: player.player_id,
-        family,
+        playerId: sourceId,
+        family: fam,
         limit: String(SIMILAR_LIMIT),
         mode: "nivel",
         targetSeason: season,
@@ -3885,7 +3924,8 @@ export function PlayerReportButton({
       .then((data: { site?: string; origin?: string; leagues?: { id: string; name: string; group?: string }[] } | null) => data)
       .catch(() => null);
     const [local, peerList] = await Promise.all([similarHits(baseQs(leagues.join(","), SIMILAR_MIN)), peerInfo]);
-    const peerLeagues = peerList?.leagues ?? [];
+    // outro site: só as divisões do mesmo nível (Série A ↔ primeiras; B e C ↔ segundas)
+    const peerLeagues = peerLevelLeagues(league, peerList?.leagues ?? []);
     const peer = peerLeagues.length
       ? await similarHits(baseQs(peerLeagues.map((item) => `peer:${item.id}`).join(","), SIMILAR_PEER_MIN))
       : { hits: [], sourceValue: null };
@@ -3914,9 +3954,31 @@ export function PlayerReportButton({
     setLang(next);
     beginLoad();
     const primaryRow = scout.cross_season?.seasons.find((s) => s.year === primaryArchiveLabel);
+    // segunda posição escolhida: ficha adaptada + pool daquela posição
+    let mainPlayer = player;
+    let fam: PositionFamily = family;
+    let pool = players;
+    if (pickedFamily !== family) {
+      try {
+        const qs = new URLSearchParams({ league: leagueId, player_id: player.player_id, family: pickedFamily });
+        const [altRes, poolRes] = await Promise.all([
+          fetch(`/api/alt-position?${qs}`),
+          fetch(`/api/families/${pickedFamily}?league=${leagueId}`),
+        ]);
+        if (altRes.ok && poolRes.ok) {
+          mainPlayer = (await altRes.json()) as PlayerProfile;
+          pool = ((await poolRes.json()) as { players?: PlayerProfile[] }).players ?? [];
+          fam = pickedFamily;
+        }
+      } catch {
+        /* sem a ficha adaptada: segue na posição da ficha */
+      }
+    }
+    setAltPool(fam === family ? [] : pool);
+    setReportFamily(fam);
     const sheets: ReportSheetSpec[] = [
       {
-        player,
+        player: mainPlayer,
         skipProjection: player.player_id !== scout.player_id,
         archiveSeasonLabel: primaryArchiveLabel,
         seasonYear: primaryArchiveLabel ?? currentSeason,
@@ -3941,7 +4003,14 @@ export function PlayerReportButton({
       }
     }
     setReportSheets(sheets);
-    setSimilarData(await fetchSimilarPage(primaryRow?.league ?? leagueId, primaryArchiveLabel ?? currentSeason));
+    setSimilarData(
+      await fetchSimilarPage(
+        primaryRow?.league ?? leagueId,
+        primaryArchiveLabel ?? currentSeason,
+        fam === family ? player.player_id : `${player.player_id}--${fam}`,
+        fam,
+      ),
+    );
     endLoad();
     setPrintRequest((value) => value + 1);
   }
@@ -3975,6 +4044,27 @@ export function PlayerReportButton({
         </button>
         {menuOpen ? (
           <div className="shadow-add-dropdown" role="menu">
+            {altPositions.length ? (
+              <div className="player-report-archive-picks" role="radiogroup" aria-label="Posição analisada">
+                <p className="player-report-archive-picks-title">Posição analisada</p>
+                {[{ family, minutes: 0, share: 0 }, ...altPositions].map((item) => (
+                  <label key={item.family} className="player-report-archive-pick">
+                    <input
+                      type="radio"
+                      name="report-position"
+                      checked={pickedFamily === item.family}
+                      onChange={() => setPickedFamily(item.family)}
+                    />
+                    <span>
+                      <strong>{familyBySlug(item.family).label}</strong>
+                      {item.family === family
+                        ? " · posição da ficha"
+                        : ` · adaptado (${Math.round(item.share)}% dos minutos)`}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            ) : null}
             {archiveRows.length ? (
               <div className="player-report-archive-picks" role="group" aria-label="Temporadas no PDF">
                 <p className="player-report-archive-picks-title">Incluir fichas de arquivo</p>
@@ -4047,8 +4137,8 @@ export function PlayerReportButton({
                 <ReportSheet
                   key={sheet.archiveSeasonLabel ?? `main-${sheet.player.player_id}`}
                   player={sheet.player}
-                  family={family}
-                  players={players}
+                  family={reportFamily}
+                  players={reportPlayers}
                   lang={lang}
                   sheetUrl={sheetUrl}
                   archiveSeasonLabel={sheet.archiveSeasonLabel}
@@ -4062,19 +4152,19 @@ export function PlayerReportButton({
               {reportSheets.length > 1 ? (
                 <SeasonSummarySheet
                   rows={summaryRows}
-                  family={family}
+                  family={reportFamily}
                   lang={lang}
                   pageNumber={reportSheets.length * 2 + 1}
                   totalPages={totalPages}
                 />
               ) : null}
               {reportSheets[0]?.seasonYear ? (
-                <AnalystSheet rows={summaryRows} family={family} lang={lang} pageNumber={totalPages - 1 - similarPages} totalPages={totalPages} />
+                <AnalystSheet rows={summaryRows} family={reportFamily} lang={lang} pageNumber={totalPages - 1 - similarPages} totalPages={totalPages} />
               ) : null}
               {similarData ? (
                 <SimilarSheet
-                  player={player}
-                  family={family}
+                  player={reportSheets[0]?.player ?? player}
+                  family={reportFamily}
                   lang={lang}
                   data={similarData}
                   pageNumber={totalPages}

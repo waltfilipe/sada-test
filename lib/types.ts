@@ -407,6 +407,8 @@ export type BigBoardRank = {
 
 export type PlayerProfile = PlayerSummary & {
   big_board?: BigBoardRank;
+  /** ficha adaptada a outra posição (scripts/build_alt_positions.py) */
+  alt_position?: { family: PositionFamily; home_family?: PositionFamily; home_position?: string; minutes: number; share: number };
   xprog?: XProg;
   pass_value?: PassValue;
   match_positions?: MatchPositions;

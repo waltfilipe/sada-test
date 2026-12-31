@@ -1034,8 +1034,12 @@ def compute_family_metrics(
     family_key: str,
     *,
     publish_all: bool = False,
+    exclude_reference: set[str] | None = None,
 ) -> pd.DataFrame:
     """Position metrics. The site publishes every outfield player.
+
+    `exclude_reference`: player_ids scored against the pool but kept out of the
+    reference sample (alternate-position evaluations, build_alt_positions.py).
 
     Percentiles and archetypes stay fitted on the qualified sample (more than
     20% of the league leader's minutes AND at least 450 absolute minutes, so
@@ -1073,6 +1077,8 @@ def compute_family_metrics(
             return _compute_at_indices(pool)
         return FAMILY_PROFILE_CONFIG[family_key].compute_indices(pool)
 
+    if exclude_reference:
+        qualified = qualified & ~pool.index.isin(list(exclude_reference))
     reference_index = pd.Index(pool.index[qualified.to_numpy()])
     with reference_pool(reference_index):
         pool = _attach_year_scaled_ss(pool)

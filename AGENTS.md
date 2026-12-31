@@ -782,3 +782,23 @@ continuam os da liga de cada atleta (mesma régua dos similares). O jogador méd
 (`media-*`) saiu do Comparar (`/api/avg-player` segue no ar, sem uso na tela).
 GPS: bloco "Físico (GPS)" no fim da "Comparação completa" quando 2+ atletas têm
 `physical_run` (valor real ou percentil na posição da própria liga).
+
+## PDF — posição analisada (fichas adaptadas)
+
+`python scripts/build_alt_positions.py` (`--league X`; padrão A, B e C) — atleta da temporada
+corrente com 300+ min e 20%+ dos minutos numa segunda família (posição por jogo do SofaScore,
+`match_positions.roles`) ganha `data/{liga}/alt-positions/{player_id}--{família}.json`: a linha
+entra no pool da outra família (mesmas fontes do build) com percentis, aspectos, perfil e nota
+contra os jogadores daquela posição, fora da amostra de referência (`exclude_reference` em
+`compute_family_metrics`). Blocos de pós-build (mapa de ações, xProg, funções, risco do passe)
+não existem na ficha adaptada. `getPlayerProfile` aceita o id `{player_id}--{família}`
+(`/api/similar` e `/api/alt-position`). No menu do PDF, "Posição analisada" troca a ficha
+principal, o pool e a família de todas as páginas (selo "Adaptado" no perfil). Rode após
+rebuilds de dados.
+
+Similares do outro site no PDF: só o mesmo nível (`peerLevelLeagues` em `lib/peerSite.ts`):
+Série A ↔ primeiras de Argentina, Uruguai, Colômbia e Equador; B e C ↔ segundas desses países.
+
+Níveis de adversário no Histórico ("Contra melhores, medianos e piores"):
+`python scripts/build_opponent_tiers.py` → `data/match-ratings/standings.json` (pontos por jogo
+de cada time na liga+temporada, dos jogos do SofaScore; terços = níveis). Rode após coletas.
