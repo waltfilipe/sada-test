@@ -7,7 +7,7 @@ import pandas as pd
 
 from .normalize import numeric_col
 
-ARCHETYPE_LABELS = ("Contenção", "Construtor", "Box-to-box", "Híbrido")
+ARCHETYPE_LABELS = ("Contenção", "Construtor", "Dinâmico", "Híbrido")
 
 HYBRID_Z_THRESHOLD = 0.30
 # Rótulo = eixo de maior z (dez/2026). Antes Construtor exigia z ≥ 0,25 e, abaixo disso,
@@ -20,8 +20,8 @@ PRIMARY_SHARE_BOOST = 1.0
 
 HYBRID_BADGE_BY_PAIR: dict[frozenset[str], tuple[str, str]] = {
     frozenset({"Contenção", "Construtor"}): ("Volante Base", "Base"),
-    frozenset({"Contenção", "Box-to-box"}): ("MC Combativo", "Combativo"),
-    frozenset({"Construtor", "Box-to-box"}): ("MC Projetivo", "Projetivo"),
+    frozenset({"Contenção", "Dinâmico"}): ("MC Combativo", "Combativo"),
+    frozenset({"Construtor", "Dinâmico"}): ("MC Projetivo", "Projetivo"),
 }
 HYBRID_BADGE_TRIPLE = ("MC Completo", "Completo")
 
@@ -62,7 +62,7 @@ def _strong_axes(z_def: float, z_con: float, z_b2b: float, thr: float = HYBRID_Z
     axes: list[tuple[str, float]] = [
         ("Contenção", z_def),
         ("Construtor", z_con),
-        ("Box-to-box", z_b2b),
+        ("Dinâmico", z_b2b),
     ]
     return [name for name, value in axes if value >= thr]
 
@@ -72,7 +72,7 @@ def _hybrid_badge(strong: list[str], z_def: float, z_con: float, z_b2b: float) -
         return None, None
     if len(strong) >= 3:
         return HYBRID_BADGE_TRIPLE
-    zmap = {"Contenção": z_def, "Construtor": z_con, "Box-to-box": z_b2b}
+    zmap = {"Contenção": z_def, "Construtor": z_con, "Dinâmico": z_b2b}
     ordered = sorted(strong, key=lambda name: zmap[name], reverse=True)
     key = frozenset(ordered[:2])
     badge, short = HYBRID_BADGE_BY_PAIR.get(key, (f"Híbrido {'+'.join(ordered[:2])}", ordered[0][:4]))
@@ -81,7 +81,7 @@ def _hybrid_badge(strong: list[str], z_def: float, z_con: float, z_b2b: float) -
 
 def _primary_archetype(z_def: float, z_con: float, z_b2b: float) -> tuple[str, bool]:
     """(eixo de maior z, equilibrado = nenhum eixo chega ao mínimo)."""
-    zmap = {"Contenção": z_def, "Construtor": z_con, "Box-to-box": z_b2b}
+    zmap = {"Contenção": z_def, "Construtor": z_con, "Dinâmico": z_b2b}
     primary = max(zmap, key=zmap.get)
     return primary, zmap[primary] < BALANCED_Z_THRESHOLD
 
@@ -91,7 +91,7 @@ def _branch_scores(feat_df: pd.DataFrame) -> pd.DataFrame:
         {
             "Contenção": _axis_z(feat_df, DEF_COLS),
             "Construtor": _axis_z(feat_df, CON_COLS),
-            "Box-to-box": _axis_z(feat_df, B2B_COLS),
+            "Dinâmico": _axis_z(feat_df, B2B_COLS),
         },
         index=feat_df.index,
     )[list(ARCHETYPE_LABELS[:3])]
@@ -166,7 +166,7 @@ def _classify_archetypes(feat_df: pd.DataFrame) -> pd.DataFrame:
             "cluster_hybrid_badge_short": badge_short,
             "cluster_share_contencao": shares["Contenção"].round(1),
             "cluster_share_construtor": shares["Construtor"].round(1),
-            "cluster_share_boxtobox": shares["Box-to-box"].round(1),
+            "cluster_share_boxtobox": shares["Dinâmico"].round(1),
             "mc_z_cont": z_def,
             "mc_z_con": z_con,
             "mc_z_b2b": z_b2b,

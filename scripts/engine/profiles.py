@@ -374,7 +374,7 @@ FAMILY_PROFILE_CONFIG: dict[str, FamilyProfileConfig] = {
         profiles=(
             ProfileSpec("contencao", "Contenção", "Contenção"),
             ProfileSpec("construtor", "Construtor", "Construtor"),
-            ProfileSpec("boxtobox", "Box-to-box", "Box to Box"),
+            ProfileSpec("boxtobox", "Dinâmico", "Dynamic"),
         ),
         compute_indices=_compute_meio_profiles,
     ),

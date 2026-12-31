@@ -50,8 +50,8 @@ POSITION_FAMILIES: dict[str, dict[str, Any]] = {
     "meio-campistas": {
         "label": "Meio-campistas",
         "positions": ["Meio-campista"],
-        "profiles": ["Contenção", "Construtor", "Box-to-box", "Híbrido"],
-        "profile_map": {"contencao": "Contenção", "construtor": "Construtor", "boxtobox": "Box-to-box"},
+        "profiles": ["Contenção", "Construtor", "Dinâmico", "Híbrido"],
+        "profile_map": {"contencao": "Contenção", "construtor": "Construtor", "boxtobox": "Dinâmico"},
     },
     "extremos": {
         "label": "Meias Ofensivos",

@@ -29,7 +29,7 @@ const FAMILY_SINGULAR: Record<PositionFamily, string> = {
 const ARCHETYPE_BY_SHARE_KEY: Record<PositionFamily, Record<string, string>> = {
   zagueiros: { defensor_area: "Defensor de Área", construtor: "Construtor", combativo: "Combativo" },
   laterais: { defensivo: "Defensivo", construtor: "Construtor", ofensivo: "Ofensivo" },
-  "meio-campistas": { contencao: "Contenção", construtor: "Construtor", boxtobox: "Box-to-box" },
+  "meio-campistas": { contencao: "Contenção", construtor: "Construtor", boxtobox: "Dinâmico" },
   extremos: { driblador: "Driblador", meia_ponta: "Meia Ponta", ruptura: "Ruptura" },
   atacantes: { finalizador: "Finalizador", alvo: "Alvo", movel: "Móvel" },
 };

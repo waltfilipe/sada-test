@@ -42,9 +42,9 @@ export const ROLE_INFO: Record<string, { desc: string; en: string; descEn: strin
     descEn: "Defends the box and plays long: clearances, interceptions and long passing, little forward play.",
   },
   "Lateral de corredor": {
-    desc: "Sobe e volta: conduções progressivas, duelos defensivos e chegada ao campo ofensivo.",
+    desc: "Ida e volta: ataca e defende — ações ofensivas, duelos defensivos e conduções progressivas.",
     en: "Wide full-back",
-    descEn: "Up and down the flank: progressive carries, defensive duels and arrival in the attacking half.",
+    descEn: "Up and down: attacks and defends — attacking actions, defensive duels and progressive carries.",
   },
   "Lateral por dentro": {
     desc: "Construtor puro: volume de passe curto, passes progressivos, poucos cruzamentos.",
@@ -173,7 +173,7 @@ export const ROLE_TRAITS: Record<string, { up: readonly RoleTrait[]; down: reado
   "Zagueiro posicional de saída": { up: [["Aéreo", "Jogo aéreo"], ["Passes Longos", "Passe longo"], ["Aéreo (ef)", "Acerto aéreo"], ["Rebatidas", "Rebatidas"]], down: [["Estilo de defesa", "Defesa agressiva"]] },
   "Zagueiro aberto": { up: [["Conduções Progressivas", "Condução progressiva"], ["Passes Progressivos", "Passe progressivo"], ["Duelos Defensivos", "Duelos defensivos"], ["Recuperações", "Recuperações"]], down: [] },
   "Lateral base": { up: [["Rebatidas", "Rebatidas"], ["Interceptações", "Interceptações"], ["Passes Longos", "Passe longo"], ["Tendência de Passe", "Passe direto"]], down: [["Altura", "Joga adiantado"], ["Ações Ofensivas", "Ações ofensivas"], ["Conduções Progressivas ao Terço Final", "Condução ao terço final"]] },
-  "Lateral de corredor": { up: [["Conduções Progressivas", "Condução progressiva"], ["Duelos Defensivos", "Duelos defensivos"], ["Conduções Progressivas ao Campo Ofensivo", "Condução ao campo ofensivo"], ["Altura", "Joga adiantado"]], down: [] },
+  "Lateral de corredor": { up: [["Ações Ofensivas", "Ações ofensivas"], ["Duelos Defensivos", "Duelos defensivos"], ["Conduções Progressivas", "Condução progressiva"], ["Recuperações", "Recuperações"]], down: [] },
   "Lateral por dentro": { up: [["Passes", "Volume de passe"], ["Passes Progressivos", "Passe progressivo"], ["Passes Recebidos", "Passes recebidos"], ["Passes para Terço Final", "Passe ao terço final"]], down: [["Cruzamentos", "Cruzamentos"], ["Tendência de Passe", "Passe direto"], ["Abertura", "Joga aberto"]] },
   "Ala": { up: [["Cruzamentos", "Cruzamentos"], ["CPPA", "Cruzamento para a área"], ["Passes para Terço Final", "Passe ao terço final"], ["Abertura", "Joga aberto"]], down: [] },
   "Lateral apoiador": { up: [["1v1 - Ofensivo", "Drible 1v1"], ["Ações Ofensivas", "Ações ofensivas"], ["Toques na Área", "Toques na área"], ["1v1 Ofensivo no Terço Final", "1v1 no terço final"]], down: [["Ações Defensivas e Recuperações", "Volume defensivo"]] },

@@ -62,7 +62,7 @@ export type LatCluster = {
   hist?: ClusterHistGrades;
 };
 
-export type McArchetype = "Contenção" | "Construtor" | "Box-to-box" | "Híbrido";
+export type McArchetype = "Contenção" | "Construtor" | "Dinâmico" | "Híbrido";
 
 export type McHybridBadge = "Volante Base" | "MC Combativo" | "MC Projetivo" | "MC Completo";
 
@@ -401,7 +401,7 @@ export function latHybridBadgeMetaFor(badge: string) {
   return LAT_HYBRID_BADGE_META.find((item) => item.badge === badge);
 }
 
-export const MC_ARCHETYPES: McArchetype[] = ["Contenção", "Construtor", "Box-to-box", "Híbrido"];
+export const MC_ARCHETYPES: McArchetype[] = ["Contenção", "Construtor", "Dinâmico", "Híbrido"];
 
 export const MC_HYBRID_BADGE_META: {
   badge: McHybridBadge;
@@ -484,7 +484,7 @@ export const MC_ARCHETYPE_META: {
     ],
   },
   {
-    archetype: "Box-to-box",
+    archetype: "Dinâmico",
     tone: "boxtobox",
     description: "Meio completo: ofensividade, duelos defensivos, interceptações e finalizações.",
     traits: [

@@ -21,7 +21,7 @@ export const FAMILY_PROFILE_META: Record<PositionFamily, ProfileMetaItem[]> = {
   "meio-campistas": [
     { key: "contencao", label: "Contenção", tone: "contencao" },
     { key: "construtor", label: "Construtor", tone: "construtor" },
-    { key: "boxtobox", label: "Box-to-box", tone: "boxtobox" },
+    { key: "boxtobox", label: "Dinâmico", tone: "boxtobox" },
   ],
   extremos: [
     { key: "driblador", label: "Driblador", tone: "driblador" },

@@ -429,6 +429,7 @@ const EN_LABELS: Record<string, string> = {
   "Referência Móvel": "Mobile Target",
   "Atacante Completo": "Complete Forward",
   "Box-to-box": "Box-to-box",
+  Dinâmico: "Dynamic",
   Combativo: "Combative",
   Construtor: "Ball-player",
   "Construtor Nato": "Natural Ball-player",

@@ -84,7 +84,7 @@ export const POSITION_COEF: Record<string, number> = {
 export const PROFILE_COEF: Record<string, Record<string, number>> = {
   zagueiros: { Construtor: 0.335, Combativo: 0.092 },
   laterais: { Construtor: 0.14, Híbrido: 0.04, Defensivo: -0.262 },
-  "meio-campistas": { Construtor: 0.236, "Box-to-box": 0.229, Híbrido: 0.134 },
+  "meio-campistas": { Construtor: 0.236, "Dinâmico": 0.229, Híbrido: 0.134 },
   extremos: { "Meia Ponta": 0.112, Ruptura: 0.014, Híbrido: -0.042 },
   atacantes: { Finalizador: 0.348, Móvel: 0.043, Híbrido: -0.363 },
 };

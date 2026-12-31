@@ -18,7 +18,7 @@ function metaFor(label: string, family: PositionFamily) {
     return latArchetypeMetaFor(label as "Defensivo" | "Construtor" | "Ofensivo" | "Híbrido");
   }
   if (family === "meio-campistas") {
-    return mcArchetypeMetaFor(label as "Contenção" | "Construtor" | "Box-to-box" | "Híbrido");
+    return mcArchetypeMetaFor(label as "Contenção" | "Construtor" | "Dinâmico" | "Híbrido");
   }
   if (family === "extremos") {
     return exArchetypeMetaFor(label as "Driblador" | "Meia Ponta" | "Ruptura" | "Híbrido");

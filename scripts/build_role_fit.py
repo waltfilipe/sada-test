@@ -68,9 +68,10 @@ FAMILIES: dict[str, dict] = {
             "Lateral base": (
                 {"Rebatidas *": 1, "Interceptações *": 1, "Passes Longos": 1, "Tendência de Passe": .8},
                 {"Duelos Aéreos": .6, INV("Altura"): .8, INV("Ações Ofensivas"): .8, INV("Conduções Progressivas ao Terço Final"): .5}),
+            # ida e volta (como o Box-to-box do meio): ataca e defende; sem leitura de posição
             "Lateral de corredor": (
-                {"Conduções Progressivas": 1, "Duelos Defensivos *": 1, "Conduções Progressivas ao Campo Ofensivo": 1},
-                {"Altura": .8, "Ações Ofensivas": .5, "Conduções Progressivas ao Terço Final": .5, "Recuperações *": .4}),
+                {"Ações Ofensivas": 1, "Duelos Defensivos *": 1, "Conduções Progressivas": .8},
+                {"Recuperações *": .6, "Conduções Progressivas ao Campo Ofensivo": .5, "Interceptações *": .4, "Duelos Defensivos (ef)": .4}),
             "Lateral por dentro": (
                 {"Passes *": 1, "Passes Progressivos *": 1, "Passes Recebidos": .8, INV("Cruzamentos"): .8, INV("Tendência de Passe"): .8},
                 {"Passes para Terço Final *": .6, "Passes Progressivos (ef)": .5, "Disputas com Bola (ef)": .4, INV("Abertura"): .6, INV("Toques na Área"): .4}),

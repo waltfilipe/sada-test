@@ -26,6 +26,7 @@ export function profileTone(profile: string): string {
       return "ofensivo";
     case "Contenção":
       return "contencao";
+    case "Dinâmico":
     case "Box-to-box":
     case "Box to Box":
       return "boxtobox";

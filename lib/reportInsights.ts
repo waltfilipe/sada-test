@@ -127,7 +127,7 @@ const PROFILE_PHRASE: Record<string, Pair> = {
   Vertical: { pt: "perfil vertical: acelera o jogo e busca o passe que quebra linhas", en: "vertical profile: speeds play up and looks for line-breaking passes" },
   Ofensivo: { pt: "perfil de ataque: apoia, pisa na área e participa da criação", en: "attacking profile: supports, gets into the box and helps create" },
   Contenção: { pt: "perfil de contenção: protege a defesa e recupera bola sem muita ambição com a posse", en: "screening profile: protects the back line and recovers without much ambition on the ball" },
-  "Box-to-box": { pt: "perfil de ida e volta: cobre muito campo nas duas fases", en: "box-to-box profile: covers a lot of pitch in both phases" },
+  Dinâmico: { pt: "perfil de ida e volta: cobre muito campo nas duas fases", en: "box-to-box profile: covers a lot of pitch in both phases" },
   Driblador: { pt: "perfil de condução: desequilibra no 1v1 e carrega a bola", en: "carrying profile: unbalances in 1v1 and drives with the ball" },
   "Meia Ponta": { pt: "perfil de criação entre linhas: associa e cria de dentro", en: "between-the-lines creator: combines and creates from inside" },
   Ruptura: { pt: "perfil de ruptura: ataca o espaço e a profundidade", en: "runner profile: attacks space and depth" },

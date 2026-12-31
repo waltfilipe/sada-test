@@ -532,7 +532,7 @@ const FAMILIES: Record<string, FamilyDef> = {
       {
         key: "b2b",
         fm: "Box-To-Box Midfielder",
-        profile: "Box-to-box",
+        profile: "Dinâmico",
         name: p("Box-to-box", "Box-To-Box Midfielder"),
         blurb: p("Sobe e desce o campo: chega ao ataque e volta para recuperar", "Runs up and down: joins attacks and recovers"),
         traits: { defensivos: 0.3, ofensividade: 0.25, dribles: 0.2, passes: 0.15, finais: 0.1 },

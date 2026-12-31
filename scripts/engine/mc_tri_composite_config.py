@@ -38,7 +38,7 @@ MC_PROFILES: tuple[ProfileCompositeSpec, ...] = (
     ),
     ProfileCompositeSpec(
         slug="boxtobox",
-        archetype_label="Box-to-box",
+        archetype_label="Dinâmico",
         nota_col="nota_boxtobox",
         share_col="cluster_share_boxtobox",
         raw_col="comp_boxtobox_raw",

@@ -67,13 +67,13 @@ function buildRows(cluster: PositionCluster): MixRow[] {
     const shareMap: Record<McArchetype, number | undefined> = {
       Contenção: cluster.shares.contencao,
       Construtor: cluster.shares.construtor,
-      "Box-to-box": cluster.shares.boxtobox,
+      "Dinâmico": cluster.shares.boxtobox,
       Híbrido: undefined,
     };
     const ratingMap: Record<Exclude<McArchetype, "Híbrido">, number> = {
       Contenção: cluster.ratings.contencao,
       Construtor: cluster.ratings.construtor,
-      "Box-to-box": cluster.ratings.boxtobox,
+      "Dinâmico": cluster.ratings.boxtobox,
     };
     return MC_ARCHETYPE_META.filter((item) => item.archetype !== "Híbrido").map((item) => ({
       key: item.archetype,
@@ -198,7 +198,7 @@ export function ArchetypeMixCard({ cluster }: Props) {
 
 const ZAG_ARCHETYPES = new Set<string>(["Defensor de Área", "Construtor", "Combativo"]);
 const LAT_ARCHETYPES = new Set<string>(["Defensivo", "Construtor", "Ofensivo", "Híbrido"]);
-const MC_ARCHETYPES = new Set<string>(["Contenção", "Construtor", "Box-to-box", "Híbrido"]);
+const MC_ARCHETYPES = new Set<string>(["Contenção", "Construtor", "Dinâmico", "Híbrido"]);
 const LAT_HYBRID_BADGES = new Set<string>(["Lateral Base", "Lateral Moderno", "Lateral Projetivo", "Lateral Completo"]);
 const MC_HYBRID_BADGES = new Set<string>(["Volante Base", "MC Combativo", "MC Projetivo", "MC Completo"]);
 const EX_ARCHETYPES = new Set<string>(["Driblador", "Meia Ponta", "Ruptura", "Híbrido"]);
