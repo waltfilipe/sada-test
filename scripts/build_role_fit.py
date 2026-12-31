@@ -105,9 +105,6 @@ FAMILIES: dict[str, dict] = {
             "Médio ofensivo": (
                 {"Passes Chave": 1, "Passes Criativos": 1, "1v1 - Ofensivo": 1},
                 {"Passes para Terço Final *": .6, "Pré Assistências e xA": .6, "Disputas com Bola": .4, "Conduções Progressivas": .4, INV("Abertura"): .6}),
-            "Médio aberto": (
-                {"Cruzamentos": 1, "Ações Ofensivas": 1, "Abertura": .8},
-                {"Passes para Terço Final *": .5, "Conduções Progressivas ao Terço Final": .5, INV("Duelos Defensivos *"): .5, INV("Interceptações *"): .4}),
         },
         # cruzar muito não combina com o médio ofensivo (só acima do percentil 50)
         "cross_penalty": ("Médio ofensivo",),

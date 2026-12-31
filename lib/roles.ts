@@ -91,11 +91,6 @@ export const ROLE_INFO: Record<string, { desc: string; en: string; descEn: strin
     en: "Attacking midfielder",
     descEn: "Creates centrally: key passes, creative passes and 1v1s.",
   },
-  "Médio aberto": {
-    desc: "Joga pelo lado: cruzamentos e ações ofensivas, menos defensivo.",
-    en: "Wide midfielder",
-    descEn: "Plays wide: crosses and offensive actions, less defensive.",
-  },
   "Extremo aberto": {
     desc: "Pela linha: cruzamentos, drible e conduções progressivas.",
     en: "Touchline winger",
@@ -188,7 +183,6 @@ export const ROLE_TRAITS: Record<string, { up: readonly RoleTrait[]; down: reado
   "Armador recuado": { up: [["Passes", "Volume de passe"], ["Passes Progressivos", "Passe progressivo"], ["Passes Recebidos", "Passes recebidos"], ["Passes Longos", "Passe longo"]], down: [["Ações Ofensivas", "Ações ofensivas"], ["Toques na Área", "Toques na área"]] },
   "Box-to-box": { up: [["Duelos Defensivos", "Duelos defensivos"], ["Ações Ofensivas", "Ações ofensivas"], ["Toques na Área", "Toques na área"], ["Recuperações", "Recuperações"]], down: [] },
   "Médio ofensivo": { up: [["Passes Chave", "Passes-chave"], ["Passes Criativos", "Passes criativos"], ["1v1 - Ofensivo", "Drible 1v1"], ["Passes para Terço Final", "Passe ao terço final"]], down: [["Abertura", "Joga aberto"]] },
-  "Médio aberto": { up: [["Cruzamentos", "Cruzamentos"], ["Ações Ofensivas", "Ações ofensivas"], ["Abertura", "Joga aberto"], ["Passes para Terço Final", "Passe ao terço final"]], down: [["Duelos Defensivos", "Duelos defensivos"], ["Interceptações", "Interceptações"]] },
   "Extremo aberto": { up: [["Cruzamentos", "Cruzamentos"], ["1v1 - Ofensivo", "Drible 1v1"], ["Conduções Progressivas", "Condução progressiva"], ["Abertura", "Joga aberto"]], down: [] },
   "Extremo central de habilidade": { up: [["1v1 - Ofensivo", "Drible 1v1"], ["Passes Criativos", "Passes criativos"], ["Passes Chave", "Passes-chave"], ["Disputas com Bola", "Disputas com bola"]], down: [["Abertura", "Joga aberto"], ["Passes", "Volume de passe"]] },
   "Extremo central de finalização": { up: [["xG", "xG"], ["1v1 - Ofensivo", "Drible 1v1"], ["Conduções para Área", "Condução para a área"], ["Finalizações", "Finalizações"]], down: [["Passes Chave", "Passes-chave"], ["Abertura", "Joga aberto"]] },

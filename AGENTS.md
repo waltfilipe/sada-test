@@ -663,7 +663,7 @@ Campos por jogo: d, cid/comp, rd, min, xi, in/out, g/a, yc, rc, yrc, opp, sc, v,
 
 `python scripts/build_role_fit.py` (`--league X`, `--dry-run`) grava `role_fit = {fam, roles:[{r, st, pct}], best}`
 em family-*.json (raiz + seasons) e profiles/ de toda liga. Rode após rebuilds de dados (lê `aspects`,
-`xprog.team_p90` e `match_positions`). Cada família tem 5–7 funções com métricas essenciais e complementares
+`xprog.team_p90` e `match_positions`). Cada família tem 5–6 funções com métricas essenciais e complementares
 (percentis da ficha; `("inv", k)` = pouco de k): encaixe = 0,45·média(essenciais) + 0,25·média(complementares)
 + 0,30·min(essenciais). Volume defensivo/de passe ajustado à posse (zagueiros, laterais, meio-campistas;
 meias ofensivos e atacantes sem ajuste); abertura/altura pela posição média por jogo. Estrelas = percentil
@@ -671,7 +671,7 @@ do encaixe contra a posição na liga em **todas as temporadas** (900+ min; esta
 menos de 450/270 min ficam sem bloco): ≥90 → 5, ≥70 → 4, ≥40 → 3, ≥15 → 2. Sem GPS.
 Funções: zagueiros (de saída, Stopper, posicional, posicional de saída, aberto), laterais (base, de
 corredor, por dentro, Ala, apoiador), meio-campistas (Half-back, destruidor, protetor, armador recuado,
-Box-to-box, médio ofensivo, médio aberto), meias ofensivos (extremo aberto, central de habilidade, central
+Box-to-box, médio ofensivo), meias ofensivos (extremo aberto, central de habilidade, central
 de finalização, Camisa 10, Meia-atacante), atacantes (Falso 9, segundo atacante, sustentação, ruptura,
 Camisa 9). Descrição/tradução de cada uma em `lib/roles.ts` — mude junto com o script.
 Tela: ficha = mapa de calor → Perfil → Funções (`RoleStarsCard.tsx`) → estatísticas (`.profile-middle-pair`
