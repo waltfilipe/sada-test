@@ -487,7 +487,7 @@ const SCREEN_SECTION_COLORS: Record<string, string> = {
   Ofensividade: "#f87171",
   Defensivos: "#34d399",
   Aéreo: "#2dd4bf",
-  "Disciplina e Erros": "#a3e635",
+  "Saldo Defensivo": "#a3e635",
 };
 
 const PRINT_SECTION_COLORS: Record<string, string> = {
@@ -499,7 +499,7 @@ const PRINT_SECTION_COLORS: Record<string, string> = {
   Ofensividade: "#dc2626",
   Defensivos: "#059669",
   Aéreo: "#0d9488",
-  "Disciplina e Erros": "#4d7c0f",
+  "Saldo Defensivo": "#4d7c0f",
 };
 
 /** Opacidade de cada faixa de 25 pontos no radar em degraus (mais forte = faixa mais alta). */

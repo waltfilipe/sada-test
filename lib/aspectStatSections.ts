@@ -23,9 +23,9 @@ const ZAG_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
   },
   {
-    title: "Disciplina e Erros",
+    title: "Saldo Defensivo",
     tone: "eficiencia",
-    labels: ["Saldo Defensivo", "Faltas por 90"],
+    labels: ["Saldo Defensivo"],
   },
   {
     title: "Aéreo",
@@ -51,9 +51,9 @@ const LAT_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
   },
   {
-    title: "Disciplina e Erros",
+    title: "Saldo Defensivo",
     tone: "eficiencia",
-    labels: ["Saldo Defensivo", "Faltas por 90"],
+    labels: ["Saldo Defensivo"],
   },
   {
     title: "Aéreo",
@@ -94,9 +94,9 @@ const MC_STAT_SECTIONS: StatSectionSpec[] = [
     labels: ["Duelos Defensivos", "Ações Defensivas e Recuperações"],
   },
   {
-    title: "Disciplina e Erros",
+    title: "Saldo Defensivo",
     tone: "eficiencia",
-    labels: ["Saldo Defensivo", "Faltas por 90"],
+    labels: ["Saldo Defensivo"],
   },
   {
     title: "Aéreo",
@@ -116,7 +116,7 @@ const MC_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Conduções Progressivas", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
+    labels: ["Disputas com Bola", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final", "Conduções Progressivas"],
   },
   {
     title: "Ofensividade",
@@ -144,7 +144,7 @@ const EX_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Conduções Progressivas", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
+    labels: ["Disputas com Bola", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final", "Conduções Progressivas"],
   },
   {
     title: "Finalização",
@@ -172,7 +172,7 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Finalização",
     tone: "finalizacao",
-    labels: ["Gols", "Gols e xG", "Finalizações", "Efetividade"],
+    labels: ["Gols e xG", "Finalizações", "Efetividade"],
   },
   {
     title: "Aéreo",
@@ -192,7 +192,7 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Conduções Progressivas", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
+    labels: ["Disputas com Bola", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final", "Conduções Progressivas"],
   },
   {
     title: "Ofensividade",
@@ -251,6 +251,29 @@ function withFoulsDrawn(item: AspectItem, all: AspectItem[]): AspectItem {
   };
 }
 
+const SALDO_LABEL = "Saldo Defensivo";
+export const FOULS_COMMITTED_LABEL = "Faltas por 90";
+
+/**
+ * Cartão "Saldo Defensivo": as faltas cometidas entram logo abaixo de "Erros Totais".
+ * Só exibição — o selo (pair_badge) e a nota seguem com erros + índice do saldo. A barra
+ * vai invertida (menos faltas = barra maior), na mesma leitura dos erros.
+ */
+function withFoulsCommitted(item: AspectItem, all: AspectItem[]): AspectItem {
+  const fouls = all.find((row) => row.label === FOULS_COMMITTED_LABEL);
+  const subs = item.sub_metrics ?? [];
+  if (!fouls || subs.some((row) => row.label === FOULS_COMMITTED_LABEL)) return item;
+  const row = {
+    label: FOULS_COMMITTED_LABEL,
+    percentile: fouls.percentile != null ? 100 - fouls.percentile : 0,
+    display_value: fouls.display_value,
+  };
+  const at = subs.findIndex((sub) => sub.label === "Erros Totais");
+  const next = [...subs];
+  next.splice(at >= 0 ? at + 1 : next.length, 0, row);
+  return { ...item, sub_metrics: next };
+}
+
 const BOX_CARRIES_LABEL = "Conduções para Área";
 const OFFENSIVE_HALF_CARRIES_LABEL = "Conduções Progressivas ao Campo Ofensivo";
 const FINAL_THIRD_CARRIES_LABEL = "Conduções Progressivas ao Terço Final";
@@ -265,6 +288,7 @@ const PROGRESSION_EXTRAS = [OFFENSIVE_HALF_CARRIES_LABEL, FINAL_THIRD_CARRIES_LA
  */
 export function withProgressionGroup(item: AspectItem | undefined, all: AspectItem[]): AspectItem | undefined {
   if (item?.label === DUELS_WITH_BALL_LABEL) return withFoulsDrawn(item, all);
+  if (item?.label === SALDO_LABEL && item.kind === "def_efficiency_group") return withFoulsCommitted(item, all);
   if (!item || item.label !== PROGRESSION_LABEL || item.sub_metrics?.length) return item;
   const extras = PROGRESSION_EXTRAS.map((label) => all.find((row) => row.label === label)).filter(
     (row): row is AspectItem => Boolean(row),

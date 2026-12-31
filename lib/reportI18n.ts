@@ -322,7 +322,7 @@ export const REPORT_COPY = {
 
 const EN_SECTIONS: Record<string, string> = {
   Defensivos: "Defending",
-  "Disciplina e Erros": "Discipline & Errors",
+  "Saldo Defensivo": "Defensive Balance",
   Aéreo: "Aerial",
   Passes: "Passing",
   "Dribles e Condução": "Dribbling & Carrying",

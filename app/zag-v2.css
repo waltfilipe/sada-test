@@ -793,7 +793,9 @@
 
 .role-stars-list {
   display: grid;
-  gap: 0.28rem;
+  flex: 1;
+  grid-auto-rows: 1fr;
+  gap: 0.3rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -801,8 +803,10 @@
 
 .role-stars-row {
   display: grid;
+  align-content: center;
+  height: 100%;
   gap: 0.3rem;
-  padding: 0.4rem 0.55rem 0.45rem;
+  padding: 0.45rem 0.6rem;
   border: 1px solid rgba(186, 204, 224, 0.1);
   border-radius: 8px;
   background: rgba(8, 16, 28, 0.35);
@@ -827,52 +831,71 @@
   gap: 0.6rem;
 }
 
-.role-traits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.22rem;
+/* Card que abre embaixo da linha da função: o atleta avaliado naquela função. */
+.role-drop {
+  position: fixed;
+  z-index: 80;
+  border: 1px solid rgba(254, 215, 102, 0.34);
+  border-radius: 10px;
+  background: #0d1928;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  animation: role-drop-in 0.14s ease-out;
 }
 
-.role-trait {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 0.3rem;
-  height: 1.2rem;
-  padding: 0 0.45rem;
-  border: 1px solid rgba(74, 222, 128, 0.22);
+.role-drop::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 1.1rem;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid rgba(254, 215, 102, 0.34);
+  border-left: 1px solid rgba(254, 215, 102, 0.34);
+  background: #0d1928;
+  transform: rotate(45deg);
+}
+
+.role-drop.is-up::before {
+  top: auto;
+  bottom: -6px;
+  transform: rotate(225deg);
+}
+
+@keyframes role-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.role-drop .role-read {
+  width: auto;
+  border-radius: 10px;
+}
+
+.role-read-verdict em {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.4rem;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(74, 222, 128, 0.1), rgba(74, 222, 128, 0.03));
-  color: #c9f7d8;
-  font-size: 0.6rem;
-  font-weight: 650;
-  line-height: 1;
-  white-space: nowrap;
+  background: rgba(254, 215, 102, 0.16);
+  color: var(--gold, #fed766);
+  font-size: 0.54rem;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 1px;
 }
 
-.role-trait::before {
-  content: "+";
-  color: #4ade80;
-  font-weight: 900;
-}
-
-.role-trait.is-down {
-  border-color: rgba(248, 113, 113, 0.24);
-  background: linear-gradient(180deg, rgba(248, 113, 113, 0.1), rgba(248, 113, 113, 0.03));
-  color: #fcd0d0;
-}
-
-.role-trait.is-down::before {
-  content: "−";
-  color: #f87171;
-}
-
-/* Tooltip da função: o atleta avaliado naquela função. */
-.tip-portal:has(.role-read) {
-  max-width: 340px;
-  padding: 0;
-  overflow: hidden;
-  border-color: rgba(254, 215, 102, 0.3);
+.role-stars-row.is-open {
+  border-color: rgba(254, 215, 102, 0.55);
+  background: rgba(254, 215, 102, 0.08);
 }
 
 .role-read {
