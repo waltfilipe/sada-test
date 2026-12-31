@@ -1,0 +1,50 @@
+# Atualiza valor de mercado, contrato, clube e empréstimo do Transfermarkt nas linhas da
+# temporada corrente (scripts/refresh_tm_values.py) e publica em main (o Vercel faz o deploy).
+# Toda segunda às 06:00 (Brasília); também dá para rodar à mão em Actions › Run workflow.
+name: Atualizar Transfermarkt
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-transfermarkt
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dependências
+        run: pip install requests
+
+      - name: Ler o Transfermarkt
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python scripts/refresh_tm_values.py
+
+      - name: Publicar
+        run: |
+          if git diff --quiet -- data; then
+            echo "Nada mudou no Transfermarkt."
+            exit 0
+          fi
+          git config user.name "sada-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u data
+          git commit -m "Transfermarkt: valores e contratos de $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -715,3 +715,36 @@
 .matchlog-perf-readout b {
   color: #f1f5f9;
 }
+
+/* faixa sob o mouse acende os jogos dela na tira */
+.matchlog-perf-bar > span,
+.matchlog-perf-legend li {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.matchlog-perf-bar > span.is-off,
+.matchlog-perf-legend li.is-off {
+  opacity: 0.3;
+}
+
+.matchlog-perf-bar > span.is-on {
+  box-shadow: 0 0 0 2px rgba(226, 232, 240, 0.7);
+}
+
+.matchlog-perf-cell {
+  transition: opacity 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+.matchlog-perf-cell.is-dim {
+  opacity: 0.18;
+}
+
+.matchlog-perf-cell.is-lit {
+  box-shadow: 0 0 0 1.5px #e2e8f0, 0 0 10px rgba(45, 212, 191, 0.6);
+  transform: translateY(-2px);
+}
+
+.matchlog-perf + .matchlog-chart-outer {
+  margin-top: 0.1rem;
+}

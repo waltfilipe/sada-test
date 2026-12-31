@@ -6,7 +6,6 @@ import {
   CONSISTENCY_MIN_GAMES,
   CONSISTENCY_MIN_MINUTES,
   LEAGUE_TM_COMPS,
-  consistencyOf,
   gradeClass,
   gradeOf,
 } from "@/lib/matchGrades";
@@ -335,7 +334,9 @@ const GRADE_ALPHA: Record<string, number> = { "A+": 1, A: 0.84, "B+": 0.64, B: 0
  */
 function PerformancePanel({ games }: { games: MatchLogGame[] }) {
   const [hover, setHover] = useState<number | null>(null);
+  const [band, setBand] = useState<string | null>(null);
   const rated = games.filter((game) => game.st === "played" && game.ss?.r);
+  const bandOf = (r: number) => PERF_BANDS.find((b) => r >= b.min)!.key;
   const full = rated.filter((game) => (game.min ?? 0) >= CONSISTENCY_MIN_MINUTES);
   const counts = PERF_BANDS.map((band, index) => ({
     ...band,
@@ -351,13 +352,25 @@ function PerformancePanel({ games }: { games: MatchLogGame[] }) {
       <div className="matchlog-perf-bar" role="img" aria-label={counts.map((c) => `${c.label}: ${c.n}`).join(", ")}>
         {counts.map((c) =>
           c.n ? (
-            <span key={c.key} className={`pf-${c.key}`} style={{ flexGrow: c.n }} title={`${c.label} (${c.hint}): ${c.n} jogos`} />
+            <span
+              key={c.key}
+              className={`pf-${c.key}${band === c.key ? " is-on" : ""}${band && band !== c.key ? " is-off" : ""}`}
+              style={{ flexGrow: c.n }}
+              title={`${c.label} (${c.hint}): ${c.n} jogos`}
+              onMouseEnter={() => setBand(c.key)}
+              onMouseLeave={() => setBand(null)}
+            />
           ) : null,
         )}
       </div>
       <ul className="matchlog-perf-legend">
         {counts.map((c) => (
-          <li key={c.key} className={`pf-${c.key}`}>
+          <li
+            key={c.key}
+            className={`pf-${c.key}${band && band !== c.key ? " is-off" : ""}`}
+            onMouseEnter={() => setBand(c.key)}
+            onMouseLeave={() => setBand(null)}
+          >
             <i aria-hidden="true" />
             <span>{c.label}</span>
             <b className="tabular">{c.n}</b>
@@ -371,10 +384,14 @@ function PerformancePanel({ games }: { games: MatchLogGame[] }) {
         {rated.map((game, index) => {
           const grade = gradeOf(game.ss!.r as number);
           const short = (game.min ?? 0) < CONSISTENCY_MIN_MINUTES;
+          // faixa sob o mouse: jogos dela acendem, os outros apagam (jogo curto não entra na faixa)
+          const lit = band != null && !short && bandOf(game.ss!.r as number) === band;
           return (
             <span
               key={`${game.d}-${index}`}
-              className={`matchlog-perf-cell${short ? " is-short" : ""}${hover === index ? " is-hover" : ""}`}
+              className={`matchlog-perf-cell${short ? " is-short" : ""}${hover === index ? " is-hover" : ""}${
+                band ? (lit ? " is-lit" : " is-dim") : ""
+              }`}
               style={{ ["--a" as string]: GRADE_ALPHA[grade] ?? 0.2 }}
               onMouseEnter={() => setHover(index)}
               aria-label={`${fmtDate(game.d)} · ${grade}`}
@@ -420,14 +437,16 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
   const [state, setState] = useState<FetchState>({ status: "loading" });
   const [compFilter, setCompFilter] = useState<string | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
-  const [tab, setTab] = useState<"perf" | "minutes">("perf");
   const uid = useId().replace(/:/g, "");
   const outerRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [tipPos, setTipPos] = useState<{ x: number; flip: boolean } | null>(null);
   const { league, family } = routeContext(usePathname());
   // competição sem Transfermarkt (ou atleta sem tm): histórico pelo SofaScore
-  const fromSofascore = Boolean(ssId) && (!tmId || (league != null && LEAGUE_TM_COMPS[league]?.length === 0));
+  // tm sem histórico baixado (404): cai para o SofaScore quando a linha tem id SS
+  const [ssFallback, setSsFallback] = useState(false);
+  const fromSofascore =
+    Boolean(ssId) && (ssFallback || !tmId || (league != null && LEAGUE_TM_COMPS[league]?.length === 0));
   // histórico só da competição da ficha aberta (Série C → só jogos da Série C)
   const leagueComps = fromSofascore ? (league ? [league] : undefined) : league ? LEAGUE_TM_COMPS[league] : undefined;
   const logUrl = fromSofascore
@@ -442,12 +461,14 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
         if (!cancelled) setState({ status: "ok", log });
       })
       .catch(() => {
-        if (!cancelled) setState({ status: "error" });
+        if (cancelled) return;
+        if (!fromSofascore && ssId) setSsFallback(true);
+        else setState({ status: "error" });
       });
     return () => {
       cancelled = true;
     };
-  }, [logUrl]);
+  }, [logUrl, fromSofascore, ssId]);
 
   const yearGames = useMemo(() => {
     if (state.status !== "ok") return [];
@@ -482,7 +503,7 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
     ro.observe(el);
     setAvailW(el.clientWidth - 8);
     return () => ro.disconnect();
-  }, [state.status, games.length, tab]);
+  }, [state.status, games.length]);
 
   // Wyscout vale para a competição da ficha inteira: só sem filtro de competição
   const wyscout = leagueComps && !compFilter && seasonStats ? seasonStats : null;
@@ -507,7 +528,6 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
     };
   }, [games, wyscout]);
 
-  const consistency = useMemo(() => consistencyOf(totals.fullRatings, family), [totals.fullRatings, family]);
   const compName = games.find((game) => game.comp)?.comp ?? null;
 
   const injuries = useMemo(
@@ -669,67 +689,9 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
                   </div>
                 </div>
 
-                {hasRatings ? (
-                  <div className="matchlog-tabs" role="tablist" aria-label="Visão do histórico">
-                    {(
-                      [
-                        ["perf", "Desempenho"],
-                        ["minutes", "Minutos por jogo"],
-                      ] as const
-                    ).map(([key, label]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        role="tab"
-                        aria-selected={tab === key}
-                        className={tab === key ? "is-active" : ""}
-                        onClick={() => setTab(key)}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
+                {hasRatings ? <PerformancePanel games={games} /> : null}
 
-                {hasRatings && tab === "perf" ? (
-                  <section
-                    className={`matchlog-consistency${consistency ? ` is-${consistency.kind}` : " is-normal"}`}
-                    aria-label="Consistência de desempenho"
-                    title={
-                      consistency
-                        ? `Índice de consistência ${consistency.index}/100 · ${consistency.games} jogos com 45+ min, contra a régua da posição`
-                        : undefined
-                    }
-                  >
-                    <span className="matchlog-consistency-kicker">Consistência</span>
-                    <strong>{consistency ? consistency.label : "Amostra curta"}</strong>
-                    <span className="matchlog-consistency-text">
-                      {consistency
-                        ? consistency.text
-                        : `${totals.fullRatings.length} de ${CONSISTENCY_MIN_GAMES} jogos com 45+ min para avaliar.`}
-                    </span>
-                    {consistency ? (
-                      <span className="matchlog-consistency-grades">
-                        {(
-                          [
-                            ["Piso", consistency.floor],
-                            ["Típico", consistency.typical],
-                            ["Teto", consistency.ceiling],
-                          ] as const
-                        ).map(([label, grade]) => (
-                          <span key={label} className="matchlog-consistency-grade">
-                            <small>{label}</small>
-                            <span className="matchlog-grade is-mono">{grade}</span>
-                          </span>
-                        ))}
-                      </span>
-                    ) : null}
-                  </section>
-                ) : null}
-
-                {hasRatings && tab === "perf" ? <PerformancePanel games={games} /> : null}
-
-                {!hasRatings || tab === "minutes" ? (
+                {(
                 <>
                 <div className="matchlog-chart-outer" ref={outerRef}>
                 <div className="matchlog-chart-scroll" ref={scrollRef}>
@@ -1087,7 +1049,7 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
                   ) : null}
                 </div>
                 </>
-                ) : null}
+                )}
               </>
             )}
 
