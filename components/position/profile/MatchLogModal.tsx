@@ -411,6 +411,250 @@ function PerformancePanel({
   );
 }
 
+/** Os três níveis de adversário (terços da classificação da temporada). */
+const OPP_TIERS = [
+  { tier: 1, label: "Melhores times", short: "Melhores", cls: "ot-top" },
+  { tier: 2, label: "Times medianos", short: "Medianos", cls: "ot-mid" },
+  { tier: 3, label: "Piores times", short: "Piores", cls: "ot-low" },
+] as const;
+
+/** Placar do ponto de vista do time do atleta ("2-1" = venceu). */
+function resultOf(game: MatchLogGame): "V" | "E" | "D" | null {
+  const [own, opp] = (game.sc ?? "").split("-").map(Number);
+  if (!Number.isFinite(own) || !Number.isFinite(opp)) return null;
+  return own > opp ? "V" : own === opp ? "E" : "D";
+}
+
+type TierStats = {
+  tier: 1 | 2 | 3;
+  games: MatchLogGame[];
+  played: number;
+  xi: number;
+  minutes: number;
+  goals: number;
+  assists: number;
+  ga90: number | null;
+  mean: number | null;
+  full: number;
+  bands: Record<BandKey, number>;
+  good: number | null;
+  res: { V: number; E: number; D: number };
+  range: [number, number] | null;
+};
+
+function tierStats(games: MatchLogGame[], tier: 1 | 2 | 3): TierStats {
+  const list = games.filter((game) => game.ss?.ot === tier);
+  const played = list.filter((game) => game.st === "played" && (game.min ?? 0) > 0);
+  const minutes = played.reduce((sum, game) => sum + (game.min ?? 0), 0);
+  const goals = played.reduce((sum, game) => sum + (game.g ?? 0), 0);
+  const assists = played.reduce((sum, game) => sum + (game.a ?? 0), 0);
+  const full = played.filter(isFullRated);
+  const bands = { hi: 0, ok: 0, mid: 0, lo: 0 } as Record<BandKey, number>;
+  for (const game of full) bands[bandOf(game.ss!.r as number)] += 1;
+  const res = { V: 0, E: 0, D: 0 };
+  for (const game of played) {
+    const r = resultOf(game);
+    if (r) res[r] += 1;
+  }
+  const pos = list.map((game) => game.ss?.op).filter((p): p is number => p != null);
+  return {
+    tier,
+    games: list,
+    played: played.length,
+    xi: played.filter((game) => game.xi).length,
+    minutes,
+    goals,
+    assists,
+    ga90: minutes >= 90 ? ((goals + assists) * 90) / minutes : null,
+    mean: full.length ? full.reduce((sum, game) => sum + (game.ss!.r as number), 0) / full.length : null,
+    full: full.length,
+    bands,
+    good: full.length ? (bands.hi + bands.ok) / full.length : null,
+    res,
+    range: pos.length ? [Math.min(...pos), Math.max(...pos)] : null,
+  };
+}
+
+const fmt1 = (value: number) => value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * Tela "Contra quem jogou": o desempenho do atleta contra o terço de cima, o meio e o terço de
+ * baixo da classificação da temporada (pontos por jogo, scripts/build_standings.py).
+ */
+function OpponentView({ games, onBack }: { games: MatchLogGame[]; onBack: () => void }) {
+  const stats = OPP_TIERS.map((t) => tierStats(games, t.tier));
+  const untiered = games.filter((game) => game.st === "played" && (game.min ?? 0) > 0 && !game.ss?.ot).length;
+  const n = games.find((game) => game.ss?.on)?.ss?.on ?? null;
+  const cut1 = n ? Math.round(n / 3) : null;
+  const cut2 = n ? Math.round((2 * n) / 3) : null;
+  const ranges: Record<number, string> = n
+    ? { 1: `1º a ${cut1}º`, 2: `${cut1! + 1}º a ${cut2}º`, 3: `${cut2! + 1}º a ${n}º` }
+    : {};
+  const withMean = stats.filter((s) => s.mean != null && s.full >= 3);
+  const sorted = [...withMean].sort((a, b) => b.mean! - a.mean!);
+  // "melhor rendimento" só quando a faixa se separa das outras (0,15 de nota)
+  const best = sorted.length >= 2 && sorted[0].mean! - sorted[1].mean! >= 0.15 ? sorted[0] : null;
+  const top = stats[0];
+  const low = stats[2];
+  let reading: string | null = null;
+  if (top.mean != null && low.mean != null && top.full >= 3 && low.full >= 3) {
+    const gap = top.mean - low.mean;
+    reading =
+      gap >= -0.15 && gap <= 0.15
+        ? "Rende parecido contra os melhores e contra os piores: o nível do adversário pouco muda o jogo dele."
+        : gap > 0.15
+          ? "Cresce contra os melhores: as notas sobem quando o adversário é do terço de cima."
+          : gap < -0.5
+            ? "Cai bastante contra os melhores: as notas são bem maiores contra o terço de baixo."
+            : "Rende mais contra os times de baixo, o caminho mais comum: contra os melhores a nota cai um pouco.";
+  }
+  const maxGa = Math.max(0.01, ...stats.map((s) => s.ga90 ?? 0));
+  const maxGood = 1;
+  return (
+    <section className="matchlog-opp" aria-label="Desempenho por nível do adversário">
+      <div className="matchlog-opp-head">
+        <button type="button" className="matchlog-opp-back" onClick={onBack}>
+          <i className="fa-solid fa-arrow-left" aria-hidden="true" /> Voltar ao histórico
+        </button>
+        <p>
+          Adversários divididos pela classificação da temporada{n ? ` (${n} times)` : ""}, em pontos por jogo. Nota só
+          em jogos de 45+ min.
+        </p>
+      </div>
+      {reading ? <p className="matchlog-opp-reading">{reading}</p> : null}
+      <div className="matchlog-opp-grid">
+        {OPP_TIERS.map((t, i) => {
+          const s = stats[i];
+          const total = s.full || 1;
+          return (
+            <article key={t.tier} className={`matchlog-opp-card ${t.cls}${best && best.tier === t.tier ? " is-best" : ""}`}>
+              <header>
+                <span className="matchlog-opp-title">{t.label}</span>
+                <span className="matchlog-opp-range">{ranges[t.tier] ?? ""}</span>
+                {best && best.tier === t.tier ? <span className="matchlog-opp-tag">Melhor rendimento</span> : null}
+              </header>
+              {s.played ? (
+                <>
+                  <div className="matchlog-opp-grade">
+                    {s.mean != null ? (
+                      <b className={`matchlog-grade ${gradeCls(s.mean)}`}>{gradeOf(s.mean)}</b>
+                    ) : (
+                      <b className="matchlog-grade is-mono">–</b>
+                    )}
+                    <span>
+                      nota média
+                      <small className="tabular">{s.full} jogos com 45+ min</small>
+                    </span>
+                  </div>
+                  <div className="matchlog-perf-bar matchlog-opp-bands" aria-hidden="true">
+                    {PERF_BANDS.map((b) =>
+                      s.bands[b.key] ? (
+                        <span
+                          key={b.key}
+                          className={`pf-${b.key}`}
+                          style={{ flexGrow: s.bands[b.key] }}
+                          title={`${b.label}: ${s.bands[b.key]} de ${total}`}
+                        />
+                      ) : null,
+                    )}
+                  </div>
+                  <dl className="matchlog-opp-stats">
+                    <div>
+                      <dt>Jogos</dt>
+                      <dd className="tabular">
+                        {s.played}
+                        <small>{s.xi} como titular</small>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Minutos</dt>
+                      <dd className="tabular">
+                        {s.minutes.toLocaleString("pt-BR")}
+                        <small>{Math.round(s.minutes / s.played)} min/jogo</small>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Gols · Assist.</dt>
+                      <dd className="tabular">
+                        {s.goals} · {s.assists}
+                        <small>{s.ga90 != null ? `${fmt1(s.ga90)} por 90 min` : "menos de 90 min"}</small>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Time</dt>
+                      <dd className="tabular matchlog-opp-res">
+                        <span className="r-v">{s.res.V}V</span> <span className="r-e">{s.res.E}E</span>{" "}
+                        <span className="r-d">{s.res.D}D</span>
+                      </dd>
+                    </div>
+                  </dl>
+                </>
+              ) : (
+                <p className="matchlog-opp-none">Não jogou contra times desta faixa.</p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="matchlog-opp-compare">
+        <div className="matchlog-opp-row">
+          <span className="matchlog-opp-row-label">Jogos bons (Destaque + Bom)</span>
+          {stats.map((s, i) => (
+            <span key={s.tier} className={`matchlog-opp-meter ${OPP_TIERS[i].cls}`}>
+              <i style={{ width: `${((s.good ?? 0) / maxGood) * 100}%` }} />
+              <em className="tabular">{s.good != null ? `${Math.round(s.good * 100)}%` : "–"}</em>
+            </span>
+          ))}
+        </div>
+        <div className="matchlog-opp-row">
+          <span className="matchlog-opp-row-label">Gols + assist. por 90</span>
+          {stats.map((s, i) => (
+            <span key={s.tier} className={`matchlog-opp-meter ${OPP_TIERS[i].cls}`}>
+              <i style={{ width: `${((s.ga90 ?? 0) / maxGa) * 100}%` }} />
+              <em className="tabular">{s.ga90 != null ? fmt1(s.ga90) : "–"}</em>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="matchlog-opp-lists">
+        {OPP_TIERS.map((t, i) => (
+          <ul key={t.tier} className={`matchlog-opp-games ${t.cls}`} aria-label={`Jogos contra ${t.short.toLowerCase()}`}>
+            {stats[i].games
+              .filter((game) => game.st === "played" && (game.min ?? 0) > 0)
+              .map((game) => {
+                const r = resultOf(game);
+                const short = (game.min ?? 0) < CONSISTENCY_MIN_MINUTES;
+                return (
+                  <li key={`${game.d}-${game.opp}`}>
+                    <span className="tabular d">{game.d.slice(8, 10)}/{game.d.slice(5, 7)}</span>
+                    <span className="o" title={game.opp ?? ""}>
+                      {game.opp}
+                      {game.ss?.op ? <small> {game.ss.op}º</small> : null}
+                    </span>
+                    <span className={`tabular s${r ? ` r-${r.toLowerCase()}` : ""}`}>{game.sc}</span>
+                    {game.ss?.r && !short ? (
+                      <b className={`matchlog-grade ${gradeCls(game.ss.r)}`}>{gradeOf(game.ss.r)}</b>
+                    ) : (
+                      <b className="matchlog-grade is-mono" title="menos de 45 min">–</b>
+                    )}
+                  </li>
+                );
+              })}
+          </ul>
+        ))}
+      </div>
+      {untiered ? (
+        <p className="matchlog-perf-note">
+          {untiered} {untiered === 1 ? "jogo fica" : "jogos ficam"} de fora: adversário sem classificação nesta
+          competição.
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
 export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats, onClose }: Props) {
   const [state, setState] = useState<FetchState>({ status: "loading" });
   const [compFilter, setCompFilter] = useState<string | null>(null);
@@ -418,6 +662,7 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
   const [bandHover, setBandHover] = useState<BandKey | null>(null);
   const [bandPick, setBandPick] = useState<BandKey | null>(null);
   const activeBand = bandHover ?? bandPick;
+  const [view, setView] = useState<"main" | "opp">("main");
   const uid = useId().replace(/:/g, "");
   const outerRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -518,6 +763,7 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
 
   const { items, bands } = useMemo(() => buildTimeline(games, injuries), [games, injuries]);
   const hasRatings = totals.rated > 0;
+  const hasOppTiers = games.some((game) => game.st === "played" && game.ss?.ot);
   const gutterL = 30;
   const padR = 8;
   // fileira de notas (um quadradinho por jogo, na mesma largura da barra) acima das barras
@@ -607,11 +853,27 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
               </div>
             ) : null}
 
-            {leagueComps && games.length ? (
-              <p className="matchlog-scope">
-                <i className="fa-solid fa-filter" aria-hidden="true" /> Só jogos de <strong>{compName}</strong> em{" "}
-                {seasonYear}
-              </p>
+            {games.length && (leagueComps || hasOppTiers) ? (
+              <div className="matchlog-toolbar">
+                {leagueComps ? (
+                  <p className="matchlog-scope">
+                    <i className="fa-solid fa-filter" aria-hidden="true" /> Só jogos de <strong>{compName}</strong> em{" "}
+                    {seasonYear}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                {hasOppTiers ? (
+                  <button
+                    type="button"
+                    className={`matchlog-opp-btn${view === "opp" ? " is-active" : ""}`}
+                    onClick={() => setView(view === "opp" ? "main" : "opp")}
+                    aria-pressed={view === "opp"}
+                  >
+                    <i className="fa-solid fa-layer-group" aria-hidden="true" /> Contra melhores, medianos e piores
+                  </button>
+                ) : null}
+              </div>
             ) : null}
             {!games.length ? (
               <p className="matchlog-empty">
@@ -623,6 +885,8 @@ export function MatchLogModal({ tmId, ssId, playerName, seasonYear, seasonStats,
                     ? `Nenhuma partida desta competição registrada em ${seasonYear}.`
                     : `Nenhuma partida registrada em ${seasonYear}.`}
               </p>
+            ) : view === "opp" && hasOppTiers ? (
+              <OpponentView games={games} onBack={() => setView("main")} />
             ) : (
               <>
                 <div className="matchlog-kpis">

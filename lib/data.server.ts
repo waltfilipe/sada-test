@@ -349,6 +349,11 @@ export type MatchLogSofascore = {
   form?: string;
   x?: number;
   y?: number;
+  /** nível do adversário na classificação da temporada: 1 = terço de cima, 2 = meio, 3 = terço de baixo */
+  ot?: 1 | 2 | 3;
+  /** posição do adversário e nº de times (data/match-ratings/standings.json) */
+  op?: number;
+  on?: number;
 };
 
 export type MatchLogInjury = {
@@ -373,8 +378,32 @@ export type MatchLogFile = {
   source?: "transfermarkt" | "sofascore";
 };
 
+type Standings = Record<string, Record<string, { n: number; teams: Record<string, [number, 1 | 2 | 3, number, number]> }>>;
+let oppTableCache: { mtime: number; data: Standings } | null = null;
+
+/** Classificação por liga + temporada (scripts/build_standings.py). */
+function oppTables(): Standings {
+  const file = path.join(DATA_DIR, "match-ratings", "standings.json");
+  try {
+    const mtime = fs.statSync(file).mtimeMs;
+    if (!oppTableCache || oppTableCache.mtime !== mtime) {
+      oppTableCache = { mtime, data: JSON.parse(fs.readFileSync(file, "utf-8")) };
+    }
+    return oppTableCache.data;
+  } catch {
+    return {};
+  }
+}
+
 function sofascoreRole(hit: SofascoreGame): MatchLogSofascore {
   const ss: MatchLogSofascore = {};
+  const table = hit.lg && hit.season ? oppTables()[hit.lg]?.[String(hit.season)] : undefined;
+  const opp = table && hit.opp ? table.teams[hit.opp] : undefined;
+  if (opp) {
+    ss.op = opp[0];
+    ss.ot = opp[1];
+    ss.on = table!.n;
+  }
   if (hit.r) ss.r = hit.r;
   if (hit.role) {
     ss.role = hit.role;

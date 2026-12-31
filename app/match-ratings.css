@@ -805,3 +805,314 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ---- Contra melhores, medianos e piores ---- */
+.matchlog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.matchlog-toolbar .matchlog-scope {
+  margin: 0;
+}
+
+.matchlog-opp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.08);
+  color: #e0f2fe;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.matchlog-opp-btn:hover,
+.matchlog-opp-btn.is-active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+}
+
+.matchlog-opp {
+  --perf: 45, 212, 191;
+  --ot-top: #fbbf24;
+  --ot-mid: #38bdf8;
+  --ot-low: #a78bfa;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.matchlog-opp .ot-top { --ot: var(--ot-top); }
+.matchlog-opp .ot-mid { --ot: var(--ot-mid); }
+.matchlog-opp .ot-low { --ot: var(--ot-low); }
+
+.matchlog-opp-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.matchlog-opp-head p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+.matchlog-opp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.matchlog-opp-back:hover {
+  border-color: #94a3b8;
+}
+
+.matchlog-opp-reading {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-left: 3px solid #38bdf8;
+  border-radius: 0 8px 8px 0;
+  background: rgba(56, 189, 248, 0.07);
+  color: #e2e8f0;
+  font-size: 0.86rem;
+}
+
+.matchlog-opp-grid,
+.matchlog-opp-lists {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.matchlog-opp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-top: 3px solid var(--ot);
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.matchlog-opp-card.is-best {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ot) 55%, transparent), 0 8px 24px -14px var(--ot);
+}
+
+.matchlog-opp-card header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.matchlog-opp-title {
+  color: var(--ot);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.matchlog-opp-range {
+  color: #94a3b8;
+  font-size: 0.74rem;
+}
+
+.matchlog-opp-tag {
+  margin-left: auto;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ot) 18%, transparent);
+  color: var(--ot);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.matchlog-opp-grade {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.matchlog-opp-grade .matchlog-grade {
+  min-width: 2.6rem;
+  height: 2.6rem;
+  display: inline-grid;
+  place-items: center;
+  font-size: 1.25rem;
+  border-radius: 10px;
+}
+
+.matchlog-opp-grade span {
+  display: flex;
+  flex-direction: column;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+}
+
+.matchlog-opp-grade small {
+  color: #64748b;
+  font-size: 0.7rem;
+}
+
+.matchlog-opp-bands {
+  height: 8px;
+}
+
+.matchlog-opp-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem 0.75rem;
+  margin: 0;
+}
+
+.matchlog-opp-stats dt {
+  color: #64748b;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.matchlog-opp-stats dd {
+  margin: 0.1rem 0 0;
+  display: flex;
+  flex-direction: column;
+  color: #f1f5f9;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.matchlog-opp-stats dd small {
+  color: #94a3b8;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.matchlog-opp-res {
+  flex-direction: row !important;
+  gap: 0.35rem;
+}
+
+.matchlog-opp .r-v { color: #4ade80; }
+.matchlog-opp .r-e { color: #cbd5e1; }
+.matchlog-opp .r-d { color: #f87171; }
+
+.matchlog-opp-none {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.matchlog-opp-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.matchlog-opp-row {
+  display: grid;
+  grid-template-columns: 12rem repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.matchlog-opp-row-label {
+  color: #cbd5e1;
+  font-size: 0.78rem;
+}
+
+.matchlog-opp-meter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.1);
+  overflow: hidden;
+}
+
+.matchlog-opp-meter i {
+  height: 100%;
+  background: var(--ot);
+  opacity: 0.75;
+  border-radius: 5px;
+}
+
+.matchlog-opp-meter em {
+  position: absolute;
+  right: 0.45rem;
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #f8fafc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.matchlog-opp-games {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem;
+  max-height: 220px;
+  overflow-y: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-top: 2px solid var(--ot);
+}
+
+.matchlog-opp-games li {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) 2.4rem 1.8rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+.matchlog-opp-games li:nth-child(odd) {
+  background: rgba(148, 163, 184, 0.05);
+}
+
+.matchlog-opp-games .d { color: #64748b; }
+
+.matchlog-opp-games .o {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.matchlog-opp-games .o small { color: #64748b; }
+.matchlog-opp-games .s { text-align: center; font-weight: 600; }
+.matchlog-opp-games .matchlog-grade { font-size: 0.72rem; text-align: center; }
+
+@media (max-width: 760px) {
+  .matchlog-opp-grid,
+  .matchlog-opp-lists {
+    grid-template-columns: 1fr;
+  }
+  .matchlog-opp-row {
+    grid-template-columns: 1fr;
+  }
+}
