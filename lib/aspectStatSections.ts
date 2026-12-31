@@ -116,7 +116,7 @@ const MC_STAT_SECTIONS: StatSectionSpec[] = [
   {
     title: "Ações com bola",
     tone: "dribles",
-    labels: ["Disputas com Bola", "Faltas Sofridas", "Conduções Progressivas", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
+    labels: ["Disputas com Bola", "Conduções Progressivas", "1v1 - Ofensivo", "1v1 Ofensivo no Terço Final"],
   },
   {
     title: "Ofensividade",
@@ -202,6 +202,26 @@ const AT_STAT_SECTIONS: StatSectionSpec[] = [
 ];
 
 const PROGRESSION_LABEL = "Conduções Progressivas";
+const DUELS_WITH_BALL_LABEL = "Disputas com Bola";
+export const FOULS_DRAWN_LABEL = "Faltas Sofridas";
+
+/**
+ * "Faltas Sofridas" entra no cartão "Disputas com Bola" como linha extra (`extra_metrics`):
+ * aparece junto, mas não conta para o selo nem para a nota — o selo das disputas segue
+ * só com o volume /90 e a eficiência.
+ */
+function withFoulsDrawn(item: AspectItem, all: AspectItem[]): AspectItem {
+  const fouls = all.find((row) => row.label === FOULS_DRAWN_LABEL);
+  if (!fouls || item.extra_metrics?.some((row) => row.label === FOULS_DRAWN_LABEL)) return item;
+  return {
+    ...item,
+    extra_metrics: [
+      ...(item.extra_metrics ?? []),
+      { label: FOULS_DRAWN_LABEL, percentile: fouls.percentile ?? 0, display_value: fouls.display_value, projection: fouls.projection },
+    ],
+  };
+}
+
 const BOX_CARRIES_LABEL = "Conduções para Área";
 const OFFENSIVE_HALF_CARRIES_LABEL = "Conduções Progressivas ao Campo Ofensivo";
 const FINAL_THIRD_CARRIES_LABEL = "Conduções Progressivas ao Terço Final";
@@ -215,6 +235,7 @@ const PROGRESSION_EXTRAS = [OFFENSIVE_HALF_CARRIES_LABEL, FINAL_THIRD_CARRIES_LA
  * conduções progressivas vira grupo de várias linhas.
  */
 export function withProgressionGroup(item: AspectItem | undefined, all: AspectItem[]): AspectItem | undefined {
+  if (item?.label === DUELS_WITH_BALL_LABEL) return withFoulsDrawn(item, all);
   if (!item || item.label !== PROGRESSION_LABEL || item.sub_metrics?.length) return item;
   const extras = PROGRESSION_EXTRAS.map((label) => all.find((row) => row.label === label)).filter(
     (row): row is AspectItem => Boolean(row),

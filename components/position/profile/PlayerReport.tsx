@@ -11,7 +11,7 @@ import { findAspect, flattenAspects, visibleSubMetrics } from "@/lib/aspectLooku
 import { crossingReading, crossingVolumePer90, formatPer90 } from "@/lib/crossingTendency";
 import { statRowLabel } from "@/lib/seasonTotals";
 import { centeredTendencyPosition } from "@/lib/tendencyScale";
-import { statSectionsForFamily, withProgressionGroup } from "@/lib/aspectStatSections";
+import { FOULS_DRAWN_LABEL, statSectionsForFamily, withProgressionGroup } from "@/lib/aspectStatSections";
 import { formatFoot } from "@/lib/feet";
 import { getLeague, lowerLeagueOf } from "@/lib/leagues";
 import type { SimilarPlayerHit } from "@/lib/crossLeagueSimilarity";
@@ -134,12 +134,22 @@ function blocksFor(item: AspectItem, title: string, lang: ReportLang): ReportBlo
       },
     ];
   }
+  const fouls = (item.extra_metrics ?? [])
+    .filter((sub) => sub.label === FOULS_DRAWN_LABEL)
+    .map((sub) => ({
+      aspect: title,
+      label: translateLabel(statRowLabel(sub.label), lang),
+      value: localizeValue(sub.display_value?.trim() || "—", lang),
+      percentile: percentileOf(sub.percentile),
+      sub: true,
+    }));
   return [
     {
       title: blockTitle,
       lines: [
         { aspect: title, label: copy.per90, value: volumeValue, percentile: volumePercentile, range: item.projection },
         efficiency,
+        ...fouls,
       ],
     },
   ];

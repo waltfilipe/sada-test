@@ -147,7 +147,7 @@ const SECTION_BLOCK_LABELS: Partial<Record<PositionFamily, Record<string, string
     Aéreo: ["Duelos Aéreos"],
     Passes: ["Passes Progressivos", "Passes para Terço Final", "Passes Longos", "Distribuição"],
     "Passes Finais": ["Passes Chave", "Assistências"],
-    "Ações com bola": ["Disputas com Bola", "Faltas Sofridas", "Conduções Progressivas", "1v1 - Ofensivo"],
+    "Ações com bola": ["Disputas com Bola", "Conduções Progressivas", "1v1 - Ofensivo"],
     Ofensividade: ["Ofensividade", "Finalizações"],
   },
   extremos: {
