@@ -24,8 +24,6 @@ type CoordMetric = {
   dec: number;
   suffix?: string;
   signed?: boolean;
-  /** só o percentil (o valor é nota do SofaScore, que fica fora da tela) */
-  pctOnly?: boolean;
 };
 type RowMetric = { src: "a"; label: string; help: string };
 type AdvancedMetric = CoordMetric | RowMetric;
@@ -58,16 +56,8 @@ const P: Record<string, CoordMetric> = Object.fromEntries(
       ["recv.ft_in_pct", "Toques no terço final por dentro", "Parcela dos toques no terço final, fora das pontas.", 1, "%"],
       ["recv.z14_pct", "Toques na zona 14", "Parcela dos toques na entrada da área, pelo meio.", 1, "%"],
       ["recv.hs_pct", "Toques nos meios-espaços", "Parcela dos toques nos corredores entre o meio e a ponta, do meio-campo para frente.", 1, "%"],
-      ["ctx.r_top", "Rendimento contra os 6 primeiros", "Nota nos jogos contra os 6 primeiros da tabela (45+ min, 3+ jogos). Só o percentil.", 0, "", false, true],
-      ["ctx.r_delta", "Jogos grandes × resto", "Nota contra os 6 primeiros menos a nota contra o resto. Percentil alto = cresce nos jogos grandes.", 0, "", false, true],
-      ["ctx.npxg90_l", "xG sem pênalti /90 perdendo", "Por 90 min em campo com o time perdendo.", 2],
-      ["ctx.npxg90_d", "xG sem pênalti /90 empatando", "Por 90 min em campo com o jogo empatado.", 2],
-      ["ctx.npxg90_w", "xG sem pênalti /90 ganhando", "Por 90 min em campo com o time ganhando.", 2],
-    ] as [string, string, string, number, string?, boolean?, boolean?][]
-  ).map(([key, label, help, dec, suffix, signed, pctOnly]) => [
-    key,
-    { src: "p", key, label, help, dec, suffix: suffix || undefined, signed, pctOnly },
-  ]),
+    ] as [string, string, string, number, string?, boolean?][]
+  ).map(([key, label, help, dec, suffix, signed]) => [key, { src: "p", key, label, help, dec, suffix: suffix || undefined, signed }]),
 );
 
 const A = (label: string, help: string): RowMetric => ({ src: "a", label, help });
@@ -77,7 +67,6 @@ const ROW = {
   carryThird: A("Conduções Progressivas ao Terço Final", "Conduções de fora para dentro do terço final, por 90 min."),
   oneVOne: A("1v1 Ofensivo no Terço Final", "Dribles tentados no terço final por 90 min e a parcela de certos."),
   gmx: A("Gols − xG (sem pênaltis)", "Gols sem pênalti menos o xG dos chutes: acima de zero = finaliza acima do esperado."),
-  xg00: A("xG/90 com o jogo 0 a 0", "xG por 90 min em campo com o jogo empatado em 0 a 0."),
   decisive: A("Gols decisivos", "Gols que empataram o jogo ou puseram o time à frente."),
   points: A("Gols que valeram pontos", "Gol da vitória vale 2, gol que fixou o empate vale 1."),
   carryShot: A("Conduções que viraram finalização", "Conduções que terminaram no ponto do chute do próprio atleta."),
@@ -96,13 +85,6 @@ const PRESS: AdvancedBlockSpec = {
   icon: "fa-bolt",
   items: [P["press.p90"], P["press.shot_p90"]],
 };
-const context = (attack: boolean): AdvancedBlockSpec => ({
-  title: "Contexto do jogo",
-  icon: "fa-scale-balanced",
-  items: attack
-    ? [P["ctx.r_top"], P["ctx.r_delta"], ROW.xg00, P["ctx.npxg90_l"], P["ctx.npxg90_d"], P["ctx.npxg90_w"]]
-    : [P["ctx.r_top"], P["ctx.r_delta"]],
-});
 
 /** Blocos por posição: só o que pesa para ela (zagueiro sem xG, atacante sem metros de passe). */
 export const ADVANCED_BLOCKS: Record<PositionFamily, AdvancedBlockSpec[]> = {
@@ -118,7 +100,6 @@ export const ADVANCED_BLOCKS: Record<PositionFamily, AdvancedBlockSpec[]> = {
       items: [P["prog.total_m_p90"], P["prog.pass_m_p90"], P["prog.carry_m_p90"], P["prog.carry_share"], ROW.carryHalf],
     },
     { title: "Defesa", icon: "fa-shield-halved", items: [P["def.val_p90"], P["press.p90"], ROW.recovProg] },
-    context(false),
   ],
   laterais: [
     {
@@ -134,7 +115,6 @@ export const ADVANCED_BLOCKS: Record<PositionFamily, AdvancedBlockSpec[]> = {
     { title: "Criação", icon: "fa-wand-magic-sparkles", items: [P["xa.xa_p90"], P["xa.cb_p90"], P["sca.p90"], P["sca.xgc_p90"]] },
     { title: "Defesa e pressão", icon: "fa-shield-halved", items: [P["def.val_p90"], P["press.p90"], P["press.shot_p90"], ROW.recovProg] },
     { title: "Onde toca na bola", icon: "fa-location-dot", items: [P["recv.xt_mean"], P["recv.ft_in_pct"]] },
-    context(false),
   ],
   "meio-campistas": [
     {
@@ -154,7 +134,6 @@ export const ADVANCED_BLOCKS: Record<PositionFamily, AdvancedBlockSpec[]> = {
       icon: "fa-location-dot",
       items: [P["recv.xt_mean"], P["recv.z14_pct"], P["recv.hs_pct"], P["recv.ft_in_pct"]],
     },
-    context(false),
   ],
   extremos: [
     FINISHING,
@@ -174,7 +153,6 @@ export const ADVANCED_BLOCKS: Record<PositionFamily, AdvancedBlockSpec[]> = {
       items: [P["recv.xt_mean"], P["recv.ft_in_pct"], P["recv.z14_pct"], P["recv.hs_pct"]],
     },
     PRESS,
-    context(true),
   ],
   atacantes: [
     FINISHING,
@@ -186,7 +164,6 @@ export const ADVANCED_BLOCKS: Record<PositionFamily, AdvancedBlockSpec[]> = {
     },
     { title: "Onde toca na bola", icon: "fa-location-dot", items: [P["recv.xt_mean"], P["recv.ft_in_pct"], P["recv.z14_pct"]] },
     PRESS,
-    context(true),
   ],
 };
 
@@ -202,7 +179,7 @@ function coordValue(row: AdvancedPremiumRow, metric: CoordMetric): number | null
 }
 
 function formatCoord(metric: CoordMetric, value: number | null): string | null {
-  if (value == null || metric.pctOnly) return null;
+  if (value == null) return null;
   const text = value.toLocaleString("pt-BR", { minimumFractionDigits: metric.dec, maximumFractionDigits: metric.dec });
   return `${metric.signed && value > 0 ? "+" : ""}${text}${metric.suffix ?? ""}`;
 }
