@@ -12,6 +12,51 @@ import { STAT_TOOLTIPS } from "@/lib/statTooltips";
 import { earnedStatBadges, statBadgeForMetric } from "@/lib/statBadges";
 import type { AspectItem, AspectSubMetric, PlayerProfile, PositionFamily, ProjectionRange } from "@/lib/types";
 import { PlayerBadgesSection, StatBadgeChip, StatMedalCount, type TonedStatBadge } from "./StatBadgeStrip";
+import { useLeagueOptional } from "@/components/LeagueProvider";
+import { ADVANCED_SEASONS, advancedBlocks, type AdvancedBlockView, type AdvancedPremiumRow } from "@/lib/advancedStats";
+
+/** Aba "Avançado": blocos de coordenadas + stats premium da linha, escolhidos para a posição. */
+function AdvancedStatsPanel({ blocks, leagueName, season }: { blocks: AdvancedBlockView[]; leagueName: string; season: string }) {
+  return (
+    <div className="adv-stats">
+      <p className="adv-stats-intro">
+        <span className="adv-stats-chip">
+          <i className="fa-solid fa-gem" aria-hidden="true" /> Premium
+        </span>
+        Leituras das coordenadas do SofaScore · {leagueName} {season} · percentil contra a posição (450+ min)
+      </p>
+      <div className="adv-stats-grid">
+        {blocks.map((block) => (
+          <section key={block.title} className="adv-stats-block" aria-label={block.title}>
+            <h4 className="adv-stats-title">
+              <i className={`fa-solid ${block.icon}`} aria-hidden="true" /> {block.title}
+            </h4>
+            {block.rows.map((row) => (
+              <div key={row.label} className="stat-metric-row adv-stats-row">
+                <div className="stat-metric-head">
+                  <span className="stat-metric-label">
+                    {row.label}
+                    <span className="stat-info" tabIndex={0} aria-label={row.help}>
+                      <i className="fa-solid fa-circle-info" aria-hidden="true" />
+                      <span className="stat-info-bubble" role="tooltip">
+                        {row.help}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="stat-metric-value tabular">
+                    {row.value ?? (row.percentile != null ? `P${Math.round(row.percentile)}` : "—")}
+                  </span>
+                </div>
+                <MetricGradientBar score={row.percentile ?? null} scale="percent" />
+                {row.note ? <p className="stat-metric-note">{row.note}</p> : null}
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function metricValue(value?: string | null): string {
   return value ?? "—";
@@ -500,7 +545,30 @@ export function ScoutStatsSections({
 }) {
   const [localActive, setLocalActive] = useState<string | null>(null);
   const [projectionOn, setProjectionOn] = useState(false);
-  const [view, setView] = useState<"stats" | "radar">("stats");
+  const [view, setView] = useState<"stats" | "radar" | "adv">("stats");
+  const league = useLeagueOptional();
+  const advancedOn = Boolean(radarView && league && ADVANCED_SEASONS[league.leagueId]?.includes(league.season));
+  const [advRow, setAdvRow] = useState<AdvancedPremiumRow | null>(null);
+  useEffect(() => {
+    setAdvRow(null);
+    if (!advancedOn || !league) return;
+    let cancelled = false;
+    const qs = new URLSearchParams({ league: league.leagueId, season: league.season, player_id: player.player_id });
+    fetch(`/api/advanced-stats?${qs}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { row?: AdvancedPremiumRow | null } | null) => {
+        if (!cancelled) setAdvRow(data?.row ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [advancedOn, league?.leagueId, league?.season, player.player_id]);
+  const advBlocks = useMemo(
+    () => (advancedOn && advRow ? advancedBlocks(player, family, advRow) : []),
+    [advancedOn, advRow, player, family],
+  );
+  const showAdv = view === "adv" && advBlocks.length > 0;
   const showRadar = Boolean(radarView) && view === "radar";
   const active = onActiveChange ? (activeProp ?? null) : localActive;
   const setActive = (title: string | null) => {
@@ -543,8 +611,8 @@ export function ScoutStatsSections({
               <button
                 type="button"
                 role="tab"
-                aria-selected={!showRadar}
-                className={!showRadar ? "is-active" : undefined}
+                aria-selected={!showRadar && !showAdv}
+                className={!showRadar && !showAdv ? "is-active" : undefined}
                 onClick={() => setView("stats")}
               >
                 Estatísticas e Selos
@@ -558,11 +626,22 @@ export function ScoutStatsSections({
               >
                 Radar de Perfil Estatístico
               </button>
+              {advBlocks.length ? (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={showAdv}
+                  className={`stats-view-adv${showAdv ? " is-active" : ""}`}
+                  onClick={() => setView("adv")}
+                >
+                  <i className="fa-solid fa-gem" aria-hidden="true" /> Avançado
+                </button>
+              ) : null}
             </div>
           ) : (
             <h3 className="section-label">Estatísticas e selos</h3>
           )}
-          {projection && !showRadar ? (
+          {projection && !showRadar && !showAdv ? (
             <button
               type="button"
               className={`projection-mini${projectionOn ? " is-on" : ""}`}
@@ -575,7 +654,7 @@ export function ScoutStatsSections({
               <i className="fa-solid fa-forward" aria-hidden="true" />
               Projeção
             </button>
-          ) : insufficient && !showRadar ? (
+          ) : insufficient && !showRadar && !showAdv ? (
             <Tooltip content="Poucos minutos e nenhuma temporada anterior: a projeção seria a média da divisão, não uma leitura do atleta. Os números abaixo são a amostra real, ainda curta.">
               <span className="projection-mini is-disabled" aria-disabled="true">
                 <i className="fa-solid fa-forward" aria-hidden="true" />
@@ -586,7 +665,9 @@ export function ScoutStatsSections({
         </div>
       </div>
 
-      {showRadar ? (
+      {showAdv ? (
+        <AdvancedStatsPanel blocks={advBlocks} leagueName={league?.name ?? ""} season={league?.season ?? ""} />
+      ) : showRadar ? (
         <div className="stats-radar-body">{radarView}</div>
       ) : (
       <div className="stats-and-badges-body">
