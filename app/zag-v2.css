@@ -1372,6 +1372,8 @@
 .stat-window:has(.adv-modal) .stat-window-body { padding: 1rem 1.15rem 1.1rem; }
 
 .adv-modal { display: flex; flex-direction: column; gap: 0.9rem; }
+/* sem isso o flex encolhe a grade de blocos (multicoluna) a zero quando o popup passa da altura da tela */
+.adv-modal > * { flex-shrink: 0; }
 
 .adv-modal-head {
   display: flex;
