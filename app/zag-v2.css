@@ -1432,8 +1432,9 @@
 .adv-highlight-sub { color: #64748b; font-size: 0.66rem; }
 
 /* blocos */
-.adv-modal-grid { columns: 2 460px; column-gap: 0.75rem; }
-.adv-modal-grid > .adv-block { break-inside: avoid; margin-bottom: 0.75rem; }
+.adv-modal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-items: start; }
+.adv-modal-col { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.adv-modal-col > * { flex-shrink: 0; }
 .adv-block {
   display: flex; flex-direction: column;
   border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.13);
@@ -1553,7 +1554,7 @@
 
 @media (max-width: 760px) {
   .adv-highlights { grid-template-columns: 1fr; }
-  .adv-modal-grid { columns: 1; }
+  .adv-modal-grid { grid-template-columns: 1fr; }
 }
 
 

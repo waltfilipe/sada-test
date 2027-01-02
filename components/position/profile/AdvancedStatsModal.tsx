@@ -66,6 +66,53 @@ function blockAverage(block: AdvancedBlockView): number | null {
   return values.length ? values.reduce((sum, pct) => sum + pct, 0) / values.length : null;
 }
 
+function Block({ block }: { block: AdvancedBlockView }) {
+  const avg = blockAverage(block);
+  return (
+    <section className="adv-block" aria-label={block.title}>
+      <header className="adv-block-head">
+        <h4>
+          <i className={`fa-solid ${block.icon}`} aria-hidden="true" /> {block.title}
+        </h4>
+        {avg != null ? (
+          <span className="adv-block-avg" title="Média dos percentis do bloco">
+            média <PctPill pct={avg} />
+          </span>
+        ) : null}
+      </header>
+      <div className="adv-rule">
+        <div className="adv-rule-axis" aria-hidden="true">
+          <span />
+          <span className="adv-rule-ticks">
+            <span style={{ left: "0%" }}>0</span>
+            <span style={{ left: "50%" }}>50</span>
+            <span style={{ left: "100%" }}>100</span>
+          </span>
+          <span className="adv-rule-axis-value">valor</span>
+        </div>
+        {block.rows.map((row) => (
+          <Row key={row.label} row={row} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Esquerda = primeira metade da lista (por altura estimada em linhas), direita = o resto. */
+function splitColumns(blocks: AdvancedBlockView[]): AdvancedBlockView[][] {
+  const size = (block: AdvancedBlockView) => block.rows.length + 2.5;
+  const total = blocks.reduce((sum, block) => sum + size(block), 0);
+  const left: AdvancedBlockView[] = [];
+  let acc = 0;
+  for (const block of blocks) {
+    if (left.length && acc + size(block) / 2 > total / 2) break;
+    left.push(block);
+    acc += size(block);
+  }
+  const right = blocks.slice(left.length);
+  return right.length ? [left, right] : [left];
+}
+
 type Props = {
   blocks: AdvancedBlockView[];
   playerName: string;
@@ -156,38 +203,16 @@ export function AdvancedStatsModal({ blocks, playerName, club, leagueName, seaso
           </div>
         ) : null}
 
+        {/* Duas colunas montadas aqui (sem multicoluna do CSS, que some em alguns navegadores):
+            cada bloco vai para a coluna mais baixa, na ordem da lista. */}
         <div className="adv-modal-grid">
-          {blocks.map((block) => {
-            const avg = blockAverage(block);
-            return (
-              <section key={block.title} className="adv-block" aria-label={block.title}>
-                <header className="adv-block-head">
-                  <h4>
-                    <i className={`fa-solid ${block.icon}`} aria-hidden="true" /> {block.title}
-                  </h4>
-                  {avg != null ? (
-                    <span className="adv-block-avg" title="Média dos percentis do bloco">
-                      média <PctPill pct={avg} />
-                    </span>
-                  ) : null}
-                </header>
-                <div className="adv-rule">
-                  <div className="adv-rule-axis" aria-hidden="true">
-                    <span />
-                    <span className="adv-rule-ticks">
-                      <span style={{ left: "0%" }}>0</span>
-                      <span style={{ left: "50%" }}>50</span>
-                      <span style={{ left: "100%" }}>100</span>
-                    </span>
-                    <span className="adv-rule-axis-value">valor</span>
-                  </div>
-                  {block.rows.map((row) => (
-                    <Row key={row.label} row={row} />
-                  ))}
-                </div>
-              </section>
-            );
-          })}
+          {splitColumns(blocks).map((column, index) => (
+            <div key={index} className="adv-modal-col">
+              {column.map((block) => (
+                <Block key={block.title} block={block} />
+              ))}
+            </div>
+          ))}
         </div>
 
         <p className="adv-modal-source">
