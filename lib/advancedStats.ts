@@ -56,6 +56,11 @@ const P: Record<string, CoordMetric> = Object.fromEntries(
       ["recv.ft_in_pct", "Toques no terço final por dentro", "Parcela dos toques no terço final, fora das pontas.", 1, "%"],
       ["recv.z14_pct", "Toques na zona 14", "Parcela dos toques na entrada da área, pelo meio.", 1, "%"],
       ["recv.hs_pct", "Toques nos meios-espaços", "Parcela dos toques nos corredores entre o meio e a ponta, do meio-campo para frente.", 1, "%"],
+      ["ctx.r_top", "Rendimento contra os 6 primeiros", "Nota média nos jogos contra os 6 primeiros da tabela, em percentil na posição (só o percentil).", 2],
+      ["ctx.r_delta", "Jogos grandes × resto", "Diferença entre a nota contra os 6 primeiros e contra o resto, em percentil na posição (só o percentil).", 2],
+      ["ctx.npxg90_l", "xG sem pênalti /90 perdendo", "xG sem pênalti por 90 min em campo com o time perdendo.", 2],
+      ["ctx.npxg90_d", "xG sem pênalti /90 empatando", "xG sem pênalti por 90 min em campo com o jogo empatado.", 2],
+      ["ctx.npxg90_w", "xG sem pênalti /90 ganhando", "xG sem pênalti por 90 min em campo com o time ganhando.", 2],
       ["sh.shots_p90", "Finalizações /90", "Chutes por 90 minutos.", 2],
       ["sh.xg_p90", "xG sem pênalti /90", "Soma do xG dos chutes sem pênalti, por 90 minutos.", 2],
       ["sh.xg_shot", "xG por chute", "Qualidade média das chances finalizadas.", 3],
@@ -93,60 +98,56 @@ const ROW = {
 };
 
 export type AdvancedBlockSpec = { title: string; icon: string; items: AdvancedMetric[] };
-type BlockKey = "fin" | "cri" | "bola" | "cond" | "prog" | "def" | "toque";
 
-/** Todos os blocos, na ordem da tela. */
-const BLOCKS: Record<BlockKey, AdvancedBlockSpec> = {
-  fin: {
-    title: "Finalização",
-    icon: "fa-bullseye",
-    items: [P["sh.shots_p90"], P["sh.xg_p90"], P["sh.xg_shot"], P["sh.ot_pct"], P["shot.sq"], P["shot.sq_ot"], P["shot.gx"], ROW.gmx, P["sh.xg00_p90"], ROW.decisive, ROW.points],
-  },
-  cri: {
-    title: "Criação",
-    icon: "fa-wand-magic-sparkles",
-    items: [P["xa.xa_p90"], P["xa.xa_kp"], P["xa.cb_p90"], P["sca.p90"], P["sca.xgc_p90"]],
-  },
-  bola: {
-    title: "Com bola",
-    icon: "fa-futbol",
-    items: [P["val.net_p90"], P["val.gain_p90"], P["loss.n_p90"], P["loss.danger_p90"], P["loss.cost_p90"]],
-  },
-  cond: {
-    title: "Conduções e dribles",
-    icon: "fa-person-running",
-    items: [
-      P["map.carry_prog_p90"], P["map.carry_prog_m"], P["map.carry_prog_gain_p90"], P["map.carry_xt_p90"], P["map.carry_prog_rec100"],
-      ROW.carryHalf, ROW.carryThird, ROW.carryBox, ROW.carryShot, ROW.oneVOne, P["map.drib_rec100"],
-    ],
-  },
-  prog: {
-    title: "Progressão",
-    icon: "fa-arrow-up-right-dots",
-    items: [P["prog.total_m_p90"], P["prog.pass_m_p90"], P["prog.carry_m_p90"], P["prog.carry_share"]],
-  },
-  def: {
-    title: "Defesa e pressão",
-    icon: "fa-shield-halved",
-    items: [P["map.def_p90"], P["map.def_height"], P["def.val_p90"], P["press.p90"], P["press.shot_p90"], ROW.recovProg],
-  },
-  toque: {
-    title: "Onde toca na bola",
-    icon: "fa-location-dot",
-    items: [P["recv.xt_mean"], P["recv.ft_in_pct"], P["recv.z14_pct"], P["recv.hs_pct"]],
-  },
-};
+const xg00 = A("xG/90 com o jogo 0 a 0", "xG por 90 min em campo com o jogo empatado em 0 a 0.", "sh.xg00_p90");
+const spec = (title: string, icon: string, items: AdvancedMetric[]): AdvancedBlockSpec => ({ title, icon, items });
+const I = { fin: "fa-bullseye", cri: "fa-wand-magic-sparkles", bola: "fa-futbol", prog: "fa-arrow-up-right-dots", def: "fa-shield-halved", press: "fa-bolt", toque: "fa-location-dot", ctx: "fa-scale-balanced" };
 
-const ALL: BlockKey[] = ["fin", "cri", "bola", "cond", "prog", "def", "toque"];
-const NO_SHOT: BlockKey[] = ["cri", "bola", "cond", "prog", "def", "toque"];
+const FINISHING = spec("Finalização", I.fin, [P["shot.n"], P["shot.sq"], P["shot.sq_ot"], P["shot.gx"], ROW.gmx, ROW.decisive, ROW.points]);
+const PRESS = spec("Pressão", I.press, [P["press.p90"], P["press.shot_p90"]]);
+const CONTEXT_ALL = spec("Contexto do jogo", I.ctx, [P["ctx.r_top"], P["ctx.r_delta"]]);
+const CONTEXT_ATTACK = spec("Contexto do jogo", I.ctx, [P["ctx.r_top"], P["ctx.r_delta"], xg00, P["ctx.npxg90_l"], P["ctx.npxg90_d"], P["ctx.npxg90_w"]]);
 
-/** Blocos por posição: tudo o que há de premium, menos finalização para zagueiros e laterais. */
+/** Blocos por posição (lista combinada com o usuário, dez/2026). */
 export const ADVANCED_BLOCKS: Record<PositionFamily, AdvancedBlockSpec[]> = {
-  zagueiros: NO_SHOT.map((k) => BLOCKS[k]),
-  laterais: NO_SHOT.map((k) => BLOCKS[k]),
-  "meio-campistas": ALL.map((k) => BLOCKS[k]),
-  extremos: ALL.map((k) => BLOCKS[k]),
-  atacantes: ALL.map((k) => BLOCKS[k]),
+  zagueiros: [
+    spec("Com bola", I.bola, [P["val.net_p90"], P["val.gain_p90"], P["loss.n_p90"], P["loss.danger_p90"], P["loss.cost_p90"]]),
+    spec("Progressão", I.prog, [P["prog.total_m_p90"], P["prog.pass_m_p90"], P["prog.carry_m_p90"], P["prog.carry_share"], ROW.carryHalf]),
+    spec("Defesa", I.def, [P["def.val_p90"], P["press.p90"], ROW.recovProg]),
+    CONTEXT_ALL,
+  ],
+  laterais: [
+    spec("Criação", I.cri, [P["xa.xa_p90"], P["xa.cb_p90"], P["sca.p90"], P["sca.xgc_p90"]]),
+    spec("Com bola", I.bola, [P["val.net_p90"], P["val.gain_p90"], P["loss.n_p90"], P["loss.danger_p90"], ROW.oneVOne]),
+    spec("Progressão", I.prog, [P["prog.total_m_p90"], P["prog.pass_m_p90"], P["prog.carry_m_p90"], P["prog.carry_share"], ROW.carryHalf, ROW.carryThird]),
+    spec("Defesa e pressão", I.def, [P["def.val_p90"], P["press.p90"], P["press.shot_p90"], ROW.recovProg]),
+    spec("Onde toca na bola", I.toque, [P["recv.xt_mean"], P["recv.ft_in_pct"]]),
+    CONTEXT_ALL,
+  ],
+  "meio-campistas": [
+    spec("Criação", I.cri, [P["xa.xa_p90"], P["xa.xa_kp"], P["sca.p90"], P["sca.xgc_p90"]]),
+    spec("Com bola", I.bola, [P["val.net_p90"], P["val.gain_p90"], P["loss.n_p90"], P["loss.danger_p90"], P["loss.cost_p90"]]),
+    spec("Progressão", I.prog, [P["prog.total_m_p90"], P["prog.pass_m_p90"], P["prog.carry_m_p90"], P["prog.carry_share"], ROW.carryHalf, ROW.carryThird]),
+    spec("Defesa e pressão", I.def, [P["def.val_p90"], P["press.p90"], P["press.shot_p90"], ROW.recovProg]),
+    spec("Onde toca na bola", I.toque, [P["recv.xt_mean"], P["recv.ft_in_pct"], P["recv.z14_pct"], P["recv.hs_pct"]]),
+    CONTEXT_ALL,
+  ],
+  extremos: [
+    FINISHING,
+    spec("Criação", I.cri, [P["xa.xa_p90"], P["xa.xa_kp"], P["xa.cb_p90"], P["sca.p90"], P["sca.xgc_p90"]]),
+    spec("Com bola", I.bola, [P["val.net_p90"], P["val.gain_p90"], P["loss.n_p90"], P["loss.cost_p90"], ROW.carryBox, ROW.oneVOne, ROW.carryShot]),
+    PRESS,
+    spec("Onde toca na bola", I.toque, [P["recv.xt_mean"], P["recv.ft_in_pct"], P["recv.z14_pct"], P["recv.hs_pct"]]),
+    CONTEXT_ATTACK,
+  ],
+  atacantes: [
+    FINISHING,
+    spec("Criação", I.cri, [P["xa.xa_p90"], P["xa.xa_kp"], P["sca.p90"], P["sca.xgc_p90"]]),
+    spec("Com bola", I.bola, [P["val.net_p90"], P["loss.n_p90"], ROW.carryBox, ROW.oneVOne, ROW.carryShot]),
+    PRESS,
+    spec("Onde toca na bola", I.toque, [P["recv.xt_mean"], P["recv.ft_in_pct"], P["recv.z14_pct"]]),
+    CONTEXT_ATTACK,
+  ],
 };
 
 export type AdvancedRowView = { label: string; help: string; value: string | null; percentile: number | null; note?: string };
@@ -190,7 +191,8 @@ export function advancedBlocks(player: PlayerProfile, family: PositionFamily, ro
     for (const metric of spec.items) {
       if (metric.src === "p") {
         if (!row) continue;
-        const value = coordValue(row, metric);
+        // rendimento contra os 6 primeiros: só o percentil (o valor é nota, que fica fora da tela)
+        const value = metric.key.startsWith("ctx.r_") ? null : coordValue(row, metric);
         const percentile = row.pct?.[metric.key] ?? null;
         rows.push({ label: metric.label, help: metric.help, value: formatCoord(metric, value), percentile });
       } else {
@@ -199,9 +201,8 @@ export function advancedBlocks(player: PlayerProfile, family: PositionFamily, ro
         if (alt && row) {
           const value = coordValue(row, alt);
           rows.push({ label: alt.label, help: alt.help, value: formatCoord(alt, value), percentile: row.pct?.[alt.key] ?? null });
-        } else if (found) {
-          // stat da ficha que a posição não tem (ex.: conduções ao campo ofensivo em extremos) não entra
-          rows.push({ label: metric.label, help: metric.help, ...found });
+        } else {
+          rows.push({ label: metric.label, help: metric.help, value: null, percentile: null, ...(found ?? {}) });
         }
       }
     }

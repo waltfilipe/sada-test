@@ -14,6 +14,10 @@ const EXTRA_PCT: { key: string; minutes: "min" | "map_min"; ok?: (row: RawRow) =
   { key: "prog.carry_share", minutes: "map_min" },
   { key: "recv.z14_pct", minutes: "map_min", ok: (row) => (num(row, "recv.n") ?? 0) >= 100 },
   { key: "recv.hs_pct", minutes: "map_min", ok: (row) => (num(row, "recv.n") ?? 0) >= 100 },
+  // xG por placar: 270+ min em campo naquele placar
+  { key: "ctx.npxg90_l", minutes: "min", ok: (row) => (num(row, "ctx.min_l") ?? 0) >= 270 },
+  { key: "ctx.npxg90_d", minutes: "min", ok: (row) => (num(row, "ctx.min_d") ?? 0) >= 270 },
+  { key: "ctx.npxg90_w", minutes: "min", ok: (row) => (num(row, "ctx.min_w") ?? 0) >= 270 },
 ];
 const REF_MINUTES = 450;
 
@@ -84,6 +88,16 @@ function attachMapAndShots(row: RawRow, ins: Record<string, unknown> | null | un
   row.pct = pct;
 }
 
+const shotsCache = new Map<string, Record<string, { c?: Record<string, unknown> }>>();
+function shotsFor(key: string, file: string): Record<string, { c?: Record<string, unknown> }> {
+  let hit = shotsCache.get(key);
+  if (!hit) {
+    hit = readJson<{ p?: Record<string, { c?: Record<string, unknown> }> }>(file)?.p ?? {};
+    shotsCache.set(key, hit);
+  }
+  return hit;
+}
+
 const cache = new Map<string, { mtime: number; byPid: Map<string, AdvancedPremiumRow>; bySs: Map<string, AdvancedPremiumRow> }>();
 
 /** Linha de coordenadas do atleta (data/premium-stats/{liga}-{ano}.json), por player_id ou id SofaScore. */
@@ -102,15 +116,23 @@ export function getAdvancedRow(league: string, season: string, playerId: string,
     addExtraPercentiles(Object.values(data.p ?? {}));
     const byPid = new Map<string, AdvancedPremiumRow>();
     const bySs = new Map<string, AdvancedPremiumRow>();
-    const maps = path.join(process.cwd(), "data", "action-maps", key);
-    const shots = readJson<{ p?: Record<string, { c?: Record<string, unknown> }> }>(path.join(maps, "shots.json"))?.p ?? {};
     for (const [ss, row] of Object.entries(data.p ?? {})) {
-      attachMapAndShots(row, readJson<{ ins?: Record<string, unknown> }>(path.join(maps, `${ss}.json`))?.ins, shots[ss]?.c);
+      (row as RawRow & { ss?: string }).ss = ss;
       bySs.set(ss, row);
       if (row.pid) byPid.set(String(row.pid), row);
     }
     entry = { mtime, byPid, bySs };
     cache.set(key, entry);
   }
-  return entry.byPid.get(playerId) ?? (ssId ? entry.bySs.get(String(ssId)) : undefined) ?? null;
+  const row = (entry.byPid.get(playerId) ?? (ssId ? entry.bySs.get(String(ssId)) : undefined) ?? null) as
+    | (RawRow & { ss?: string; _att?: boolean })
+    | null;
+  if (row && !row._att && row.ss) {
+    // mapa de ações e finalizações só do atleta pedido (ler os ~750 arquivos de uma vez pesa no servidor)
+    const maps = path.join(process.cwd(), "data", "action-maps", key);
+    const shots = shotsFor(key, path.join(maps, "shots.json"));
+    attachMapAndShots(row, readJson<{ ins?: Record<string, unknown> }>(path.join(maps, `${row.ss}.json`))?.ins, shots[row.ss]?.c);
+    row._att = true;
+  }
+  return row;
 }
