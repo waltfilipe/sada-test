@@ -191,8 +191,7 @@ export function AdvancedStatsModal({ blocks, playerName, club, leagueName, seaso
         </div>
 
         <p className="adv-modal-source">
-          Coordenadas de passes, conduções, finalizações e ações defensivas do SofaScore · valores por 90 min quando
-          indicado · percentil contra a mesma posição na liga (450+ min)
+          Valores por 90 minutos quando indicado · percentil contra a mesma posição na liga (450+ min)
         </p>
       </div>
     </StatWindow>

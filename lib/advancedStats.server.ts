@@ -43,6 +43,47 @@ function addExtraPercentiles(rows: RawRow[]): void {
   }
 }
 
+function readJson<T>(file: string): T | null {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf-8")) as T;
+  } catch {
+    return null;
+  }
+}
+
+const n = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const per90 = (v: number | null, min: number | null) => (v != null && min ? (v / min) * 90 : null);
+
+/**
+ * Junta na linha os números do mapa de ações (bloco `map`: conduções, dribles, defesa) e das
+ * finalizações (bloco `sh`), com os percentis que esses arquivos já trazem (família do xPass, 450+ min).
+ */
+function attachMapAndShots(row: RawRow, ins: Record<string, unknown> | null | undefined, shot: Record<string, unknown> | undefined): void {
+  const pct: Record<string, number> = { ...(row.pct ?? {}) };
+  if (ins) {
+    const { clusters: _c, pct: insPct, def_n: _d, ...rest } = ins as Record<string, unknown>;
+    row.map = rest;
+    for (const [k, v] of Object.entries((insPct as Record<string, number>) ?? {})) if (n(v) != null) pct[`map.${k}`] = v;
+  }
+  if (shot) {
+    const min = n(shot.min);
+    const shots = n(shot.n);
+    const xg = n(shot.npxg) ?? n(shot.xg);
+    row.sh = {
+      shots_p90: per90(shots, min),
+      xg_p90: per90(xg, min),
+      xg_shot: xg != null && shots ? xg / shots : null,
+      ot_pct: shots ? ((n(shot.ot) ?? 0) / shots) * 100 : null,
+      xg00_p90: per90(n(shot.xg00), n(shot.min00)),
+      gxg: xg != null ? (n(shot.g) ?? 0) - (n(shot.gp) ?? 0) - xg : null,
+      dec_p90: per90(n(shot.dec), min),
+      pts: n(shot.pts),
+    };
+    for (const [k, v] of Object.entries((shot.pct as Record<string, number>) ?? {})) if (n(v) != null) pct[`sh.${k}`] = v;
+  }
+  row.pct = pct;
+}
+
 const cache = new Map<string, { mtime: number; byPid: Map<string, AdvancedPremiumRow>; bySs: Map<string, AdvancedPremiumRow> }>();
 
 /** Linha de coordenadas do atleta (data/premium-stats/{liga}-{ano}.json), por player_id ou id SofaScore. */
@@ -61,7 +102,10 @@ export function getAdvancedRow(league: string, season: string, playerId: string,
     addExtraPercentiles(Object.values(data.p ?? {}));
     const byPid = new Map<string, AdvancedPremiumRow>();
     const bySs = new Map<string, AdvancedPremiumRow>();
+    const maps = path.join(process.cwd(), "data", "action-maps", key);
+    const shots = readJson<{ p?: Record<string, { c?: Record<string, unknown> }> }>(path.join(maps, "shots.json"))?.p ?? {};
     for (const [ss, row] of Object.entries(data.p ?? {})) {
+      attachMapAndShots(row, readJson<{ ins?: Record<string, unknown> }>(path.join(maps, `${ss}.json`))?.ins, shots[ss]?.c);
       bySs.set(ss, row);
       if (row.pid) byPid.set(String(row.pid), row);
     }

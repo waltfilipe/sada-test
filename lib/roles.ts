@@ -7,7 +7,7 @@ export type RoleStar = 1 | 2 | 3 | 4 | 5;
 
 export type RoleFitEntry = { r: string; st: RoleStar; pct: number };
 
-export type RoleFitBlock = { fam: string; roles: RoleFitEntry[]; best: string };
+export type RoleFitBlock = { fam: string; roles: RoleFitEntry[]; best: string; pos?: Record<string, number> };
 
 /** O que cada função pede (tooltip na ficha e legenda no PDF). */
 export const ROLE_INFO: Record<string, { desc: string; en: string; descEn: string }> = {

@@ -248,7 +248,7 @@ function totalDefensiveActionsItem(all: AspectItem[], pool?: PlayerProfile[]): A
 }
 
 function sectionEntries(player: PlayerProfile, family: PositionFamily, pool?: PlayerProfile[]): SectionEntry[] {
-  // Stats premium (coordenadas SofaScore) vão para outra aba: fora dos cartões e dos selos.
+  // Stats premium vão para o popup Dados avançados: fora dos cartões e dos selos.
   const all = withoutPremiumStats(flattenAspects(player));
   const sections = statSectionsForFamily(family);
   const meiasOfensivos = family === "extremos";
@@ -528,6 +528,18 @@ export function ScoutStatsSections({
     [advancedOn, advRow, player, family],
   );
   const showRadar = Boolean(radarView) && view === "radar";
+  // O radar ocupa a mesma altura que "Estatísticas e selos" (medida enquanto ela está na tela).
+  const statsBodyRef = useRef<HTMLDivElement>(null);
+  const [statsHeight, setStatsHeight] = useState<number | null>(null);
+  useEffect(() => {
+    const el = statsBodyRef.current;
+    if (!el || showRadar) return;
+    const measure = () => setStatsHeight(el.offsetHeight || null);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [showRadar, player.player_id]);
   const active = onActiveChange ? (activeProp ?? null) : localActive;
   const setActive = (title: string | null) => {
     if (onActiveChange) onActiveChange(title);
@@ -582,11 +594,9 @@ export function ScoutStatsSections({
                     onClick={() => setView(item.key)}
                   >
                     <i className={`fa-solid ${item.icon} stats-view-icon`} aria-hidden="true" />
-                    <span className="stats-view-text">
+                    <span className="stats-view-text" title={item.sub}>
                       <span className="stats-view-title">{item.title}</span>
-                      <span className="stats-view-sub">{item.sub}</span>
                     </span>
-                    <i className="fa-solid fa-chevron-right stats-view-go" aria-hidden="true" />
                   </button>
                 );
               })}
@@ -595,9 +605,8 @@ export function ScoutStatsSections({
                   <i className="fa-solid fa-gem stats-view-icon" aria-hidden="true" />
                   <span className="stats-view-text">
                     <span className="stats-view-title">Dados avançados</span>
-                    <span className="stats-view-sub">Coordenadas do SofaScore · premium</span>
+                    <span className="stats-view-sub">Finalização, criação, conduções, defesa e mais</span>
                   </span>
-                  <i className="fa-solid fa-up-right-from-square stats-view-go" aria-hidden="true" />
                 </button>
               ) : null}
             </div>
@@ -639,9 +648,14 @@ export function ScoutStatsSections({
         />
       ) : null}
       {showRadar ? (
-        <div className="stats-radar-body">{radarView}</div>
+        <div
+          className={`stats-radar-body${statsHeight ? " is-locked" : ""}`}
+          style={statsHeight ? { height: statsHeight } : undefined}
+        >
+          {radarView}
+        </div>
       ) : (
-      <div className="stats-and-badges-body">
+      <div className="stats-and-badges-body" ref={statsBodyRef}>
         <PlayerBadgesSection badges={allBadges} />
 
         <section className="stats-subsection" aria-label="Estatísticas por grupo">

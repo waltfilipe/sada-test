@@ -18,6 +18,10 @@ function percentileMap(player: PlayerProfile): Map<string, number> {
       }
     }
   }
+  // abertura/altura saem da posição média por jogo: o build_role_fit.py grava no bloco
+  for (const [label, pct] of Object.entries(player.role_fit?.pos ?? {})) {
+    if (typeof pct === "number") out.set(label, pct);
+  }
   return out;
 }
 

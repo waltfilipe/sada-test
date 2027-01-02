@@ -17,7 +17,7 @@ Estrelas: percentil do encaixe contra o pool da **liga em todas as temporadas**
 (900+ min; estaduais 450+): ≥90 → 5, ≥70 → 4, ≥40 → 3, ≥15 → 2, senão 1. Linhas abaixo
 do mínimo de exibição (450 min; estaduais 270) ficam sem bloco.
 
-Grava ``role_fit = {"fam", "roles": [{"r", "st", "pct"}], "best"}`` em family-*.json
+Grava ``role_fit = {"fam", "roles": [{"r", "st", "pct"}], "best", "pos"}`` (pos = percentis de Abertura/Altura) em family-*.json
 (raiz + seasons/) e profiles/ de toda liga com dados. Rode após rebuilds de dados.
 
     python scripts/build_role_fit.py [--league serie-a] [--dry-run]
@@ -341,7 +341,12 @@ def run_family(league: str, family: str, cfg: dict, dry: bool) -> tuple[int, int
             pct = 100 * np.searchsorted(v, r["fit"][k]) / len(v)
             out.append({"r": k, "st": stars(pct), "pct": round(float(pct), 1)})
         best = max(out, key=lambda x: x["pct"])["r"]
-        src["role_fit"] = {"fam": family, "roles": out, "best": best}
+        block = {"fam": family, "roles": out, "best": best}
+        # percentis que não estão na ficha (posição média por jogo), para o balão das funções
+        pos = {lab: round(float(r["m"][lab]), 1) for lab in ("Abertura", "Altura") if r["m"].get(lab) is not None}
+        if pos:
+            block["pos"] = pos
+        src["role_fit"] = block
         shown += 1
 
     if not dry:
