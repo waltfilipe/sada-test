@@ -26,20 +26,14 @@ function PctPill({ pct }: { pct: number | null }) {
   return <span className={`adv-pct is-${tierOf(value)}`}>{value}</span>;
 }
 
-function PctBar({ pct }: { pct: number | null }) {
-  return (
-    <div className="adv-bar" aria-hidden="true">
-      <span className="adv-bar-mid" />
-      {pct != null ? <span className={`adv-bar-fill is-${tierOf(pct)}`} style={{ width: `${Math.max(2, Math.min(100, pct))}%` }} /> : null}
-    </div>
-  );
-}
-
+/** Linha da régua: nome, pirulito de 0 ao percentil (cor da faixa) e o valor. */
 function Row({ row }: { row: AdvancedRowView }) {
+  const pct = row.percentile != null ? Math.max(0, Math.min(100, row.percentile)) : null;
+  const tier = pct != null ? tierOf(pct) : null;
   return (
-    <div className="adv-row">
-      <div className="adv-row-head">
-        <span className="adv-row-label">
+    <div className={`adv-rule-row${pct == null ? " is-empty" : ""}`}>
+      <div className="adv-rule-label">
+        <span className="adv-rule-name">
           {row.label}
           <span className="stat-info" tabIndex={0} aria-label={row.help}>
             <i className="fa-solid fa-circle-info" aria-hidden="true" />
@@ -48,11 +42,21 @@ function Row({ row }: { row: AdvancedRowView }) {
             </span>
           </span>
         </span>
-        <span className="adv-row-value tabular">{row.value ?? "—"}</span>
-        <PctPill pct={row.percentile} />
+        {row.note ? <span className="adv-rule-note">{row.note}</span> : null}
       </div>
-      <PctBar pct={row.percentile} />
-      {row.note ? <p className="adv-row-note">{row.note}</p> : null}
+      <div className="adv-rule-track" aria-label={pct != null ? `Percentil ${Math.round(pct)}` : "Sem amostra"}>
+        {pct != null ? (
+          <>
+            <span className={`adv-rule-stem is-${tier}`} style={{ width: `${pct}%` }} />
+            <span className={`adv-rule-dot is-${tier}`} style={{ left: `${pct}%` }}>
+              {Math.round(pct)}
+            </span>
+          </>
+        ) : (
+          <span className="adv-rule-none">sem amostra</span>
+        )}
+      </div>
+      <span className="adv-rule-value tabular">{row.value ?? "—"}</span>
     </div>
   );
 }
@@ -167,7 +171,16 @@ export function AdvancedStatsModal({ blocks, playerName, club, leagueName, seaso
                     </span>
                   ) : null}
                 </header>
-                <div className="adv-block-rows">
+                <div className="adv-rule">
+                  <div className="adv-rule-axis" aria-hidden="true">
+                    <span />
+                    <span className="adv-rule-ticks">
+                      <span style={{ left: "0%" }}>0</span>
+                      <span style={{ left: "50%" }}>50</span>
+                      <span style={{ left: "100%" }}>100</span>
+                    </span>
+                    <span className="adv-rule-axis-value">valor</span>
+                  </div>
                   {block.rows.map((row) => (
                     <Row key={row.label} row={row} />
                   ))}

@@ -210,15 +210,14 @@ export function advancedBlocks(player: PlayerProfile, family: PositionFamily, ro
         if (!row) continue;
         const value = coordValue(row, metric);
         const percentile = row.pct?.[metric.key] ?? null;
-        if (value == null && percentile == null) continue;
         rows.push({ label: metric.label, help: metric.help, value: formatCoord(metric, value), percentile });
       } else {
         const found = rowMetric(player, metric.label);
-        if (!found || (found.value == null && found.percentile == null)) continue;
-        rows.push({ label: metric.label, help: metric.help, ...found });
+        rows.push({ label: metric.label, help: metric.help, value: null, percentile: null, ...(found ?? {}) });
       }
     }
-    if (rows.length) out.push({ title: spec.title, icon: spec.icon, rows });
+    // todas as métricas do bloco aparecem (sem dado = "sem amostra"); bloco sem nenhum dado sai
+    if (rows.some((r) => r.value != null || r.percentile != null)) out.push({ title: spec.title, icon: spec.icon, rows });
   }
   return out;
 }

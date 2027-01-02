@@ -565,34 +565,45 @@ export function ScoutStatsSections({
       <div className="profile-card-head">
         <div className="stats-head-title">
           {radarView ? (
-            <div className="stats-view-switch" role="tablist" aria-label="Visualização">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={!showRadar}
-                className={!showRadar ? "is-active" : undefined}
-                onClick={() => setView("stats")}
-              >
-                Estatísticas e Selos
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={showRadar}
-                className={showRadar ? "is-active" : undefined}
-                onClick={() => setView("radar")}
-              >
-                Radar de Perfil Estatístico
-              </button>
+            <div className="stats-view-switch stats-view-list" aria-label="Visualização">
+              {(
+                [
+                  { key: "stats", icon: "fa-chart-simple", title: "Estatísticas e selos", sub: "Números por grupo e selos" },
+                  { key: "radar", icon: "fa-bullseye", title: "Radar de perfil", sub: "Percentis no radar da posição" },
+                ] as const
+              ).map((item) => {
+                const on = item.key === "radar" ? showRadar : !showRadar;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    aria-pressed={on}
+                    className={`stats-view-item${on ? " is-active" : ""}`}
+                    onClick={() => setView(item.key)}
+                  >
+                    <i className={`fa-solid ${item.icon} stats-view-icon`} aria-hidden="true" />
+                    <span className="stats-view-text">
+                      <span className="stats-view-title">{item.title}</span>
+                      <span className="stats-view-sub">{item.sub}</span>
+                    </span>
+                    <i className="fa-solid fa-chevron-right stats-view-go" aria-hidden="true" />
+                  </button>
+                );
+              })}
+              {advBlocks.length ? (
+                <button type="button" className="stats-view-item is-premium" onClick={() => setAdvOpen(true)}>
+                  <i className="fa-solid fa-gem stats-view-icon" aria-hidden="true" />
+                  <span className="stats-view-text">
+                    <span className="stats-view-title">Dados avançados</span>
+                    <span className="stats-view-sub">Coordenadas do SofaScore · premium</span>
+                  </span>
+                  <i className="fa-solid fa-up-right-from-square stats-view-go" aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
           ) : (
             <h3 className="section-label">Estatísticas e selos</h3>
           )}
-          {advBlocks.length ? (
-            <button type="button" className="adv-open-btn" onClick={() => setAdvOpen(true)}>
-              <i className="fa-solid fa-gem" aria-hidden="true" /> Dados avançados
-            </button>
-          ) : null}
           {projection && !showRadar ? (
             <button
               type="button"
