@@ -21,9 +21,9 @@ const TIER_LABEL: Record<Tier, string> = {
 };
 
 function PctPill({ pct }: { pct: number | null }) {
-  if (pct == null) return <span className="adv-pct is-empty">—</span>;
+  if (pct == null) return <span className="dados-pct is-empty">—</span>;
   const value = Math.round(pct);
-  return <span className={`adv-pct is-${tierOf(value)}`}>{value}</span>;
+  return <span className={`dados-pct is-${tierOf(value)}`}>{value}</span>;
 }
 
 /** Linha da régua: nome, pirulito de 0 ao percentil (cor da faixa) e o valor. */
@@ -31,9 +31,9 @@ function Row({ row }: { row: AdvancedRowView }) {
   const pct = row.percentile != null ? Math.max(0, Math.min(100, row.percentile)) : null;
   const tier = pct != null ? tierOf(pct) : null;
   return (
-    <div className={`adv-rule-row${pct == null ? " is-empty" : ""}`}>
-      <div className="adv-rule-label">
-        <span className="adv-rule-name">
+    <div className={`dados-rule-row${pct == null ? " is-empty" : ""}`}>
+      <div className="dados-rule-label">
+        <span className="dados-rule-name">
           {row.label}
           <span className="stat-info" tabIndex={0} aria-label={row.help}>
             <i className="fa-solid fa-circle-info" aria-hidden="true" />
@@ -42,21 +42,21 @@ function Row({ row }: { row: AdvancedRowView }) {
             </span>
           </span>
         </span>
-        {row.note ? <span className="adv-rule-note">{row.note}</span> : null}
+        {row.note ? <span className="dados-rule-note">{row.note}</span> : null}
       </div>
-      <div className="adv-rule-track" aria-label={pct != null ? `Percentil ${Math.round(pct)}` : "Sem amostra"}>
+      <div className="dados-rule-track" aria-label={pct != null ? `Percentil ${Math.round(pct)}` : "Sem amostra"}>
         {pct != null ? (
           <>
-            <span className={`adv-rule-stem is-${tier}`} style={{ width: `${pct}%` }} />
-            <span className={`adv-rule-dot is-${tier}`} style={{ left: `${pct}%` }}>
+            <span className={`dados-rule-stem is-${tier}`} style={{ width: `${pct}%` }} />
+            <span className={`dados-rule-dot is-${tier}`} style={{ left: `${pct}%` }}>
               {Math.round(pct)}
             </span>
           </>
         ) : (
-          <span className="adv-rule-none">sem amostra</span>
+          <span className="dados-rule-none">sem amostra</span>
         )}
       </div>
-      <span className="adv-rule-value tabular">{row.value ?? "—"}</span>
+      <span className="dados-rule-value tabular">{row.value ?? "—"}</span>
     </div>
   );
 }
@@ -69,26 +69,26 @@ function blockAverage(block: AdvancedBlockView): number | null {
 function Block({ block }: { block: AdvancedBlockView }) {
   const avg = blockAverage(block);
   return (
-    <section className="adv-block" aria-label={block.title}>
-      <header className="adv-block-head">
+    <section className="dados-block" aria-label={block.title}>
+      <header className="dados-block-head">
         <h4>
           <i className={`fa-solid ${block.icon}`} aria-hidden="true" /> {block.title}
         </h4>
         {avg != null ? (
-          <span className="adv-block-avg" title="Média dos percentis do bloco">
+          <span className="dados-block-avg" title="Média dos percentis do bloco">
             média <PctPill pct={avg} />
           </span>
         ) : null}
       </header>
-      <div className="adv-rule">
-        <div className="adv-rule-axis" aria-hidden="true">
+      <div className="dados-rule">
+        <div className="dados-rule-axis" aria-hidden="true">
           <span />
-          <span className="adv-rule-ticks">
+          <span className="dados-rule-ticks">
             <span style={{ left: "0%" }}>0</span>
             <span style={{ left: "50%" }}>50</span>
             <span style={{ left: "100%" }}>100</span>
           </span>
-          <span className="adv-rule-axis-value">valor</span>
+          <span className="dados-rule-axis-value">valor</span>
         </div>
         {block.rows.map((row) => (
           <Row key={row.label} row={row} />
@@ -141,41 +141,41 @@ export function AdvancedStatsModal({ blocks, playerName, club, leagueName, seaso
 
   return (
     <StatWindow title="Dados avançados" onClose={onClose}>
-      <div className="adv-modal">
-        <header className="adv-modal-head">
+      <div className="dados-modal">
+        <header className="dados-modal-head">
           <div>
-            <p className="adv-modal-player">{playerName}</p>
-            <p className="adv-modal-meta">
+            <p className="dados-modal-player">{playerName}</p>
+            <p className="dados-modal-meta">
               {club ? `${club} · ` : null}
               {leagueName} {season}
             </p>
           </div>
-          <div className="adv-modal-legend" aria-label="Escala de percentil">
-            <span className="adv-modal-chip">
+          <div className="dados-modal-legend" aria-label="Escala de percentil">
+            <span className="dados-modal-chip">
               <i className="fa-solid fa-gem" aria-hidden="true" /> Premium
             </span>
             {(["elite", "high", "mid", "low"] as Tier[]).map((tier) => (
-              <span key={tier} className="adv-legend-item">
-                <span className={`adv-legend-dot is-${tier}`} /> {TIER_LABEL[tier]}
+              <span key={tier} className="dados-legend-item">
+                <span className={`dados-legend-dot is-${tier}`} /> {TIER_LABEL[tier]}
               </span>
             ))}
           </div>
         </header>
 
         {strong.length || weak.length ? (
-          <div className="adv-highlights">
+          <div className="dados-highlights">
             {strong.length ? (
-              <div className="adv-highlight-group">
-                <p className="adv-highlight-title is-up">
+              <div className="dados-highlight-group">
+                <p className="dados-highlight-title is-up">
                   <i className="fa-solid fa-arrow-trend-up" aria-hidden="true" /> Destaques
                 </p>
-                <div className="adv-highlight-list">
+                <div className="dados-highlight-list">
                   {strong.map((row) => (
-                    <div key={row.label} className="adv-highlight">
+                    <div key={row.label} className="dados-highlight">
                       <PctPill pct={row.percentile} />
-                      <span className="adv-highlight-text">
-                        <span className="adv-highlight-label">{row.label}</span>
-                        <span className="adv-highlight-sub">{row.block}</span>
+                      <span className="dados-highlight-text">
+                        <span className="dados-highlight-label">{row.label}</span>
+                        <span className="dados-highlight-sub">{row.block}</span>
                       </span>
                     </div>
                   ))}
@@ -183,17 +183,17 @@ export function AdvancedStatsModal({ blocks, playerName, club, leagueName, seaso
               </div>
             ) : null}
             {weak.length ? (
-              <div className="adv-highlight-group">
-                <p className="adv-highlight-title is-down">
+              <div className="dados-highlight-group">
+                <p className="dados-highlight-title is-down">
                   <i className="fa-solid fa-arrow-trend-down" aria-hidden="true" /> Pontos de atenção
                 </p>
-                <div className="adv-highlight-list">
+                <div className="dados-highlight-list">
                   {weak.map((row) => (
-                    <div key={row.label} className="adv-highlight">
+                    <div key={row.label} className="dados-highlight">
                       <PctPill pct={row.percentile} />
-                      <span className="adv-highlight-text">
-                        <span className="adv-highlight-label">{row.label}</span>
-                        <span className="adv-highlight-sub">{row.block}</span>
+                      <span className="dados-highlight-text">
+                        <span className="dados-highlight-label">{row.label}</span>
+                        <span className="dados-highlight-sub">{row.block}</span>
                       </span>
                     </div>
                   ))}
@@ -205,9 +205,9 @@ export function AdvancedStatsModal({ blocks, playerName, club, leagueName, seaso
 
         {/* Duas colunas montadas aqui (sem multicoluna do CSS, que some em alguns navegadores):
             cada bloco vai para a coluna mais baixa, na ordem da lista. */}
-        <div className="adv-modal-grid">
+        <div className="dados-modal-grid">
           {splitColumns(blocks).map((column, index) => (
-            <div key={index} className="adv-modal-col">
+            <div key={index} className="dados-modal-col">
               {column.map((block) => (
                 <Block key={block.title} block={block} />
               ))}
@@ -215,7 +215,7 @@ export function AdvancedStatsModal({ blocks, playerName, club, leagueName, seaso
           ))}
         </div>
 
-        <p className="adv-modal-source">
+        <p className="dados-modal-source">
           Valores por 90 minutos quando indicado · percentil contra a mesma posição na liga (450+ min)
         </p>
       </div>
