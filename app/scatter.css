@@ -3851,3 +3851,28 @@ details.scatter-guide[open] > summary {
 .sc-swarm-key.side-a { color: var(--side-a); }
 .sc-swarm-key.side-b { color: var(--side-b); }
 .sc-swarm-key.side-c { color: var(--side-c); }
+
+/* Leitura do eixo: ganhos/certos · tentados · % (métricas com taxa de acerto) */
+.axis-reading {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(186, 204, 224, 0.16);
+  border-radius: 8px;
+  background: rgba(8, 16, 28, 0.5);
+}
+.axis-reading button {
+  padding: 0.22rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-3, #8a9bb0);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.axis-reading button:hover { color: var(--text, #e8eef6); }
+.axis-reading button.is-active { background: rgba(27, 231, 255, 0.14); color: #1be7ff; }

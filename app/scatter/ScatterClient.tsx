@@ -22,7 +22,15 @@ import { familyBySlug } from "@/lib/positions";
 import { resolveSeasonPlayerId } from "@/lib/seasonRosterMatch";
 import { leaguePath } from "@/lib/leagues";
 import { BRASILEIRAO_SEASONS, CURRENT_SEASON, hasSeasonArchive, withSeasonQuery } from "@/lib/seasons";
-import { familySectionStats, scatterAxis, scatterAxisLabel } from "@/lib/scatterAxis";
+import {
+  axisKeyFor,
+  axisReadingOf,
+  familySectionStats,
+  hasAxisReadings,
+  scatterAxis,
+  scatterAxisLabel,
+  type AxisReading,
+} from "@/lib/scatterAxis";
 import {
   newSavedChartId,
   readSavedScatterCharts,
@@ -34,6 +42,43 @@ import { playerInitials } from "@/lib/scoutTheme";
 import type { PlayerProfile, PositionFamily } from "@/lib/types";
 
 type Metric = { key: string; label: string; section?: string };
+
+/** Ganhos · Tentados · % de um eixo (só nas métricas com taxa de acerto). */
+function AxisReadingSwitch({
+  axisKey,
+  readable,
+  onChange,
+}: {
+  axisKey: string;
+  readable: Set<string>;
+  onChange: (key: string) => void;
+}) {
+  if (axisKey.includes("||")) return null;
+  const { base, reading } = axisReadingOf(axisKey);
+  if (!readable.has(base)) return null;
+  const wonLabel = /duel|disput|aére|1v1|vencid/i.test(base) ? "Ganhos" : "Certos";
+  const options: { id: AxisReading; label: string; title: string }[] = [
+    { id: "won", label: wonLabel, title: `${wonLabel} por 90 minutos` },
+    { id: "tried", label: "Tentados", title: "Tentados por 90 minutos" },
+    { id: "rate", label: "%", title: "% de eficiência (certos ÷ tentados)" },
+  ];
+  return (
+    <div className="axis-reading" role="group" aria-label="Leitura do eixo">
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          title={option.title}
+          aria-pressed={reading === option.id}
+          className={reading === option.id ? "is-active" : undefined}
+          onClick={() => onChange(axisKeyFor(base, option.id))}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 type Tone = ScatterHighlight["tone"];
 
 function normName(value: string): string {
@@ -454,6 +499,14 @@ export function ScatterClient({
     const list = [...map.values()];
     return list.length ? list : positionMetrics(family);
   }, [poolPlayers, family]);
+  // Métricas com as três leituras (ganhos/certos, tentados e %) no pool da posição.
+  const readableMetrics = useMemo(() => {
+    const out = new Set<string>();
+    for (const metric of axisMetrics) {
+      if (poolPlayers.some((player) => hasAxisReadings(player, metric.key))) out.add(metric.key);
+    }
+    return out;
+  }, [axisMetrics, poolPlayers]);
 
   // Abre já no primeiro gráfico pronto da posição (ex.: dribles x xA nos extremos).
   const firstPreset = availablePresets(family, new Set(axisMetrics.map((metric) => metric.key)))[0];
@@ -506,7 +559,11 @@ export function ScatterClient({
     key !== other &&
     key!
       .split("||")
-      .every((part) => axisMetrics.some((metric) => metric.key === part));
+      .every((part) => {
+        const { base, reading } = axisReadingOf(part);
+        // leitura tentados/% só vale em métrica com taxa de acerto (sem depender do pool já carregado)
+        return axisMetrics.some((metric) => metric.key === base) && (reading === "won" || !part.includes("||"));
+      });
   const [xKey, setXKey] = useState(() => (axisKeyValid(initialX, initialY) ? initialX! : defaultX));
   const [yKey, setYKey] = useState(() =>
     axisKeyValid(initialY, initialX) ? initialY! : (axisMetrics.find((metric) => metric.key !== defaultX)?.key ?? defaultY),
@@ -700,6 +757,14 @@ export function ScatterClient({
     if (!idA) setIdA(id);
     else if (!idB) setIdB(id);
     else setIdC(id);
+  };
+
+  // O seletor de métrica mostra a métrica base; trocar de métrica mantém a leitura quando dá.
+  const pickerValue = (key: string) => (key.includes("||") ? key : axisReadingOf(key).base);
+  const keepReading = (current: string, next: string) => {
+    if (next.includes("||") || current.includes("||")) return next;
+    const { reading } = axisReadingOf(current);
+    return reading !== "won" && readableMetrics.has(next) ? axisKeyFor(next, reading) : next;
   };
 
   const swapAxes = () => {
@@ -900,11 +965,12 @@ export function ScatterClient({
                 axis="x"
                 metrics={axisMetrics}
                 groups={statSectionsForFamily(family)}
-                value={xKey}
-                otherValue={yKey}
-                onChange={setXKey}
+                value={pickerValue(xKey)}
+                otherValue={pickerValue(yKey)}
+                onChange={(next) => setXKey(keepReading(xKey, next))}
                 onSwap={swapAxes}
               />
+              <AxisReadingSwitch axisKey={xKey} readable={readableMetrics} onChange={setXKey} />
               <button
                 type="button"
                 className="axis-swap"
@@ -920,11 +986,12 @@ export function ScatterClient({
                 axis="y"
                 metrics={axisMetrics}
                 groups={statSectionsForFamily(family)}
-                value={yKey}
-                otherValue={xKey}
-                onChange={setYKey}
+                value={pickerValue(yKey)}
+                otherValue={pickerValue(xKey)}
+                onChange={(next) => setYKey(keepReading(yKey, next))}
                 onSwap={swapAxes}
               />
+              <AxisReadingSwitch axisKey={yKey} readable={readableMetrics} onChange={setYKey} />
             </div>
 
             {profileOptions.length > 1 ? (

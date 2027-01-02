@@ -173,9 +173,55 @@ function sumPer90(subs: AspectSubMetric[], minutes: number): number {
   }, 0);
 }
 
+/** Leituras de um eixo do Panorama: ganhos/certos (a chave da métrica), tentados e % de eficiência. */
+export type AxisReading = "won" | "tried" | "rate";
+const TRIED_PREFIX = "Tentados ";
+const RATE_PREFIX = "Eficiência ";
+
+export function axisReadingOf(key: string): { base: string; reading: AxisReading } {
+  if (key.startsWith(TRIED_PREFIX)) return { base: key.slice(TRIED_PREFIX.length), reading: "tried" };
+  if (key.startsWith(RATE_PREFIX)) return { base: key.slice(RATE_PREFIX.length), reading: "rate" };
+  return { base: key, reading: "won" };
+}
+
+export function axisKeyFor(base: string, reading: AxisReading): string {
+  return reading === "tried" ? `${TRIED_PREFIX}${base}` : reading === "rate" ? `${RATE_PREFIX}${base}` : base;
+}
+
+/** A métrica tem as três leituras? (aspecto com taxa de acerto e volume por 90) */
+export function hasAxisReadings(player: PlayerProfile, base: string): boolean {
+  const item = findAspect(flattenAspects(player), base);
+  if (!item || item.label !== base || item.kind === "def_efficiency_group" || item.label === "Saldo Defensivo") return false;
+  return successRate(item) != null && attemptsPer90(item, player.minutes ?? 0) != null;
+}
+
+/** Tentados/90 = o volume antes de aplicar a taxa de acerto (ou ganhos ÷ taxa). */
+function attemptsPer90(item: AspectItem, minutes: number): number | null {
+  const rate = successRate(item);
+  if (rate == null) return null;
+  if (alreadyWon(item.label)) {
+    const won = parseNumber(item.display_value);
+    return won != null && rate > 0 ? won / rate : null;
+  }
+  const subs = volumeSubs(item);
+  if (!subs.length) return parseNumber(item.display_value) ?? item.certos_per90 ?? null;
+  const sub = chosenSub(item, subs);
+  if (!sub) return null;
+  const raw = parseNumber(sub.display_value);
+  if (raw == null) return null;
+  return SEASON_TOTALS.has(sub.label.trim().toLowerCase()) ? raw : per90(raw, sub.label, minutes);
+}
+
 export function scatterAxis(player: PlayerProfile, key: string): ScatterAxis {
   const items = flattenAspects(player);
   const minutes = player.minutes ?? 0;
+
+  if (key.startsWith(TRIED_PREFIX) && !key.includes("||")) {
+    const base = key.slice(TRIED_PREFIX.length);
+    const item = findAspect(items, base);
+    const value = item ? attemptsPer90(item, minutes) : null;
+    return { value: value ?? 0, label: `${base.replace(/ Vencidos$/i, "")} tentados/90` };
+  }
 
   // Eixo composto: "Stat A||Stat B" soma os valores resolvidos de cada parte.
   if (key.includes("||")) {
@@ -221,7 +267,7 @@ export function scatterAxis(player: PlayerProfile, key: string): ScatterAxis {
       const effItem = findAspect(items, effMatch[1]);
       if (effItem) {
         const rate = successRate(effItem);
-        if (rate != null) return { value: rate * 100, label: key };
+        if (rate != null) return { value: rate * 100, label: `${effMatch[1].replace(/ Vencidos$/i, "")} · % de acerto` };
       }
     }
     // Sub-métrica percentual ("Finalizações certas / passe recebido").
